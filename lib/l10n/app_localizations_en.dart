@@ -289,6 +289,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsImportSubtitle => 'Add letters from an exported file';
 
   @override
+  String get settingsVersion => 'Version';
+
+  @override
+  String settingsVersionValue(String version, String build) {
+    return '$version ($build)';
+  }
+
+  @override
+  String get settingsVersionUnavailable => 'Unavailable';
+
+  @override
   String get exportWarningTitle => 'Export your letters?';
 
   @override

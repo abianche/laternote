@@ -293,6 +293,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsImportSubtitle => 'Aggiungi lettere da un file esportato';
 
   @override
+  String get settingsVersion => 'Versione';
+
+  @override
+  String settingsVersionValue(String version, String build) {
+    return '$version ($build)';
+  }
+
+  @override
+  String get settingsVersionUnavailable => 'Non disponibile';
+
+  @override
   String get exportWarningTitle => 'Esportare le lettere?';
 
   @override

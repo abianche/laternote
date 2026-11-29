@@ -506,6 +506,24 @@ abstract class AppLocalizations {
   /// **'Add letters from an exported file'**
   String get settingsImportSubtitle;
 
+  /// No description provided for @settingsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get settingsVersion;
+
+  /// No description provided for @settingsVersionValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{version} ({build})'**
+  String settingsVersionValue(String version, String build);
+
+  /// No description provided for @settingsVersionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get settingsVersionUnavailable;
+
   /// No description provided for @exportWarningTitle.
   ///
   /// In en, this message translates to:

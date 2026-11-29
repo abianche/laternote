@@ -5,6 +5,7 @@ import '../../../app/routes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../messages/presentation/letter_transfer_tiles.dart';
 import '../../notifications/presentation/notifications_tile.dart';
+import 'version_tile.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -23,6 +24,7 @@ class SettingsScreen extends StatelessWidget {
             title: Text(l10n.settingsPrivacy),
             onTap: () => context.go(Routes.privacy),
           ),
+          const VersionTile(),
         ],
       ),
     );
