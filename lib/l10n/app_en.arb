@@ -116,6 +116,12 @@
   "settingsExportSubtitle": "Save a copy of all your letters as a file",
   "settingsImport": "Import letters",
   "settingsImportSubtitle": "Add letters from an exported file",
+  "settingsVersion": "Version",
+  "settingsVersionValue": "{version} ({build})",
+  "@settingsVersionValue": {
+    "placeholders": { "version": { "type": "String" }, "build": { "type": "String" } }
+  },
+  "settingsVersionUnavailable": "Unavailable",
   "exportWarningTitle": "Export your letters?",
   "exportWarningBody": "The file isn't encrypted. It holds the text of all your letters, including sealed ones, and anyone with the file can read them.",
   "exportSave": "Save to device",

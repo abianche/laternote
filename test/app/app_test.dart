@@ -58,23 +58,27 @@ void main() {
     );
   });
 
-  testWidgets('settings has notifications, export, import and privacy', (
-    tester,
-  ) async {
-    await launch(tester);
+  testWidgets(
+    'settings has notifications, export, import, privacy and version',
+    (
+      tester,
+    ) async {
+      await launch(tester);
 
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Settings'), findsOneWidget);
-    expect(find.byType(ListTile), findsNWidgets(4));
-    expect(find.text('Notifications'), findsOneWidget);
-    expect(find.text('Export letters'), findsOneWidget);
-    expect(find.text('Import letters'), findsOneWidget);
+      expect(find.text('Settings'), findsOneWidget);
+      expect(find.byType(ListTile), findsNWidgets(5));
+      expect(find.text('Notifications'), findsOneWidget);
+      expect(find.text('Export letters'), findsOneWidget);
+      expect(find.text('Import letters'), findsOneWidget);
+      expect(find.text('Version'), findsOneWidget);
 
-    await tester.tap(find.text('Privacy & data'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Privacy & data'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Sealed messages stay on this device'), findsOneWidget);
-  });
+      expect(find.text('Sealed messages stay on this device'), findsOneWidget);
+    },
+  );
 }
