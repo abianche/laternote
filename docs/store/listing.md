@@ -2,10 +2,10 @@
 
 Same text for both stores unless noted.
 
-| Field | Value |
-|-------|-------|
-| Privacy policy URL | https://althenos.com/laternote/privacy/ |
-| Support URL (Apple) | https://althenos.com/laternote/ |
+| Field               | Value                                   |
+| ------------------- | --------------------------------------- |
+| Privacy policy URL  | https://althenos.com/laternote/privacy/ |
+| Support URL (Apple) | https://althenos.com/laternote/         |
 
 ## English
 
@@ -29,7 +29,7 @@ Laternote is a personal time capsule. Write a message to your future self, choos
 • Write a thought, a memory, a hope or a piece of advice
 • Choose the date and time it opens, next week or years from now
 • Seal it: once sealed, it can't be edited or read until it opens
-• Get a notification when a message is ready, if you allow it
+• Get a notification when a message is ready
 • Keep your opened messages to read again
 
 PRIVATE BY DESIGN
@@ -66,7 +66,7 @@ Laternote è una capsula del tempo personale. Scrivi un messaggio al te del futu
 • Scrivi un pensiero, un ricordo, un desiderio o un consiglio
 • Scegli data e ora di apertura, tra una settimana o tra anni
 • Sigillalo: da quel momento non si può modificare né leggere fino all'apertura
-• Ricevi una notifica quando un messaggio è pronto, se la consenti
+• Ricevi una notifica quando un messaggio è pronto
 • Conserva i messaggi aperti per rileggerli
 
 PRIVATA PER SCELTA
@@ -93,13 +93,13 @@ flutter test tool/branding/render_test.dart
 
 In `screenshots/<store>/<language>/<size>/`, RGB PNG without alpha, taken with sample letters.
 
-| Folder | Size in pixels | Store slot |
-|--------|----------------|------------|
-| `ios/*/iphone-6.3` | 1206×2622 | iPhone (required) |
-| `ios/*/iphone-6.9` | 1320×2868 | iPhone, larger display |
-| `ios/*/ipad-13` | 2064×2752 | iPad 13-inch (required) |
-| `android/*/phone` | 1080×1920 | Phone |
-| `android/*/tablet-7` | 1440×2560 | 7-inch tablet |
-| `android/*/tablet-10` | 1800×3200 | 10-inch tablet |
+| Folder                | Size in pixels | Store slot              |
+| --------------------- | -------------- | ----------------------- |
+| `ios/*/iphone-6.3`    | 1206×2622      | iPhone (required)       |
+| `ios/*/iphone-6.9`    | 1320×2868      | iPhone, larger display  |
+| `ios/*/ipad-13`       | 2064×2752      | iPad 13-inch (required) |
+| `android/*/phone`     | 1080×1920      | Phone                   |
+| `android/*/tablet-7`  | 1440×2560      | 7-inch tablet           |
+| `android/*/tablet-10` | 1800×3200      | 10-inch tablet          |
 
 Retake them when these screens change, and check the sizes against [Apple's](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) and [Google's](https://support.google.com/googleplay/android-developer/answer/9866151) current requirements.
