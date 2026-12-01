@@ -20,6 +20,11 @@ class SettingsScreen extends StatelessWidget {
           const NotificationsTile(),
           const LetterTransferTiles(),
           ListTile(
+            leading: const Icon(Icons.help_outline),
+            title: Text(l10n.settingsTutorial),
+            onTap: () => context.go(Routes.tutorial),
+          ),
+          ListTile(
             leading: const Icon(Icons.privacy_tip_outlined),
             title: Text(l10n.settingsPrivacy),
             onTap: () => context.go(Routes.privacy),

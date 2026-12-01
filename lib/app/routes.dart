@@ -10,6 +10,9 @@ abstract final class Routes {
   static const settings = '/settings';
   static const privacy = '/settings/privacy';
 
+  /// The tutorial replayed from Settings.
+  static const tutorial = '/settings/tutorial';
+
   /// A released message, opened from the inbox or a notification.
   static String message(String id) => '/messages/$id';
 }

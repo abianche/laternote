@@ -8,6 +8,8 @@ import '../features/messages/presentation/message_screen.dart';
 import '../features/messages/presentation/review_screen.dart';
 import '../features/settings/presentation/privacy_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import '../features/tutorial/presentation/first_launch_gate.dart';
+import '../features/tutorial/presentation/tutorial_screen.dart';
 import 'routes.dart';
 
 part 'router.g.dart';
@@ -24,7 +26,9 @@ GoRouter router(Ref ref) {
               ? HomeTab.sealed
               : HomeTab.inbox;
           // Keyed so going to the other tab rebuilds with it selected.
-          return HomeShell(key: ValueKey(tab), initialTab: tab);
+          return FirstLaunchGate(
+            child: HomeShell(key: ValueKey(tab), initialTab: tab),
+          );
         },
         routes: [
           GoRoute(
@@ -49,6 +53,10 @@ GoRouter router(Ref ref) {
               GoRoute(
                 path: 'privacy',
                 builder: (_, _) => const PrivacyScreen(),
+              ),
+              GoRoute(
+                path: 'tutorial',
+                builder: (context, _) => TutorialScreen(onDone: context.pop),
               ),
             ],
           ),

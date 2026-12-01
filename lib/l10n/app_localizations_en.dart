@@ -276,6 +276,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPrivacy => 'Privacy & data';
 
   @override
+  String get settingsTutorial => 'How Laternote works';
+
+  @override
   String get settingsExport => 'Export letters';
 
   @override
@@ -326,6 +329,51 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get tutorialSkip => 'Skip';
+
+  @override
+  String get tutorialBack => 'Back';
+
+  @override
+  String get tutorialNext => 'Next';
+
+  @override
+  String get tutorialFinish => 'Finish';
+
+  @override
+  String tutorialStep(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get tutorialWriteTitle => 'Write to your future self';
+
+  @override
+  String get tutorialWriteBody =>
+      'Write a message, then choose the day and time it should open.';
+
+  @override
+  String get tutorialSealTitle => 'Seal it';
+
+  @override
+  String get tutorialSealBody =>
+      'Once sealed, you can\'t read or edit a message until it opens. You can only delete it.';
+
+  @override
+  String get tutorialOpenTitle => 'Open it when it\'s ready';
+
+  @override
+  String get tutorialOpenBody =>
+      'When its time comes, it arrives in your inbox. Turn on notifications to hear about it.';
+
+  @override
+  String get tutorialDeviceTitle => 'It stays on this device';
+
+  @override
+  String get tutorialDeviceBody =>
+      'There are no accounts or servers. Sealed messages are part of your device backups, and you can export them from Settings.';
 
   @override
   String get privacyTitle => 'Privacy & data';

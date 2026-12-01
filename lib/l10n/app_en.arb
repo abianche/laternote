@@ -112,6 +112,7 @@
 
   "settingsTitle": "Settings",
   "settingsPrivacy": "Privacy & data",
+  "settingsTutorial": "How Laternote works",
   "settingsExport": "Export letters",
   "settingsExportSubtitle": "Save a copy of all your letters as a file",
   "settingsImport": "Import letters",
@@ -131,6 +132,23 @@
   "@importAdded": {
     "placeholders": { "count": { "type": "int" } }
   },
+
+  "tutorialSkip": "Skip",
+  "tutorialBack": "Back",
+  "tutorialNext": "Next",
+  "tutorialFinish": "Finish",
+  "tutorialStep": "Step {step} of {total}",
+  "@tutorialStep": {
+    "placeholders": { "step": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "tutorialWriteTitle": "Write to your future self",
+  "tutorialWriteBody": "Write a message, then choose the day and time it should open.",
+  "tutorialSealTitle": "Seal it",
+  "tutorialSealBody": "Once sealed, you can't read or edit a message until it opens. You can only delete it.",
+  "tutorialOpenTitle": "Open it when it's ready",
+  "tutorialOpenBody": "When its time comes, it arrives in your inbox. Turn on notifications to hear about it.",
+  "tutorialDeviceTitle": "It stays on this device",
+  "tutorialDeviceBody": "There are no accounts or servers. Sealed messages are part of your device backups, and you can export them from Settings.",
 
   "privacyTitle": "Privacy & data",
   "privacyDraftsTitle": "Drafts stay on this device",
