@@ -4,6 +4,7 @@
   "errorNetwork": "Nessuna connessione. Controlla la rete e riprova.",
   "errorUnexpected": "Qualcosa è andato storto. Riprova.",
   "errorInvalidFile": "Questo file non è un'esportazione di Laternote o è danneggiato. Non è stato importato nulla.",
+  "errorLinkOpen": "Impossibile aprire il link.",
 
   "validationBodyEmpty": "Scrivi qualcosa al te del futuro.",
   "validationBodyTooLong": "Resta sotto i {max} caratteri.",
@@ -83,6 +84,8 @@
   "settingsVersion": "Versione",
   "settingsVersionValue": "{version} ({build})",
   "settingsVersionUnavailable": "Non disponibile",
+  "settingsMadeBy": "Fatto da Althenos",
+  "settingsMadeByHint": "Apre althenos.com nel browser",
   "exportWarningTitle": "Esportare le lettere?",
   "exportWarningBody": "Il file non è cifrato. Contiene il testo di tutte le lettere, anche di quelle sigillate, e chiunque abbia il file può leggerle.",
   "exportSave": "Salva sul dispositivo",

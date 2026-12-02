@@ -4,6 +4,7 @@
   "errorNetwork": "No connection. Check your network and try again.",
   "errorUnexpected": "Something went wrong. Please try again.",
   "errorInvalidFile": "This file isn't a Laternote export or is damaged. Nothing was imported.",
+  "errorLinkOpen": "Couldn't open the link.",
 
   "validationBodyEmpty": "Write something to your future self.",
   "validationBodyTooLong": "Keep it under {max} characters.",
@@ -123,6 +124,8 @@
     "placeholders": { "version": { "type": "String" }, "build": { "type": "String" } }
   },
   "settingsVersionUnavailable": "Unavailable",
+  "settingsMadeBy": "Made by Althenos",
+  "settingsMadeByHint": "Opens althenos.com in the browser",
   "exportWarningTitle": "Export your letters?",
   "exportWarningBody": "The file isn't encrypted. It holds the text of all your letters, including sealed ones, and anyone with the file can read them.",
   "exportSave": "Save to device",

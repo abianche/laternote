@@ -20,6 +20,7 @@ String appErrorText(AppLocalizations l10n, AppError error) => switch (error) {
   NetworkError() => l10n.errorNetwork,
   ValidationError(:final problem) => validationText(l10n, problem),
   InvalidFileError() => l10n.errorInvalidFile,
+  LinkOpenError() => l10n.errorLinkOpen,
   UnexpectedError() => l10n.errorUnexpected,
 };
 

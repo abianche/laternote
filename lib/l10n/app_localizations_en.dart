@@ -20,6 +20,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'This file isn\'t a Laternote export or is damaged. Nothing was imported.';
 
   @override
+  String get errorLinkOpen => 'Couldn\'t open the link.';
+
+  @override
   String get validationBodyEmpty => 'Write something to your future self.';
 
   @override
@@ -301,6 +304,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsVersionUnavailable => 'Unavailable';
+
+  @override
+  String get settingsMadeBy => 'Made by Althenos';
+
+  @override
+  String get settingsMadeByHint => 'Opens althenos.com in the browser';
 
   @override
   String get exportWarningTitle => 'Export your letters?';
