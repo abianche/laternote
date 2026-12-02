@@ -116,6 +116,12 @@ abstract class AppLocalizations {
   /// **'This file isn\'t a Laternote export or is damaged. Nothing was imported.'**
   String get errorInvalidFile;
 
+  /// No description provided for @errorLinkOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the link.'**
+  String get errorLinkOpen;
+
   /// No description provided for @validationBodyEmpty.
   ///
   /// In en, this message translates to:
@@ -529,6 +535,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unavailable'**
   String get settingsVersionUnavailable;
+
+  /// No description provided for @settingsMadeBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Made by Althenos'**
+  String get settingsMadeBy;
+
+  /// No description provided for @settingsMadeByHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens althenos.com in the browser'**
+  String get settingsMadeByHint;
 
   /// No description provided for @exportWarningTitle.
   ///

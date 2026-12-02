@@ -30,6 +30,11 @@ final class InvalidFileError extends AppError {
   const InvalidFileError();
 }
 
+/// An external link (e.g. a website) could not be opened.
+final class LinkOpenError extends AppError {
+  const LinkOpenError();
+}
+
 /// Anything not covered above.
 final class UnexpectedError extends AppError {
   const UnexpectedError();
