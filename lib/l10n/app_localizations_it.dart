@@ -280,6 +280,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsPrivacy => 'Privacy e dati';
 
   @override
+  String get settingsTutorial => 'Come funziona Laternote';
+
+  @override
   String get settingsExport => 'Esporta lettere';
 
   @override
@@ -330,6 +333,51 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get tutorialSkip => 'Salta';
+
+  @override
+  String get tutorialBack => 'Indietro';
+
+  @override
+  String get tutorialNext => 'Avanti';
+
+  @override
+  String get tutorialFinish => 'Fine';
+
+  @override
+  String tutorialStep(int step, int total) {
+    return 'Passo $step di $total';
+  }
+
+  @override
+  String get tutorialWriteTitle => 'Scrivi al te del futuro';
+
+  @override
+  String get tutorialWriteBody =>
+      'Scrivi un messaggio, poi scegli il giorno e l\'ora in cui dovrà aprirsi.';
+
+  @override
+  String get tutorialSealTitle => 'Sigillalo';
+
+  @override
+  String get tutorialSealBody =>
+      'Una volta sigillato, non puoi leggere né modificare un messaggio finché non si apre. Puoi solo eliminarlo.';
+
+  @override
+  String get tutorialOpenTitle => 'Aprilo quando è pronto';
+
+  @override
+  String get tutorialOpenBody =>
+      'Quando è il suo momento, arriva tra i messaggi in arrivo. Attiva le notifiche per saperlo.';
+
+  @override
+  String get tutorialDeviceTitle => 'Resta su questo dispositivo';
+
+  @override
+  String get tutorialDeviceBody =>
+      'Non ci sono account né server. I messaggi sigillati fanno parte dei backup del dispositivo e puoi esportarli dalle Impostazioni.';
 
   @override
   String get privacyTitle => 'Privacy e dati';

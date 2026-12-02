@@ -75,6 +75,7 @@
 
   "settingsTitle": "Impostazioni",
   "settingsPrivacy": "Privacy e dati",
+  "settingsTutorial": "Come funziona Laternote",
   "settingsExport": "Esporta lettere",
   "settingsExportSubtitle": "Salva una copia di tutte le lettere in un file",
   "settingsImport": "Importa lettere",
@@ -88,6 +89,20 @@
   "exportShare": "Condividi",
   "exportSaved": "Lettere salvate",
   "importAdded": "{count, plural, =0{Nessuna lettera nuova in questo file} =1{1 lettera aggiunta} other{{count} lettere aggiunte}}",
+
+  "tutorialSkip": "Salta",
+  "tutorialBack": "Indietro",
+  "tutorialNext": "Avanti",
+  "tutorialFinish": "Fine",
+  "tutorialStep": "Passo {step} di {total}",
+  "tutorialWriteTitle": "Scrivi al te del futuro",
+  "tutorialWriteBody": "Scrivi un messaggio, poi scegli il giorno e l'ora in cui dovrà aprirsi.",
+  "tutorialSealTitle": "Sigillalo",
+  "tutorialSealBody": "Una volta sigillato, non puoi leggere né modificare un messaggio finché non si apre. Puoi solo eliminarlo.",
+  "tutorialOpenTitle": "Aprilo quando è pronto",
+  "tutorialOpenBody": "Quando è il suo momento, arriva tra i messaggi in arrivo. Attiva le notifiche per saperlo.",
+  "tutorialDeviceTitle": "Resta su questo dispositivo",
+  "tutorialDeviceBody": "Non ci sono account né server. I messaggi sigillati fanno parte dei backup del dispositivo e puoi esportarli dalle Impostazioni.",
 
   "privacyTitle": "Privacy e dati",
   "privacyDraftsTitle": "Le bozze restano su questo dispositivo",

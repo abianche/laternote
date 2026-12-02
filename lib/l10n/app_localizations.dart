@@ -482,6 +482,12 @@ abstract class AppLocalizations {
   /// **'Privacy & data'**
   String get settingsPrivacy;
 
+  /// No description provided for @settingsTutorial.
+  ///
+  /// In en, this message translates to:
+  /// **'How Laternote works'**
+  String get settingsTutorial;
+
   /// No description provided for @settingsExport.
   ///
   /// In en, this message translates to:
@@ -559,6 +565,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{No new letters in this file} =1{1 letter added} other{{count} letters added}}'**
   String importAdded(int count);
+
+  /// No description provided for @tutorialSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get tutorialSkip;
+
+  /// No description provided for @tutorialBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get tutorialBack;
+
+  /// No description provided for @tutorialNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get tutorialNext;
+
+  /// No description provided for @tutorialFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get tutorialFinish;
+
+  /// No description provided for @tutorialStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String tutorialStep(int step, int total);
+
+  /// No description provided for @tutorialWriteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to your future self'**
+  String get tutorialWriteTitle;
+
+  /// No description provided for @tutorialWriteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message, then choose the day and time it should open.'**
+  String get tutorialWriteBody;
+
+  /// No description provided for @tutorialSealTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seal it'**
+  String get tutorialSealTitle;
+
+  /// No description provided for @tutorialSealBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Once sealed, you can\'t read or edit a message until it opens. You can only delete it.'**
+  String get tutorialSealBody;
+
+  /// No description provided for @tutorialOpenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open it when it\'s ready'**
+  String get tutorialOpenTitle;
+
+  /// No description provided for @tutorialOpenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When its time comes, it arrives in your inbox. Turn on notifications to hear about it.'**
+  String get tutorialOpenBody;
+
+  /// No description provided for @tutorialDeviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'It stays on this device'**
+  String get tutorialDeviceTitle;
+
+  /// No description provided for @tutorialDeviceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no accounts or servers. Sealed messages are part of your device backups, and you can export them from Settings.'**
+  String get tutorialDeviceBody;
 
   /// No description provided for @privacyTitle.
   ///

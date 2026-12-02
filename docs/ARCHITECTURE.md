@@ -9,7 +9,7 @@ Laternote is local-only: letters live on the device, with no accounts, server or
 - **Flutter** (stable channel), Dart 3
 - **State management:** Riverpod 3 with code generation (`riverpod_annotation` + `riverpod_generator` + `build_runner`)
 - **Navigation:** go_router
-- **Storage:** `drift` (SQLite) for sealed letters, `flutter_secure_storage` for the draft
+- **Storage:** `drift` (SQLite) for sealed letters, `flutter_secure_storage` for the draft and small flags
 - **Notifications:** `flutter_local_notifications` with `timezone`
 - **Models:** plain Dart classes, `sealed` classes for states/results, records where handy
 
@@ -36,7 +36,7 @@ test/                  # mirrors lib/
 - Use `@riverpod` code generation, not hand-written providers.
 - Async UI uses `AsyncValue` (`.when` / pattern matching); always handle loading and error.
 - Errors from storage and plugins are caught in the repository and mapped to app-level errors in `core/`.
-- There are no accounts: the app opens straight to home.
+- There are no accounts. On first launch a short tutorial takes home's place (`features/tutorial/`) until it is skipped or finished; closed midway, it shows again. That it was seen is a flag in `flutter_secure_storage` (on iOS the Keychain, which survives uninstall); if it can't be read the app shows home, and a failed save still goes home. Settings replays the tutorial without touching the flag.
 
 ## Localization
 
@@ -105,3 +105,4 @@ Each flavor has its own launcher icon (development: sage with a "DEV" patch); th
 | 2026-11-24 | Local-only: letters in a drift database included in OS backups, release by the device clock with `flutter_local_notifications`, no accounts, export/import to a file; Supabase and Firebase removed (last backend at tag `supabase-backend`) | A hobby app with no revenue can't pay for a hosted backend, and the free plan pauses and has no backups. drift gives typed queries, tested migrations and in-memory tests (over `sqflite`'s untyped SQL and unmaintained Isar/Hive); `flutter_local_notifications` is the standard for scheduled local notifications. Early opening by changing the clock is accepted |
 | 2026-11-25 | Every drift schema change is a new `schemaVersion` with a migration tested against schema snapshots, from before the first release | Letters exist only on the device; a schema change without a migration would lose them |
 | 2026-11-28 | Android production releases are signed locally from a keystore outside the repo via `android/key.properties`, with no debug-key fallback; development stays on the debug key | Signing material never enters the repo or CI; a production build signed with the debug key could not be uploaded or updated |
+| 2026-12-01 | A short tutorial on first launch, replayable from Settings; its "seen" flag lives in `flutter_secure_storage` and never blocks home | People should know that sealing is final and letters stay on the device before writing one; reusing secure storage needs no new package, and a reinstall on iOS skipping it is fine since Settings replays it |
