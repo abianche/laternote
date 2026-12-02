@@ -88,6 +88,8 @@ A letter starts as a draft: `DraftRepository` stores one draft per device (body,
 
 Nothing leaves the device unless the user exports it or the OS backs it up. The app has no analytics and no network calls.
 
+The only way out to the web is a low-key "Made by Althenos" line at the bottom of Settings: a tap opens https://althenos.com in the external browser (`url_launcher`, used only by `ExternalLinkRepository` in `features/settings/data/`), and a link that can't be opened shows a message.
+
 ## Environments
 
 Android has `development` and `production` product flavors with distinct application IDs; iOS has matching schemes with distinct bundle IDs, so a development build never touches real letters. There is no runtime configuration or keys. Do not commit signing material. Android production releases are signed locally with an upload keystore kept outside the repo and read through the gitignored `android/key.properties`; without it a production release build fails. Signing and the version scheme are in `docs/environments.md`.
@@ -106,3 +108,4 @@ Each flavor has its own launcher icon (development: sage with a "DEV" patch); th
 | 2026-11-25 | Every drift schema change is a new `schemaVersion` with a migration tested against schema snapshots, from before the first release | Letters exist only on the device; a schema change without a migration would lose them |
 | 2026-11-28 | Android production releases are signed locally from a keystore outside the repo via `android/key.properties`, with no debug-key fallback; development stays on the debug key | Signing material never enters the repo or CI; a production build signed with the debug key could not be uploaded or updated |
 | 2026-12-01 | A short tutorial on first launch, replayable from Settings; its "seen" flag lives in `flutter_secure_storage` and never blocks home | People should know that sealing is final and letters stay on the device before writing one; reusing secure storage needs no new package, and a reinstall on iOS skipping it is fine since Settings replays it |
+| 2026-12-02 | A "Made by Althenos" line in Settings opens althenos.com in the external browser via `url_launcher`, only when tapped | A quiet way to find the maker without promotion; the browser does the networking, so the app itself stays offline. `url_launcher` is Flutter's standard plugin for this |
