@@ -1,6 +1,6 @@
 ---
 name: bump-version
-description: Bump the Laternote app version in pubspec.yaml through its own issue, branch and PR. Use when asked to bump, raise, set or update the app version or build number for a release.
+description: Bump the Laternote app version in pubspec.yaml locally. Use when asked to bump, raise, set or update the app version or build number for a release.
 argument-hint: "[major|minor|patch|build|<x.y.z>]"
 ---
 
@@ -16,12 +16,11 @@ Argument (`$ARGUMENTS`), default `patch`:
 
 The build number always goes up by exactly one, whatever the argument.
 
+This is a local change only: no GitHub issue, no branch, no commit, no PR.
+
 ## Steps
 
-1. Start from an up-to-date, clean `main`. Read the current `version:` and compute the new one. Tell the user `old → new`.
-2. Create the issue: `gh issue create --title "chore: bump version to <new>" --body "Set \`version:\` in \`pubspec.yaml\` to \`<new>\`."`
-3. Branch `chore/<issue#>-bump-version-<new name>`.
-4. Change only the `version:` line in `pubspec.yaml`. Nothing else.
-5. Run `flutter pub get` and confirm `pubspec.lock` is unchanged. Then `dart format .`, `flutter analyze`, `flutter test`.
-6. Commit `chore: bump version to <new>`, push, and open the PR with body `Closes #<issue>`.
-7. Reply with the issue and PR as full links. Don't merge and don't tag; tagging is in `docs/RELEASE_CHECKLIST.md`.
+1. Read the current `version:` and compute the new one. Tell the user `old → new`.
+2. Change only the `version:` line in `pubspec.yaml`. Nothing else.
+3. Run `flutter pub get` and confirm `pubspec.lock` is unchanged.
+4. Report `old → new`. Leave committing to the user. Don't tag; tagging is in `docs/RELEASE_CHECKLIST.md`.
