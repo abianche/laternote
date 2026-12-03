@@ -93,6 +93,10 @@ Disponibile in italiano e inglese.
 flutter test tool/branding/render_test.dart
 ```
 
+## App Store header and search results
+
+`app-store-header.png` (5244×2950) and `app-store-search.png` (3840×2560): the product page header and search results art in App Store Connect, both languages. RGB PNG without alpha, painted by the same tool. The App Store crops them per device and orientation, so the content stays small and centred; check it with Preview in App Store Connect.
+
 ## Screenshots
 
 In `screenshots/<store>/<language>/<size>/`, RGB PNG without alpha, taken with sample letters.

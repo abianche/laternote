@@ -87,6 +87,7 @@ Follows Flutter's [iOS release guide](https://docs.flutter.dev/deployment/ios). 
 
 - [ ] First release only: the App ID `com.althenos.laternote` exists (Xcode registers it) and an App Store Connect app record uses it, with the Apple name from [listing.md](store/listing.md), primary language English and SKU `laternote`.
 - [ ] Name, subtitle, promotional text, keywords and description in English and Italian match [listing.md](store/listing.md), and the text still matches the app.
+- [ ] The header and search results art from [listing.md](store/listing.md#app-store-header-and-search-results) is uploaded, and Preview shows the envelope and wordmark in view.
 - [ ] iPhone 6.9″/6.3″ and iPad 13″ screenshots from `docs/store/screenshots/ios/` are uploaded for both languages. Retake them if those screens changed.
 - [ ] Support URL, privacy policy URL, category, copyright and age rating are set, and the URLs load.
 - [ ] App Privacy matches [privacy-forms.md](store/privacy-forms.md).
