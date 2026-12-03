@@ -61,3 +61,47 @@ If any build is rejected or needs a fix after upload, start again from step 1 wi
   git tag -a v1.0.0+2 <commit> -m "Laternote 1.0.0+2"
   git push origin v1.0.0+2
   ```
+
+## iOS
+
+Follows Flutter's [iOS release guide](https://docs.flutter.dev/deployment/ios). Needs Xcode signed in to the team ([setup](environments.md#release-signing-1)).
+
+### 1. Version bump
+
+- [ ] Set `version:` in `pubspec.yaml` ([scheme](environments.md#versioning)) and merge it through its own issue and PR.
+- [ ] The build number has never been uploaded to App Store Connect.
+
+### 2. Signed build
+
+- [ ] `git switch main && git pull`; `git status` is clean and CI is green on that commit.
+- [ ] Note the commit (`git rev-parse HEAD`); it is the one to tag.
+- [ ] Build:
+
+  ```sh
+  flutter clean && flutter pub get && flutter build ipa --flavor production
+  ```
+
+- [ ] Verify `build/ios/ipa/DistributionSummary.plist` ([how](environments.md#release-signing-1)).
+
+### 3. Listing and screenshots
+
+- [ ] First release only: the App ID `com.althenos.laternote` exists (Xcode registers it) and an App Store Connect app record uses it, with name Laternote, primary language English and SKU `laternote`.
+- [ ] Name, subtitle, promotional text, keywords and description in English and Italian match [listing.md](store/listing.md), and the text still matches the app.
+- [ ] iPhone 6.9″/6.3″ and iPad 13″ screenshots from `docs/store/screenshots/ios/` are uploaded for both languages. Retake them if those screens changed.
+- [ ] Support URL, privacy policy URL, category, copyright and age rating are set, and the URLs load.
+- [ ] App Privacy matches [privacy-forms.md](store/privacy-forms.md).
+- [ ] Pricing and Availability are set.
+
+### 4. Submission
+
+- [ ] Upload `build/ios/ipa/laternote.ipa` with [Transporter](https://apps.apple.com/app/transporter/id1450874784) and wait for it to finish processing in App Store Connect.
+- [ ] Answer export compliance for the build: the app uses only the encryption built into iOS (Keychain), so it is exempt.
+- [ ] Install it from TestFlight (internal testing) on a device and check: compose, seal, the notification (also after a restart), opening a message, export and import, and the app in Italian. For an update, install over the previous release and check that its messages are still there.
+- [ ] Select the build in the version, add "What's New" in English and Italian (not on the first release), and submit for review with manual release.
+- [ ] After approval, release it and install the App Store version.
+
+If any build is rejected or needs a fix after upload, start again from step 1 with a new build number.
+
+### 5. Tagging
+
+- [ ] Tag the commit from step 2 as `v` plus the `pubspec.yaml` version, and push the tag. If Android shipped the same version, the tag already exists.
