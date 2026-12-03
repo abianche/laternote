@@ -95,7 +95,7 @@ Follows Flutter's [iOS release guide](https://docs.flutter.dev/deployment/ios). 
 ### 4. Submission
 
 - [ ] Upload `build/ios/ipa/laternote.ipa` with [Transporter](https://apps.apple.com/app/transporter/id1450874784) and wait for it to finish processing in App Store Connect.
-- [ ] Answer export compliance for the build: the app uses only the encryption built into iOS (Keychain), so it is exempt.
+- [ ] The build needs no export compliance answer: `ITSAppUsesNonExemptEncryption` is `false` in `Info.plist`, since the app uses only the encryption built into iOS (Keychain). Revisit it if that changes.
 - [ ] Install it from TestFlight (internal testing) on a device and check: compose, seal, the notification (also after a restart), opening a message, export and import, and the app in Italian. For an update, install over the previous release and check that its messages are still there.
 - [ ] Select the build in the version, add "What's New" in English and Italian (not on the first release), and submit for review with manual release.
 - [ ] After approval, release it and install the App Store version.
