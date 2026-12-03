@@ -49,6 +49,11 @@ must match the one from `keytool -list -v -keystore <keystore> -alias upload`, a
 
 ## iOS
 
-Xcode schemes are `development` (`com.althenos.laternote.dev`, 'Laternote Dev') and `production` (`com.althenos.laternote`, 'Laternote'), each with Debug, Release, and Profile configurations (`Debug-development`, `Release-production`, ...). Bundle ID and display name are set per configuration in the Runner target. Select the matching signing team in Xcode/CI and register both IDs in Apple Developer.
+Xcode schemes are `development` (`com.althenos.laternote.dev`, 'Laternote Dev') and `production` (`com.althenos.laternote`, 'Laternote'), each with Debug, Release, and Profile configurations (`Debug-development`, `Release-production`, ...). Bundle ID and display name are set per configuration in the Runner target. 
+### Release signing
 
-Signing certificates and provisioning profiles are managed secrets and are never committed.
+Signing is local only and automatic: the project sets the team (`DEVELOPMENT_TEAM`, not a secret) and Xcode manages the App IDs, certificates and provisioning profiles. Distribution uses Apple's cloud-managed certificate, so there is no private key or profile to store, and none is ever committed.
+
+On a new machine, sign in under Xcode › Settings › Accounts with an account of that team, then run `flutter build ipa --flavor production`. The `.xcarchive` is development-signed; the exported `build/ios/ipa/laternote.ipa` is signed for distribution.
+
+Verify it: in `build/ios/ipa/DistributionSummary.plist`, the certificate type must be `Cloud Managed Apple Distribution`, the profile `iOS Team Store Provisioning Profile: com.althenos.laternote`, `get-task-allow` false, and the version and build number those in `pubspec.yaml`.
