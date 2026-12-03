@@ -90,7 +90,7 @@ Follows Flutter's [iOS release guide](https://docs.flutter.dev/deployment/ios). 
 - [ ] iPhone 6.9″/6.3″ and iPad 13″ screenshots from `docs/store/screenshots/ios/` are uploaded for both languages. Retake them if those screens changed.
 - [ ] Support URL, privacy policy URL, category, copyright and age rating are set, and the URLs load.
 - [ ] App Privacy matches [privacy-forms.md](store/privacy-forms.md).
-- [ ] Pricing and Availability are set.
+- [ ] Pricing and Availability are set. The China mainland security assessment is "No": the app has no messaging between people and no AI-generated content.
 
 ### 4. Submission
 
