@@ -6,6 +6,7 @@ Same text for both stores unless noted.
 | ------------------- | --------------------------------------- |
 | Privacy policy URL  | https://althenos.com/laternote/privacy/ |
 | Support URL (Apple) | https://althenos.com/laternote/         |
+| Copyright (Apple)   | 2026 Alessio Bianchetti                 |
 
 ## English
 
