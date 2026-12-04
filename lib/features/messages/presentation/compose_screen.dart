@@ -198,12 +198,10 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
                     ref.read(composeDraftProvider.notifier).setImage(null),
               )
             else
-              OutlinedButton.icon(
-                onPressed: attaching.isLoading
+              _AddImageCard(
+                onTap: attaching.isLoading
                     ? null
                     : ref.read(attachImageControllerProvider.notifier).pick,
-                icon: const Icon(Icons.add_photo_alternate_outlined),
-                label: Text(l10n.composeAddImage),
               ),
             const SizedBox(height: 16),
             Card(
@@ -283,6 +281,43 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
               textAlign: TextAlign.center,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A stitched card, like the delivery one, that picks an image for the
+/// letter. Disabled while [onTap] is null.
+class _AddImageCard extends StatelessWidget {
+  const _AddImageCard({required this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.add_photo_alternate_outlined,
+                color: theme.colorScheme.secondary,
+              ),
+              const SizedBox(width: 12),
+              Text(
+                AppLocalizations.of(context).composeAddImage,
+                style: theme.textTheme.bodyLarge,
+              ),
+            ],
+          ),
         ),
       ),
     );
