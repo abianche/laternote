@@ -4,23 +4,47 @@ import '../../../core/app_error.dart';
 import '../../../core/limits.dart';
 
 /// A message being composed. [deliverAt] is a device-local time, null until
-/// picked; [image] is the attached image, null when there is none.
+/// picked; [image] is the attached image and [place] where it is written,
+/// each null when there is none.
 class MessageDraft {
-  const MessageDraft({this.body = '', this.deliverAt, this.image});
+  const MessageDraft({
+    this.body = '',
+    this.deliverAt,
+    this.image,
+    this.place = '',
+  });
 
   final String body;
   final DateTime? deliverAt;
   final Uint8List? image;
 
-  MessageDraft copyWith({String? body, DateTime? deliverAt}) => MessageDraft(
-    body: body ?? this.body,
-    deliverAt: deliverAt ?? this.deliverAt,
-    image: image,
-  );
+  /// The place as typed; see [sealedPlace] for what is sealed.
+  final String place;
+
+  /// [place] as it is sealed: trimmed, and null when blank.
+  String? get sealedPlace => normalizePlace(place);
+
+  MessageDraft copyWith({String? body, DateTime? deliverAt, String? place}) =>
+      MessageDraft(
+        body: body ?? this.body,
+        deliverAt: deliverAt ?? this.deliverAt,
+        image: image,
+        place: place ?? this.place,
+      );
 
   /// This draft with [image] attached, or with none when null.
-  MessageDraft withImage(Uint8List? image) =>
-      MessageDraft(body: body, deliverAt: deliverAt, image: image);
+  MessageDraft withImage(Uint8List? image) => MessageDraft(
+    body: body,
+    deliverAt: deliverAt,
+    image: image,
+    place: place,
+  );
+}
+
+/// [place] trimmed, or null when nothing is left.
+String? normalizePlace(String? place) {
+  final trimmed = place?.trim() ?? '';
+  return trimmed.isEmpty ? null : trimmed;
 }
 
 ValidationProblem? validateBody(String? body) {

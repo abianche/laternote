@@ -9,7 +9,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'draft_repository.g.dart';
 
 /// An unsealed message as stored on the device. [deliverAt] is device-local.
-typedef StoredDraft = ({String body, DateTime? deliverAt});
+typedef StoredDraft = ({String body, DateTime? deliverAt, String? place});
 
 /// Keeps the one unsealed draft in the platform's encrypted storage
 /// (Keychain on iOS, never backed up or moved to another device), and its
@@ -36,6 +36,7 @@ class DraftRepository {
       return (
         body: json['body'] as String,
         deliverAt: deliverAt == null ? null : DateTime.parse(deliverAt),
+        place: json['place'] as String?,
       );
     } on Object {
       // Includes storage that can no longer be decrypted (e.g. the Android
@@ -50,6 +51,7 @@ class DraftRepository {
     value: jsonEncode({
       'body': draft.body,
       'deliver_at': draft.deliverAt?.toIso8601String(),
+      'place': draft.place,
     }),
   );
 

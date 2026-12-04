@@ -162,7 +162,7 @@ void main() {
       tester,
     ) async {
       drafts
-        ..stored = (body: 'Look', deliverAt: deliverAt)
+        ..stored = (body: 'Look', deliverAt: deliverAt, place: null)
         ..image = png;
       await pumpApp(tester);
       expect(preview, findsOneWidget);
@@ -265,7 +265,7 @@ void main() {
   });
 
   testWidgets('reopening compose restores the saved draft', (tester) async {
-    drafts.stored = (body: 'Half written', deliverAt: deliverAt);
+    drafts.stored = (body: 'Half written', deliverAt: deliverAt, place: null);
     await pumpApp(tester);
 
     expect(find.text('Half written'), findsOneWidget);
@@ -282,7 +282,7 @@ void main() {
   });
 
   testWidgets('discarding deletes the draft and goes home', (tester) async {
-    drafts.stored = (body: 'Never mind', deliverAt: null);
+    drafts.stored = (body: 'Never mind', deliverAt: null, place: null);
     await pumpApp(tester);
 
     await tester.tap(find.byTooltip('Discard draft'));
@@ -295,7 +295,7 @@ void main() {
   });
 
   testWidgets('cancelling discard keeps the draft', (tester) async {
-    drafts.stored = (body: 'Keep me', deliverAt: null);
+    drafts.stored = (body: 'Keep me', deliverAt: null, place: null);
     await pumpApp(tester);
 
     await tester.tap(find.byTooltip('Discard draft'));

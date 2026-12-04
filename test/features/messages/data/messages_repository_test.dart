@@ -4,6 +4,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/database.dart';
+import 'package:laternote/core/limits.dart';
 import 'package:laternote/features/messages/data/available_message.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/data/scheduled_message.dart';
@@ -49,6 +50,19 @@ void main() {
       expect(row.timezone, 'Europe/Rome');
       expect(row.createdAt.isAtSameMomentAs(now), isTrue);
       expect(row.openedAt, isNull);
+    });
+
+    test('rejects a place over the length limit', () async {
+      await expectLater(
+        repository.createScheduledMessage(
+          body: 'Hi',
+          scheduledFor: now.add(const Duration(hours: 1)),
+          timezone: 'Europe/Rome',
+          place: 'x' * (maxPlaceLength + 1),
+        ),
+        throwsA(isA<UnexpectedError>()),
+      );
+      expect(await db.select(db.letters).get(), isEmpty);
     });
 
     test('rejects a time that is not in the future', () async {
@@ -200,6 +214,28 @@ void main() {
       now = now.add(const Duration(hours: 1));
 
       expect((await repository.getAvailable(id))!.image, isNull);
+    });
+
+    test('returns the place sealed with the letter', () async {
+      await repository.createScheduledMessage(
+        body: 'Hi',
+        scheduledFor: now.add(const Duration(hours: 1)),
+        timezone: 'Europe/Rome',
+        place: 'On the balcony, Turin',
+      );
+      now = now.add(const Duration(hours: 1));
+
+      expect(
+        (await repository.getAvailable('id-1'))!.place,
+        'On the balcony, Turin',
+      );
+    });
+
+    test('a letter sealed without a place has none', () async {
+      final id = await seal(const Duration(hours: 1));
+      now = now.add(const Duration(hours: 1));
+
+      expect((await repository.getAvailable(id))!.place, isNull);
     });
 
     test('an unknown or malformed id is not available', () async {

@@ -71,7 +71,7 @@ void main() {
 
   test('ComposeDraft restores the saved draft', () async {
     final at = now.add(const Duration(days: 1));
-    drafts.stored = (body: 'Saved', deliverAt: at);
+    drafts.stored = (body: 'Saved', deliverAt: at, place: null);
     await loadDraft();
 
     final draft = container.read(composeDraftProvider).requireValue;
@@ -85,16 +85,39 @@ void main() {
 
     notifier.setDeliverAt(at);
     await Future<void>.delayed(Duration.zero);
-    expect(drafts.stored, (body: '', deliverAt: at));
+    expect(drafts.stored, (body: '', deliverAt: at, place: null));
 
     notifier
       ..setBody('H')
       ..setBody('Hi');
     expect(drafts.stored?.body, '');
     await Future<void>.delayed(draftSaveDelay * 2);
-    expect(drafts.stored, (body: 'Hi', deliverAt: at));
+    expect(drafts.stored, (body: 'Hi', deliverAt: at, place: null));
     expect(drafts.saves, 2);
     expect(repository.calls, isEmpty);
+  });
+
+  test('ComposeDraft restores the saved place', () async {
+    drafts.stored = (body: '', deliverAt: null, place: 'Turin');
+    await loadDraft();
+
+    expect(container.read(composeDraftProvider).requireValue.place, 'Turin');
+  });
+
+  test('ComposeDraft autosaves the place trimmed, and blank as none', () async {
+    final notifier = await loadDraft();
+
+    notifier.setPlace('  On the balcony, Turin ');
+    expect(
+      container.read(composeDraftProvider).requireValue.place,
+      '  On the balcony, Turin ',
+    );
+    await Future<void>.delayed(draftSaveDelay * 2);
+    expect(drafts.stored?.place, 'On the balcony, Turin');
+
+    notifier.setPlace('   ');
+    await Future<void>.delayed(draftSaveDelay * 2);
+    expect(drafts.stored?.place, isNull);
   });
 
   test('ComposeDraft saves a pending edit when disposed', () async {
@@ -109,7 +132,7 @@ void main() {
   });
 
   test('ComposeDraft.clear discards the draft and any pending save', () async {
-    drafts.stored = (body: 'Saved', deliverAt: null);
+    drafts.stored = (body: 'Saved', deliverAt: null, place: null);
     final notifier = await loadDraft();
     notifier.setBody('Edited');
 
@@ -131,6 +154,22 @@ void main() {
       scheduledFor: at,
       timezone: 'Europe/Rome',
     ));
+  });
+
+  test('seals the place trimmed', () async {
+    final at = now.add(const Duration(hours: 1));
+    await loadDraft();
+    await seal(MessageDraft(body: 'Hi', deliverAt: at, place: ' Turin '));
+
+    expect(repository.places.single, 'Turin');
+  });
+
+  test('seals a blank place as none', () async {
+    final at = now.add(const Duration(hours: 1));
+    await loadDraft();
+    await seal(MessageDraft(body: 'Hi', deliverAt: at, place: '  '));
+
+    expect(repository.places.single, isNull);
   });
 
   test('sealing schedules its notification', () async {
@@ -155,12 +194,23 @@ void main() {
 
   test('sealing deletes the local draft', () async {
     final at = now.add(const Duration(hours: 1));
-    drafts.stored = (body: 'Hi', deliverAt: at);
+    drafts.stored = (body: 'Hi', deliverAt: at, place: null);
     await loadDraft();
 
     await seal(MessageDraft(body: 'Hi', deliverAt: at));
 
     expect(drafts.stored, isNull);
+  });
+
+  test('sealing deletes the place with the draft', () async {
+    final at = now.add(const Duration(hours: 1));
+    drafts.stored = (body: 'Hi', deliverAt: at, place: 'Turin');
+    await loadDraft();
+
+    await seal(MessageDraft(body: 'Hi', deliverAt: at, place: 'Turin'));
+
+    expect(drafts.stored, isNull);
+    expect(container.read(composeDraftProvider).requireValue.place, '');
   });
 
   test('sealing refreshes the upcoming list', () async {
@@ -193,7 +243,11 @@ void main() {
   });
 
   test('surfaces save failures and keeps the draft', () async {
-    drafts.stored = (body: 'Hi', deliverAt: now.add(const Duration(hours: 1)));
+    drafts.stored = (
+      body: 'Hi',
+      deliverAt: now.add(const Duration(hours: 1)),
+      place: null,
+    );
     await loadDraft();
     repository.error = const NetworkError();
     final state = await seal(
@@ -232,7 +286,7 @@ void main() {
 
   test('a seal whose local clear fails still succeeds, once', () async {
     final at = now.add(const Duration(hours: 1));
-    drafts.stored = (body: 'Hi', deliverAt: at);
+    drafts.stored = (body: 'Hi', deliverAt: at, place: null);
     drafts.clearError = Exception('keychain locked');
     await loadDraft();
 
@@ -262,7 +316,7 @@ void main() {
     });
 
     test('a picked image is attached to the draft and saved', () async {
-      drafts.stored = (body: 'Hi', deliverAt: null);
+      drafts.stored = (body: 'Hi', deliverAt: null, place: null);
       await loadDraft();
       images.picked = image;
 
