@@ -84,6 +84,9 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
   late final _bodyController = TextEditingController(
     text: ref.read(composeDraftProvider).requireValue.body,
   );
+  late final _placeController = TextEditingController(
+    text: ref.read(composeDraftProvider).requireValue.place,
+  );
   late final AppLifecycleListener _lifecycle;
   bool _showDeliveryError = false;
 
@@ -100,6 +103,7 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
   void dispose() {
     _lifecycle.dispose();
     _bodyController.dispose();
+    _placeController.dispose();
     super.dispose();
   }
 
@@ -204,6 +208,8 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
                     : ref.read(attachImageControllerProvider.notifier).pick,
               ),
             const SizedBox(height: 16),
+            _PlaceCard(controller: _placeController),
+            const SizedBox(height: 16),
             Card(
               margin: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,
@@ -287,6 +293,92 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
   }
 }
 
+/// A one-line stitched card, styled like the image one, for where the
+/// letter is written; a tap anywhere on the card edits it. Optional; a blank place is sealed as none.
+class _PlaceCard extends ConsumerStatefulWidget {
+  const _PlaceCard({required this.controller});
+
+  final TextEditingController controller;
+
+  @override
+  ConsumerState<_PlaceCard> createState() => _PlaceCardState();
+}
+
+class _PlaceCardState extends ConsumerState<_PlaceCard> {
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final text = theme.textTheme.bodyLarge;
+    return Card(
+      margin: EdgeInsets.zero,
+      // No ink: a highlight would stay on the card while typing.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _focus.requestFocus,
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            children: [
+              Icon(Icons.place_outlined, color: theme.colorScheme.secondary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextFormField(
+                  controller: widget.controller,
+                  focusNode: _focus,
+                  style: text,
+                  decoration: InputDecoration(
+                    hintText: l10n.composePlaceHint,
+                    hintStyle: text?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    isDense: true,
+                    // Typed straight onto the card, like the letter body.
+                    filled: false,
+                    contentPadding: EdgeInsets.zero,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    errorBorder: InputBorder.none,
+                    focusedErrorBorder: InputBorder.none,
+                  ),
+                  maxLength: maxPlaceLength,
+                  // Enforced without a counter to keep the card one line;
+                  // the validator still explains a place that is too long.
+                  buildCounter: (
+                    _, {
+                    required currentLength,
+                    required isFocused,
+                    maxLength,
+                  }) => null,
+                  keyboardType: TextInputType.text,
+                  textInputAction: TextInputAction.done,
+                  textCapitalization: TextCapitalization.sentences,
+                  validator: (value) {
+                    final problem = validatePlace(value);
+                    return problem == null
+                        ? null
+                        : validationText(l10n, problem);
+                  },
+                  onChanged: ref.read(composeDraftProvider.notifier).setPlace,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A stitched card, like the delivery one, that picks an image for the
 /// letter. Disabled while [onTap] is null.
 class _AddImageCard extends StatelessWidget {
@@ -305,7 +397,6 @@ class _AddImageCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(18),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
                 Icons.add_photo_alternate_outlined,

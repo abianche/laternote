@@ -32,6 +32,9 @@ String validationText(AppLocalizations l10n, ValidationProblem problem) =>
       ValidationProblem.bodyTooLong => l10n.validationBodyTooLong(
         maxMessageLength,
       ),
+      ValidationProblem.placeTooLong => l10n.validationPlaceTooLong(
+        maxPlaceLength,
+      ),
       ValidationProblem.deliveryMissing => l10n.validationDeliveryMissing,
       ValidationProblem.deliveryInPast => l10n.validationDeliveryInPast,
       ValidationProblem.alreadyOpening => l10n.validationAlreadyOpening,

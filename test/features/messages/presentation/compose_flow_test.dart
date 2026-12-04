@@ -12,7 +12,9 @@ import 'package:laternote/features/messages/data/draft_repository.dart';
 import 'package:laternote/features/messages/data/letter_image_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/presentation/compose_screen.dart';
+import 'package:laternote/core/limits.dart';
 import 'package:laternote/features/messages/presentation/letter_image.dart';
+import 'package:laternote/features/messages/presentation/letter_place.dart';
 import 'package:laternote/features/messages/presentation/review_screen.dart';
 import 'package:laternote/features/messages/presentation/upcoming_messages_list.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
@@ -162,7 +164,7 @@ void main() {
       tester,
     ) async {
       drafts
-        ..stored = (body: 'Look', deliverAt: deliverAt)
+        ..stored = (body: 'Look', deliverAt: deliverAt, place: null)
         ..image = png;
       await pumpApp(tester);
       expect(preview, findsOneWidget);
@@ -181,6 +183,137 @@ void main() {
     });
   });
 
+  group('place', () {
+    // The body comes first, the place last.
+    final placeField = find.byType(TextFormField).last;
+
+    testWidgets('is autosaved, reviewed, sealed and not listed', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Dear future me,'),
+        'Dear me',
+      );
+      await tester.enterText(placeField, ' On the balcony, Turin ');
+      await tester.pump(draftSaveDelay * 2);
+      expect(drafts.stored?.place, 'On the balcony, Turin');
+
+      container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
+      await tapButton(tester, 'Seal…');
+      expect(find.byType(ReviewScreen), findsOneWidget);
+      expect(find.text('On the balcony, Turin'), findsOneWidget);
+
+      await tapButton(tester, 'Seal message');
+
+      expect(repository.places.single, 'On the balcony, Turin');
+      expect(find.byType(UpcomingMessagesList), findsOneWidget);
+      expect(find.textContaining('Turin'), findsNothing);
+      expect(drafts.stored, isNull);
+    });
+
+    testWidgets('is one line, as tall as the image button', (tester) async {
+      await pumpApp(tester);
+      Size card(Finder inside) => tester.getSize(
+        find.ancestor(of: inside, matching: find.byType(Card)).first,
+      );
+
+      expect(find.text('Where are you writing from?'), findsOneWidget);
+      expect(card(placeField), card(find.text('Add an image')));
+    });
+
+    testWidgets('icon and text line up with the image button', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      final placeIcon = tester.getRect(find.byIcon(Icons.place_outlined));
+      final imageIcon = tester.getRect(
+        find.byIcon(Icons.add_photo_alternate_outlined),
+      );
+
+      expect(placeIcon.left, imageIcon.left);
+      expect(
+        tester.getTopLeft(find.text('Where are you writing from?')).dx,
+        tester.getTopLeft(find.text('Add an image')).dx,
+      );
+    });
+
+    testWidgets('a tap on the card edits the place', (tester) async {
+      await pumpApp(tester);
+      await tester.ensureVisible(find.byIcon(Icons.place_outlined));
+      await tester.tap(find.byIcon(Icons.place_outlined));
+      await tester.pump();
+
+      expect(
+        tester
+            .widget<EditableText>(
+              find.descendant(
+                of: placeField,
+                matching: find.byType(EditableText),
+              ),
+            )
+            .focusNode
+            .hasFocus,
+        isTrue,
+      );
+      // Typed straight onto the card: no field fill, no ink on the card.
+      expect(
+        tester
+            .widget<TextField>(
+              find.descendant(of: placeField, matching: find.byType(TextField)),
+            )
+            .decoration!
+            .filled,
+        isFalse,
+      );
+      expect(
+        find.descendant(
+          of: find.ancestor(of: placeField, matching: find.byType(Card)).first,
+          matching: find.byType(InkWell),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('a saved place is restored', (tester) async {
+      drafts.stored = (body: 'Hi', deliverAt: null, place: 'Turin');
+      await pumpApp(tester);
+
+      expect(
+        tester.widget<TextFormField>(placeField).controller!.text,
+        'Turin',
+      );
+    });
+
+    testWidgets('a blank place is sealed as none and not reviewed', (
+      tester,
+    ) async {
+      drafts.stored = (body: 'Hi', deliverAt: deliverAt, place: null);
+      await pumpApp(tester);
+      await tester.enterText(placeField, '   ');
+      await tapButton(tester, 'Seal…');
+
+      expect(find.byType(LetterPlace), findsNothing);
+      await tapButton(tester, 'Seal message');
+      expect(repository.places.single, isNull);
+    });
+
+    testWidgets('a place over the limit blocks sealing', (tester) async {
+      drafts.stored = (body: 'Hi', deliverAt: deliverAt, place: null);
+      await pumpApp(tester);
+      // Flags are one character each but two code points, which is what
+      // the database counts.
+      await tester.enterText(placeField, '🇮🇹' * maxPlaceLength);
+      await tapButton(tester, 'Seal…');
+
+      expect(
+        find.text('Keep the place under $maxPlaceLength characters.'),
+        findsOneWidget,
+      );
+      expect(find.byType(ReviewScreen), findsNothing);
+    });
+  });
+
   testWidgets('shows the chosen time with its zone', (tester) async {
     await pumpApp(tester);
     container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
@@ -191,7 +324,7 @@ void main() {
 
   testWidgets('review then seal saves and lists it at home', (tester) async {
     await pumpApp(tester);
-    await tester.enterText(find.byType(TextFormField), 'Dear me');
+    await tester.enterText(find.byType(TextFormField).first, 'Dear me');
     container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
     await tapButton(tester, 'Seal…');
 
@@ -217,7 +350,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester);
-    await tester.enterText(find.byType(TextFormField), 'Dear me');
+    await tester.enterText(find.byType(TextFormField).first, 'Dear me');
     container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
     await tapButton(tester, 'Seal…');
     await tester.tap(find.text('Seal message'));
@@ -234,7 +367,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, animations: false);
-    await tester.enterText(find.byType(TextFormField), 'Dear me');
+    await tester.enterText(find.byType(TextFormField).first, 'Dear me');
     container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
     await tapButton(tester, 'Seal…');
     await tapButton(tester, 'Seal message');
@@ -250,7 +383,7 @@ void main() {
   ) async {
     notifications.status = NotificationAccess.notDetermined;
     await pumpApp(tester);
-    await tester.enterText(find.byType(TextFormField), 'Dear me');
+    await tester.enterText(find.byType(TextFormField).first, 'Dear me');
     container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
     await tapButton(tester, 'Seal…');
     await tapButton(tester, 'Seal message');
@@ -265,7 +398,7 @@ void main() {
   });
 
   testWidgets('reopening compose restores the saved draft', (tester) async {
-    drafts.stored = (body: 'Half written', deliverAt: deliverAt);
+    drafts.stored = (body: 'Half written', deliverAt: deliverAt, place: null);
     await pumpApp(tester);
 
     expect(find.text('Half written'), findsOneWidget);
@@ -274,7 +407,7 @@ void main() {
 
   testWidgets('edits are saved locally, not sealed', (tester) async {
     await pumpApp(tester);
-    await tester.enterText(find.byType(TextFormField), 'Dear me');
+    await tester.enterText(find.byType(TextFormField).first, 'Dear me');
     await tester.pump(draftSaveDelay);
 
     expect(drafts.stored?.body, 'Dear me');
@@ -282,7 +415,7 @@ void main() {
   });
 
   testWidgets('discarding deletes the draft and goes home', (tester) async {
-    drafts.stored = (body: 'Never mind', deliverAt: null);
+    drafts.stored = (body: 'Never mind', deliverAt: null, place: null);
     await pumpApp(tester);
 
     await tester.tap(find.byTooltip('Discard draft'));
@@ -295,7 +428,7 @@ void main() {
   });
 
   testWidgets('cancelling discard keeps the draft', (tester) async {
-    drafts.stored = (body: 'Keep me', deliverAt: null);
+    drafts.stored = (body: 'Keep me', deliverAt: null, place: null);
     await pumpApp(tester);
 
     await tester.tap(find.byTooltip('Discard draft'));
@@ -311,7 +444,7 @@ void main() {
   ) async {
     repository.error = const NetworkError();
     await pumpApp(tester);
-    await tester.enterText(find.byType(TextFormField), 'Dear me');
+    await tester.enterText(find.byType(TextFormField).first, 'Dear me');
     container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
     await tapButton(tester, 'Seal…');
     await tapButton(tester, 'Seal message');
@@ -326,7 +459,7 @@ void main() {
 
   testWidgets('back is blocked while sealing', (tester) async {
     await pumpApp(tester);
-    await tester.enterText(find.byType(TextFormField), 'Dear me');
+    await tester.enterText(find.byType(TextFormField).first, 'Dear me');
     container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
     await tapButton(tester, 'Seal…');
     await tester.tap(find.text('Seal message'));
@@ -344,7 +477,7 @@ void main() {
   testWidgets('back works again after a failed save', (tester) async {
     repository.error = const NetworkError();
     await pumpApp(tester);
-    await tester.enterText(find.byType(TextFormField), 'Dear me');
+    await tester.enterText(find.byType(TextFormField).first, 'Dear me');
     container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
     await tapButton(tester, 'Seal…');
     await tapButton(tester, 'Seal message');
@@ -363,19 +496,19 @@ void main() {
     await pumpApp(tester);
     expect(find.textContaining('saved on this device only'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextFormField), 'Dear me');
+    await tester.enterText(find.byType(TextFormField).first, 'Dear me');
     await tester.pump(draftSaveDelay);
     expect(find.textContaining('Not saved on this device'), findsOneWidget);
 
     drafts.saveError = null;
-    await tester.enterText(find.byType(TextFormField), 'Dear me!');
+    await tester.enterText(find.byType(TextFormField).first, 'Dear me!');
     await tester.pump(draftSaveDelay);
     expect(find.textContaining('saved on this device only'), findsOneWidget);
   });
 
   testWidgets('backgrounding the app saves a pending edit', (tester) async {
     await pumpApp(tester);
-    await tester.enterText(find.byType(TextFormField), 'Dear me');
+    await tester.enterText(find.byType(TextFormField).first, 'Dear me');
     expect(drafts.stored, isNull);
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);

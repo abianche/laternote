@@ -22,13 +22,14 @@ class MessagesRepository {
 
   $LettersTable get _letters => _db.letters;
 
-  /// Seals a letter, with its [image] if any. Its content and time can't be
-  /// changed afterwards.
+  /// Seals a letter, with its [image] and [place] if any. Its content and
+  /// time can't be changed afterwards.
   Future<void> createScheduledMessage({
     required String body,
     required DateTime scheduledFor,
     required String timezone,
     Uint8List? image,
+    String? place,
   }) => _guard(() async {
     final now = _now();
     if (!scheduledFor.isAfter(now)) {
@@ -44,6 +45,7 @@ class MessagesRepository {
             timezone: timezone,
             createdAt: now,
             image: Value(image),
+            place: Value(place),
           ),
         );
   });
@@ -112,6 +114,7 @@ class MessagesRepository {
       createdAt: row.createdAt.toLocal(),
       openedAt: row.openedAt?.toLocal(),
       image: row.image,
+      place: row.place,
     );
   });
 

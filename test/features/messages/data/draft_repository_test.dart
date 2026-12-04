@@ -24,21 +24,35 @@ void main() {
 
   test('round-trips body and local delivery time', () async {
     final at = DateTime(2030, 6, 1, 9, 30);
-    await repository().save((body: 'Dear me', deliverAt: at));
+    await repository().save((body: 'Dear me', deliverAt: at, place: null));
 
     final draft = await repository().load();
-    expect(draft, (body: 'Dear me', deliverAt: at));
+    expect(draft, (body: 'Dear me', deliverAt: at, place: null));
     expect(draft!.deliverAt!.isUtc, isFalse);
   });
 
   test('round-trips a draft without a delivery time', () async {
-    await repository().save((body: 'Hi', deliverAt: null));
+    await repository().save((body: 'Hi', deliverAt: null, place: null));
 
-    expect(await repository().load(), (body: 'Hi', deliverAt: null));
+    expect(await repository().load(), (
+      body: 'Hi',
+      deliverAt: null,
+      place: null,
+    ));
+  });
+
+  test('round-trips a place', () async {
+    await repository().save((body: 'Hi', deliverAt: null, place: 'Turin'));
+
+    expect(await repository().load(), (
+      body: 'Hi',
+      deliverAt: null,
+      place: 'Turin',
+    ));
   });
 
   test('clear deletes the draft and its image', () async {
-    await repository().save((body: 'Hi', deliverAt: null));
+    await repository().save((body: 'Hi', deliverAt: null, place: null));
     await repository().saveImage(Uint8List.fromList([1, 2, 3]));
     await repository().clear();
 

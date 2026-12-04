@@ -21,7 +21,7 @@ part 'compose_controllers.g.dart';
 Future<String> deviceTimezone(Ref ref) async =>
     (await FlutterTimezone.getLocalTimezone()).identifier;
 
-/// How long body edits settle before the draft is saved.
+/// How long body and place edits settle before the draft is saved.
 const draftSaveDelay = Duration(milliseconds: 300);
 
 /// Whether the last attempt to save the draft on the device failed. Cleared
@@ -53,11 +53,18 @@ class ComposeDraft extends _$ComposeDraft {
       body: stored?.body ?? '',
       deliverAt: stored?.deliverAt,
       image: await _repository.loadImage(),
+      place: stored?.place ?? '',
     );
   }
 
   void setBody(String body) {
     _set(_latest.copyWith(body: body));
+    _pendingSave?.cancel();
+    _pendingSave = Timer(draftSaveDelay, _save);
+  }
+
+  void setPlace(String place) {
+    _set(_latest.copyWith(place: place));
     _pendingSave?.cancel();
     _pendingSave = Timer(draftSaveDelay, _save);
   }
@@ -94,7 +101,11 @@ class ComposeDraft extends _$ComposeDraft {
   void _set(MessageDraft draft) => state = AsyncData(_latest = draft);
 
   Future<void> _save() => _record(
-    () => _repository.save((body: _latest.body, deliverAt: _latest.deliverAt)),
+    () => _repository.save((
+      body: _latest.body,
+      deliverAt: _latest.deliverAt,
+      place: _latest.sealedPlace,
+    )),
   );
 
   /// Runs [save] and records whether it failed. A failed save leaves the
@@ -149,6 +160,7 @@ class SealMessageController extends _$SealMessageController {
       // Re-check: time may have passed while the user was reviewing.
       final invalid =
           validateBody(draft.body) ??
+          validatePlace(draft.place) ??
           validateDeliverAt(draft.deliverAt, ref.read(clockProvider)());
       if (invalid != null) throw ValidationError(invalid);
 
@@ -159,6 +171,7 @@ class SealMessageController extends _$SealMessageController {
             scheduledFor: draft.deliverAt!,
             timezone: await ref.read(deviceTimezoneProvider.future),
             image: draft.image,
+            place: draft.sealedPlace,
           );
       return draft.deliverAt;
     });

@@ -15,6 +15,9 @@ class FakeMessagesRepository implements MessagesRepository {
 
   /// The image of each sealed message, in the order of [calls].
   final images = <Uint8List?>[];
+
+  /// The place of each sealed message, in the order of [calls].
+  final places = <String?>[];
   final upcoming = <ScheduledMessage>[];
   int listCalls = 0;
   final deleted = <String>[];
@@ -36,9 +39,11 @@ class FakeMessagesRepository implements MessagesRepository {
     required DateTime scheduledFor,
     required String timezone,
     Uint8List? image,
+    String? place,
   }) async {
     calls.add((body: body, scheduledFor: scheduledFor, timezone: timezone));
     images.add(image);
+    places.add(place);
     if (error case final error?) throw error;
     upcoming.add(
       ScheduledMessage(
@@ -133,6 +138,7 @@ AvailableMessage released(
   String id, {
   DateTime? openedAt,
   Uint8List? image,
+  String? place,
 }) => AvailableMessage(
   id: id,
   body: 'Body of $id',
@@ -141,4 +147,5 @@ AvailableMessage released(
   createdAt: DateTime(2029, 6, 1),
   openedAt: openedAt,
   image: image,
+  place: place,
 );

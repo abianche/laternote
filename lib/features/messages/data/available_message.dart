@@ -45,6 +45,7 @@ class AvailableMessage {
     required this.createdAt,
     required this.openedAt,
     this.image,
+    this.place,
   });
 
   final String id;
@@ -65,6 +66,9 @@ class AvailableMessage {
   /// The attached image, encoded; null when there is none.
   final Uint8List? image;
 
+  /// Where it was written, in the writer's words; null when not given.
+  final String? place;
+
   @override
   bool operator ==(Object other) =>
       other is AvailableMessage &&
@@ -74,7 +78,8 @@ class AvailableMessage {
       other.timezone == timezone &&
       other.createdAt == createdAt &&
       other.openedAt == openedAt &&
-      listEquals(other.image, image);
+      listEquals(other.image, image) &&
+      other.place == place;
 
   @override
   int get hashCode => Object.hash(
@@ -85,5 +90,6 @@ class AvailableMessage {
     createdAt,
     openedAt,
     image?.length,
+    place,
   );
 }

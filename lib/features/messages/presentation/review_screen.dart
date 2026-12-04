@@ -20,6 +20,7 @@ import '../application/compose_controllers.dart';
 import '../application/message_draft.dart';
 import 'delivery_format.dart';
 import 'letter_image.dart';
+import 'letter_place.dart';
 
 /// The draft read back before sealing. "Seal message" tucks the letter into
 /// its envelope while the message is saved; the button is sewn on once the
@@ -158,7 +159,13 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen>
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
           children: [
             LetterPaper(
-              child: Text(draft.body, style: Knit.of(context).letter),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (draft.sealedPlace case final place?) LetterPlace(place),
+                  Text(draft.body, style: Knit.of(context).letter),
+                ],
+              ),
             ),
             if (draft.image case final image?) ...[
               const SizedBox(height: 16),

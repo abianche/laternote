@@ -6,9 +6,12 @@ import '../../../core/database.dart';
 import '../../../core/limits.dart';
 
 const _format = 'laternote-letters';
-const _version = 2;
+const _version = 3;
 
-/// Files from before images; their letters are read with no image.
+/// Files from before places; their letters are read with no place.
+const _versionWithoutPlaces = 2;
+
+/// Files from before images; their letters are read with no image or place.
 const _versionWithoutImages = 1;
 
 /// Writes [letters] as an export file (UTF-8 JSON, all times in UTC, images
@@ -29,13 +32,15 @@ Uint8List encodeLetters(List<LetterRow> letters, DateTime exportedAt) =>
               'createdAt': _time(l.createdAt),
               'openedAt': l.openedAt == null ? null : _time(l.openedAt!),
               'image': l.image == null ? null : base64Encode(l.image!),
+              'place': l.place,
             },
         ],
       }),
     );
 
-/// Reads an export file of this version or of version 1, whose letters have
-/// no image. Anything else, including one invalid letter or a repeated ID,
+/// Reads an export file of this version, of version 2, whose letters have
+/// no place, or of version 1, whose letters have no image either. Anything
+/// else, including one invalid letter or a repeated ID,
 /// rejects the whole file with an [InvalidFileError].
 List<LetterRow> decodeLetters(Uint8List bytes) {
   final Object? json;
@@ -50,9 +55,16 @@ List<LetterRow> decodeLetters(Uint8List bytes) {
         'version': final int version,
         'letters': final List<Object?> items,
       }
-      when version == _version || version == _versionWithoutImages) {
+      when version == _version ||
+          version == _versionWithoutPlaces ||
+          version == _versionWithoutImages) {
     final letters = [
-      for (final item in items) _letter(item, withImage: version == _version),
+      for (final item in items)
+        _letter(
+          item,
+          withImage: version != _versionWithoutImages,
+          withPlace: version == _version,
+        ),
     ];
     if ({for (final l in letters) l.id}.length != letters.length) {
       throw const InvalidFileError();
@@ -62,7 +74,11 @@ List<LetterRow> decodeLetters(Uint8List bytes) {
   throw const InvalidFileError();
 }
 
-LetterRow _letter(Object? item, {required bool withImage}) => switch (item) {
+LetterRow _letter(
+  Object? item, {
+  required bool withImage,
+  required bool withPlace,
+}) => switch (item) {
   {
     'id': final String id,
     'body': final String body,
@@ -83,6 +99,7 @@ LetterRow _letter(Object? item, {required bool withImage}) => switch (item) {
       createdAt: _parse(createdAt),
       openedAt: openedAt == null ? null : _parse(openedAt),
       image: withImage ? _image(item) : null,
+      place: withPlace ? _place(item) : null,
     ),
   _ => throw const InvalidFileError(),
 };
@@ -107,6 +124,16 @@ Uint8List? _image(Object? item) {
       throw const InvalidFileError();
   }
 }
+
+/// A letter's `place`: null, or text that isn't blank, of at most
+/// [maxPlaceLength] characters.
+String? _place(Object? item) => switch (item) {
+  {'place': null} => null,
+  {'place': final String place}
+      when place.trim().isNotEmpty && place.runes.length <= maxPlaceLength =>
+    place,
+  _ => throw const InvalidFileError(),
+};
 
 String _time(DateTime t) => t.toUtc().toIso8601String();
 

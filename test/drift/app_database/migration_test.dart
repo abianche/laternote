@@ -9,6 +9,7 @@ import 'generated/schema.dart';
 
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
+import 'generated/schema_v3.dart' as v3;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -37,36 +38,45 @@ void main() {
     }
   });
 
-  test('letters survive the migration from v1 to v2, with no image', () async {
-    final oldLettersData = <v1.LettersData>[
-      const v1.LettersData(
-        id: 'read',
-        body: 'Dear me',
-        scheduledFor: 1893456000,
-        timezone: 'Europe/Rome',
-        createdAt: 1861920000,
-        openedAt: 1893459600,
+  final image = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xD9]);
+  const v1Letters = <v1.LettersData>[
+    v1.LettersData(
+      id: 'read',
+      body: 'Dear me',
+      scheduledFor: 1893456000,
+      timezone: 'Europe/Rome',
+      createdAt: 1861920000,
+      openedAt: 1893459600,
+    ),
+    v1.LettersData(
+      id: 'sealed',
+      body: 'Not yet',
+      scheduledFor: 1924992000,
+      timezone: 'UTC',
+      createdAt: 1861920000,
+    ),
+  ];
+  final v2Letters = <v2.LettersData>[
+    for (final l in v1Letters)
+      v2.LettersData(
+        id: l.id,
+        body: l.body,
+        scheduledFor: l.scheduledFor,
+        timezone: l.timezone,
+        createdAt: l.createdAt,
+        openedAt: l.openedAt,
       ),
-      const v1.LettersData(
-        id: 'sealed',
-        body: 'Not yet',
-        scheduledFor: 1924992000,
-        timezone: 'UTC',
-        createdAt: 1861920000,
-      ),
-    ];
-    final expectedNewLettersData = <v2.LettersData>[
-      for (final l in oldLettersData)
-        v2.LettersData(
-          id: l.id,
-          body: l.body,
-          scheduledFor: l.scheduledFor,
-          timezone: l.timezone,
-          createdAt: l.createdAt,
-          openedAt: l.openedAt,
-        ),
-    ];
+    v2.LettersData(
+      id: 'pictured',
+      body: 'Look',
+      scheduledFor: 1924992000,
+      timezone: 'UTC',
+      createdAt: 1861920000,
+      image: image,
+    ),
+  ];
 
+  test('letters survive the migration from v1 to v2, with no image', () async {
     await verifier.testWithDataIntegrity(
       oldVersion: 1,
       newVersion: 2,
@@ -74,11 +84,71 @@ void main() {
       createNew: v2.DatabaseAtV2.new,
       openTestedDatabase: AppDatabase.new,
       createItems: (batch, oldDb) {
-        batch.insertAll(oldDb.letters, oldLettersData);
+        batch.insertAll(oldDb.letters, v1Letters);
       },
       validateItems: (newDb) async {
-        expect(await newDb.select(newDb.letters).get(), expectedNewLettersData);
+        expect(
+          await newDb.select(newDb.letters).get(),
+          v2Letters.take(v1Letters.length),
+        );
       },
     );
   });
+
+  test('letters survive the migration from v1 to v3, with no place', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 1,
+      newVersion: 3,
+      createOld: v1.DatabaseAtV1.new,
+      createNew: v3.DatabaseAtV3.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.letters, v1Letters);
+      },
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.letters).get(), [
+          for (final l in v1Letters)
+            v3.LettersData(
+              id: l.id,
+              body: l.body,
+              scheduledFor: l.scheduledFor,
+              timezone: l.timezone,
+              createdAt: l.createdAt,
+              openedAt: l.openedAt,
+            ),
+        ]);
+      },
+    );
+  });
+
+  test(
+    'letters survive the migration from v2 to v3 with their images and no '
+    'place',
+    () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: 2,
+        newVersion: 3,
+        createOld: v2.DatabaseAtV2.new,
+        createNew: v3.DatabaseAtV3.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insertAll(oldDb.letters, v2Letters);
+        },
+        validateItems: (newDb) async {
+          expect(await newDb.select(newDb.letters).get(), [
+            for (final l in v2Letters)
+              v3.LettersData(
+                id: l.id,
+                body: l.body,
+                scheduledFor: l.scheduledFor,
+                timezone: l.timezone,
+                createdAt: l.createdAt,
+                openedAt: l.openedAt,
+                image: l.image,
+              ),
+          ]);
+        },
+      );
+    },
+  );
 }

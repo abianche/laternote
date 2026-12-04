@@ -4,7 +4,9 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/database.dart';
+import 'package:laternote/core/limits.dart';
 import 'package:laternote/features/messages/data/available_message.dart';
+import 'package:laternote/features/messages/data/letters_file.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/data/scheduled_message.dart';
 
@@ -49,6 +51,19 @@ void main() {
       expect(row.timezone, 'Europe/Rome');
       expect(row.createdAt.isAtSameMomentAs(now), isTrue);
       expect(row.openedAt, isNull);
+    });
+
+    test('rejects a place over the length limit', () async {
+      await expectLater(
+        repository.createScheduledMessage(
+          body: 'Hi',
+          scheduledFor: now.add(const Duration(hours: 1)),
+          timezone: 'Europe/Rome',
+          place: 'x' * (maxPlaceLength + 1),
+        ),
+        throwsA(isA<UnexpectedError>()),
+      );
+      expect(await db.select(db.letters).get(), isEmpty);
     });
 
     test('rejects a time that is not in the future', () async {
@@ -202,6 +217,28 @@ void main() {
       expect((await repository.getAvailable(id))!.image, isNull);
     });
 
+    test('returns the place sealed with the letter', () async {
+      await repository.createScheduledMessage(
+        body: 'Hi',
+        scheduledFor: now.add(const Duration(hours: 1)),
+        timezone: 'Europe/Rome',
+        place: 'On the balcony, Turin',
+      );
+      now = now.add(const Duration(hours: 1));
+
+      expect(
+        (await repository.getAvailable('id-1'))!.place,
+        'On the balcony, Turin',
+      );
+    });
+
+    test('a letter sealed without a place has none', () async {
+      final id = await seal(const Duration(hours: 1));
+      now = now.add(const Duration(hours: 1));
+
+      expect((await repository.getAvailable(id))!.place, isNull);
+    });
+
     test('an unknown or malformed id is not available', () async {
       expect(await repository.getAvailable('nope'), isNull);
     });
@@ -266,6 +303,23 @@ void main() {
       expect(rows.map((r) => r.id), unorderedEquals(['a', 'b', 'c']));
       final a = rows.firstWhere((r) => r.id == 'a');
       expect(a.openedAt, isNull, reason: 'a stored letter is not changed');
+    });
+
+    test('a letter with a place survives export and import', () async {
+      await repository.createScheduledMessage(
+        body: 'Hi',
+        scheduledFor: now.add(const Duration(hours: 1)),
+        timezone: 'Europe/Rome',
+        place: 'On the balcony, Turin',
+      );
+      final file = encodeLetters(await repository.exportAll(), now);
+      await db.delete(db.letters).go();
+
+      expect(await repository.importLetters(decodeLetters(file)), 1);
+      expect(
+        (await db.select(db.letters).getSingle()).place,
+        'On the balcony, Turin',
+      );
     });
   });
 }

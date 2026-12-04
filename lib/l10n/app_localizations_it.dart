@@ -41,6 +41,16 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String validationPlaceTooLong(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Resta sotto i $maxString caratteri per il luogo.';
+  }
+
+  @override
   String get validationDeliveryMissing =>
       'Scegli una data e un\'ora di consegna.';
 
@@ -109,6 +119,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String sealedOpens(String delivery) {
     return 'Si apre $delivery';
+  }
+
+  @override
+  String messagePlace(String place) {
+    return 'Luogo: $place';
   }
 
   @override
@@ -250,6 +265,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get composeSeal => 'Sigilla…';
+
+  @override
+  String get composePlaceHint => 'Da dove stai scrivendo?';
 
   @override
   String get composeAddImage => 'Aggiungi un\'immagine';

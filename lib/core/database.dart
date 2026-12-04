@@ -31,6 +31,12 @@ class Letters extends Table {
   /// there is none. At most [maxImageBytes].
   BlobColumn get image => blob().nullable()();
 
+  /// Where the letter was written, in the writer's words; null when not
+  /// given. Never blank.
+  TextColumn get place => text()
+      .check(place.length.isBetweenValues(1, maxPlaceLength))
+      .nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -40,13 +46,16 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: stepByStep(
       from1To2: (m, schema) async {
         await m.addColumn(schema.letters, schema.letters.image);
+      },
+      from2To3: (m, schema) async {
+        await m.addColumn(schema.letters, schema.letters.place);
       },
     ),
   );

@@ -13,6 +13,7 @@ import '../application/inbox.dart';
 import '../data/available_message.dart';
 import 'delivery_format.dart';
 import 'letter_image.dart';
+import 'letter_place.dart';
 import 'list_notice.dart';
 
 /// A ready letter: its text, its image if any, and when it was written and
@@ -181,9 +182,12 @@ class _Letter extends ConsumerWidget {
           ),
           const SizedBox(height: 20),
           LetterPaper(
-            child: SelectableText(
-              message.body,
-              style: Knit.of(context).letter,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (message.place case final place?) LetterPlace(place),
+                SelectableText(message.body, style: Knit.of(context).letter),
+              ],
             ),
           ),
           if (message.image case final image?) ...[
