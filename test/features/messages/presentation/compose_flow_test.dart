@@ -222,6 +222,39 @@ void main() {
       expect(card(placeField), card(find.text('Add an image')));
     });
 
+    testWidgets('icon and field are centered, like the image button', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      final card = tester.getRect(
+        find.ancestor(of: placeField, matching: find.byType(Card)).first,
+      );
+      final icon = tester.getRect(find.byIcon(Icons.place_outlined));
+      final field = tester.getRect(placeField);
+
+      expect(icon.left - card.left, closeTo(card.right - field.right, 1));
+    });
+
+    testWidgets('a tap on the card edits the place', (tester) async {
+      await pumpApp(tester);
+      await tester.ensureVisible(find.byIcon(Icons.place_outlined));
+      await tester.tap(find.byIcon(Icons.place_outlined));
+      await tester.pump();
+
+      expect(
+        tester
+            .widget<EditableText>(
+              find.descendant(
+                of: placeField,
+                matching: find.byType(EditableText),
+              ),
+            )
+            .focusNode
+            .hasFocus,
+        isTrue,
+      );
+    });
+
     testWidgets('a saved place is restored', (tester) async {
       drafts.stored = (body: 'Hi', deliverAt: null, place: 'Turin');
       await pumpApp(tester);

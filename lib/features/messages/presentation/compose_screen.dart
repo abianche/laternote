@@ -293,59 +293,86 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
   }
 }
 
-/// A one-line stitched card, like the image one, for where the letter is
-/// written. Optional; a blank place is sealed as none.
-class _PlaceCard extends ConsumerWidget {
+/// A one-line stitched card, styled like the image one, for where the
+/// letter is written: the icon and the field sit centered, and a tap
+/// anywhere on the card edits it. Optional; a blank place is sealed as none.
+class _PlaceCard extends ConsumerStatefulWidget {
   const _PlaceCard({required this.controller});
 
   final TextEditingController controller;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_PlaceCard> createState() => _PlaceCardState();
+}
+
+class _PlaceCardState extends ConsumerState<_PlaceCard> {
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final text = theme.textTheme.bodyLarge;
     return Card(
       margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Row(
-          children: [
-            Icon(Icons.place_outlined, color: theme.colorScheme.secondary),
-            const SizedBox(width: 12),
-            Expanded(
-              child: TextFormField(
-                controller: controller,
-                style: theme.textTheme.bodyLarge,
-                decoration: InputDecoration(
-                  hintText: l10n.composePlaceHint,
-                  isDense: true,
-                  contentPadding: EdgeInsets.zero,
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  errorBorder: InputBorder.none,
-                  focusedErrorBorder: InputBorder.none,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: _focus.requestFocus,
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.place_outlined, color: theme.colorScheme.secondary),
+              const SizedBox(width: 12),
+              // As wide as the hint or the text, up to the card's width.
+              Flexible(
+                child: IntrinsicWidth(
+                  child: TextFormField(
+                    controller: widget.controller,
+                    focusNode: _focus,
+                    style: text,
+                    decoration: InputDecoration(
+                      hintText: l10n.composePlaceHint,
+                      hintStyle: text,
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
+                    ),
+                    maxLength: maxPlaceLength,
+                    // Enforced without a counter to keep the card one line;
+                    // the validator still explains a place that is too long.
+                    buildCounter: (
+                      _, {
+                      required currentLength,
+                      required isFocused,
+                      maxLength,
+                    }) => null,
+                    keyboardType: TextInputType.text,
+                    textInputAction: TextInputAction.done,
+                    textCapitalization: TextCapitalization.sentences,
+                    validator: (value) {
+                      final problem = validatePlace(value);
+                      return problem == null
+                          ? null
+                          : validationText(l10n, problem);
+                    },
+                    onChanged: ref.read(composeDraftProvider.notifier).setPlace,
+                  ),
                 ),
-                maxLength: maxPlaceLength,
-                // Enforced without a counter to keep the card one line; the
-                // validator still explains a place that is too long.
-                buildCounter: (
-                  _, {
-                  required currentLength,
-                  required isFocused,
-                  maxLength,
-                }) => null,
-                keyboardType: TextInputType.text,
-                textInputAction: TextInputAction.done,
-                textCapitalization: TextCapitalization.sentences,
-                validator: (value) {
-                  final problem = validatePlace(value);
-                  return problem == null ? null : validationText(l10n, problem);
-                },
-                onChanged: ref.read(composeDraftProvider.notifier).setPlace,
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
