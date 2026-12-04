@@ -293,8 +293,8 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
   }
 }
 
-/// A stitched card, like the delivery one, with a single line for where the
-/// letter is written. Optional; a blank place is sealed as none.
+/// A one-line stitched card, like the image one, for where the letter is
+/// written. Optional; a blank place is sealed as none.
 class _PlaceCard extends ConsumerWidget {
   const _PlaceCard({required this.controller});
 
@@ -304,33 +304,22 @@ class _PlaceCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final knit = Knit.of(context);
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 12, 18, 4),
+        padding: const EdgeInsets.all(18),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Icon(
-                Icons.place_outlined,
-                color: theme.colorScheme.secondary,
-              ),
-            ),
+            Icon(Icons.place_outlined, color: theme.colorScheme.secondary),
             const SizedBox(width: 12),
             Expanded(
               child: TextFormField(
                 controller: controller,
-                style: knit.letter,
+                style: theme.textTheme.bodyLarge,
                 decoration: InputDecoration(
-                  labelText: l10n.composePlaceLabel,
-                  labelStyle: knit.label.copyWith(
-                    color: theme.colorScheme.secondary,
-                  ),
-                  floatingLabelBehavior: FloatingLabelBehavior.always,
                   hintText: l10n.composePlaceHint,
+                  isDense: true,
+                  contentPadding: EdgeInsets.zero,
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
@@ -338,6 +327,14 @@ class _PlaceCard extends ConsumerWidget {
                   focusedErrorBorder: InputBorder.none,
                 ),
                 maxLength: maxPlaceLength,
+                // Enforced without a counter to keep the card one line; the
+                // validator still explains a place that is too long.
+                buildCounter: (
+                  _, {
+                  required currentLength,
+                  required isFocused,
+                  maxLength,
+                }) => null,
                 keyboardType: TextInputType.text,
                 textInputAction: TextInputAction.done,
                 textCapitalization: TextCapitalization.sentences,

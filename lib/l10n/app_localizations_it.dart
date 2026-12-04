@@ -267,9 +267,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get composeSeal => 'Sigilla…';
 
   @override
-  String get composePlaceLabel => 'Luogo';
-
-  @override
   String get composePlaceHint => 'Da dove stai scrivendo?';
 
   @override

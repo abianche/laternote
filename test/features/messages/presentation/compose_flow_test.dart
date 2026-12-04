@@ -184,7 +184,8 @@ void main() {
   });
 
   group('place', () {
-    final placeField = find.widgetWithText(TextFormField, 'Written from');
+    // The body comes first, the place last.
+    final placeField = find.byType(TextFormField).last;
 
     testWidgets('is autosaved, reviewed, sealed and not listed', (
       tester,
@@ -209,6 +210,16 @@ void main() {
       expect(find.byType(UpcomingMessagesList), findsOneWidget);
       expect(find.textContaining('Turin'), findsNothing);
       expect(drafts.stored, isNull);
+    });
+
+    testWidgets('is one line, as tall as the image button', (tester) async {
+      await pumpApp(tester);
+      Size card(Finder inside) => tester.getSize(
+        find.ancestor(of: inside, matching: find.byType(Card)).first,
+      );
+
+      expect(find.text('Where are you writing from?'), findsOneWidget);
+      expect(card(placeField), card(find.text('Add an image')));
     });
 
     testWidgets('a saved place is restored', (tester) async {

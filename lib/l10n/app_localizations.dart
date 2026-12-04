@@ -446,12 +446,6 @@ abstract class AppLocalizations {
   /// **'Seal…'**
   String get composeSeal;
 
-  /// No description provided for @composePlaceLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Written from'**
-  String get composePlaceLabel;
-
   /// No description provided for @composePlaceHint.
   ///
   /// In en, this message translates to:

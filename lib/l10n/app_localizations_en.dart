@@ -263,9 +263,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composeSeal => 'Seal…';
 
   @override
-  String get composePlaceLabel => 'Written from';
-
-  @override
   String get composePlaceHint => 'Where are you writing from?';
 
   @override
