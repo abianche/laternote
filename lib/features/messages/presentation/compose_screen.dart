@@ -320,8 +320,9 @@ class _PlaceCardState extends ConsumerState<_PlaceCard> {
     final text = theme.textTheme.bodyLarge;
     return Card(
       margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      // No ink: a highlight would stay on the card while typing.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: _focus.requestFocus,
         child: Padding(
           padding: const EdgeInsets.all(18),
@@ -340,6 +341,8 @@ class _PlaceCardState extends ConsumerState<_PlaceCard> {
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                     isDense: true,
+                    // Typed straight onto the card, like the letter body.
+                    filled: false,
                     contentPadding: EdgeInsets.zero,
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,

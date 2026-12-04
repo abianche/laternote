@@ -256,6 +256,23 @@ void main() {
             .hasFocus,
         isTrue,
       );
+      // Typed straight onto the card: no field fill, no ink on the card.
+      expect(
+        tester
+            .widget<TextField>(
+              find.descendant(of: placeField, matching: find.byType(TextField)),
+            )
+            .decoration!
+            .filled,
+        isFalse,
+      );
+      expect(
+        find.descendant(
+          of: find.ancestor(of: placeField, matching: find.byType(Card)).first,
+          matching: find.byType(InkWell),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('a saved place is restored', (tester) async {
