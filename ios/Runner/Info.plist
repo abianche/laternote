@@ -33,6 +33,10 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<!-- Never shown: Laternote doesn't use the camera. Required only because
+	     image_picker links camera code (App Store ITMS-90683). -->
+	<key>NSCameraUsageDescription</key>
+	<string>Laternote doesn't use the camera. Letters only take photos you pick from your library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Laternote lets you attach a photo to a letter. It stays on this device.</string>
 	<key>UIApplicationSceneManifest</key>
