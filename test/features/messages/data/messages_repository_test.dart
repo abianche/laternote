@@ -6,6 +6,7 @@ import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/database.dart';
 import 'package:laternote/core/limits.dart';
 import 'package:laternote/features/messages/data/available_message.dart';
+import 'package:laternote/features/messages/data/letters_file.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/data/scheduled_message.dart';
 
@@ -302,6 +303,23 @@ void main() {
       expect(rows.map((r) => r.id), unorderedEquals(['a', 'b', 'c']));
       final a = rows.firstWhere((r) => r.id == 'a');
       expect(a.openedAt, isNull, reason: 'a stored letter is not changed');
+    });
+
+    test('a letter with a place survives export and import', () async {
+      await repository.createScheduledMessage(
+        body: 'Hi',
+        scheduledFor: now.add(const Duration(hours: 1)),
+        timezone: 'Europe/Rome',
+        place: 'On the balcony, Turin',
+      );
+      final file = encodeLetters(await repository.exportAll(), now);
+      await db.delete(db.letters).go();
+
+      expect(await repository.importLetters(decodeLetters(file)), 1);
+      expect(
+        (await db.select(db.letters).getSingle()).place,
+        'On the balcony, Turin',
+      );
     });
   });
 }

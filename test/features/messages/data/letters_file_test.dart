@@ -26,6 +26,7 @@ final letters = [
     createdAt: DateTime.utc(2029, 6, 2),
     openedAt: DateTime.utc(2029, 12, 2),
     image: Uint8List.fromList([1, 2, 3]),
+    place: 'On the balcony, Turin',
   ),
 ];
 
@@ -53,25 +54,65 @@ void main() {
     expect(json, contains('"image":"${base64Encode([1, 2, 3])}"'));
   });
 
-  test('reads a version 1 file as letters with no image', () {
+  test('writes places', () {
+    final json = utf8.decode(encodeLetters(letters, exportedAt));
+
+    expect(json, contains('"place":null'));
+    expect(json, contains('"place":"On the balcony, Turin"'));
+  });
+
+  test('reads a version 2 file as letters with no place', () {
     final decoded = decodeLetters(
       file((j) {
-        j['version'] = 1;
+        j['version'] = 2;
         for (final l in j['letters'] as List) {
-          (l as Map).remove('image');
+          (l as Map).remove('place');
         }
       }),
     );
 
     expect(decoded, [
-      for (final l in letters) l.copyWith(image: const Value(null)),
+      for (final l in letters) l.copyWith(place: const Value(null)),
     ]);
   });
 
-  test('ignores images in a version 1 file', () {
+  test('ignores places in a version 2 file', () {
+    final decoded = decodeLetters(file((j) => j['version'] = 2));
+
+    expect(decoded.map((l) => l.place), everyElement(isNull));
+    expect(decoded.last.image, letters.last.image);
+  });
+
+  test('accepts a place of the longest length', () {
+    final place = 'x' * maxPlaceLength;
+    final decoded = decodeLetters(file((j) => first(j)['place'] = place));
+
+    expect(decoded.first.place, place);
+  });
+
+  test('reads a version 1 file as letters with no image', () {
+    final decoded = decodeLetters(
+      file((j) {
+        j['version'] = 1;
+        for (final l in j['letters'] as List) {
+          (l as Map)
+            ..remove('image')
+            ..remove('place');
+        }
+      }),
+    );
+
+    expect(decoded, [
+      for (final l in letters)
+        l.copyWith(image: const Value(null), place: const Value(null)),
+    ]);
+  });
+
+  test('ignores images and places in a version 1 file', () {
     final decoded = decodeLetters(file((j) => j['version'] = 1));
 
     expect(decoded.map((l) => l.image), everyElement(isNull));
+    expect(decoded.map((l) => l.place), everyElement(isNull));
   });
 
   test('accepts an image of the largest size', () {
@@ -105,8 +146,15 @@ void main() {
     'not JSON': utf8.encode('{"letters": ['),
     'not UTF-8': [0xff, 0xfe, 0x00],
     'another format': file((j) => j['format'] = 'other'),
-    'another version': file((j) => j['version'] = 3),
-    'a version that is not a number': file((j) => j['version'] = '2'),
+    'another version': file((j) => j['version'] = 4),
+    'a version that is not a number': file((j) => j['version'] = '3'),
+    'a missing place': file((j) => first(j).remove('place')),
+    'a place of the wrong type': file((j) => first(j)['place'] = 3),
+    'an empty place': file((j) => first(j)['place'] = ''),
+    'a blank place': file((j) => first(j)['place'] = '  '),
+    'a place too long': file(
+      (j) => first(j)['place'] = 'x' * (maxPlaceLength + 1),
+    ),
     'a missing image': file((j) => first(j).remove('image')),
     'an image that is not base64': file((j) => first(j)['image'] = '%%%'),
     'an image of the wrong type': file((j) => first(j)['image'] = 3),
