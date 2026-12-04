@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -10,6 +11,7 @@ import 'package:laternote/features/messages/application/compose_controllers.dart
 import 'package:laternote/features/messages/application/inbox.dart';
 import 'package:laternote/features/messages/data/available_message.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
+import 'package:laternote/features/messages/presentation/letter_image.dart';
 import 'package:laternote/features/messages/presentation/message_screen.dart';
 import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
@@ -72,6 +74,29 @@ void main() {
     );
     expect(find.textContaining('Arrived'), findsNothing);
     expect(repository.opened, ['m1']);
+  });
+
+  testWidgets('shows the attached image with the text', (tester) async {
+    final image = Uint8List.fromList([1, 2, 3]);
+    repository.available.add(
+      released('m1', openedAt: DateTime(2030, 1, 2), image: image),
+    );
+    await pump(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Body of m1'), findsOneWidget);
+    final shown = tester.widget<LetterImage>(find.byType(LetterImage));
+    expect(shown.image, image);
+    expect(shown.onRemove, isNull);
+  });
+
+  testWidgets('a letter without an image shows none', (tester) async {
+    repository.available.add(released('m1', openedAt: DateTime(2030, 1, 2)));
+    await pump(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Body of m1'), findsOneWidget);
+    expect(find.byType(LetterImage), findsNothing);
   });
 
   testWidgets('shows progress while opening', (tester) async {

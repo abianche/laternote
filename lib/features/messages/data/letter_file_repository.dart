@@ -9,9 +9,9 @@ import '../../../core/app_error.dart';
 
 part 'letter_file_repository.g.dart';
 
-/// Largest file import reads. Far above any real export (letters are text),
-/// it keeps a wrong pick from loading a huge file into memory.
-const maxImportBytes = 50 * 1024 * 1024;
+/// Largest file import reads. Room for dozens of letters with images, it
+/// keeps a wrong pick from loading a huge file into memory.
+const maxImportBytes = 200 * 1024 * 1024;
 
 /// The only place that hands files to and takes files from the OS. Plugin
 /// failures are rethrown as [AppError]s.

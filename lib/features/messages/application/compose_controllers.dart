@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -7,6 +8,7 @@ import '../../../core/app_error.dart';
 import '../../../core/clock.dart';
 import '../../notifications/application/ready_notifications.dart';
 import '../data/draft_repository.dart';
+import '../data/letter_image_repository.dart';
 import '../data/messages_repository.dart';
 import 'message_draft.dart';
 import 'upcoming_messages.dart';
@@ -47,9 +49,11 @@ class ComposeDraft extends _$ComposeDraft {
     ref.listen(draftSaveFailedProvider, (_, _) {});
     ref.onDispose(flush);
     final stored = await _repository.load();
-    return _latest = stored == null
-        ? const MessageDraft()
-        : MessageDraft(body: stored.body, deliverAt: stored.deliverAt);
+    return _latest = MessageDraft(
+      body: stored?.body ?? '',
+      deliverAt: stored?.deliverAt,
+      image: await _repository.loadImage(),
+    );
   }
 
   void setBody(String body) {
@@ -62,6 +66,13 @@ class ComposeDraft extends _$ComposeDraft {
     _set(_latest.copyWith(deliverAt: deliverAt));
     _pendingSave?.cancel();
     _save();
+  }
+
+  /// Attaches [image] to the draft, or removes it when null, and saves it on
+  /// the device straight away.
+  Future<void> setImage(Uint8List? image) async {
+    _set(_latest.withImage(image));
+    await _record(() => _repository.saveImage(image));
   }
 
   /// Saves an edit that is still waiting for [draftSaveDelay], e.g. when the
@@ -82,20 +93,41 @@ class ComposeDraft extends _$ComposeDraft {
 
   void _set(MessageDraft draft) => state = AsyncData(_latest = draft);
 
-  Future<void> _save() async {
-    // A failed save leaves the in-memory draft editable and sealable; the
-    // screen says it isn't saved and the next edit retries.
+  Future<void> _save() => _record(
+    () => _repository.save((body: _latest.body, deliverAt: _latest.deliverAt)),
+  );
+
+  /// Runs [save] and records whether it failed. A failed save leaves the
+  /// in-memory draft editable and sealable; the screen says it isn't saved
+  /// and the next edit retries.
+  Future<void> _record(Future<void> Function() save) async {
     bool failed;
     try {
-      await _repository.save((
-        body: _latest.body,
-        deliverAt: _latest.deliverAt,
-      ));
+      await save();
       failed = false;
     } on Object {
       failed = true;
     }
     if (ref.mounted) ref.read(draftSaveFailedProvider.notifier).set(failed);
+  }
+}
+
+/// Picks an image from the device's photos and attaches it to the draft.
+/// Holds the last pick's failure for the compose screen to report.
+@riverpod
+class AttachImageController extends _$AttachImageController {
+  @override
+  FutureOr<void> build() {}
+
+  Future<void> pick() async {
+    if (state.isLoading) return;
+    state = const AsyncLoading();
+    final draft = ref.read(composeDraftProvider.notifier);
+    final result = await AsyncValue.guard(() async {
+      final image = await ref.read(letterImageRepositoryProvider).pick();
+      if (image != null) await draft.setImage(image);
+    });
+    if (ref.mounted) state = result;
   }
 }
 
@@ -126,6 +158,7 @@ class SealMessageController extends _$SealMessageController {
             body: draft.body,
             scheduledFor: draft.deliverAt!,
             timezone: await ref.read(deviceTimezoneProvider.future),
+            image: draft.image,
           );
       return draft.deliverAt;
     });

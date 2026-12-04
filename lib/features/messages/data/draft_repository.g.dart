@@ -49,4 +49,4 @@ final class DraftRepositoryProvider
   }
 }
 
-String _$draftRepositoryHash() => r'fcbcd0502a27c7c98ac0caf0a2fdf0c98aed24b8';
+String _$draftRepositoryHash() => r'b3da8cfcfa14743bf7c8157a9abe0409409a8ff4';

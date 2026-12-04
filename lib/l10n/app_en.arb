@@ -5,6 +5,7 @@
   "errorUnexpected": "Something went wrong. Please try again.",
   "errorInvalidFile": "This file isn't a Laternote export or is damaged. Nothing was imported.",
   "errorLinkOpen": "Couldn't open the link.",
+  "errorImage": "Couldn't use this image. Try another one.",
 
   "validationBodyEmpty": "Write something to your future self.",
   "validationBodyTooLong": "Keep it under {max} characters.",
@@ -67,6 +68,7 @@
 
   "messageTitle": "Message",
   "messageOpeningEnvelope": "Opening the envelope. Tap to skip.",
+  "letterImageLabel": "Image attached to the letter",
   "messageUnavailable": "This message isn't available. It may not have opened yet, or it was deleted.",
   "messageOpening": "Opening your message…",
   "messageWrittenOn": "Written on {date}",
@@ -97,6 +99,8 @@
   "composeDeliverOn": "Deliver on",
   "composePickDateTime": "Pick a date and time",
   "composeSeal": "Seal…",
+  "composeAddImage": "Add an image",
+  "composeRemoveImage": "Remove image",
   "composeSaveFailed": "Not saved on this device. Keep the app open or try again.",
   "composeSavedLocally": "Your draft is saved on this device only. Nothing is sent until you seal it.",
 
@@ -155,7 +159,7 @@
 
   "privacyTitle": "Privacy & data",
   "privacyDraftsTitle": "Drafts stay on this device",
-  "privacyDraftsBody": "While you write, your draft is saved encrypted on this device only. It is deleted when you seal it or discard it, and it is never included in backups.",
+  "privacyDraftsBody": "While you write, your draft's text is saved encrypted on this device only, and an image you attach is kept with it in the app's own folder. Both are deleted when you seal or discard the draft, and they are never included in backups.",
   "privacySealedTitle": "Sealed messages stay on this device",
   "privacySealedBody": "Laternote has no accounts and no servers. Sealed messages are stored on this device with their opening time and time zone, and never leave it except in backups of your device or exports you make.",
   "privacyNotificationsTitle": "Notifications",

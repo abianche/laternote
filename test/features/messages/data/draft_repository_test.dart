@@ -1,11 +1,22 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/features/messages/data/draft_repository.dart';
 
 void main() {
-  DraftRepository repository() => DraftRepository(const FlutterSecureStorage());
+  late Directory cache;
 
-  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+  DraftRepository repository() =>
+      DraftRepository(const FlutterSecureStorage(), () async => cache);
+
+  setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
+    cache = Directory.systemTemp.createTempSync('draft_test');
+  });
+
+  tearDown(() => cache.deleteSync(recursive: true));
 
   test('loads nothing before a save', () async {
     expect(await repository().load(), isNull);
@@ -26,11 +37,50 @@ void main() {
     expect(await repository().load(), (body: 'Hi', deliverAt: null));
   });
 
-  test('clear deletes the draft', () async {
+  test('clear deletes the draft and its image', () async {
     await repository().save((body: 'Hi', deliverAt: null));
+    await repository().saveImage(Uint8List.fromList([1, 2, 3]));
     await repository().clear();
 
     expect(await repository().load(), isNull);
+    expect(await repository().loadImage(), isNull);
+    expect(cache.listSync(), isEmpty);
+  });
+
+  group('image', () {
+    test('loads nothing before a save', () async {
+      expect(await repository().loadImage(), isNull);
+    });
+
+    test('round-trips through a file in the cache directory', () async {
+      final image = Uint8List.fromList([1, 2, 3]);
+      await repository().saveImage(image);
+
+      expect(await repository().loadImage(), image);
+      expect(cache.listSync(), hasLength(1));
+    });
+
+    test('saving null deletes it', () async {
+      await repository().saveImage(Uint8List.fromList([1]));
+      await repository().saveImage(null);
+
+      expect(await repository().loadImage(), isNull);
+      expect(cache.listSync(), isEmpty);
+    });
+
+    test('saving null without one does nothing', () async {
+      await repository().saveImage(null);
+
+      expect(await repository().loadImage(), isNull);
+    });
+
+    test('is null when the OS emptied the cache', () async {
+      await repository().saveImage(Uint8List.fromList([1]));
+      cache.deleteSync(recursive: true);
+
+      expect(await repository().loadImage(), isNull);
+      cache.createSync();
+    });
   });
 
   for (final (name, raw) in [
@@ -51,7 +101,7 @@ void main() {
 
   test('a draft that storage fails to read is deleted, not thrown', () async {
     final storage = _UnreadableStorage();
-    final repository = DraftRepository(storage);
+    final repository = DraftRepository(storage, () async => cache);
 
     expect(await repository.load(), isNull);
     expect(storage.deleted, isTrue);

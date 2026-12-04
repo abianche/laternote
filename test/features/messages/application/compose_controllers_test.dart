@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/core/app_error.dart';
@@ -6,24 +9,28 @@ import 'package:laternote/features/messages/application/compose_controllers.dart
 import 'package:laternote/features/messages/application/message_draft.dart';
 import 'package:laternote/features/messages/application/upcoming_messages.dart';
 import 'package:laternote/features/messages/data/draft_repository.dart';
+import 'package:laternote/features/messages/data/letter_image_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
 import 'package:laternote/features/notifications/presentation/ready_notification_text.dart';
 
 import '../../notifications/fake_local_notifications_repository.dart';
 import '../fake_draft_repository.dart';
+import '../fake_letter_image_repository.dart';
 import '../fake_messages_repository.dart';
 
 void main() {
   final now = DateTime(2030, 1, 1, 12);
   late FakeMessagesRepository repository;
   late FakeDraftRepository drafts;
+  late FakeLetterImageRepository images;
   late FakeLocalNotificationsRepository notifications;
   late ProviderContainer container;
 
   setUp(() {
     repository = FakeMessagesRepository();
     drafts = FakeDraftRepository();
+    images = FakeLetterImageRepository();
     notifications = FakeLocalNotificationsRepository();
     container = ProviderContainer.test(
       overrides: [
@@ -33,6 +40,7 @@ void main() {
         ),
         messagesRepositoryProvider.overrideWithValue(repository),
         draftRepositoryProvider.overrideWithValue(drafts),
+        letterImageRepositoryProvider.overrideWithValue(images),
         clockProvider.overrideWithValue(() => now),
         deviceTimezoneProvider.overrideWithValue(
           const AsyncData('Europe/Rome'),
@@ -235,5 +243,118 @@ void main() {
     await seal(MessageDraft(body: 'Hi', deliverAt: at));
 
     expect(repository.calls, hasLength(1));
+  });
+
+  group('image', () {
+    final image = Uint8List.fromList([1, 2, 3]);
+
+    Future<AsyncValue<void>> pick() async {
+      container.listen(attachImageControllerProvider, (_, _) {});
+      await container.read(attachImageControllerProvider.notifier).pick();
+      return container.read(attachImageControllerProvider);
+    }
+
+    test('ComposeDraft restores the saved image', () async {
+      drafts.image = image;
+      await loadDraft();
+
+      expect(container.read(composeDraftProvider).requireValue.image, image);
+    });
+
+    test('a picked image is attached to the draft and saved', () async {
+      drafts.stored = (body: 'Hi', deliverAt: null);
+      await loadDraft();
+      images.picked = image;
+
+      expect(await pick(), isA<AsyncData<void>>());
+      final draft = container.read(composeDraftProvider).requireValue;
+      expect(draft.image, image);
+      expect(draft.body, 'Hi');
+      expect(drafts.image, image);
+    });
+
+    test('a cancelled pick changes nothing', () async {
+      drafts.image = image;
+      await loadDraft();
+
+      expect(await pick(), isA<AsyncData<void>>());
+      expect(container.read(composeDraftProvider).requireValue.image, image);
+      expect(drafts.image, image);
+    });
+
+    test('a failed pick is reported and attaches nothing', () async {
+      await loadDraft();
+      images.error = const ImageError();
+
+      expect((await pick()).error, isA<ImageError>());
+      expect(container.read(composeDraftProvider).requireValue.image, isNull);
+    });
+
+    test('a pick in progress is not started again', () async {
+      await loadDraft();
+      images.gate = Completer();
+      final notifier = container.read(attachImageControllerProvider.notifier);
+      container.listen(attachImageControllerProvider, (_, _) {});
+
+      final first = notifier.pick();
+      unawaited(notifier.pick());
+      images.gate!.complete();
+      await first;
+
+      expect(images.picks, 1);
+    });
+
+    test('setImage(null) removes it from the draft and the device', () async {
+      drafts.image = image;
+      final notifier = await loadDraft();
+
+      await notifier.setImage(null);
+
+      expect(container.read(composeDraftProvider).requireValue.image, isNull);
+      expect(drafts.image, isNull);
+    });
+
+    test('a failed image save is reported', () async {
+      container.listen(draftSaveFailedProvider, (_, _) {});
+      final notifier = await loadDraft();
+      drafts.saveError = Exception('disk full');
+
+      await notifier.setImage(image);
+
+      expect(container.read(draftSaveFailedProvider), isTrue);
+      expect(container.read(composeDraftProvider).requireValue.image, image);
+    });
+
+    test('body edits keep the image', () async {
+      drafts.image = image;
+      final notifier = await loadDraft();
+
+      notifier
+        ..setBody('Hi')
+        ..setDeliverAt(now.add(const Duration(days: 1)));
+
+      expect(container.read(composeDraftProvider).requireValue.image, image);
+    });
+
+    test('sealing saves the image with the letter and clears it', () async {
+      final at = now.add(const Duration(hours: 1));
+      drafts.image = image;
+      await loadDraft();
+
+      await seal(MessageDraft(body: 'Hi', deliverAt: at, image: image));
+
+      expect(repository.images.single, image);
+      expect(drafts.image, isNull);
+    });
+
+    test('ComposeDraft.clear deletes the image', () async {
+      drafts.image = image;
+      final notifier = await loadDraft();
+
+      await notifier.clear();
+
+      expect(container.read(composeDraftProvider).requireValue.image, isNull);
+      expect(drafts.image, isNull);
+    });
   });
 }

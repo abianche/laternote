@@ -15,6 +15,7 @@ import '../../../l10n/app_localizations.dart';
 import '../application/compose_controllers.dart';
 import '../application/message_draft.dart';
 import 'delivery_format.dart';
+import 'letter_image.dart';
 
 /// Edits the device-local draft. Nothing leaves the device until "Seal…"
 /// leads to the review screen and the user seals it there.
@@ -146,6 +147,14 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
     final deliveryError = _showDeliveryError
         ? validateDeliverAt(deliverAt, ref.read(clockProvider)())
         : null;
+    final attaching = ref.watch(attachImageControllerProvider);
+    ref.listen(attachImageControllerProvider, (_, next) {
+      if (errorMessage(context, next) case final message?) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+      }
+    });
 
     return Form(
       key: _formKey,
@@ -181,6 +190,19 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
                 onChanged: ref.read(composeDraftProvider.notifier).setBody,
               ),
             ),
+            const SizedBox(height: 16),
+            if (draft.image case final image?)
+              LetterImage(
+                image,
+                onRemove: () =>
+                    ref.read(composeDraftProvider.notifier).setImage(null),
+              )
+            else
+              _AddImageCard(
+                onTap: attaching.isLoading
+                    ? null
+                    : ref.read(attachImageControllerProvider.notifier).pick,
+              ),
             const SizedBox(height: 16),
             Card(
               margin: EdgeInsets.zero,
@@ -259,6 +281,43 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
               textAlign: TextAlign.center,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A stitched card, like the delivery one, that picks an image for the
+/// letter. Disabled while [onTap] is null.
+class _AddImageCard extends StatelessWidget {
+  const _AddImageCard({required this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.add_photo_alternate_outlined,
+                color: theme.colorScheme.secondary,
+              ),
+              const SizedBox(width: 12),
+              Text(
+                AppLocalizations.of(context).composeAddImage,
+                style: theme.textTheme.bodyLarge,
+              ),
+            ],
+          ),
         ),
       ),
     );

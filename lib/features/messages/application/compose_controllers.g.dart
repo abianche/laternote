@@ -142,7 +142,7 @@ final class ComposeDraftProvider
   ComposeDraft create() => ComposeDraft();
 }
 
-String _$composeDraftHash() => r'50eefbd99dc2facf9a2bc3ce7a7c15c786a97a3b';
+String _$composeDraftHash() => r'3121416bb1846a0eb32f5c911c32196523475eba';
 
 /// The unsealed message being composed, shared by the compose and review
 /// screens. Restored from and autosaved to the device; never synced.
@@ -158,6 +158,61 @@ abstract class _$ComposeDraft extends $AsyncNotifier<MessageDraft> {
             as $ClassProviderElement<
               AnyNotifier<AsyncValue<MessageDraft>, MessageDraft>,
               AsyncValue<MessageDraft>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Picks an image from the device's photos and attaches it to the draft.
+/// Holds the last pick's failure for the compose screen to report.
+
+@ProviderFor(AttachImageController)
+final attachImageControllerProvider = AttachImageControllerProvider._();
+
+/// Picks an image from the device's photos and attaches it to the draft.
+/// Holds the last pick's failure for the compose screen to report.
+final class AttachImageControllerProvider
+    extends $AsyncNotifierProvider<AttachImageController, void> {
+  /// Picks an image from the device's photos and attaches it to the draft.
+  /// Holds the last pick's failure for the compose screen to report.
+  AttachImageControllerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'attachImageControllerProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$attachImageControllerHash();
+
+  @$internal
+  @override
+  AttachImageController create() => AttachImageController();
+}
+
+String _$attachImageControllerHash() =>
+    r'e7fcb32a5ce5933e50f7cab7833e0a2b8cf33126';
+
+/// Picks an image from the device's photos and attaches it to the draft.
+/// Holds the last pick's failure for the compose screen to report.
+
+abstract class _$AttachImageController extends $AsyncNotifier<void> {
+  FutureOr<void> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<void>, void>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<void>, void>,
+              AsyncValue<void>,
               Object?,
               Object?
             >;
@@ -197,7 +252,7 @@ final class SealMessageControllerProvider
 }
 
 String _$sealMessageControllerHash() =>
-    r'554ef51643c155cf4285de4e31ffe9ef53067070';
+    r'46db5336347532a3f8a6b5cf0c3326af2022ae10';
 
 /// Seals the draft: saves it as a sealed letter, schedules its notification,
 /// then deletes the draft. Holds the delivery time once sealed.
