@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/database.dart';
@@ -24,6 +25,7 @@ final letters = [
     timezone: 'America/New_York',
     createdAt: DateTime.utc(2029, 6, 2),
     openedAt: DateTime.utc(2029, 12, 2),
+    image: Uint8List.fromList([1, 2, 3]),
   ),
 ];
 
@@ -42,6 +44,43 @@ Map<String, dynamic> first(Map<String, dynamic> json) =>
 void main() {
   test('decodes what it encodes', () {
     expect(decodeLetters(encodeLetters(letters, exportedAt)), letters);
+  });
+
+  test('writes images in base64', () {
+    final json = utf8.decode(encodeLetters(letters, exportedAt));
+
+    expect(json, contains('"image":null'));
+    expect(json, contains('"image":"${base64Encode([1, 2, 3])}"'));
+  });
+
+  test('reads a version 1 file as letters with no image', () {
+    final decoded = decodeLetters(
+      file((j) {
+        j['version'] = 1;
+        for (final l in j['letters'] as List) {
+          (l as Map).remove('image');
+        }
+      }),
+    );
+
+    expect(decoded, [
+      for (final l in letters) l.copyWith(image: const Value(null)),
+    ]);
+  });
+
+  test('ignores images in a version 1 file', () {
+    final decoded = decodeLetters(file((j) => j['version'] = 1));
+
+    expect(decoded.map((l) => l.image), everyElement(isNull));
+  });
+
+  test('accepts an image of the largest size', () {
+    final image = Uint8List(maxImageBytes);
+    final decoded = decodeLetters(
+      file((j) => first(j)['image'] = base64Encode(image)),
+    );
+
+    expect(decoded.first.image, hasLength(maxImageBytes));
   });
 
   test('writes times in UTC', () {
@@ -66,7 +105,15 @@ void main() {
     'not JSON': utf8.encode('{"letters": ['),
     'not UTF-8': [0xff, 0xfe, 0x00],
     'another format': file((j) => j['format'] = 'other'),
-    'another version': file((j) => j['version'] = 2),
+    'another version': file((j) => j['version'] = 3),
+    'a version that is not a number': file((j) => j['version'] = '2'),
+    'a missing image': file((j) => first(j).remove('image')),
+    'an image that is not base64': file((j) => first(j)['image'] = '%%%'),
+    'an image of the wrong type': file((j) => first(j)['image'] = 3),
+    'an empty image': file((j) => first(j)['image'] = ''),
+    'an image too large': file(
+      (j) => first(j)['image'] = base64Encode(Uint8List(maxImageBytes + 1)),
+    ),
     'letters missing': file((j) => j.remove('letters')),
     'a letter that is not an object': file((j) => j['letters'] = [1]),
     'a missing field': file((j) => first(j).remove('timezone')),

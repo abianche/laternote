@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/core/app_error.dart';
@@ -177,6 +179,27 @@ void main() {
           openedAt: null,
         ),
       );
+    });
+
+    test('returns the image sealed with the letter', () async {
+      final image = Uint8List.fromList([1, 2, 3]);
+      await repository.createScheduledMessage(
+        body: 'Look',
+        scheduledFor: now.add(const Duration(hours: 1)),
+        timezone: 'Europe/Rome',
+        image: image,
+      );
+      now = now.add(const Duration(hours: 1));
+
+      expect((await repository.getAvailable('id-1'))!.image, image);
+      expect((await db.select(db.letters).getSingle()).image, image);
+    });
+
+    test('a letter sealed without an image has none', () async {
+      final id = await seal(const Duration(hours: 1));
+      now = now.add(const Duration(hours: 1));
+
+      expect((await repository.getAvailable(id))!.image, isNull);
     });
 
     test('an unknown or malformed id is not available', () async {

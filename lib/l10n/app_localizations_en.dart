@@ -23,6 +23,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorLinkOpen => 'Couldn\'t open the link.';
 
   @override
+  String get errorImage => 'Couldn\'t use this image. Try another one.';
+
+  @override
   String get validationBodyEmpty => 'Write something to your future self.';
 
   @override
@@ -190,6 +193,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messageOpeningEnvelope => 'Opening the envelope. Tap to skip.';
 
   @override
+  String get letterImageLabel => 'Image attached to the letter';
+
+  @override
   String get messageUnavailable =>
       'This message isn\'t available. It may not have opened yet, or it was deleted.';
 
@@ -240,6 +246,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get composeSeal => 'Seal…';
+
+  @override
+  String get composeAddImage => 'Add an image';
+
+  @override
+  String get composeRemoveImage => 'Remove image';
 
   @override
   String get composeSaveFailed =>
@@ -392,7 +404,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyDraftsBody =>
-      'While you write, your draft is saved encrypted on this device only. It is deleted when you seal it or discard it, and it is never included in backups.';
+      'While you write, your draft\'s text is saved encrypted on this device only, and an image you attach is kept with it in the app\'s own folder. Both are deleted when you seal or discard the draft, and they are never included in backups.';
 
   @override
   String get privacySealedTitle => 'Sealed messages stay on this device';

@@ -5,6 +5,7 @@
   "errorUnexpected": "Qualcosa è andato storto. Riprova.",
   "errorInvalidFile": "Questo file non è un'esportazione di Laternote o è danneggiato. Non è stato importato nulla.",
   "errorLinkOpen": "Impossibile aprire il link.",
+  "errorImage": "Impossibile usare questa immagine. Provane un'altra.",
 
   "validationBodyEmpty": "Scrivi qualcosa al te del futuro.",
   "validationBodyTooLong": "Resta sotto i {max} caratteri.",
@@ -46,6 +47,7 @@
 
   "messageTitle": "Messaggio",
   "messageOpeningEnvelope": "Apertura della busta. Tocca per saltare.",
+  "letterImageLabel": "Immagine allegata alla lettera",
   "messageUnavailable": "Questo messaggio non è disponibile. Forse non si è ancora aperto, oppure è stato eliminato.",
   "messageOpening": "Apertura del messaggio…",
   "messageWrittenOn": "Scritto il {date}",
@@ -63,6 +65,8 @@
   "composeDeliverOn": "Consegna il",
   "composePickDateTime": "Scegli data e ora",
   "composeSeal": "Sigilla…",
+  "composeAddImage": "Aggiungi un'immagine",
+  "composeRemoveImage": "Rimuovi immagine",
   "composeSaveFailed": "Non salvata su questo dispositivo. Tieni aperta l'app o riprova.",
   "composeSavedLocally": "La bozza è salvata solo su questo dispositivo. Non viene inviato nulla finché non la sigilli.",
 
@@ -109,7 +113,7 @@
 
   "privacyTitle": "Privacy e dati",
   "privacyDraftsTitle": "Le bozze restano su questo dispositivo",
-  "privacyDraftsBody": "Mentre scrivi, la bozza viene salvata cifrata solo su questo dispositivo. Viene cancellata quando la sigilli o la elimini e non viene mai inclusa nei backup.",
+  "privacyDraftsBody": "Mentre scrivi, il testo della bozza viene salvato cifrato solo su questo dispositivo, e l'immagine che alleghi viene conservata con esso nella cartella dell'app. Entrambi vengono cancellati quando sigilli o elimini la bozza e non vengono mai inclusi nei backup.",
   "privacySealedTitle": "I messaggi sigillati restano su questo dispositivo",
   "privacySealedBody": "Laternote non ha account né server. I messaggi sigillati sono conservati su questo dispositivo insieme all'orario di apertura e al fuso orario, e non lo lasciano mai, se non nei backup del dispositivo o nelle esportazioni che fai tu.",
   "privacyNotificationsTitle": "Notifiche",

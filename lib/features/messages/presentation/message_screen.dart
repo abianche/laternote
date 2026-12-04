@@ -12,9 +12,11 @@ import '../application/compose_controllers.dart';
 import '../application/inbox.dart';
 import '../data/available_message.dart';
 import 'delivery_format.dart';
+import 'letter_image.dart';
 import 'list_notice.dart';
 
-/// A ready letter: its text and when it was written and set to open. Opening it moves it from New to Read in the inbox.
+/// A ready letter: its text, its image if any, and when it was written and
+/// set to open. Opening it moves it from New to Read in the inbox.
 class MessageScreen extends ConsumerWidget {
   const MessageScreen({super.key, required this.id});
 
@@ -184,6 +186,10 @@ class _Letter extends ConsumerWidget {
               style: Knit.of(context).letter,
             ),
           ),
+          if (message.image case final image?) ...[
+            const SizedBox(height: 16),
+            LetterImage(image),
+          ],
         ],
       ),
     );

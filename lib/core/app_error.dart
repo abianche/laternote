@@ -30,6 +30,12 @@ final class InvalidFileError extends AppError {
   const InvalidFileError();
 }
 
+/// A picked image that can't be attached: unreadable, or too large even
+/// after scaling down.
+final class ImageError extends AppError {
+  const ImageError();
+}
+
 /// An external link (e.g. a website) could not be opened.
 final class LinkOpenError extends AppError {
   const LinkOpenError();

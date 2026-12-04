@@ -122,6 +122,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t open the link.'**
   String get errorLinkOpen;
 
+  /// No description provided for @errorImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t use this image. Try another one.'**
+  String get errorImage;
+
   /// No description provided for @validationBodyEmpty.
   ///
   /// In en, this message translates to:
@@ -332,6 +338,12 @@ abstract class AppLocalizations {
   /// **'Opening the envelope. Tap to skip.'**
   String get messageOpeningEnvelope;
 
+  /// No description provided for @letterImageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Image attached to the letter'**
+  String get letterImageLabel;
+
   /// No description provided for @messageUnavailable.
   ///
   /// In en, this message translates to:
@@ -421,6 +433,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Seal…'**
   String get composeSeal;
+
+  /// No description provided for @composeAddImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an image'**
+  String get composeAddImage;
+
+  /// No description provided for @composeRemoveImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove image'**
+  String get composeRemoveImage;
 
   /// No description provided for @composeSaveFailed.
   ///
@@ -677,7 +701,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDraftsBody.
   ///
   /// In en, this message translates to:
-  /// **'While you write, your draft is saved encrypted on this device only. It is deleted when you seal it or discard it, and it is never included in backups.'**
+  /// **'While you write, your draft\'s text is saved encrypted on this device only, and an image you attach is kept with it in the app\'s own folder. Both are deleted when you seal or discard the draft, and they are never included in backups.'**
   String get privacyDraftsBody;
 
   /// No description provided for @privacySealedTitle.

@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// A ready letter as the inbox lists it. Like `ScheduledMessage` it has no
 /// body: content is read only when the letter is opened.
 class InboxItem {
@@ -42,6 +44,7 @@ class AvailableMessage {
     required this.timezone,
     required this.createdAt,
     required this.openedAt,
+    this.image,
   });
 
   final String id;
@@ -59,6 +62,9 @@ class AvailableMessage {
   /// First time it was opened; null on the first open.
   final DateTime? openedAt;
 
+  /// The attached image, encoded; null when there is none.
+  final Uint8List? image;
+
   @override
   bool operator ==(Object other) =>
       other is AvailableMessage &&
@@ -67,7 +73,8 @@ class AvailableMessage {
       other.scheduledFor == scheduledFor &&
       other.timezone == timezone &&
       other.createdAt == createdAt &&
-      other.openedAt == openedAt;
+      other.openedAt == openedAt &&
+      listEquals(other.image, image);
 
   @override
   int get hashCode => Object.hash(
@@ -77,5 +84,6 @@ class AvailableMessage {
     timezone,
     createdAt,
     openedAt,
+    image?.length,
   );
 }

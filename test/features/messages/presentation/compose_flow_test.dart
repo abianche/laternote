@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -7,8 +9,10 @@ import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/clock.dart';
 import 'package:laternote/features/messages/application/compose_controllers.dart';
 import 'package:laternote/features/messages/data/draft_repository.dart';
+import 'package:laternote/features/messages/data/letter_image_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/presentation/compose_screen.dart';
+import 'package:laternote/features/messages/presentation/letter_image.dart';
 import 'package:laternote/features/messages/presentation/review_screen.dart';
 import 'package:laternote/features/messages/presentation/upcoming_messages_list.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
@@ -17,6 +21,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../notifications/fake_local_notifications_repository.dart';
 import '../fake_draft_repository.dart';
+import '../fake_letter_image_repository.dart';
 import '../fake_messages_repository.dart';
 
 void main() {
@@ -24,6 +29,7 @@ void main() {
   final deliverAt = DateTime(2030, 6, 1, 9);
   late FakeMessagesRepository repository;
   late FakeDraftRepository drafts;
+  late FakeLetterImageRepository images;
   late FakeLocalNotificationsRepository notifications;
   late ProviderContainer container;
 
@@ -71,12 +77,14 @@ void main() {
   setUp(() {
     repository = FakeMessagesRepository();
     drafts = FakeDraftRepository();
+    images = FakeLetterImageRepository();
     notifications = FakeLocalNotificationsRepository();
     container = ProviderContainer.test(
       overrides: [
         localNotificationsRepositoryProvider.overrideWithValue(notifications),
         messagesRepositoryProvider.overrideWithValue(repository),
         draftRepositoryProvider.overrideWithValue(drafts),
+        letterImageRepositoryProvider.overrideWithValue(images),
         clockProvider.overrideWithValue(() => now),
         deviceTimezoneProvider.overrideWithValue(
           const AsyncData('Europe/Rome'),
@@ -99,6 +107,78 @@ void main() {
     expect(find.text('Write something to your future self.'), findsOneWidget);
     expect(find.text('Pick a delivery date and time.'), findsOneWidget);
     expect(find.byType(ReviewScreen), findsNothing);
+  });
+
+  group('image', () {
+    final png = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+    );
+    final preview = find.byWidgetPredicate(
+      (w) => w is Image && w.semanticLabel == 'Image attached to the letter',
+    );
+
+    testWidgets('a picked image is previewed and can be removed', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      images.picked = png;
+
+      await tapButton(tester, 'Add an image');
+
+      expect(preview, findsOneWidget);
+      expect(find.text('Add an image'), findsNothing);
+      expect(drafts.image, png);
+
+      await tapButton(tester, 'Remove image');
+
+      expect(preview, findsNothing);
+      expect(find.text('Add an image'), findsOneWidget);
+      expect(drafts.image, isNull);
+    });
+
+    testWidgets('an image that cannot be used says so', (tester) async {
+      await pumpApp(tester);
+      images.error = const ImageError();
+
+      await tapButton(tester, 'Add an image');
+
+      expect(
+        find.text("Couldn't use this image. Try another one."),
+        findsOneWidget,
+      );
+      expect(find.byType(LetterImage), findsNothing);
+    });
+
+    testWidgets('a cancelled pick shows nothing', (tester) async {
+      await pumpApp(tester);
+
+      await tapButton(tester, 'Add an image');
+
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byType(LetterImage), findsNothing);
+    });
+
+    testWidgets('a saved image is restored, reviewed and sealed', (
+      tester,
+    ) async {
+      drafts
+        ..stored = (body: 'Look', deliverAt: deliverAt)
+        ..image = png;
+      await pumpApp(tester);
+      expect(preview, findsOneWidget);
+
+      await tapButton(tester, 'Seal…');
+      expect(find.byType(ReviewScreen), findsOneWidget);
+      expect(preview, findsOneWidget);
+      expect(find.text('Remove image'), findsNothing);
+
+      // The review list is lazy: scroll the button into the tree first.
+      await tester.scrollUntilVisible(find.text('Seal message'), 200);
+      await tapButton(tester, 'Seal message');
+
+      expect(repository.images.single, png);
+      expect(drafts.image, isNull);
+    });
   });
 
   testWidgets('shows the chosen time with its zone', (tester) async {

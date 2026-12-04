@@ -1,6 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'draft_repository.g.dart';
@@ -9,14 +12,18 @@ part 'draft_repository.g.dart';
 typedef StoredDraft = ({String body, DateTime? deliverAt});
 
 /// Keeps the one unsealed draft in the platform's encrypted storage
-/// (Keychain on iOS, never backed up or moved to another device). Sealing
-/// goes through `MessagesRepository`.
+/// (Keychain on iOS, never backed up or moved to another device), and its
+/// image as a file in the app's cache directory, which isn't backed up
+/// either and may be emptied by the OS. Sealing goes through
+/// `MessagesRepository`.
 class DraftRepository {
-  DraftRepository(this._storage);
+  DraftRepository(this._storage, this._cacheDirectory);
 
   static const _key = 'compose_draft';
+  static const _imageFile = 'draft_image';
 
   final FlutterSecureStorage _storage;
+  final Future<Directory> Function() _cacheDirectory;
 
   /// The draft, or null. A draft that can't be read is deleted rather than
   /// shown.
@@ -46,7 +53,35 @@ class DraftRepository {
     }),
   );
 
-  Future<void> clear() => _storage.delete(key: _key);
+  /// Deletes the draft and its image.
+  Future<void> clear() async {
+    await _storage.delete(key: _key);
+    await saveImage(null);
+  }
+
+  /// The draft's image, or null when there is none or it can't be read
+  /// (e.g. the OS emptied the cache).
+  Future<Uint8List?> loadImage() async {
+    try {
+      final file = await _image();
+      return await file.exists() ? await file.readAsBytes() : null;
+    } on Exception {
+      return null;
+    }
+  }
+
+  /// Saves [image] as the draft's image, or deletes it when null.
+  Future<void> saveImage(Uint8List? image) async {
+    final file = await _image();
+    if (image != null) {
+      await file.writeAsBytes(image, flush: true);
+    } else if (await file.exists()) {
+      await file.delete();
+    }
+  }
+
+  Future<File> _image() async =>
+      File('${(await _cacheDirectory()).path}/$_imageFile');
 }
 
 @Riverpod(keepAlive: true)
@@ -56,4 +91,5 @@ DraftRepository draftRepository(Ref ref) => DraftRepository(
       accessibility: KeychainAccessibility.first_unlock_this_device,
     ),
   ),
+  getApplicationCacheDirectory,
 );

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:laternote/core/database.dart';
 
@@ -11,6 +12,9 @@ import 'package:laternote/features/messages/data/scheduled_message.dart';
 class FakeMessagesRepository implements MessagesRepository {
   Object? error;
   final calls = <({String body, DateTime scheduledFor, String timezone})>[];
+
+  /// The image of each sealed message, in the order of [calls].
+  final images = <Uint8List?>[];
   final upcoming = <ScheduledMessage>[];
   int listCalls = 0;
   final deleted = <String>[];
@@ -31,8 +35,10 @@ class FakeMessagesRepository implements MessagesRepository {
     required String body,
     required DateTime scheduledFor,
     required String timezone,
+    Uint8List? image,
   }) async {
     calls.add((body: body, scheduledFor: scheduledFor, timezone: timezone));
+    images.add(image);
     if (error case final error?) throw error;
     upcoming.add(
       ScheduledMessage(
@@ -117,16 +123,22 @@ class FakeMessagesRepository implements MessagesRepository {
       timezone: m.timezone,
       createdAt: m.createdAt,
       openedAt: DateTime(2030, 2),
+      image: m.image,
     );
   }
 }
 
 /// A released message [id] with fixed dates.
-AvailableMessage released(String id, {DateTime? openedAt}) => AvailableMessage(
+AvailableMessage released(
+  String id, {
+  DateTime? openedAt,
+  Uint8List? image,
+}) => AvailableMessage(
   id: id,
   body: 'Body of $id',
   scheduledFor: DateTime(2030, 1, 1, 9),
   timezone: 'Europe/Rome',
   createdAt: DateTime(2029, 6, 1),
   openedAt: openedAt,
+  image: image,
 );

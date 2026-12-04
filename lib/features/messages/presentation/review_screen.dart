@@ -19,6 +19,7 @@ import '../../notifications/presentation/notification_prompt.dart';
 import '../application/compose_controllers.dart';
 import '../application/message_draft.dart';
 import 'delivery_format.dart';
+import 'letter_image.dart';
 
 /// The draft read back before sealing. "Seal message" tucks the letter into
 /// its envelope while the message is saved; the button is sewn on once the
@@ -159,6 +160,10 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen>
             LetterPaper(
               child: Text(draft.body, style: Knit.of(context).letter),
             ),
+            if (draft.image case final image?) ...[
+              const SizedBox(height: 16),
+              LetterImage(image),
+            ],
             const SizedBox(height: 24),
             Row(
               children: [

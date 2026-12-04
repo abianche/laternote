@@ -24,6 +24,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get errorLinkOpen => 'Impossibile aprire il link.';
 
   @override
+  String get errorImage =>
+      'Impossibile usare questa immagine. Provane un\'altra.';
+
+  @override
   String get validationBodyEmpty => 'Scrivi qualcosa al te del futuro.';
 
   @override
@@ -193,6 +197,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Apertura della busta. Tocca per saltare.';
 
   @override
+  String get letterImageLabel => 'Immagine allegata alla lettera';
+
+  @override
   String get messageUnavailable =>
       'Questo messaggio non è disponibile. Forse non si è ancora aperto, oppure è stato eliminato.';
 
@@ -243,6 +250,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get composeSeal => 'Sigilla…';
+
+  @override
+  String get composeAddImage => 'Aggiungi un\'immagine';
+
+  @override
+  String get composeRemoveImage => 'Rimuovi immagine';
 
   @override
   String get composeSaveFailed =>
@@ -396,7 +409,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get privacyDraftsBody =>
-      'Mentre scrivi, la bozza viene salvata cifrata solo su questo dispositivo. Viene cancellata quando la sigilli o la elimini e non viene mai inclusa nei backup.';
+      'Mentre scrivi, il testo della bozza viene salvato cifrato solo su questo dispositivo, e l\'immagine che alleghi viene conservata con esso nella cartella dell\'app. Entrambi vengono cancellati quando sigilli o elimini la bozza e non vengono mai inclusi nei backup.';
 
   @override
   String get privacySealedTitle =>

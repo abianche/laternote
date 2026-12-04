@@ -15,6 +15,7 @@ import '../../../l10n/app_localizations.dart';
 import '../application/compose_controllers.dart';
 import '../application/message_draft.dart';
 import 'delivery_format.dart';
+import 'letter_image.dart';
 
 /// Edits the device-local draft. Nothing leaves the device until "Seal…"
 /// leads to the review screen and the user seals it there.
@@ -146,6 +147,14 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
     final deliveryError = _showDeliveryError
         ? validateDeliverAt(deliverAt, ref.read(clockProvider)())
         : null;
+    final attaching = ref.watch(attachImageControllerProvider);
+    ref.listen(attachImageControllerProvider, (_, next) {
+      if (errorMessage(context, next) case final message?) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+      }
+    });
 
     return Form(
       key: _formKey,
@@ -181,6 +190,21 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
                 onChanged: ref.read(composeDraftProvider.notifier).setBody,
               ),
             ),
+            const SizedBox(height: 16),
+            if (draft.image case final image?)
+              LetterImage(
+                image,
+                onRemove: () =>
+                    ref.read(composeDraftProvider.notifier).setImage(null),
+              )
+            else
+              OutlinedButton.icon(
+                onPressed: attaching.isLoading
+                    ? null
+                    : ref.read(attachImageControllerProvider.notifier).pick,
+                icon: const Icon(Icons.add_photo_alternate_outlined),
+                label: Text(l10n.composeAddImage),
+              ),
             const SizedBox(height: 16),
             Card(
               margin: EdgeInsets.zero,
