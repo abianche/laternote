@@ -54,6 +54,14 @@ ValidationProblem? validateBody(String? body) {
   return null;
 }
 
+ValidationProblem? validatePlace(String? place) {
+  final sealed = normalizePlace(place);
+  if (sealed != null && sealed.characters > maxPlaceLength) {
+    return ValidationProblem.placeTooLong;
+  }
+  return null;
+}
+
 ValidationProblem? validateDeliverAt(DateTime? deliverAt, DateTime now) {
   if (deliverAt == null) return ValidationProblem.deliveryMissing;
   if (!deliverAt.isAfter(now)) return ValidationProblem.deliveryInPast;

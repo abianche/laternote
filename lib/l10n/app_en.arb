@@ -12,6 +12,10 @@
   "@validationBodyTooLong": {
     "placeholders": { "max": { "type": "int", "format": "decimalPattern" } }
   },
+  "validationPlaceTooLong": "Keep the place under {max} characters.",
+  "@validationPlaceTooLong": {
+    "placeholders": { "max": { "type": "int", "format": "decimalPattern" } }
+  },
   "validationDeliveryMissing": "Pick a delivery date and time.",
   "validationDeliveryInPast": "Pick a time in the future.",
   "validationAlreadyOpening": "This message is already opening, so it can't be deleted.",
@@ -44,6 +48,11 @@
   "sealedOpens": "Opens {delivery}",
   "@sealedOpens": {
     "placeholders": { "delivery": { "type": "String" } }
+  },
+  "messagePlace": "Written from {place}",
+  "@messagePlace": {
+    "description": "Read by screen readers for the place a letter was written, which is shown on its own.",
+    "placeholders": { "place": { "type": "String" } }
   },
   "sealedOn": "Sealed on {date}",
   "@sealedOn": {
@@ -99,6 +108,8 @@
   "composeDeliverOn": "Deliver on",
   "composePickDateTime": "Pick a date and time",
   "composeSeal": "Seal…",
+  "composePlaceLabel": "Written from",
+  "composePlaceHint": "Where are you writing from?",
   "composeAddImage": "Add an image",
   "composeRemoveImage": "Remove image",
   "composeSaveFailed": "Not saved on this device. Keep the app open or try again.",

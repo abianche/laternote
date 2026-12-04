@@ -39,6 +39,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String validationPlaceTooLong(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Keep the place under $maxString characters.';
+  }
+
+  @override
   String get validationDeliveryMissing => 'Pick a delivery date and time.';
 
   @override
@@ -106,6 +116,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sealedOpens(String delivery) {
     return 'Opens $delivery';
+  }
+
+  @override
+  String messagePlace(String place) {
+    return 'Written from $place';
   }
 
   @override
@@ -246,6 +261,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get composeSeal => 'Seal…';
+
+  @override
+  String get composePlaceLabel => 'Written from';
+
+  @override
+  String get composePlaceHint => 'Where are you writing from?';
 
   @override
   String get composeAddImage => 'Add an image';

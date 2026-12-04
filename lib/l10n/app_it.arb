@@ -9,6 +9,7 @@
 
   "validationBodyEmpty": "Scrivi qualcosa al te del futuro.",
   "validationBodyTooLong": "Resta sotto i {max} caratteri.",
+  "validationPlaceTooLong": "Resta sotto i {max} caratteri per il luogo.",
   "validationDeliveryMissing": "Scegli una data e un'ora di consegna.",
   "validationDeliveryInPast": "Scegli un orario nel futuro.",
   "validationAlreadyOpening": "Questo messaggio si sta già aprendo, quindi non può essere eliminato.",
@@ -52,6 +53,7 @@
   "messageOpening": "Apertura del messaggio…",
   "messageWrittenOn": "Scritto il {date}",
   "messageSetToOpen": "Da aprire {delivery}",
+  "messagePlace": "Luogo: {place}",
 
   "deliveryDateTime": "{date} alle {time}",
 
@@ -65,6 +67,8 @@
   "composeDeliverOn": "Consegna il",
   "composePickDateTime": "Scegli data e ora",
   "composeSeal": "Sigilla…",
+  "composePlaceLabel": "Luogo",
+  "composePlaceHint": "Da dove stai scrivendo?",
   "composeAddImage": "Aggiungi un'immagine",
   "composeRemoveImage": "Rimuovi immagine",
   "composeSaveFailed": "Non salvata su questo dispositivo. Tieni aperta l'app o riprova.",

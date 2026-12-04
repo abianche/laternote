@@ -138,6 +138,7 @@ AvailableMessage released(
   String id, {
   DateTime? openedAt,
   Uint8List? image,
+  String? place,
 }) => AvailableMessage(
   id: id,
   body: 'Body of $id',
@@ -146,4 +147,5 @@ AvailableMessage released(
   createdAt: DateTime(2029, 6, 1),
   openedAt: openedAt,
   image: image,
+  place: place,
 );

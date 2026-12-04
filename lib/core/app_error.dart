@@ -14,6 +14,7 @@ final class NetworkError extends AppError {
 enum ValidationProblem {
   bodyEmpty,
   bodyTooLong,
+  placeTooLong,
   deliveryMissing,
   deliveryInPast,
   alreadyOpening,

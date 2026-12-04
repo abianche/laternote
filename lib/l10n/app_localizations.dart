@@ -140,6 +140,12 @@ abstract class AppLocalizations {
   /// **'Keep it under {max} characters.'**
   String validationBodyTooLong(int max);
 
+  /// No description provided for @validationPlaceTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the place under {max} characters.'**
+  String validationPlaceTooLong(int max);
+
   /// No description provided for @validationDeliveryMissing.
   ///
   /// In en, this message translates to:
@@ -259,6 +265,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opens {delivery}'**
   String sealedOpens(String delivery);
+
+  /// Read by screen readers for the place a letter was written, which is shown on its own.
+  ///
+  /// In en, this message translates to:
+  /// **'Written from {place}'**
+  String messagePlace(String place);
 
   /// No description provided for @sealedOn.
   ///
@@ -433,6 +445,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Seal…'**
   String get composeSeal;
+
+  /// No description provided for @composePlaceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Written from'**
+  String get composePlaceLabel;
+
+  /// No description provided for @composePlaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Where are you writing from?'**
+  String get composePlaceHint;
 
   /// No description provided for @composeAddImage.
   ///

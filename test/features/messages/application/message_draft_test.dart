@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/limits.dart';
 import 'package:laternote/features/messages/application/message_draft.dart';
 
@@ -20,6 +21,31 @@ void main() {
     test('counts code points, like Postgres char_length', () {
       // Each emoji is 2 UTF-16 units but 1 code point.
       expect(validateBody('😀' * maxMessageLength), isNull);
+    });
+  });
+
+  group('place', () {
+    test('is trimmed, and none when blank', () {
+      expect(normalizePlace(' Turin '), 'Turin');
+      expect(normalizePlace('   '), isNull);
+      expect(normalizePlace(null), isNull);
+      expect(const MessageDraft(place: '  ').sealedPlace, isNull);
+    });
+
+    test('accepts up to the cap after trimming, rejects beyond it', () {
+      expect(validatePlace(''), isNull);
+      expect(validatePlace(' ${'x' * maxPlaceLength} '), isNull);
+      expect(
+        validatePlace('x' * (maxPlaceLength + 1)),
+        ValidationProblem.placeTooLong,
+      );
+    });
+
+    test('counts code points, like the database', () {
+      expect(
+        validatePlace('🇮🇹' * (maxPlaceLength ~/ 2 + 1)),
+        ValidationProblem.placeTooLong,
+      );
     });
   });
 

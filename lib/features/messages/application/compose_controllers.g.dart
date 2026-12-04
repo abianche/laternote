@@ -142,7 +142,7 @@ final class ComposeDraftProvider
   ComposeDraft create() => ComposeDraft();
 }
 
-String _$composeDraftHash() => r'3121416bb1846a0eb32f5c911c32196523475eba';
+String _$composeDraftHash() => r'6e4ec1ebfd1eb20780983b533900583b4eba9e07';
 
 /// The unsealed message being composed, shared by the compose and review
 /// screens. Restored from and autosaved to the device; never synced.
@@ -252,7 +252,7 @@ final class SealMessageControllerProvider
 }
 
 String _$sealMessageControllerHash() =>
-    r'46db5336347532a3f8a6b5cf0c3326af2022ae10';
+    r'b52aaa58ee221d98af20724d7b07a2f10028b199';
 
 /// Seals the draft: saves it as a sealed letter, schedules its notification,
 /// then deletes the draft. Holds the delivery time once sealed.

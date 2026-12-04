@@ -160,6 +160,7 @@ class SealMessageController extends _$SealMessageController {
       // Re-check: time may have passed while the user was reviewing.
       final invalid =
           validateBody(draft.body) ??
+          validatePlace(draft.place) ??
           validateDeliverAt(draft.deliverAt, ref.read(clockProvider)());
       if (invalid != null) throw ValidationError(invalid);
 

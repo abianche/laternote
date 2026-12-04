@@ -84,6 +84,9 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
   late final _bodyController = TextEditingController(
     text: ref.read(composeDraftProvider).requireValue.body,
   );
+  late final _placeController = TextEditingController(
+    text: ref.read(composeDraftProvider).requireValue.place,
+  );
   late final AppLifecycleListener _lifecycle;
   bool _showDeliveryError = false;
 
@@ -100,6 +103,7 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
   void dispose() {
     _lifecycle.dispose();
     _bodyController.dispose();
+    _placeController.dispose();
     super.dispose();
   }
 
@@ -204,6 +208,8 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
                     : ref.read(attachImageControllerProvider.notifier).pick,
               ),
             const SizedBox(height: 16),
+            _PlaceCard(controller: _placeController),
+            const SizedBox(height: 16),
             Card(
               margin: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,
@@ -279,6 +285,68 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
                     : theme.colorScheme.onSurfaceVariant,
               ),
               textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A stitched card, like the delivery one, with a single line for where the
+/// letter is written. Optional; a blank place is sealed as none.
+class _PlaceCard extends ConsumerWidget {
+  const _PlaceCard({required this.controller});
+
+  final TextEditingController controller;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final knit = Knit.of(context);
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 4),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Icon(
+                Icons.place_outlined,
+                color: theme.colorScheme.secondary,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: TextFormField(
+                controller: controller,
+                style: knit.letter,
+                decoration: InputDecoration(
+                  labelText: l10n.composePlaceLabel,
+                  labelStyle: knit.label.copyWith(
+                    color: theme.colorScheme.secondary,
+                  ),
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                  hintText: l10n.composePlaceHint,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  errorBorder: InputBorder.none,
+                  focusedErrorBorder: InputBorder.none,
+                ),
+                maxLength: maxPlaceLength,
+                keyboardType: TextInputType.text,
+                textInputAction: TextInputAction.done,
+                textCapitalization: TextCapitalization.sentences,
+                validator: (value) {
+                  final problem = validatePlace(value);
+                  return problem == null ? null : validationText(l10n, problem);
+                },
+                onChanged: ref.read(composeDraftProvider.notifier).setPlace,
+              ),
             ),
           ],
         ),

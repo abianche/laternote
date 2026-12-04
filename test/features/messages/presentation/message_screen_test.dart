@@ -12,6 +12,7 @@ import 'package:laternote/features/messages/application/inbox.dart';
 import 'package:laternote/features/messages/data/available_message.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/presentation/letter_image.dart';
+import 'package:laternote/features/messages/presentation/letter_place.dart';
 import 'package:laternote/features/messages/presentation/message_screen.dart';
 import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
@@ -99,6 +100,31 @@ void main() {
     expect(find.byType(LetterImage), findsNothing);
   });
 
+  testWidgets('shows the place above the text', (tester) async {
+    final semantics = tester.ensureSemantics();
+    repository.available.add(
+      released('m1', openedAt: DateTime(2030, 1, 2), place: 'Turin'),
+    );
+    await pump(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Turin'), findsOneWidget);
+    expect(find.bySemanticsLabel('Written from Turin'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Turin')).dy,
+      lessThan(tester.getTopLeft(find.text('Body of m1')).dy),
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('a letter without a place shows none', (tester) async {
+    repository.available.add(released('m1', openedAt: DateTime(2030, 1, 2)));
+    await pump(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LetterPlace), findsNothing);
+  });
+
   testWidgets('shows progress while opening', (tester) async {
     await pump(
       tester,
@@ -154,6 +180,34 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(Envelope), findsNothing);
       expect(find.text('Dear future me'), findsOneWidget);
+    });
+
+    testWidgets('the place shows only once the envelope is open', (
+      tester,
+    ) async {
+      repository.available.add(
+        released('m1', place: 'On the balcony, Turin'),
+      );
+      await pump(tester);
+      await tester.pump();
+
+      // The letter waits, transparent, behind the envelope.
+      double placeOpacity() => tester
+          .widget<Opacity>(
+            find
+                .ancestor(
+                  of: find.text('On the balcony, Turin'),
+                  matching: find.byType(Opacity),
+                )
+                .first,
+          )
+          .opacity;
+      expect(find.byType(Envelope), findsOneWidget);
+      expect(placeOpacity(), 0);
+
+      await tester.pumpAndSettle();
+      expect(find.byType(Envelope), findsNothing);
+      expect(placeOpacity(), 1);
     });
 
     testWidgets('a tap skips the opening', (tester) async {
