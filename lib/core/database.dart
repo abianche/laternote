@@ -4,6 +4,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'limits.dart';
 
+import 'database.steps.dart';
+
 part 'database.g.dart';
 
 /// Sealed letters. A letter is ready once [scheduledFor] has passed on the
@@ -25,6 +27,10 @@ class Letters extends Table {
   /// First time the letter was read; null while it's new.
   DateTimeColumn get openedAt => dateTime().nullable()();
 
+  /// The one image attached when composing, encoded (e.g. JPEG); null when
+  /// there is none. At most [maxImageBytes].
+  BlobColumn get image => blob().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -34,7 +40,16 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: stepByStep(
+      from1To2: (m, schema) async {
+        await m.addColumn(schema.letters, schema.letters.image);
+      },
+    ),
+  );
 }
 
 /// The letters database in the app's documents directory, which the OS
