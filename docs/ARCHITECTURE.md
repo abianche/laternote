@@ -94,7 +94,7 @@ The only way out to the web is a low-key "Made by Althenos" line at the bottom o
 
 Android has `development` and `production` product flavors with distinct application IDs; iOS has matching schemes with distinct bundle IDs, so a development build never touches real letters. There is no runtime configuration or keys. Do not commit signing material. Android production releases are signed locally with an upload keystore kept outside the repo and read through the gitignored `android/key.properties`; without it a production release build fails. Signing and the version scheme are in `docs/environments.md`.
 
-Each flavor has its own launcher icon (development: sage with a "DEV" patch); the launch screen is shared. Their source art in `assets/branding/` is painted by `tool/branding/` with the app's own painters; regenerate it and the native assets as described in `assets/branding/README.md`. The same tool paints the Play feature graphic in `docs/store/`.
+Each flavor has its own launcher icon (development: sage with a "DEV" patch); the launch screen is shared. Their source art in `assets/branding/` is painted by `tool/branding/` with the app's own painters; regenerate it and the native assets as described in `assets/branding/README.md`. The same tool paints the Play feature graphic and the App Store header and search results art in `docs/store/`.
 
 ## Decisions log
 

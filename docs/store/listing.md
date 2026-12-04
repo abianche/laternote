@@ -6,10 +6,13 @@ Same text for both stores unless noted.
 | ------------------- | --------------------------------------- |
 | Privacy policy URL  | https://althenos.com/laternote/privacy/ |
 | Support URL (Apple) | https://althenos.com/laternote/         |
+| Copyright (Apple)   | 2026 Alessio Bianchetti                 |
 
 ## English
 
-**Name** (max 30): Laternote
+**Name**, Play (max 30): Laternote
+
+**Name**, Apple (max 30): Laternote – Time Capsule
 
 **Subtitle**, Apple (max 30): Letters to your future self
 
@@ -17,7 +20,7 @@ Same text for both stores unless noted.
 
 **Promotional text**, Apple (max 170): Write today, open it later. Seal a letter to your future self and pick the day it opens. No account, and your words stay on your device.
 
-**Keywords**, Apple (max 100 bytes): letter,future,self,time capsule,journal,diary,memory,reflection,private,offline
+**Keywords**, Apple (max 100 bytes): letter,future,self,journal,diary,memory,reflection,private,offline
 
 **Description** (max 4000):
 
@@ -46,7 +49,9 @@ Available in English and Italian.
 
 ## Italiano
 
-**Nome** (max 30): Laternote
+**Nome**, Play (max 30): Laternote
+
+**Nome**, Apple (max 30): Laternote – Capsula del tempo
 
 **Sottotitolo**, Apple (max 30): Lettere al te del futuro
 
@@ -54,7 +59,7 @@ Available in English and Italian.
 
 **Testo promozionale**, Apple (max 170): Scrivi oggi, apri più avanti. Sigilla una lettera al te del futuro e scegli quando si aprirà. Senza account, le tue parole restano sul tuo dispositivo.
 
-**Parole chiave**, Apple (max 100 byte): lettera,futuro,capsula del tempo,diario,ricordi,memoria,riflessione,privato,offline
+**Parole chiave**, Apple (max 100 byte): lettera,futuro,diario,ricordi,memoria,riflessione,privato,offline
 
 **Descrizione** (max 4000):
 
@@ -88,6 +93,10 @@ Disponibile in italiano e inglese.
 ```sh
 flutter test tool/branding/render_test.dart
 ```
+
+## App Store header and search results
+
+`app-store-header.png` (5244×2950) and `app-store-search.png` (3840×2560): the product page header and search results art in App Store Connect, both languages. RGB PNG without alpha, painted by the same tool. The App Store crops them per device and orientation, so the content stays small and centred; check it with Preview in App Store Connect.
 
 ## Screenshots
 

@@ -19,6 +19,11 @@ const splashSize = 1152.0;
 /// The size Google Play requires for a feature graphic.
 const featureGraphicSize = Size(1024, 500);
 
+/// App Store product page header and search results art, at sizes App Store
+/// Connect accepts.
+const appStoreHeaderSize = Size(5244, 2950);
+const appStoreSearchSize = Size(3840, 2560);
+
 /// File name in `assets/branding/` → PNG bytes.
 Future<Map<String, Uint8List>> renderBranding() async {
   await _loadFredoka();
@@ -39,9 +44,22 @@ Future<Map<String, Uint8List>> renderBranding() async {
 
 /// The Google Play feature graphic as a PNG without alpha, which Play
 /// requires. It has no tagline, so one image serves every listing language.
-Future<Uint8List> renderFeatureGraphic() async {
+Future<Uint8List> renderFeatureGraphic() =>
+    _banner(featureGraphicSize, unit: 1);
+
+/// App Store header and search results art. The App Store crops them
+/// differently per device and orientation, so the content is small and
+/// centred.
+Future<Uint8List> renderAppStoreHeader() =>
+    _banner(appStoreHeaderSize, unit: appStoreHeaderSize.width / 2600);
+Future<Uint8List> renderAppStoreSearch() =>
+    _banner(appStoreSearchSize, unit: appStoreSearchSize.width / 2200);
+
+/// The banner as an RGB PNG without alpha; [unit] scales the envelope and
+/// wordmark (1 fits the 1024×500 feature graphic).
+Future<Uint8List> _banner(Size size, {required double unit}) async {
   await _loadFredoka();
-  final image = await _image(featureGraphicSize, _paintFeatureGraphic);
+  final image = await _image(size, (c) => _paintBanner(c, size, unit));
   final pixels = await image.toByteData();
   final png = encodeRgbPng(
     pixels!.buffer.asUint8List(),
@@ -179,24 +197,25 @@ void _paintSplash(Canvas canvas) => paintButtonSeal(
   _k,
 );
 
-/// The delivered envelope beside the wordmark on woven wool, kept clear of
-/// the edges, which Play may crop.
-void _paintFeatureGraphic(Canvas canvas) {
-  const envelopeWidth = 300.0;
-  const gap = 56.0;
-  final size = featureGraphicSize;
+/// The delivered envelope beside the wordmark on woven wool, centred and
+/// kept clear of the edges, which the stores may crop.
+void _paintBanner(Canvas canvas, Size size, double unit) {
+  final envelopeWidth = 300.0 * unit;
+  final gap = 56.0 * unit;
+  // The weave at twice its on-screen size on the 1024-wide feature graphic,
+  // so it survives downscaling; larger banners scale it with their width.
+  final weaveScale = 2 * size.width / featureGraphicSize.width;
   canvas
     ..drawRect(Offset.zero & size, Paint()..color = productionBackground)
-    // The weave at twice its size on screen, so it survives downscaling.
     ..save()
-    ..scale(2);
-  WeavePainter(_k.weave).paint(canvas, size / 2);
+    ..scale(weaveScale);
+  WeavePainter(_k.weave).paint(canvas, size / weaveScale);
   canvas.restore();
 
   final text = TextPainter(
     text: TextSpan(
       text: 'Laternote',
-      style: _k.wordmark.copyWith(fontSize: 112),
+      style: _k.wordmark.copyWith(fontSize: 112 * unit),
     ),
     textDirection: TextDirection.ltr,
   )..layout();
@@ -207,8 +226,8 @@ void _paintFeatureGraphic(Canvas canvas) {
   );
   text.dispose();
 
-  const bodyHeight = envelopeWidth * 0.64;
-  const envelopeHeight = envelopeWidth * Envelope.aspect;
+  final bodyHeight = envelopeWidth * 0.64;
+  final envelopeHeight = envelopeWidth * Envelope.aspect;
   canvas
     ..save()
     ..translate(left, (size.height + bodyHeight) / 2 - envelopeHeight);
@@ -221,7 +240,7 @@ void _paintFeatureGraphic(Canvas canvas) {
     stamped: true,
     calm: false,
     letter: null,
-  ).paint(canvas, const Size(envelopeWidth, envelopeHeight));
+  ).paint(canvas, Size(envelopeWidth, envelopeHeight));
   canvas.restore();
 }
 
