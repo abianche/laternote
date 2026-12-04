@@ -5,7 +5,6 @@ import '../../../core/clock.dart';
 import '../../../core/ui/envelope.dart';
 import '../../../core/error_message.dart';
 import '../../../l10n/app_localizations.dart';
-import '../application/compose_controllers.dart';
 import '../application/delete_message_controller.dart';
 import '../application/upcoming_messages.dart';
 import '../data/scheduled_message.dart';
@@ -91,9 +90,6 @@ class _MessageTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final now = ref.watch(clockProvider)();
-    // `scheduledFor` is device-local, so label it with the device's current
-    // zone, not the one saved at composition. Omitted while loading or failed.
-    final zone = ref.watch(deviceTimezoneProvider).value;
     final sealed = MaterialLocalizations.of(
       context,
     ).formatShortDate(message.createdAt);
@@ -107,7 +103,7 @@ class _MessageTile extends ConsumerWidget {
       title: openingSoon
           ? l10n.sealedOpeningSoon
           : l10n.sealedOpens(
-              formatDelivery(context, message.scheduledFor, zone),
+              formatDelivery(context, message.scheduledFor, null),
             ),
       subtitle: l10n.sealedOn(sealed),
       note: openingSoon

@@ -23,7 +23,6 @@ void main() {
 
   Future<void> pump(
     WidgetTester tester, {
-    AsyncValue<String> deviceZone = const AsyncData('Europe/Rome'),
     List<Override> extra = const [],
   }) => tester.pumpWidget(
     ProviderScope(
@@ -31,7 +30,6 @@ void main() {
       overrides: [
         messagesRepositoryProvider.overrideWithValue(repository),
         clockProvider.overrideWithValue(() => now),
-        deviceTimezoneProvider.overrideWithValue(deviceZone),
         ...extra,
       ],
       child: const MaterialApp(
@@ -85,7 +83,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Opens Saturday, June 1, 2030 at 9:00 AM (Europe/Rome)'),
+      find.text('Opens Saturday, June 1, 2030 at 9:00 AM'),
       findsOneWidget,
     );
     expect(find.text('Sealed on Dec 24, 2029'), findsOneWidget);
@@ -96,9 +94,7 @@ void main() {
     expect(find.text('Sealed on Nov 2, 2029'), findsOneWidget);
   });
 
-  testWidgets('labels the opening time with the current device zone', (
-    tester,
-  ) async {
+  testWidgets('list entries show no time zone', (tester) async {
     repository.upcoming.add(
       ScheduledMessage(
         id: 'moved',
@@ -109,31 +105,11 @@ void main() {
     );
     await pump(
       tester,
-      deviceZone: const AsyncData('America/New_York'),
-    );
-    await tester.pumpAndSettle();
-
-    expect(
-      find.text('Opens Saturday, June 1, 2030 at 9:00 AM (America/New_York)'),
-      findsOneWidget,
-    );
-    expect(find.textContaining('Europe/Rome'), findsNothing);
-  });
-
-  testWidgets('omits the zone while the device zone is unknown', (
-    tester,
-  ) async {
-    repository.upcoming.add(
-      ScheduledMessage(
-        id: 'unknown',
-        scheduledFor: DateTime(2030, 6, 1, 9),
-        timezone: 'Europe/Rome',
-        createdAt: DateTime(2029, 12, 24),
-      ),
-    );
-    await pump(
-      tester,
-      deviceZone: AsyncError(StateError('no zone'), StackTrace.empty),
+      extra: [
+        deviceTimezoneProvider.overrideWithValue(
+          const AsyncData('America/New_York'),
+        ),
+      ],
     );
     await tester.pumpAndSettle();
 
@@ -141,6 +117,8 @@ void main() {
       find.text('Opens Saturday, June 1, 2030 at 9:00 AM'),
       findsOneWidget,
     );
+    expect(find.textContaining('America/New_York'), findsNothing);
+    expect(find.textContaining('Europe/Rome'), findsNothing);
   });
 
   testWidgets('an error offers retry', (tester) async {
