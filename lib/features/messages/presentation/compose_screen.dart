@@ -294,8 +294,7 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
 }
 
 /// A one-line stitched card, styled like the image one, for where the
-/// letter is written: the icon and the field sit centered, and a tap
-/// anywhere on the card edits it. Optional; a blank place is sealed as none.
+/// letter is written; a tap anywhere on the card edits it. Optional; a blank place is sealed as none.
 class _PlaceCard extends ConsumerStatefulWidget {
   const _PlaceCard({required this.controller});
 
@@ -327,48 +326,46 @@ class _PlaceCardState extends ConsumerState<_PlaceCard> {
         child: Padding(
           padding: const EdgeInsets.all(18),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(Icons.place_outlined, color: theme.colorScheme.secondary),
               const SizedBox(width: 12),
-              // As wide as the hint or the text, up to the card's width.
-              Flexible(
-                child: IntrinsicWidth(
-                  child: TextFormField(
-                    controller: widget.controller,
-                    focusNode: _focus,
-                    style: text,
-                    decoration: InputDecoration(
-                      hintText: l10n.composePlaceHint,
-                      hintStyle: text,
-                      isDense: true,
-                      contentPadding: EdgeInsets.zero,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      errorBorder: InputBorder.none,
-                      focusedErrorBorder: InputBorder.none,
+              Expanded(
+                child: TextFormField(
+                  controller: widget.controller,
+                  focusNode: _focus,
+                  style: text,
+                  decoration: InputDecoration(
+                    hintText: l10n.composePlaceHint,
+                    hintStyle: text?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
-                    maxLength: maxPlaceLength,
-                    // Enforced without a counter to keep the card one line;
-                    // the validator still explains a place that is too long.
-                    buildCounter: (
-                      _, {
-                      required currentLength,
-                      required isFocused,
-                      maxLength,
-                    }) => null,
-                    keyboardType: TextInputType.text,
-                    textInputAction: TextInputAction.done,
-                    textCapitalization: TextCapitalization.sentences,
-                    validator: (value) {
-                      final problem = validatePlace(value);
-                      return problem == null
-                          ? null
-                          : validationText(l10n, problem);
-                    },
-                    onChanged: ref.read(composeDraftProvider.notifier).setPlace,
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    errorBorder: InputBorder.none,
+                    focusedErrorBorder: InputBorder.none,
                   ),
+                  maxLength: maxPlaceLength,
+                  // Enforced without a counter to keep the card one line;
+                  // the validator still explains a place that is too long.
+                  buildCounter: (
+                    _, {
+                    required currentLength,
+                    required isFocused,
+                    maxLength,
+                  }) => null,
+                  keyboardType: TextInputType.text,
+                  textInputAction: TextInputAction.done,
+                  textCapitalization: TextCapitalization.sentences,
+                  validator: (value) {
+                    final problem = validatePlace(value);
+                    return problem == null
+                        ? null
+                        : validationText(l10n, problem);
+                  },
+                  onChanged: ref.read(composeDraftProvider.notifier).setPlace,
                 ),
               ),
             ],
@@ -397,7 +394,6 @@ class _AddImageCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(18),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
                 Icons.add_photo_alternate_outlined,

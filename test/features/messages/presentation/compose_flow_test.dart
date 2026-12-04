@@ -222,17 +222,20 @@ void main() {
       expect(card(placeField), card(find.text('Add an image')));
     });
 
-    testWidgets('icon and field are centered, like the image button', (
+    testWidgets('icon and text line up with the image button', (
       tester,
     ) async {
       await pumpApp(tester);
-      final card = tester.getRect(
-        find.ancestor(of: placeField, matching: find.byType(Card)).first,
+      final placeIcon = tester.getRect(find.byIcon(Icons.place_outlined));
+      final imageIcon = tester.getRect(
+        find.byIcon(Icons.add_photo_alternate_outlined),
       );
-      final icon = tester.getRect(find.byIcon(Icons.place_outlined));
-      final field = tester.getRect(placeField);
 
-      expect(icon.left - card.left, closeTo(card.right - field.right, 1));
+      expect(placeIcon.left, imageIcon.left);
+      expect(
+        tester.getTopLeft(find.text('Where are you writing from?')).dx,
+        tester.getTopLeft(find.text('Add an image')).dx,
+      );
     });
 
     testWidgets('a tap on the card edits the place', (tester) async {
