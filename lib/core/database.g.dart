@@ -81,6 +81,17 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
     type: DriftSqlType.blob,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _placeMeta = const VerificationMeta('place');
+  @override
+  late final GeneratedColumn<String> place = GeneratedColumn<String>(
+    'place',
+    aliasedName,
+    true,
+    check: () =>
+        ComparableExpr(place.length).isBetweenValues(1, maxPlaceLength),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -90,6 +101,7 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
     createdAt,
     openedAt,
     image,
+    place,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -155,6 +167,12 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
         image.isAcceptableOrUnknown(data['image']!, _imageMeta),
       );
     }
+    if (data.containsKey('place')) {
+      context.handle(
+        _placeMeta,
+        place.isAcceptableOrUnknown(data['place']!, _placeMeta),
+      );
+    }
     return context;
   }
 
@@ -192,6 +210,10 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
         DriftSqlType.blob,
         data['${effectivePrefix}image'],
       ),
+      place: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}place'],
+      ),
     );
   }
 
@@ -218,6 +240,10 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
   /// The one image attached when composing, encoded (e.g. JPEG); null when
   /// there is none. At most [maxImageBytes].
   final Uint8List? image;
+
+  /// Where the letter was written, in the writer's words; null when not
+  /// given. Never blank.
+  final String? place;
   const LetterRow({
     required this.id,
     required this.body,
@@ -226,6 +252,7 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     required this.createdAt,
     this.openedAt,
     this.image,
+    this.place,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -240,6 +267,9 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     }
     if (!nullToAbsent || image != null) {
       map['image'] = Variable<Uint8List>(image);
+    }
+    if (!nullToAbsent || place != null) {
+      map['place'] = Variable<String>(place);
     }
     return map;
   }
@@ -257,6 +287,9 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
       image: image == null && nullToAbsent
           ? const Value.absent()
           : Value(image),
+      place: place == null && nullToAbsent
+          ? const Value.absent()
+          : Value(place),
     );
   }
 
@@ -273,6 +306,7 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       openedAt: serializer.fromJson<DateTime?>(json['openedAt']),
       image: serializer.fromJson<Uint8List?>(json['image']),
+      place: serializer.fromJson<String?>(json['place']),
     );
   }
   @override
@@ -286,6 +320,7 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'openedAt': serializer.toJson<DateTime?>(openedAt),
       'image': serializer.toJson<Uint8List?>(image),
+      'place': serializer.toJson<String?>(place),
     };
   }
 
@@ -297,6 +332,7 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     DateTime? createdAt,
     Value<DateTime?> openedAt = const Value.absent(),
     Value<Uint8List?> image = const Value.absent(),
+    Value<String?> place = const Value.absent(),
   }) => LetterRow(
     id: id ?? this.id,
     body: body ?? this.body,
@@ -305,6 +341,7 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     createdAt: createdAt ?? this.createdAt,
     openedAt: openedAt.present ? openedAt.value : this.openedAt,
     image: image.present ? image.value : this.image,
+    place: place.present ? place.value : this.place,
   );
   LetterRow copyWithCompanion(LettersCompanion data) {
     return LetterRow(
@@ -317,6 +354,7 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       openedAt: data.openedAt.present ? data.openedAt.value : this.openedAt,
       image: data.image.present ? data.image.value : this.image,
+      place: data.place.present ? data.place.value : this.place,
     );
   }
 
@@ -329,7 +367,8 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
           ..write('timezone: $timezone, ')
           ..write('createdAt: $createdAt, ')
           ..write('openedAt: $openedAt, ')
-          ..write('image: $image')
+          ..write('image: $image, ')
+          ..write('place: $place')
           ..write(')'))
         .toString();
   }
@@ -343,6 +382,7 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     createdAt,
     openedAt,
     $driftBlobEquality.hash(image),
+    place,
   );
   @override
   bool operator ==(Object other) =>
@@ -354,7 +394,8 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
           other.timezone == this.timezone &&
           other.createdAt == this.createdAt &&
           other.openedAt == this.openedAt &&
-          $driftBlobEquality.equals(other.image, this.image));
+          $driftBlobEquality.equals(other.image, this.image) &&
+          other.place == this.place);
 }
 
 class LettersCompanion extends UpdateCompanion<LetterRow> {
@@ -365,6 +406,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
   final Value<DateTime> createdAt;
   final Value<DateTime?> openedAt;
   final Value<Uint8List?> image;
+  final Value<String?> place;
   final Value<int> rowid;
   const LettersCompanion({
     this.id = const Value.absent(),
@@ -374,6 +416,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     this.createdAt = const Value.absent(),
     this.openedAt = const Value.absent(),
     this.image = const Value.absent(),
+    this.place = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LettersCompanion.insert({
@@ -384,6 +427,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     required DateTime createdAt,
     this.openedAt = const Value.absent(),
     this.image = const Value.absent(),
+    this.place = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        body = Value(body),
@@ -398,6 +442,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? openedAt,
     Expression<Uint8List>? image,
+    Expression<String>? place,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -408,6 +453,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
       if (createdAt != null) 'created_at': createdAt,
       if (openedAt != null) 'opened_at': openedAt,
       if (image != null) 'image': image,
+      if (place != null) 'place': place,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -420,6 +466,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     Value<DateTime>? createdAt,
     Value<DateTime?>? openedAt,
     Value<Uint8List?>? image,
+    Value<String?>? place,
     Value<int>? rowid,
   }) {
     return LettersCompanion(
@@ -430,6 +477,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
       createdAt: createdAt ?? this.createdAt,
       openedAt: openedAt ?? this.openedAt,
       image: image ?? this.image,
+      place: place ?? this.place,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -458,6 +506,9 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     if (image.present) {
       map['image'] = Variable<Uint8List>(image.value);
     }
+    if (place.present) {
+      map['place'] = Variable<String>(place.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -474,6 +525,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
           ..write('createdAt: $createdAt, ')
           ..write('openedAt: $openedAt, ')
           ..write('image: $image, ')
+          ..write('place: $place, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -499,6 +551,7 @@ typedef $$LettersTableCreateCompanionBuilder = LettersCompanion Function({
   required DateTime createdAt,
   Value<DateTime?> openedAt,
   Value<Uint8List?> image,
+  Value<String?> place,
   Value<int> rowid,
 });
 typedef $$LettersTableUpdateCompanionBuilder = LettersCompanion Function({
@@ -509,6 +562,7 @@ typedef $$LettersTableUpdateCompanionBuilder = LettersCompanion Function({
   Value<DateTime> createdAt,
   Value<DateTime?> openedAt,
   Value<Uint8List?> image,
+  Value<String?> place,
   Value<int> rowid,
 });
 
@@ -553,6 +607,11 @@ class $$LettersTableFilterComposer
 
   ColumnFilters<Uint8List> get image => $composableBuilder(
     column: $table.image,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get place => $composableBuilder(
+    column: $table.place,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -600,6 +659,11 @@ class $$LettersTableOrderingComposer
     column: $table.image,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get place => $composableBuilder(
+    column: $table.place,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LettersTableAnnotationComposer
@@ -633,6 +697,9 @@ class $$LettersTableAnnotationComposer
 
   GeneratedColumn<Uint8List> get image =>
       $composableBuilder(column: $table.image, builder: (column) => column);
+
+  GeneratedColumn<String> get place =>
+      $composableBuilder(column: $table.place, builder: (column) => column);
 }
 
 class $$LettersTableTableManager
@@ -670,6 +737,7 @@ class $$LettersTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> openedAt = const Value.absent(),
                 Value<Uint8List?> image = const Value.absent(),
+                Value<String?> place = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LettersCompanion(
                 id: id,
@@ -679,6 +747,7 @@ class $$LettersTableTableManager
                 createdAt: createdAt,
                 openedAt: openedAt,
                 image: image,
+                place: place,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -690,6 +759,7 @@ class $$LettersTableTableManager
                 required DateTime createdAt,
                 Value<DateTime?> openedAt = const Value.absent(),
                 Value<Uint8List?> image = const Value.absent(),
+                Value<String?> place = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LettersCompanion.insert(
                 id: id,
@@ -699,6 +769,7 @@ class $$LettersTableTableManager
                 createdAt: createdAt,
                 openedAt: openedAt,
                 image: image,
+                place: place,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

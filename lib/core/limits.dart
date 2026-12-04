@@ -6,3 +6,7 @@ const maxImageBytes = 5 * 1024 * 1024;
 
 /// Longest side of an attached image, in pixels; larger ones are scaled down.
 const maxImageSide = 2048;
+
+/// Longest place a letter was written in, in characters; the drift `place`
+/// check enforces it.
+const maxPlaceLength = 80;
