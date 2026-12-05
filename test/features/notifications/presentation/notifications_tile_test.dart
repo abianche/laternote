@@ -32,16 +32,28 @@ void main() {
     expect(find.textContaining('On.'), findsOneWidget);
   });
 
-  testWidgets('points to the device settings when denied', (tester) async {
-    notifications = FakeLocalNotificationsRepository(
-      status: NotificationAccess.denied,
-    );
+  testWidgets('does nothing on tap when they are on', (
+    tester,
+  ) async {
+    notifications = FakeLocalNotificationsRepository();
     await pump(tester);
     await tester.tap(find.byType(ListTile));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('device settings'), findsOneWidget);
     expect(notifications.calls, isEmpty);
+  });
+
+  testWidgets('opens the device settings when denied', (tester) async {
+    notifications = FakeLocalNotificationsRepository(
+      status: NotificationAccess.denied,
+    );
+    await pump(tester);
+    expect(find.textContaining('device settings'), findsOneWidget);
+
+    await tester.tap(find.byType(ListTile));
+    await tester.pumpAndSettle();
+
+    expect(notifications.calls, ['openSettings']);
   });
 
   testWidgets('turns them on while undecided', (tester) async {

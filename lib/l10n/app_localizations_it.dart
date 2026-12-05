@@ -473,7 +473,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get notificationsDenied =>
-      'Disattivate. Attivale nelle impostazioni del dispositivo.';
+      'Disattivate. Tocca per attivarle nelle impostazioni del dispositivo.';
 
   @override
   String get notificationsUndecided => 'Disattivate. Tocca per attivarle.';

@@ -23,4 +23,14 @@ class NotificationPermission extends _$NotificationPermission {
     );
     if (ref.mounted) state = result;
   }
+
+  /// Opens the device settings, where a denied permission can be turned on.
+  /// The new state is read when the app resumes.
+  Future<void> openSettings() async {
+    try {
+      await ref.read(localNotificationsRepositoryProvider).openSettings();
+    } on Object {
+      // Nothing to show: the row stays as it is.
+    }
+  }
 }

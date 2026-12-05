@@ -183,7 +183,7 @@
 
   "notificationsTitle": "Notifications",
   "notificationsOn": "On. You'll hear when a message opens.",
-  "notificationsDenied": "Off. Turn them on in your device settings.",
+  "notificationsDenied": "Off. Tap to turn them on in your device settings.",
   "notificationsUndecided": "Off. Tap to turn on.",
   "notificationsUnavailable": "Not available on this device.",
   "notificationsPromptTitle": "Know when it opens",

@@ -797,7 +797,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsDenied.
   ///
   /// In en, this message translates to:
-  /// **'Off. Turn them on in your device settings.'**
+  /// **'Off. Tap to turn them on in your device settings.'**
   String get notificationsDenied;
 
   /// No description provided for @notificationsUndecided.

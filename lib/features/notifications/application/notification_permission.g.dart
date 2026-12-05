@@ -40,7 +40,7 @@ final class NotificationPermissionProvider
 }
 
 String _$notificationPermissionHash() =>
-    r'ade93956c576310846900986a378a0feb170cae6';
+    r'c24d562f63b03029db676cfce942f1a98cf2fb75';
 
 /// Whether the app may show notifications. Re-read whenever the app
 /// resumes, since the user can change it in the device settings.

@@ -112,6 +112,16 @@ class LocalNotificationsRepository {
         : NotificationAccess.denied;
   }
 
+  /// Opens this app's notification settings in the device settings.
+  Future<void> openSettings() async {
+    await _ready();
+    await switch (defaultTargetPlatform) {
+      TargetPlatform.android => _android?.openAppNotificationSettings(),
+      TargetPlatform.iOS => _ios?.openAppNotificationSettings(),
+      _ => null,
+    };
+  }
+
   Future<bool> _enabled() async =>
       switch (defaultTargetPlatform) {
         TargetPlatform.android => await _android?.areNotificationsEnabled(),
