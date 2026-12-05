@@ -108,6 +108,9 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
   }
 
   Future<void> _pickDelivery() async {
+    // Closing a dialog refocuses the field that had focus, reopening the
+    // keyboard over the screen.
+    FocusManager.instance.primaryFocus?.unfocus();
     final now = ref.read(clockProvider)();
     final current = ref.read(composeDraftProvider).requireValue.deliverAt;
     final date = await showDatePicker(
