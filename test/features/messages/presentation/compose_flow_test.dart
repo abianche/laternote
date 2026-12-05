@@ -314,6 +314,35 @@ void main() {
     });
   });
 
+  testWidgets('picking the delivery leaves the letter unfocused', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.byType(TextFormField).first);
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    await tapButton(tester, 'Pick a date and time');
+    await tapButton(tester, 'OK');
+    await tapButton(tester, 'OK');
+
+    expect(
+      container.read(composeDraftProvider).requireValue.deliverAt,
+      isNotNull,
+    );
+    expect(
+      tester.widgetList<EditableText>(find.byType(EditableText)),
+      everyElement(
+        isA<EditableText>().having(
+          (e) => e.focusNode.hasFocus,
+          'focused',
+          isFalse,
+        ),
+      ),
+    );
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
   testWidgets('shows the chosen time with its zone', (tester) async {
     await pumpApp(tester);
     container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
