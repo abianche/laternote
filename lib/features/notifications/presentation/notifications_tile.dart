@@ -6,14 +6,13 @@ import '../application/notification_permission.dart';
 import '../data/local_notifications_repository.dart';
 
 /// Settings row with the notification status; turns them on while the user
-/// hasn't decided yet.
+/// hasn't decided yet, and opens the device settings once they are denied.
 class NotificationsTile extends ConsumerWidget {
   const NotificationsTile({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final permission = ref.watch(notificationPermissionProvider);
-    final undecided = permission.value == NotificationAccess.notDetermined;
     final l10n = AppLocalizations.of(context);
 
     return ListTile(
@@ -27,9 +26,14 @@ class NotificationsTile extends ConsumerWidget {
         AsyncError() => l10n.notificationsUnavailable,
         _ => '…',
       }),
-      onTap: undecided
-          ? () => ref.read(notificationPermissionProvider.notifier).request()
-          : null,
+      onTap: switch (permission.value) {
+        NotificationAccess.notDetermined =>
+          () => ref.read(notificationPermissionProvider.notifier).request(),
+        NotificationAccess.denied =>
+          () =>
+              ref.read(notificationPermissionProvider.notifier).openSettings(),
+        _ => null,
+      },
     );
   }
 }

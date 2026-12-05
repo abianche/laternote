@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
 
 /// In-memory [LocalNotificationsRepository]: [pending] maps letter IDs to
-/// their scheduled time, [calls] records permission requests and cancels,
+/// their scheduled time, [calls] records permission requests, settings opened and cancels,
 /// and [error] makes [pendingLetterIds] throw.
 class FakeLocalNotificationsRepository implements LocalNotificationsRepository {
   FakeLocalNotificationsRepository({
@@ -32,6 +32,9 @@ class FakeLocalNotificationsRepository implements LocalNotificationsRepository {
     calls.add('requestPermission');
     return status = afterRequest;
   }
+
+  @override
+  Future<void> openSettings() async => calls.add('openSettings');
 
   @override
   Future<Set<String>> pendingLetterIds() async {

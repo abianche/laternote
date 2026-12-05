@@ -467,7 +467,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsDenied =>
-      'Off. Turn them on in your device settings.';
+      'Off. Tap to turn them on in your device settings.';
 
   @override
   String get notificationsUndecided => 'Off. Tap to turn on.';

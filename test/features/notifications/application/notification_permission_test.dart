@@ -42,6 +42,14 @@ void main() {
     );
   });
 
+  test('openSettings opens the device settings', () async {
+    await container
+        .read(notificationPermissionProvider.notifier)
+        .openSettings();
+
+    expect(notifications.calls, ['openSettings']);
+  });
+
   test('re-reads the permission when the app resumes', () async {
     container.listen(notificationPermissionProvider, (_, _) {});
     await container.read(notificationPermissionProvider.future);

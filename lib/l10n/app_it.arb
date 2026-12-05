@@ -130,7 +130,7 @@
 
   "notificationsTitle": "Notifiche",
   "notificationsOn": "Attive. Saprai quando un messaggio si apre.",
-  "notificationsDenied": "Disattivate. Attivale nelle impostazioni del dispositivo.",
+  "notificationsDenied": "Disattivate. Tocca per attivarle nelle impostazioni del dispositivo.",
   "notificationsUndecided": "Disattivate. Tocca per attivarle.",
   "notificationsUnavailable": "Non disponibili su questo dispositivo.",
   "notificationsPromptTitle": "Sappi quando si apre",
