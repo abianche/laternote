@@ -4,6 +4,19 @@ All notable changes to Laternote are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 Each version is tagged per platform (`<version>+<build>-android`, `<version>+<build>-ios`); its link and date are those of the newer of the two tags.
 
+## [1.2.0] - 2026-12-05
+
+### Added
+
+- Attach an image to a letter. It shows when the letter opens and is included in exports.
+- Note where a letter was written, in your own words. It shows when the letter opens.
+
+### Fixed
+
+- The keyboard no longer reopens after picking the delivery date.
+- On iPhone, reinstalling the app now starts fresh: the tutorial shows again, no old draft comes back, and notifications can be turned on.
+- On iPhone, when notifications are off, tapping the setting opens the app's page in iOS Settings.
+
 ## [1.1.0] - 2026-12-03
 
 ### Added
@@ -26,4 +39,5 @@ First release.
 - Export letters to a file, save or share it, and import it back.
 - English and Italian.
 
+[1.2.0]: https://github.com/abianche/laternote/releases/tag/1.2.0%2B5-ios
 [1.1.0]: https://github.com/abianche/laternote/releases/tag/1.1.0%2B3-ios
