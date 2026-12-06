@@ -45,7 +45,12 @@ Do the steps in order. Fix this file in a PR whenever a release shows it is wron
 
 ### 4. Submission
 
-- [ ] Upload the AAB to the internal testing track (the first upload enrolls the app in Play App Signing) with release notes in English and Italian.
+- [ ] Upload the AAB to closed testing ([setup](environments.md#upload-with-fastlane)), then add release notes in English and Italian in Play Console:
+
+  ```sh
+  cd android && fastlane alpha
+  ```
+
 - [ ] Install it from Play on a device and check: compose, seal, the notification (also after a reboot), opening a message, export and import, and the app in Italian. For an update, install over the previous release and check that its messages are still there.
 - [ ] Personal developer accounts created after 13 November 2023, first release only: run a [closed test](https://support.google.com/googleplay/android-developer/answer/14151465) with at least 12 testers opted in for 14 days in a row, then apply for production access.
 - [ ] Promote the same build to production and send it for review.

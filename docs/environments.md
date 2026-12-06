@@ -43,6 +43,25 @@ keytool -printcert -jarfile build/app/outputs/bundle/productionRelease/app-produ
 
 must match the one from `keytool -list -v -keystore <keystore> -alias upload`, and the owner must not be `CN=Android Debug`.
 
+### Upload with fastlane
+
+The `alpha` lane in `android/fastlane/` uploads the built production bundle to Play closed testing. It runs locally only. Setup on a new machine:
+
+- `brew install fastlane`.
+- The Play service-account JSON key lives outside the repo, with a backup in the maintainer's password manager. To create one, follow fastlane's [supply setup](https://docs.fastlane.tools/actions/supply/#setup) and let the account release to testing tracks, on Laternote only.
+- `android/fastlane/.env` (gitignored, never committed) points fastlane at it:
+
+  ```properties
+  SUPPLY_JSON_KEY=/absolute/path/to/play-key.json
+  ```
+
+After building the bundle, run in `android/`:
+
+```sh
+SUPPLY_VALIDATE_ONLY=true fastlane alpha  # checks the upload with Play, publishes nothing
+fastlane alpha                            # releases to the closed testers
+```
+
 ## Versioning
 
 `version:` in `pubspec.yaml` is the only source, as `<versionName>+<build number>`. The version name is semver (`MAJOR.MINOR.PATCH`). The build number (Android `versionCode`, iOS `CFBundleVersion`) is one integer shared by both platforms, raised by one for every store upload and never reused. The first release is `1.0.0+2`.
