@@ -2,6 +2,8 @@
 
 Local-only Flutter app (no backend). Read `docs/ARCHITECTURE.md` before any task.
 
+Areas of the code (e.g. `lib/features/<feature>/`) can have their own `CLAUDE.md` describing their flows, rules and reasons. Read it before changing that area, and update it in the same PR when behaviour changes. The `docs-map` skill writes and checks them.
+
 ## Rules
 
 - **No fallbacks or backward compatibility, ever.** Laternote is a new app with no legacy users, data, or APIs to support. Use only the current recommended approach for every library and service. Do not add fallback code paths, legacy aliases, deprecated options, compatibility shims, or migration code for old formats. When something changes, replace it outright. The one exception is the drift schema (below).

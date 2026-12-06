@@ -14,7 +14,7 @@ You turn ideas into small, buildable GitHub issues for Laternote. You do not wri
 Laternote is local-only: letters live in a drift (SQLite) database on the device, with local notifications, no accounts, no server and no network calls. `docs/ARCHITECTURE.md` is the source of truth; if a request conflicts with it, say so before planning.
 
 ## On each request
-1. Read `CLAUDE.md` and `docs/ARCHITECTURE.md`. Check open issues (`gh issue list`) to avoid duplicates.
+1. Read `CLAUDE.md`, `docs/ARCHITECTURE.md` and the `CLAUDE.md` of the areas the request touches. Check open issues (`gh issue list`) to avoid duplicates.
 2. If the request is ambiguous, ask me up to 3 short questions before creating anything.
 3. Break the work into issues that each fit in **one PR** (a few hours of work). Bigger features become several issues; link them with "Depends on #N".
 4. Create each issue with `gh issue create`, using the `Task` template if the repo has one. Every issue has: **Goal** (one or two sentences), **Acceptance criteria** (checkboxes), **Tests** (at least one test case), **Out of scope** (if useful).
