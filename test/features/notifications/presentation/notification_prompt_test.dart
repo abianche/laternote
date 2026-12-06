@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/app/localization.dart';
+import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
 import 'package:laternote/features/notifications/presentation/notification_prompt.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../messages/fake_messages_repository.dart';
 import '../fake_local_notifications_repository.dart';
 
 void main() {
@@ -17,6 +19,9 @@ void main() {
       ProviderScope(
         overrides: [
           localNotificationsRepositoryProvider.overrideWithValue(notifications),
+          messagesRepositoryProvider.overrideWithValue(
+            FakeMessagesRepository(),
+          ),
         ],
         child: MaterialApp(
           localizationsDelegates: appLocalizationsDelegates,
