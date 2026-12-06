@@ -29,6 +29,18 @@ lib/
 test/                  # mirrors lib/
 ```
 
+## Areas
+
+Each area has a `CLAUDE.md` with its flows, rules and reasons.
+
+- [App](../lib/app/CLAUDE.md): startup, routes, opening letters from notifications.
+- [Drawn UI](../lib/core/ui/CLAUDE.md): the `Knit` theme extension, stitched shapes and the painted envelopes, button, patches and paper.
+- [Messages](../lib/features/messages/CLAUDE.md): drafts, sealing, the Sealed and Inbox lists, opening, images, places, export and import.
+- [Notifications](../lib/features/notifications/CLAUDE.md): one local notification per letter, and notification permission.
+- [Install](../lib/features/install/CLAUDE.md): a fresh install clears secure storage left by an earlier one.
+- [Tutorial](../lib/features/tutorial/CLAUDE.md): the first-launch tutorial and its replay.
+- [Settings](../lib/features/settings/CLAUDE.md): the Settings screen, privacy notice and "Made by Althenos" link.
+
 ## App rules
 
 - Widgets never touch the database, files or notification plugin directly. Flow: widget → provider/notifier → repository.
@@ -36,7 +48,7 @@ test/                  # mirrors lib/
 - Use `@riverpod` code generation, not hand-written providers.
 - Async UI uses `AsyncValue` (`.when` / pattern matching); always handle loading and error.
 - Errors from storage and plugins are caught in the repository and mapped to app-level errors in `core/`.
-- There are no accounts. On first launch a short tutorial takes home's place (`features/tutorial/`) until it is skipped or finished; closed midway, it shows again. That it was seen is a flag in `flutter_secure_storage`; if it can't be read the app shows home, and a failed save still goes home. Settings replays the tutorial without touching the flag.
+- There are no accounts. On first launch a short tutorial takes home's place until it is skipped or finished, and it never keeps anyone from home.
 
 ## Localization
 
@@ -52,56 +64,23 @@ test/                  # mirrors lib/
 - Light and dark: `MaterialApp` has `theme` and `darkTheme` and follows the OS setting (`ThemeMode.system`, no in-app toggle). Dark mode is deep bark-brown wool with brighter tomato/sage/mustard.
 - `appTheme` and `appDarkTheme` (`app/theme.dart`) are built by one function from an oat/tomato/sage/mustard `ColorScheme` (light or dark) and a `Knit` set, Fredoka for all UI text, and the component themes (stitched cards, pill buttons and tabs). Presentation widgets take colors and text styles from the theme, never inline values. A test keeps key text colors at WCAG AA contrast in both themes.
 - Fredoka and Caveat (SIL OFL, variable fonts) are bundled in `assets/fonts/` with their licences; fonts are never fetched at runtime.
-- `Knit` (`core/ui/knit.dart`, `Knit.light` and `Knit.dark`) is a `ThemeExtension` for what Material has no role for: button, felt, thread and stitch colors, the handwritten letter style (Caveat), the wordmark and labels.
-- `core/ui/stitches.dart` has the stitched shapes the theme uses (`StitchedBorder`, `StitchedPill`) and `Woven`, the fabric texture behind the main screens.
-- `core/ui/` holds the drawn pieces (`ButtonSeal`, `Envelope`, `DatePatch`, `LetterPaper`, `Wordmark`), all `CustomPainter`, decorative to screen readers unless given a label.
-- Sealing (review) and the first opening of a message are animated. Animations are skipped when the OS turns them off, a tap skips the opening, and neither changes what is saved or where the app goes.
+- Drawn pieces and the `Knit` extension live in `core/ui/` ([Drawn UI](../lib/core/ui/CLAUDE.md)).
+- Animations are skipped when the OS turns them off and never change what is saved or where the app goes.
 
 ## Storage
 
 - Sealed letters live in one drift (SQLite) database in the app's documents directory. A letter has an ID (UUID), `body` (capped at 20,000 characters), `scheduled_for` (UTC), `timezone` (IANA zone at composition), `created_at`, `opened_at`, an optional `image` (blob, at most 5 MB) and an optional `place` (where it was written, in the writer's words: trimmed, never blank, at most 80 characters). The app shows opening times in the device's current zone, not the stored one.
 - A letter is ready when `scheduled_for <= now` on the device clock; `opened_at` (null until first read) separates the inbox's new letters from the read archive and keeps the first time.
-- Sealed letters are delete-only: the repository has no update for `body`, `image`, `place` or `scheduled_for`. The schema is defined only in drift tables.
-- **Schema changes are migrations.** The database is the only copy of a user's letters, so every change to a drift table bumps `schemaVersion` by one and adds a step to the database's `MigrationStrategy`; a version is never edited after it is merged. Use `dart run drift_dev make-migrations` (it runs `schema dump` and `schema generate`): configured in `build.yaml`, it saves each version's snapshot in `drift_schemas/app_database/` and generates the step-by-step helpers and migration tests in `test/drift/`. Each migration has a test that migrates from every older snapshot to the new version, checks the resulting schema, and checks that existing rows survive. This is the only exception to the no-fallbacks rule.
+- The schema is defined only in drift tables.
+- **Schema changes are migrations.** The database is the only copy of a user's letters, so every change to a drift table bumps `schemaVersion` by one and adds a step to the database's `MigrationStrategy`; a version is never edited after it is merged. Use `dart run drift_dev make-migrations` (it runs `schema dump` and `schema generate`): configured in `build.yaml`, it saves each version's snapshot in `drift_schemas/app_database/` and generates the step-by-step helpers and migration tests in `test/drift/`. Each migration has a test that migrates from every older snapshot to the new version, checks the resulting schema, and checks that existing rows survive. This and reading older export files ([Messages](../lib/features/messages/CLAUDE.md)) are the only exceptions to the no-fallbacks rule.
 - The database is included in the OS backup: iCloud/Finder device backup on iOS, Auto Backup and device transfer on Android (`allowBackup` on; the backup rules include only the database, so secure storage, whose Keystore key does not survive a restore, is left out). Restoring a backup brings the letters back.
-
-### Fresh install
-
-`flutter_secure_storage` on iOS is the Keychain, which survives uninstalling the app, while the app's files don't. Before the app starts (`main.dart` awaits `installReady`), `InstallRepository` (`features/install/`) looks for a marker file in the app support directory: if it is missing, this is a fresh install, so it clears the app's secure storage (draft, tutorial and notification flags) and writes the marker. A reinstall then starts like a first launch. If the check fails, the app starts anyway.
-
-### Images
-
-A letter can carry one image, picked from the device's photos (no camera) with `image_picker`, which `LetterImageRepository` is the only code to use. It uses the system photo picker, so no photo permission is asked (`requestFullMetadata: false`; iOS still needs the usage description in `Info.plist`). A picked image is scaled to at most 2048 px on its long side at JPEG quality 85, and rejected with an `ImageError` if it can't be decoded or is still over 5 MB. It is stored in the letter's row, so it is sealed, backed up, exported and deleted with the letter; the inbox and sealed lists never read it.
-
-### Place
-
-A letter can say where it was written, typed by hand in one line on the compose screen (no location permission, GPS or geocoding). A blank place is saved as none. Only the review screen and the opened letter show it, handwritten at the top right of the paper; lists, sealed entries and notifications never do.
-
-### Drafts (pre-seal)
-
-A letter starts as a draft: `DraftRepository` stores one draft per device (body, place, device-local delivery time) with `flutter_secure_storage` (encrypted at rest; on iOS Keychain `first_unlock_this_device`, so never in backups or moved to another device), keeps the draft's image as one file in the app's cache directory (`path_provider`; not backed up on either platform, and if the OS empties it the draft loses only its image), and the compose screen autosaves every edit to it, saves pending edits when the app is backgrounded, and says so when a save fails. Sealing is an explicit action; it validates a future time, inserts the letter, schedules its notification, then deletes the draft and its image. Once the insert succeeds the letter counts as sealed even if deleting the draft fails, so it is never sealed twice. A draft that can't be read is deleted.
-
-## Ready notifications
-
-- Each letter gets one local notification at `scheduled_for` (`zonedSchedule`, ID derived from the letter ID). iOS keeps only 64 pending per app, so only the 64 nearest letters are scheduled (on both platforms); the list is topped up on every start, after sealing, when notification permission is granted (the OS refuses schedules until then) and after deleting, which cancels that letter's notification. Starting also restores notifications that OS updates, reinstalls and restores drop.
-- Android uses inexact alarms (`inexactAllowWhileIdle`), so no exact-alarm permission is asked and a small delay is fine; notifications are rescheduled after a reboot or app update.
-- The notification says only that a letter is ready, in the device's language (resolved like the app's); the payload is the letter ID. Android notifications are `PRIVATE`. A tap opens the letter, or the inbox if it is gone, both when it launches the app and while it runs.
-- The app asks for notification permission after the first seal, with an explanation first. The OS only reports on or off, so the app remembers that it asked to tell "not asked yet" from "denied". Once denied, the Settings row opens the app's notification settings on the device (`openAppNotificationSettings`), and the status is re-read when the app resumes. Without permission, ready letters still show in the inbox.
 - **A seal is a promise, not a guarantee.** Release follows the device clock and the files are readable by the device owner, so someone who changes the clock or reads the database can open a letter early. That is accepted.
-
-## Export and import
-
-- Export writes all sealed letters (including `opened_at`) to one versioned JSON file that the user saves or shares through the OS. It is how to move letters to another device or keep a copy outside the OS backup. The file is not encrypted, and the app says so before exporting.
-- Import reads such a file and adds the letters it does not have yet, matched by letter ID, then schedules their notifications. A file of an unknown version or invalid content is rejected as a whole.
-- Format: UTF-8 JSON `{"format": "laternote-letters", "version": 3, "exportedAt", "letters": [...]}`, each letter with all its columns, times in ISO 8601 UTC, `image` in base64 or null and `place` as text or null (`features/messages/data/letters_file.dart`). The import runs in one transaction, so a failure adds nothing. Files are read up to 200 MB.
-- Import also reads version 2 files (from before places) as letters with no place, and version 1 files (from before images) as letters with no image or place. This is an accepted exception to the no-fallbacks rule: those files exist outside the app, and a letter without an image or place is still a valid letter.
-- Export and Import are in Settings. Export saves the file through the system save dialog or hands it to the share sheet (Android's share sheet can't save to Files). `file_picker` saves and picks files and `share_plus` shares them; `LetterFileRepository` is the only code that uses them.
 
 ## Privacy
 
 Nothing leaves the device unless the user exports it or the OS backs it up. The app has no analytics and no network calls.
 
-The only way out to the web is a low-key "Made by Althenos" line at the bottom of Settings: a tap opens https://althenos.com in the external browser (`url_launcher`, used only by `ExternalLinkRepository` in `features/settings/data/`), and a link that can't be opened shows a message.
+The only way out to the web is a low-key "Made by Althenos" line at the bottom of Settings, which opens https://althenos.com in the external browser only when tapped ([Settings](../lib/features/settings/CLAUDE.md)).
 
 ## Environments
 
