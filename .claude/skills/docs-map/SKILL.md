@@ -11,6 +11,8 @@ Knowledge about the code lives in two layers:
 - `docs/ARCHITECTURE.md`: app-wide only. Stack, folder structure, app rules, cross-cutting topics (localization, look and feel, storage and migrations, privacy, environments), the decisions log, and an **Areas** index linking every area doc.
 - `<area>/CLAUDE.md`: one per area with real logic. Claude Code loads it when working in that folder; humans read it on GitHub.
 
+Area docs describe how the code works today and why. They are not requirements: an issue may change anything in them, and the PR updates the doc to match. The hard rules live in `CLAUDE.md` and `ARCHITECTURE.md`.
+
 Arguments, default none:
 
 - none: write or refresh every area doc and the index.
@@ -27,16 +29,18 @@ A folder whose logic needs explaining: each `lib/features/<feature>/`, plus `lib
 
 Title `# <Area name>`, then a one-paragraph summary of what the area does for the user or the app and what it owns, then these sections in order (drop empty ones):
 
-- `## Flows`: the main paths through the code, as short numbered steps naming the repository, notifier or screen. E.g. seal: validate time → insert letter → schedule notification → delete draft.
+- `## Flows`: the main paths through the code, as short steps in plain words, naming a screen or class only where it's the place to look. E.g. seal: validate time → insert letter → schedule notification → delete draft.
 - `## Rules and edge cases`: invariants, failure handling, non-obvious behaviour. E.g. "Once the insert succeeds the letter counts as sealed, even if deleting the draft fails."
 - `## Why`: reasons behind choices that aren't app-wide decisions; link to the `ARCHITECTURE.md` decisions log for those.
 - `## Related`: links to area docs this one depends on or is used by.
 
-Short and factual, same tone as `ARCHITECTURE.md`.
+Short and factual, same tone as `ARCHITECTURE.md`. Reference: `lib/features/messages/CLAUDE.md`; match its tone and level of detail.
 
 ## Rules for the content
 
-- Describe behaviour and reasons, not inventory: no lists of files, classes or functions. Name a class only where a flow or rule needs it.
+- Describe behaviour and reasons, not implementation. No lists of files, classes or functions; no function, variable, constant or storage-key names, plugin options or flags. Name a class only when it is the entry point of a flow or the one owner of a store or plugin.
+- Keep numbers users see or that protect data (length and size caps, the notification cap); leave out tuning values (delays, quality settings, durations) that the code already states.
+- Write rules as what happens and why, not as "must" or "never", unless it is an app-wide rule from `CLAUDE.md` or `ARCHITECTURE.md`.
 - Every statement must be true of the current code. Read the code; don't copy from other docs without checking.
 - Each fact lives in one place. App-wide rules stay in `ARCHITECTURE.md`; area detail moves to the area doc, and `ARCHITECTURE.md` links to it.
 - No history ("used to", "was changed in #N"). That's what git and the decisions log are for.

@@ -2,7 +2,7 @@
 
 Local-only Flutter app (no backend). Read `docs/ARCHITECTURE.md` before any task.
 
-Areas of the code (e.g. `lib/features/<feature>/`) can have their own `CLAUDE.md` describing their flows, rules and reasons. Read it before changing that area, and update it in the same PR when behaviour changes. The `docs-map` skill writes and checks them.
+Areas of the code (e.g. `lib/features/<feature>/`) can have their own `CLAUDE.md` describing their flows, rules and reasons. Read it before changing that area, and update it in the same PR when behaviour changes. It describes the current code, not requirements: an issue may change what it says. The `docs-map` skill writes and checks them.
 
 ## Rules
 
