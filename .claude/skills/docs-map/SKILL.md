@@ -23,31 +23,16 @@ This runs under an issue like any other work (see `CLAUDE.md`).
 
 A folder whose logic needs explaining: each `lib/features/<feature>/`, plus `lib/app/`, `lib/core/`, `lib/core/ui/` and non-app code such as `tool/` packages. Not `data/`/`application/`/`presentation/` subfolders, generated code, `lib/l10n/`, or folders that only hold trivial code. Prefer fewer, fuller docs over many thin ones.
 
-## Template
+## Area doc format
 
-```markdown
-# <Area name>
+Title `# <Area name>`, then a one-paragraph summary of what the area does for the user or the app and what it owns, then these sections in order (drop empty ones):
 
-<One paragraph: what this area does for the user or the app, and what it owns.>
+- `## Flows`: the main paths through the code, as short numbered steps naming the repository, notifier or screen. E.g. seal: validate time → insert letter → schedule notification → delete draft.
+- `## Rules and edge cases`: invariants, failure handling, non-obvious behaviour. E.g. "Once the insert succeeds the letter counts as sealed, even if deleting the draft fails."
+- `## Why`: reasons behind choices that aren't app-wide decisions; link to the `ARCHITECTURE.md` decisions log for those.
+- `## Related`: links to area docs this one depends on or is used by.
 
-## Flows
-
-<The main paths through the code, as short numbered steps naming the repository, notifier or screen involved. E.g. seal: validate time → insert letter → schedule notification → delete draft.>
-
-## Rules and edge cases
-
-<Invariants, failure handling and non-obvious behaviour. E.g. "Once the insert succeeds the letter counts as sealed, even if deleting the draft fails.">
-
-## Why
-
-<Reasons behind choices that aren't app-wide decisions. App-wide decisions stay in the ARCHITECTURE.md decisions log; link to it instead.>
-
-## Related
-
-<Links to other area docs this one depends on or is used by.>
-```
-
-Drop empty sections. Short and factual, same tone as `ARCHITECTURE.md`.
+Short and factual, same tone as `ARCHITECTURE.md`.
 
 ## Rules for the content
 
@@ -60,7 +45,7 @@ Drop empty sections. Short and factual, same tone as `ARCHITECTURE.md`.
 
 1. Read `CLAUDE.md`, `docs/ARCHITECTURE.md` and the existing area docs.
 2. List the areas (`find lib tool -type d`, skipping generated and build output). Say which you'll document and why, and which you skip.
-3. For each area: read its code and tests, then write or update its `CLAUDE.md` from the template. Tests are the best source for edge cases.
+3. For each area: read its code and tests, then write or update its `CLAUDE.md` in the area doc format. Tests are the best source for edge cases.
 4. Move area-specific detail out of `ARCHITECTURE.md` into the area docs, keeping every fact. Then make sure `ARCHITECTURE.md` has an `## Areas` section with one line per area: link and a short summary.
 5. Reply with the areas written, changed or skipped, and any code behaviour that surprised you or looks like a bug (don't fix it).
 
