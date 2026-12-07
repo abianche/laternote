@@ -1,6 +1,6 @@
 # Branding
 
-Source art for the launcher icons and launch screen, painted by `tool/branding/`. Not bundled in the app. The same tool paints the store [feature graphic](../../docs/store/listing.md#feature-graphic) and [App Store art](../../docs/store/listing.md#app-store-header-and-search-results).
+Source art for the launcher icons and launch screen, painted by `tool/branding/`. Not bundled in the app. The same tool paints the Google Play icon (512×512) and feature graphic (1024×500, no alpha), the same for every language, in `android/fastlane/metadata/android/*/images/`, and the [App Store art](../../docs/store/listing.md#app-store-header-and-search-results).
 
 To regenerate after changing the art:
 

@@ -16,10 +16,14 @@ void main() {
     }
   });
 
-  test('render feature graphic', () async {
-    File(
-      'docs/store/feature-graphic.png',
-    ).writeAsBytesSync(await renderFeatureGraphic());
+  test('render Play icon and feature graphic', () async {
+    final icon = await renderPlayIcon();
+    final featureGraphic = await renderFeatureGraphic();
+    for (final language in ['en-US', 'it-IT']) {
+      final images = 'android/fastlane/metadata/android/$language/images';
+      File('$images/icon.png').writeAsBytesSync(icon);
+      File('$images/featureGraphic.png').writeAsBytesSync(featureGraphic);
+    }
   });
 
   test('render App Store header and search art', () async {

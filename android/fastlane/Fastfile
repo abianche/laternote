@@ -20,7 +20,23 @@ platform :android do
   lane :alpha do
     upload_to_play_store(
       track: "alpha",
-      aab: "../build/app/outputs/bundle/productionRelease/app-production-release.aab"
+      aab: "../build/app/outputs/bundle/productionRelease/app-production-release.aab",
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      skip_upload_changelogs: true
+    )
+  end
+
+  desc "Upload the Play store listing: text, images and screenshots"
+  lane :listing do
+    upload_to_play_store(
+      # supply needs a track with a release, even to upload only the listing.
+      track: "alpha",
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_changelogs: true,
+      sync_image_upload: true
     )
   end
 end

@@ -48,7 +48,7 @@ must match the one from `keytool -list -v -keystore <keystore> -alias upload`, a
 The `alpha` lane in `android/fastlane/` uploads the built production bundle to Play closed testing. It runs locally only. Setup on a new machine:
 
 - `brew install fastlane`.
-- The Play service-account JSON key lives outside the repo, with a backup in the maintainer's password manager. To create one, follow fastlane's [supply setup](https://docs.fastlane.tools/actions/supply/#setup) and let the account release to testing tracks, on Laternote only.
+- The Play service-account JSON key lives outside the repo, with a backup in the maintainer's password manager. To create one, follow fastlane's [supply setup](https://docs.fastlane.tools/actions/supply/#setup) and let the account release to testing tracks and manage the store presence, on Laternote only.
 - `android/fastlane/.env` (gitignored, never committed) points fastlane at it:
 
   ```properties
@@ -60,6 +60,17 @@ After building the bundle, run in `android/`:
 ```sh
 SUPPLY_VALIDATE_ONLY=true fastlane alpha  # checks the upload with Play, publishes nothing
 fastlane alpha                            # releases to the closed testers
+```
+
+### Play store listing
+
+`android/fastlane/metadata/android/` is the only source of the Play title, descriptions, icon, feature graphic and screenshots, in `en-US` and `it-IT`. Change them there, not in Play Console: the next upload overwrites it. The icon and feature graphic are painted by `tool/branding/` ([how](../assets/branding/README.md)).
+
+The `listing` lane uploads them without a bundle. It needs the same setup as above and a release in closed testing, which fastlane looks up first. Run in `android/`:
+
+```sh
+SUPPLY_VALIDATE_ONLY=true fastlane listing  # checks the listing with Play, publishes nothing
+fastlane listing                            # updates the listing in both languages
 ```
 
 ## Versioning

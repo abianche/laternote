@@ -23,6 +23,14 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 Upload the production bundle to Play closed testing
 
+### android listing
+
+```sh
+[bundle exec] fastlane android listing
+```
+
+Upload the Play store listing: text, images and screenshots
+
 ----
 
 This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.
