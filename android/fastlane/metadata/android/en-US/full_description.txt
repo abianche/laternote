@@ -1,0 +1,20 @@
+Write now. Meet yourself later.
+
+Laternote is a personal time capsule. Write a message to your future self, choose when it opens, and seal it. Until then it stays closed.
+
+• Write a thought, a memory, a hope or a piece of advice
+• Choose the date and time it opens, next week or years from now
+• Seal it: once sealed, it can't be edited or read until it opens
+• Get a notification when a message is ready
+• Keep your opened messages to read again
+
+PRIVATE BY DESIGN
+No account, no ads, no analytics. Laternote has no servers and the app makes no network requests. Your messages are stored on your device and are included in your device's backups.
+
+YOURS TO KEEP
+Export your messages to a file and import them on another device. The exported file is not encrypted, so keep it somewhere safe.
+
+GOOD TO KNOW
+The seal follows your device's clock, so it keeps a promise to yourself rather than locking a safe. If you uninstall the app without a backup or an export, your messages are lost.
+
+Available in English and Italian.

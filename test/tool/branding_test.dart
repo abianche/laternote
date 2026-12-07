@@ -32,6 +32,23 @@ void main() {
     );
   });
 
+  test(
+    'renders the Play icon as the whole production icon at 512x512',
+    () async {
+      final image = await _decode(await renderPlayIcon());
+
+      expect((image.width, image.height), (512, 512));
+      final pixels = (await image.toByteData())!;
+      List<int> pixel(int x, int y) => [
+        for (var i = 0; i < 4; i++) pixels.getUint8((y * 512 + x) * 4 + i),
+      ];
+      const oat = [0xEF, 0xE6, 0xD6, 0xFF];
+      expect(pixel(5, 5), oat);
+      expect(pixel(506, 506), oat);
+      expect(pixel(256, 256), isNot(oat));
+    },
+  );
+
   test('renders the feature graphic as a 1024x500 PNG without alpha', () async {
     final png = await renderFeatureGraphic();
 

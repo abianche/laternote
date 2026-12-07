@@ -9,7 +9,7 @@
 
 ### A message to the person you'll become.
 
-![A felt envelope sewn shut with a button, beside the Laternote wordmark](docs/store/feature-graphic.png)
+![A felt envelope sewn shut with a button, beside the Laternote wordmark](android/fastlane/metadata/android/en-US/images/featureGraphic.png)
 
 Laternote is a personal time-capsule app that lets you write messages to your future self.
 

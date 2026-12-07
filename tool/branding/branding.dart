@@ -16,7 +16,8 @@ import 'rgb_png.dart';
 const iconSize = 1024.0;
 const splashSize = 1152.0;
 
-/// The size Google Play requires for a feature graphic.
+/// The sizes Google Play requires for the listing icon and feature graphic.
+const playIconSize = 512.0;
 const featureGraphicSize = Size(1024, 500);
 
 /// App Store product page header and search results art, at sizes App Store
@@ -41,6 +42,12 @@ Future<Map<String, Uint8List>> renderBranding() async {
     'splash.png': await _png(splashSize, _paintSplash),
   };
 }
+
+/// The production icon at the size the Google Play listing takes.
+Future<Uint8List> renderPlayIcon() => _png(playIconSize, (c) {
+  c.scale(playIconSize / iconSize);
+  _paintIcon(c, dev: false);
+});
 
 /// The Google Play feature graphic as a PNG without alpha, which Play
 /// requires. It has no tagline, so one image serves every listing language.

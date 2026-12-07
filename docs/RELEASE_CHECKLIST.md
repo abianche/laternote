@@ -24,15 +24,13 @@ Do the steps in order. Fix this file in a PR whenever a release shows it is wron
 
 ### 3. Listing and screenshots
 
-- [ ] Play Console name and short and full descriptions in English and Italian match [listing.md](store/listing.md), and the text still matches the app.
-- [ ] App icon, 512×512 PNG:
+- [ ] The text and screenshots in `android/fastlane/metadata/android/` still match the app, in English and Italian. If not, change them through their own issue and PR ([sizes](store/listing.md#screenshots)).
+- [ ] If the listing changed since the last upload, upload it ([setup](environments.md#play-store-listing)) and check both languages in Play Console. On the first release, do this after the closed testing upload in step 4:
 
   ```sh
-  sips -z 512 512 assets/branding/icon-production.png --out build/play-icon.png
+  cd android && fastlane listing
   ```
 
-- [ ] [feature-graphic.png](store/feature-graphic.png) is uploaded as the feature graphic.
-- [ ] Phone, 7-inch and 10-inch screenshots from `docs/store/screenshots/android/` are uploaded for both languages. Retake them if those screens changed.
 - [ ] Contact email, category and privacy policy URL are set, and the URL loads.
 - [ ] Data safety matches [privacy-forms.md](store/privacy-forms.md), and the release manifest still has only the permissions listed there:
 

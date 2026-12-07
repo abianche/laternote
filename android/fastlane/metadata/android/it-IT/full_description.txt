@@ -1,0 +1,20 @@
+Scrivi ora. Ritrovati più tardi.
+
+Laternote è una capsula del tempo personale. Scrivi un messaggio al te del futuro, scegli quando si aprirà e sigillalo. Fino ad allora resta chiuso.
+
+• Scrivi un pensiero, un ricordo, un desiderio o un consiglio
+• Scegli data e ora di apertura, tra una settimana o tra anni
+• Sigillalo: da quel momento non si può modificare né leggere fino all'apertura
+• Ricevi una notifica quando un messaggio è pronto
+• Conserva i messaggi aperti per rileggerli
+
+PRIVATA PER SCELTA
+Niente account, niente pubblicità, niente analisi. Laternote non ha server e l'app non effettua richieste di rete. I messaggi sono conservati sul tuo dispositivo e sono inclusi nei suoi backup.
+
+RESTA TUA
+Esporta i tuoi messaggi in un file e importali su un altro dispositivo. Il file esportato non è cifrato: conservalo in un posto sicuro.
+
+DA SAPERE
+Il sigillo segue l'orologio del dispositivo: custodisce una promessa fatta a te, non è una cassaforte. Se disinstalli l'app senza un backup o un'esportazione, i messaggi vanno persi.
+
+Disponibile in italiano e inglese.
