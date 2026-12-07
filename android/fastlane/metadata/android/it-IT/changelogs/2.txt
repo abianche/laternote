@@ -1,0 +1,8 @@
+La prima versione di Laternote.
+• Scrivi una lettera al te del futuro
+• Scegli quando si aprirà e sigillala
+• Ricevi una notifica quando è pronta, se la consenti
+• Rileggi le lettere aperte
+• Esporta e importa le tue lettere
+
+Niente account né pubblicità. Le lettere restano sul tuo dispositivo e nei suoi backup.

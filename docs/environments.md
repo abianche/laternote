@@ -45,7 +45,7 @@ must match the one from `keytool -list -v -keystore <keystore> -alias upload`, a
 
 ### Upload with fastlane
 
-The `alpha` lane in `android/fastlane/` uploads the built production bundle to Play closed testing. It runs locally only. Setup on a new machine:
+The `alpha` lane in `android/fastlane/` uploads the built production bundle and its release notes to Play closed testing. It runs locally only. Setup on a new machine:
 
 - `brew install fastlane`.
 - The Play service-account JSON key lives outside the repo, with a backup in the maintainer's password manager. To create one, follow fastlane's [supply setup](https://docs.fastlane.tools/actions/supply/#setup) and let the account release to testing tracks and manage the store presence, on Laternote only.
@@ -54,6 +54,8 @@ The `alpha` lane in `android/fastlane/` uploads the built production bundle to P
   ```properties
   SUPPLY_JSON_KEY=/absolute/path/to/play-key.json
   ```
+
+The release notes are in `android/fastlane/metadata/android/<language>/changelogs/<build number>.txt`, at most 500 characters each, about what Android users will notice. The lane stops if English or Italian has none for the build number in `pubspec.yaml`.
 
 After building the bundle, run in `android/`:
 

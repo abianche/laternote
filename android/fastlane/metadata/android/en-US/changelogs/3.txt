@@ -1,0 +1,3 @@
+New
+• A short tutorial on first launch. Replay it from Settings.
+• Settings shows the app version and a "Made by Althenos" link.
