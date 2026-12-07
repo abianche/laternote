@@ -1,0 +1,6 @@
+Novità
+• Aggiungi una foto e un luogo alle tue lettere.
+
+Correzioni
+• Le notifiche ora funzionano anche per la prima lettera.
+• La tastiera non si riapre più dopo aver scelto la data.

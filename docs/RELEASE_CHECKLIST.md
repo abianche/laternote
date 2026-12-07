@@ -8,6 +8,7 @@ Do the steps in order. Fix this file in a PR whenever a release shows it is wron
 
 - [ ] Set `version:` in `pubspec.yaml` ([scheme](environments.md#versioning)) and merge it through its own issue and PR. The first release is already `1.0.0+2`.
 - [ ] The build number has never been uploaded to a store.
+- [ ] The same PR adds the release notes for that build number in English and Italian ([where](environments.md#upload-with-fastlane)).
 
 ### 2. Signed build
 
@@ -43,7 +44,7 @@ Do the steps in order. Fix this file in a PR whenever a release shows it is wron
 
 ### 4. Submission
 
-- [ ] Upload the AAB to closed testing ([setup](environments.md#upload-with-fastlane)), then add release notes in English and Italian in Play Console:
+- [ ] Upload the AAB and its release notes to closed testing ([setup](environments.md#upload-with-fastlane)):
 
   ```sh
   cd android && fastlane alpha

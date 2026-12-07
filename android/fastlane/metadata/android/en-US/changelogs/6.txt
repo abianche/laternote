@@ -1,0 +1,6 @@
+New
+• Add a photo and a place to your letters.
+
+Fixed
+• Notifications now work for your first letter.
+• The keyboard no longer reopens after you pick the date.

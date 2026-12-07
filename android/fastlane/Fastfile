@@ -16,15 +16,21 @@
 default_platform(:android)
 
 platform :android do
-  desc "Upload the production bundle to Play closed testing"
+  desc "Upload the production bundle and its release notes to Play closed testing"
   lane :alpha do
+    # supply sends blank notes for a language that has none.
+    build = File.read("../../pubspec.yaml")[/^version: .*\+(\d+)$/, 1]
+    Dir["metadata/android/*/"].each do |language|
+      notes = "#{language}changelogs/#{build}.txt"
+      UI.user_error!("Missing release notes: android/fastlane/#{notes}") unless File.exist?(notes)
+    end
+
     upload_to_play_store(
       track: "alpha",
       aab: "../build/app/outputs/bundle/productionRelease/app-production-release.aab",
       skip_upload_metadata: true,
       skip_upload_images: true,
-      skip_upload_screenshots: true,
-      skip_upload_changelogs: true
+      skip_upload_screenshots: true
     )
   end
 
