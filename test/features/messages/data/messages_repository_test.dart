@@ -10,6 +10,9 @@ import 'package:laternote/features/messages/data/letters_file.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/data/scheduled_message.dart';
 
+/// The ID of the [n]th letter sealed in a test.
+String idOf(int n) => '00000000-0000-4000-8000-${'$n'.padLeft(12, '0')}';
+
 void main() {
   late AppDatabase db;
   late DateTime now;
@@ -20,7 +23,7 @@ void main() {
     db = AppDatabase(NativeDatabase.memory());
     now = DateTime.utc(2030, 1, 1, 12);
     ids = 0;
-    repository = MessagesRepository(db, () => now, () => 'id-${++ids}');
+    repository = MessagesRepository(db, () => now, () => idOf(++ids));
   });
 
   tearDown(() => db.close());
@@ -32,7 +35,7 @@ void main() {
       scheduledFor: now.add(after),
       timezone: 'Europe/Rome',
     );
-    return 'id-$ids';
+    return idOf(ids);
   }
 
   group('createScheduledMessage', () {
@@ -45,7 +48,7 @@ void main() {
       );
 
       final row = await db.select(db.letters).getSingle();
-      expect(row.id, 'id-1');
+      expect(row.id, idOf(1));
       expect(row.body, 'Hello future me');
       expect(row.scheduledFor.isAtSameMomentAs(at), isTrue);
       expect(row.timezone, 'Europe/Rome');
@@ -206,7 +209,7 @@ void main() {
       );
       now = now.add(const Duration(hours: 1));
 
-      expect((await repository.getAvailable('id-1'))!.image, image);
+      expect((await repository.getAvailable(idOf(1)))!.image, image);
       expect((await db.select(db.letters).getSingle()).image, image);
     });
 
@@ -227,7 +230,7 @@ void main() {
       now = now.add(const Duration(hours: 1));
 
       expect(
-        (await repository.getAvailable('id-1'))!.place,
+        (await repository.getAvailable(idOf(1)))!.place,
         'On the balcony, Turin',
       );
     });

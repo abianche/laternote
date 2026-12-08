@@ -18,6 +18,9 @@ import '../fake_letter_file_repository.dart';
 final now = DateTime.utc(2030, 1, 1, 12);
 const text = (title: 'A message is ready', body: 'Tap', channelName: 'Ready');
 
+const past = '0b7e2c1a-4f3d-4c2b-9a8e-1d2c3b4a5f6e';
+const future = '5c9d8e7f-1a2b-4c3d-8e4f-5a6b7c8d9e0f';
+
 /// Runs export and import on a real in-memory database.
 class Device {
   Device()
@@ -72,8 +75,8 @@ void main() {
 
   setUp(() async {
     phone = Device();
-    await phone.add('past', after: -const Duration(days: 1), openedAt: now);
-    await phone.add('future', after: const Duration(days: 1));
+    await phone.add(past, after: -const Duration(days: 1), openedAt: now);
+    await phone.add(future, after: const Duration(days: 1));
   });
 
   Future<Device> exportToNewDevice() async {
@@ -87,7 +90,7 @@ void main() {
 
     final file = phone.files.shared.single;
     expect(file.name, 'laternote-2030-01-01.json');
-    expect(utf8.decode(file.bytes), contains('Body of future'));
+    expect(utf8.decode(file.bytes), contains('Body of $future'));
     expect(phone.state.value, isNull);
   });
 
@@ -127,7 +130,7 @@ void main() {
     await fresh.transfer.import();
     await pumpEventQueue();
 
-    expect(fresh.notifications.pending.keys, ['future']);
+    expect(fresh.notifications.pending.keys, [future]);
   });
 
   test('importing the same file twice adds nothing', () async {

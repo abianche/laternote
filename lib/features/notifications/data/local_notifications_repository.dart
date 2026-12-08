@@ -6,6 +6,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../../core/letter_id.dart';
+
 part 'local_notifications_repository.g.dart';
 
 /// Whether the app may show notifications.
@@ -29,15 +31,10 @@ typedef ReadyNotificationText = ({
   String channelName,
 });
 
-final _uuid = RegExp(
-  r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
-  caseSensitive: false,
-);
-
 /// The letter a notification is about, from its payload, or null if it
 /// isn't a letter ID. The app builds the route itself.
 String? letterIdFrom(String? payload) =>
-    payload != null && _uuid.hasMatch(payload) ? payload : null;
+    payload != null && isLetterId(payload) ? payload : null;
 
 /// The OS notification ID for letter [letterId] (a UUID): its first 32 bits,
 /// kept positive. With at most [maxPendingNotifications] pending, two
