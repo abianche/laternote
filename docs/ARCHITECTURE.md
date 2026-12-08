@@ -40,6 +40,7 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 - [Install](../lib/features/install/CLAUDE.md): a fresh install clears secure storage left by an earlier one.
 - [Tutorial](../lib/features/tutorial/CLAUDE.md): the first-launch tutorial and its replay.
 - [Settings](../lib/features/settings/CLAUDE.md): the Settings screen, privacy notice and "Made by Althenos" link.
+- [Tools](../tool/CLAUDE.md): paint the icons and store art, and take the store screenshots.
 
 ## App rules
 
@@ -86,9 +87,9 @@ The only way out to the web is a low-key "Made by Althenos" line at the bottom o
 
 Android has `development` and `production` product flavors with distinct application IDs; iOS has matching schemes with distinct bundle IDs, so a development build never touches real letters. There is no runtime configuration or keys. Do not commit signing material. Android production releases are signed locally with an upload keystore kept outside the repo and read through the gitignored `android/key.properties`; without it a production release build fails. Signing, the fastlane uploads and the version scheme are in `docs/environments.md`.
 
-Each flavor has its own launcher icon (development: sage with a "DEV" patch); the launch screen is shared. Their source art in `assets/branding/` is painted by `tool/branding/` with the app's own painters; regenerate it and the native assets as described in `assets/branding/README.md`. The same tool paints the Play icon and feature graphic in `android/fastlane/metadata/android/` and the App Store header and search results art in `docs/store/`.
+Each flavor has its own launcher icon (development: sage with a "DEV" patch); the launch screen is shared. Their source art in `assets/branding/`, and the store art, are painted by `tool/branding/` ([Tools](../tool/CLAUDE.md)).
 
-The Play listing (text, images and screenshots, English and Italian) lives in `android/fastlane/metadata/android/` and is uploaded with fastlane, separately from the bundle (`docs/environments.md`). The App Store text and screenshots live in `ios/fastlane/` and have their own lane too; the description is shared with Play. The store screenshots are taken by `tool/screenshots/` ([how](store/listing.md#screenshots)): an integration test shows the app with in-memory sample data on throwaway devices.
+The Play listing (text, images and screenshots, English and Italian) lives in `android/fastlane/metadata/android/` and is uploaded with fastlane, separately from the bundle (`docs/environments.md`). The App Store text and screenshots live in `ios/fastlane/` and have their own lane too; the description is shared with Play. The store screenshots are taken by `tool/screenshots/` ([Tools](../tool/CLAUDE.md)).
 
 ## Decisions log
 
