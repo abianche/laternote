@@ -14,12 +14,16 @@ class VersionTile extends ConsumerWidget {
     return ListTile(
       leading: const Icon(Icons.info_outline),
       title: Text(l10n.settingsVersion),
-      subtitle: Text(switch (ref.watch(appVersionProvider)) {
-        AsyncData(value: (:final version, :final build)) =>
-          l10n.settingsVersionValue(version, build),
-        AsyncError() => l10n.settingsVersionUnavailable,
-        _ => '…',
-      }),
+      subtitle: Text(appVersionText(l10n, ref.watch(appVersionProvider))),
     );
   }
 }
+
+/// The version as shown in Settings and on the license page.
+String appVersionText(AppLocalizations l10n, AsyncValue<AppVersion> version) =>
+    switch (version) {
+      AsyncData(value: (:final version, :final build)) =>
+        l10n.settingsVersionValue(version, build),
+      AsyncError() => l10n.settingsVersionUnavailable,
+      _ => '…',
+    };

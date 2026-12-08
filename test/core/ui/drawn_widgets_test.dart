@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/app/localization.dart';
 import 'package:laternote/app/theme.dart';
+import 'package:laternote/core/ui/app_icon.dart';
 import 'package:laternote/core/ui/envelope.dart';
 import 'package:laternote/core/ui/letter_paper.dart';
 import 'package:laternote/core/ui/stitches.dart';
@@ -37,6 +38,12 @@ void drawnWidgetTests(ThemeData theme) {
       expect(tester.takeException(), isNull);
       expect(tester.getSize(find.byType(ButtonSeal)), Size.square(seal.size));
     }
+  });
+
+  testWidgets('the app icon paints at its size', (tester) async {
+    await pump(tester, const AppIcon(size: 96));
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(AppIcon)), const Size.square(96));
   });
 
   testWidgets('an envelope paints every state', (tester) async {

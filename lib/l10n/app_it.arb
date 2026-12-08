@@ -94,6 +94,7 @@
   "settingsVersion": "Versione",
   "settingsVersionValue": "{version} ({build})",
   "settingsVersionUnavailable": "Non disponibile",
+  "settingsLicenses": "Licenze open source",
   "settingsMadeBy": "Fatto da Althenos",
   "settingsMadeByHint": "Apre althenos.com nel browser",
   "exportWarningTitle": "Esportare le lettere?",

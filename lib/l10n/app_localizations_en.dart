@@ -344,6 +344,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsVersionUnavailable => 'Unavailable';
 
   @override
+  String get settingsLicenses => 'Open-source licenses';
+
+  @override
   String get settingsMadeBy => 'Made by Althenos';
 
   @override

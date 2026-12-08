@@ -34,12 +34,12 @@ test/                  # mirrors lib/
 Each area has a `CLAUDE.md` with its flows, rules and reasons.
 
 - [App](../lib/app/CLAUDE.md): startup, routes, opening letters from notifications.
-- [Drawn UI](../lib/core/ui/CLAUDE.md): the `Knit` theme extension, stitched shapes and the painted envelopes, button, patches and paper.
+- [Drawn UI](../lib/core/ui/CLAUDE.md): the `Knit` theme extension, stitched shapes and the painted envelopes, button, patches, paper and app icon.
 - [Messages](../lib/features/messages/CLAUDE.md): drafts, sealing, the Sealed and Inbox lists, opening, images, places, export and import.
 - [Notifications](../lib/features/notifications/CLAUDE.md): one local notification per letter, and notification permission.
 - [Install](../lib/features/install/CLAUDE.md): a fresh install clears secure storage left by an earlier one.
 - [Tutorial](../lib/features/tutorial/CLAUDE.md): the first-launch tutorial and its replay.
-- [Settings](../lib/features/settings/CLAUDE.md): the Settings screen, appearance, privacy notice and "Made by Althenos" link.
+- [Settings](../lib/features/settings/CLAUDE.md): the Settings screen, appearance, privacy notice, open-source licenses and "Made by Althenos" link.
 - [Tools](../tool/CLAUDE.md): paint the icons and store art, and take the store screenshots.
 
 ## App rules
@@ -64,7 +64,7 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 - "Knitted": warm, soft and homemade. A message is a letter on stitched cream fabric, in a felt envelope kept shut by a sewn-on button that comes undone when it opens.
 - Light and dark: `MaterialApp` has `theme` and `darkTheme` and follows the OS setting unless the user picks Light or Dark in [Settings](../lib/features/settings/CLAUDE.md). The launch screen is native and always follows the OS. Dark mode is deep bark-brown wool with brighter tomato/sage/mustard.
 - `appTheme` and `appDarkTheme` (`app/theme.dart`) are built by one function from an oat/tomato/sage/mustard `ColorScheme` (light or dark) and a `Knit` set, Fredoka for all UI text, and the component themes (stitched cards, pill buttons and tabs). Presentation widgets take colors and text styles from the theme, never inline values. A test keeps key text colors at WCAG AA contrast in both themes.
-- Fredoka and Caveat (SIL OFL, variable fonts) are bundled in `assets/fonts/` with their licences; fonts are never fetched at runtime.
+- Fredoka and Caveat (SIL OFL, variable fonts) are bundled in `assets/fonts/` with their licences, which Settings shows with the packages'; fonts are never fetched at runtime.
 - Drawn pieces and the `Knit` extension live in `core/ui/` ([Drawn UI](../lib/core/ui/CLAUDE.md)).
 - Animations are skipped when the OS turns them off and never change what is saved or where the app goes.
 
