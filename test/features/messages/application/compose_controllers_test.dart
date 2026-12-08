@@ -371,12 +371,73 @@ void main() {
     test('a failed image save is reported', () async {
       container.listen(draftSaveFailedProvider, (_, _) {});
       final notifier = await loadDraft();
-      drafts.saveError = Exception('disk full');
+      drafts.imageError = Exception('disk full');
 
       await notifier.setImage(image);
 
       expect(container.read(draftSaveFailedProvider), isTrue);
       expect(container.read(composeDraftProvider).requireValue.image, image);
+    });
+
+    for (final (name, before, after) in [
+      ('save', null, image),
+      ('removal', image, null),
+    ]) {
+      test('a failed image $name is retried by the next edits until it '
+          'succeeds', () async {
+        container.listen(draftSaveFailedProvider, (_, _) {});
+        drafts.image = before;
+        final notifier = await loadDraft();
+        drafts.imageError = Exception('disk full');
+        await notifier.setImage(after);
+
+        notifier.setDeliverAt(now.add(const Duration(days: 1)));
+        await pumpEventQueue();
+        expect(drafts.stored, isNotNull);
+        expect(drafts.imageSaves, 2);
+        expect(container.read(draftSaveFailedProvider), isTrue);
+
+        drafts.imageError = null;
+        notifier.setDeliverAt(now.add(const Duration(days: 2)));
+        await pumpEventQueue();
+        expect(drafts.image, after);
+        expect(container.read(draftSaveFailedProvider), isFalse);
+
+        notifier.setDeliverAt(now.add(const Duration(days: 3)));
+        await pumpEventQueue();
+        expect(drafts.imageSaves, 3, reason: 'a saved image is not rewritten');
+      });
+    }
+
+    test('an image save retries text that failed to save', () async {
+      container.listen(draftSaveFailedProvider, (_, _) {});
+      final notifier = await loadDraft();
+      final at = now.add(const Duration(days: 1));
+      drafts.saveError = Exception('disk full');
+      notifier.setDeliverAt(at);
+      await pumpEventQueue();
+
+      await notifier.setImage(image);
+      expect(drafts.image, image);
+      expect(container.read(draftSaveFailedProvider), isTrue);
+
+      drafts.saveError = null;
+      await notifier.setImage(null);
+      expect(drafts.stored?.deliverAt, at);
+      expect(container.read(draftSaveFailedProvider), isFalse);
+    });
+
+    test('clearing the draft drops a pending image retry', () async {
+      final notifier = await loadDraft();
+      drafts.imageError = Exception('disk full');
+      await notifier.setImage(image);
+
+      await notifier.clear();
+      notifier.setDeliverAt(now.add(const Duration(days: 1)));
+      await pumpEventQueue();
+
+      expect(drafts.imageSaves, 1);
+      expect(drafts.image, isNull);
     });
 
     test('body edits keep the image', () async {

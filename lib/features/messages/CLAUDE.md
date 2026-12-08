@@ -20,7 +20,7 @@ Writing, sealing, listing and opening letters, and moving them to and from a fil
 - A sealed letter can't be edited. It can be deleted only before it is ready; past its time the Sealed entry shows "opening soon" with no delete button until the next refresh moves it to the inbox. Ready letters can't be deleted.
 - Once the insert succeeds the letter counts as sealed even if deleting the draft fails, so it is never sealed twice. A failed notification never fails a seal.
 - Back is blocked while sealing; a failed seal takes the letter back out and shows why.
-- A failed draft save leaves the draft editable and sealable; compose says it isn't saved, and the next edit retries.
+- A failed draft save leaves the draft editable and sealable; compose says it isn't saved until both its text and its image are, and the next edit retries whichever failed.
 - A draft that can't be read, including one the device can no longer decrypt, is deleted. If the OS empties the cache the draft loses only its image.
 - Failing to record the first open never blocks reading; the letter stays new until the next open. A tap skips the opening animation.
 - Images come only from the device's photos, through the system picker, so no photo permission is asked (iOS still needs a usage description). Images are scaled down when picked and rejected over 5 MB or if they can't be decoded.

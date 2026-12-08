@@ -24,8 +24,8 @@ Future<String> deviceTimezone(Ref ref) async =>
 /// How long body and place edits settle before the draft is saved.
 const draftSaveDelay = Duration(milliseconds: 300);
 
-/// Whether the last attempt to save the draft on the device failed. Cleared
-/// by the next successful save.
+/// Whether part of the draft, its text or its image, failed to save on the
+/// device. Cleared once both are saved.
 @riverpod
 class DraftSaveFailed extends _$DraftSaveFailed {
   @override
@@ -41,6 +41,11 @@ class ComposeDraft extends _$ComposeDraft {
   late DraftRepository _repository;
   MessageDraft _latest = const MessageDraft();
   Timer? _pendingSave;
+
+  /// Whether the last save of the text, place and time, or of the image,
+  /// failed. The next save of either retries it.
+  bool _textFailed = false;
+  bool _imageFailed = false;
 
   @override
   Future<MessageDraft> build() async {
@@ -60,26 +65,26 @@ class ComposeDraft extends _$ComposeDraft {
   void setBody(String body) {
     _set(_latest.copyWith(body: body));
     _pendingSave?.cancel();
-    _pendingSave = Timer(draftSaveDelay, _save);
+    _pendingSave = Timer(draftSaveDelay, _saveText);
   }
 
   void setPlace(String place) {
     _set(_latest.copyWith(place: place));
     _pendingSave?.cancel();
-    _pendingSave = Timer(draftSaveDelay, _save);
+    _pendingSave = Timer(draftSaveDelay, _saveText);
   }
 
   void setDeliverAt(DateTime deliverAt) {
     _set(_latest.copyWith(deliverAt: deliverAt));
     _pendingSave?.cancel();
-    _save();
+    _saveText();
   }
 
   /// Attaches [image] to the draft, or removes it when null, and saves it on
   /// the device straight away.
   Future<void> setImage(Uint8List? image) async {
     _set(_latest.withImage(image));
-    await _record(() => _repository.saveImage(image));
+    await _save(image: true);
   }
 
   /// Saves an edit that is still waiting for [draftSaveDelay], e.g. when the
@@ -87,39 +92,53 @@ class ComposeDraft extends _$ComposeDraft {
   void flush() {
     if (_pendingSave?.isActive ?? false) {
       _pendingSave!.cancel();
-      _save();
+      _saveText();
     }
   }
 
   /// Deletes the draft from the device, after sealing or on discard.
   Future<void> clear() async {
     _pendingSave?.cancel();
+    _textFailed = _imageFailed = false;
     _set(const MessageDraft());
     await _repository.clear();
   }
 
   void _set(MessageDraft draft) => state = AsyncData(_latest = draft);
 
-  Future<void> _save() => _record(
-    () => _repository.save((
-      body: _latest.body,
-      deliverAt: _latest.deliverAt,
-      place: _latest.sealedPlace,
-    )),
-  );
+  Future<void> _saveText() => _save(text: true);
 
-  /// Runs [save] and records whether it failed. A failed save leaves the
-  /// in-memory draft editable and sealable; the screen says it isn't saved
-  /// and the next edit retries.
-  Future<void> _record(Future<void> Function() save) async {
-    bool failed;
+  /// Saves the [text] (with the place and time) or the [image], plus whichever
+  /// failed last time, and records whether anything is still unsaved. A failed
+  /// save leaves the in-memory draft editable and sealable; the screen says it
+  /// isn't saved and the next edit retries.
+  Future<void> _save({bool text = false, bool image = false}) async {
+    if (text || _textFailed) {
+      _textFailed = await _fails(
+        () => _repository.save((
+          body: _latest.body,
+          deliverAt: _latest.deliverAt,
+          place: _latest.sealedPlace,
+        )),
+      );
+    }
+    if (image || _imageFailed) {
+      _imageFailed = await _fails(() => _repository.saveImage(_latest.image));
+    }
+    if (ref.mounted) {
+      ref
+          .read(draftSaveFailedProvider.notifier)
+          .set(_textFailed || _imageFailed);
+    }
+  }
+
+  Future<bool> _fails(Future<void> Function() save) async {
     try {
       await save();
-      failed = false;
+      return false;
     } on Object {
-      failed = true;
+      return true;
     }
-    if (ref.mounted) ref.read(draftSaveFailedProvider.notifier).set(failed);
   }
 }
 

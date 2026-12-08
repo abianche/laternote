@@ -49,18 +49,18 @@ final class DeviceTimezoneProvider
 
 String _$deviceTimezoneHash() => r'039acde58df262d7ab50de8b598ed4288bc2f6eb';
 
-/// Whether the last attempt to save the draft on the device failed. Cleared
-/// by the next successful save.
+/// Whether part of the draft, its text or its image, failed to save on the
+/// device. Cleared once both are saved.
 
 @ProviderFor(DraftSaveFailed)
 final draftSaveFailedProvider = DraftSaveFailedProvider._();
 
-/// Whether the last attempt to save the draft on the device failed. Cleared
-/// by the next successful save.
+/// Whether part of the draft, its text or its image, failed to save on the
+/// device. Cleared once both are saved.
 final class DraftSaveFailedProvider
     extends $NotifierProvider<DraftSaveFailed, bool> {
-  /// Whether the last attempt to save the draft on the device failed. Cleared
-  /// by the next successful save.
+  /// Whether part of the draft, its text or its image, failed to save on the
+  /// device. Cleared once both are saved.
   DraftSaveFailedProvider._()
     : super(
         from: null,
@@ -90,8 +90,8 @@ final class DraftSaveFailedProvider
 
 String _$draftSaveFailedHash() => r'fa1f262927af220631c2a44639025fb68fd1804c';
 
-/// Whether the last attempt to save the draft on the device failed. Cleared
-/// by the next successful save.
+/// Whether part of the draft, its text or its image, failed to save on the
+/// device. Cleared once both are saved.
 
 abstract class _$DraftSaveFailed extends $Notifier<bool> {
   bool build();
@@ -142,7 +142,7 @@ final class ComposeDraftProvider
   ComposeDraft create() => ComposeDraft();
 }
 
-String _$composeDraftHash() => r'6e4ec1ebfd1eb20780983b533900583b4eba9e07';
+String _$composeDraftHash() => r'8a832a8d23d783d8f9b84f632565c1858ce0cd54';
 
 /// The unsealed message being composed, shared by the compose and review
 /// screens. Restored from and autosaved to the device; never synced.
