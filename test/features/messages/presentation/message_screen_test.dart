@@ -13,15 +13,18 @@ import 'package:laternote/features/messages/data/available_message.dart';
 import 'package:laternote/features/messages/data/letter_file_repository.dart';
 import 'package:laternote/features/messages/data/letter_pdf.dart';
 import 'package:laternote/features/messages/data/letter_print_repository.dart';
+import 'package:laternote/features/messages/data/letter_voice_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/presentation/letter_image.dart';
 import 'package:laternote/features/messages/presentation/letter_place.dart';
 import 'package:laternote/features/messages/presentation/message_screen.dart';
+import 'package:laternote/features/messages/presentation/voice_message.dart';
 import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fake_letter_file_repository.dart';
 import '../fake_letter_print_repository.dart';
+import '../fake_letter_voice_repository.dart';
 import '../fake_messages_repository.dart';
 
 void main() {
@@ -103,6 +106,113 @@ void main() {
 
     expect(find.text('Body of m1'), findsOneWidget);
     expect(find.byType(LetterImage), findsNothing);
+  });
+
+  group('voice message', () {
+    late FakeLetterVoiceRepository voice;
+    final audio = Uint8List.fromList([1, 2, 3]);
+
+    Future<void> open(WidgetTester tester) async {
+      voice = FakeLetterVoiceRepository();
+      repository.available.add(
+        released('m1', openedAt: DateTime(2030, 1, 2), audio: audio),
+      );
+      await pump(
+        tester,
+        extra: [letterVoiceRepositoryProvider.overrideWithValue(voice)],
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('plays, pauses and starts over at the end', (tester) async {
+      await open(tester);
+      expect(voice.playback, isNull, reason: 'loaded only when played');
+
+      await tester.tap(find.byTooltip('Play voice message'));
+      await tester.pumpAndSettle();
+      final playback = voice.playback!;
+      expect(playback.audio, audio);
+      playback.positionEvents.add(const Duration(seconds: 12));
+      await tester.pumpAndSettle();
+      expect(find.text('0:12 / 1:05'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Pause voice message'));
+      await tester.pumpAndSettle();
+      expect(playback.playing, isFalse);
+      expect(find.text('0:12 / 1:05'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Play voice message'));
+      await tester.pumpAndSettle();
+      playback.completionEvents.add(null);
+      await tester.pumpAndSettle();
+      expect(find.text('0:00 / 1:05'), findsOneWidget);
+      expect(find.byTooltip('Play voice message'), findsOneWidget);
+      expect(voice.opens, 1);
+    });
+
+    testWidgets('its button is labelled for screen readers', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await open(tester);
+
+      expect(
+        tester.getSemantics(find.byType(VoiceButton)),
+        isSemantics(
+          tooltip: 'Play voice message',
+          isButton: true,
+          isEnabled: true,
+          hasTapAction: true,
+        ),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('stops when the letter is closed', (tester) async {
+      await open(tester);
+      await tester.tap(find.byTooltip('Play voice message'));
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+
+      expect(voice.playback!.closed, isTrue);
+    });
+
+    testWidgets('pauses in the background', (tester) async {
+      await open(tester);
+      await tester.tap(find.byTooltip('Play voice message'));
+      await tester.pumpAndSettle();
+
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await tester.pump();
+      expect(voice.playback!.playing, isFalse);
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    });
+
+    testWidgets('says so each time it cannot be played', (tester) async {
+      await open(tester);
+      voice.playError = const PlaybackError();
+
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.byTooltip('Play voice message'));
+        await tester.pumpAndSettle();
+        expect(find.text("Couldn't play the voice message."), findsOneWidget);
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+        expect(find.byType(SnackBar), findsNothing);
+      }
+    });
+
+    testWidgets('a letter without one shows none', (tester) async {
+      repository.available.add(released('m1', openedAt: DateTime(2030, 1, 2)));
+      await pump(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(VoiceMessage), findsNothing);
+    });
   });
 
   testWidgets('shows the place above the text', (tester) async {

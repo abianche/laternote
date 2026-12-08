@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/features/messages/data/draft_repository.dart';
+import 'package:laternote/features/messages/data/letter_voice_repository.dart';
 
 void main() {
   late Directory cache;
@@ -51,14 +52,32 @@ void main() {
     ));
   });
 
-  test('clear deletes the draft and its image', () async {
+  test('clear deletes the draft and all its files', () async {
     await repository().save((body: 'Hi', deliverAt: null, place: null));
     await repository().saveImage(Uint8List.fromList([1, 2, 3]));
+    await repository().saveAudio(Uint8List.fromList([4, 5, 6]));
+    // Left behind when the app was killed while recording.
+    File('${voiceDirectory(cache).path}/recording.m4a')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync([7]);
     await repository().clear();
 
     expect(await repository().load(), isNull);
     expect(await repository().loadImage(), isNull);
+    expect(await repository().loadAudio(), isNull);
     expect(cache.listSync(), isEmpty);
+  });
+
+  test('keeps the voice message in its own file', () async {
+    final image = Uint8List.fromList([1, 2, 3]);
+    final audio = Uint8List.fromList([4, 5, 6]);
+    await repository().saveImage(image);
+    await repository().saveAudio(audio);
+    expect(await repository().loadAudio(), audio);
+
+    await repository().saveAudio(null);
+    expect(await repository().loadAudio(), isNull);
+    expect(await repository().loadImage(), image);
   });
 
   group('image', () {

@@ -4,19 +4,21 @@ import '../../../core/app_error.dart';
 import '../../../core/limits.dart';
 
 /// A message being composed. [deliverAt] is a device-local time, null until
-/// picked; [image] is the attached image and [place] where it is written,
-/// each null when there is none.
+/// picked; [image] is the attached image and [audio] the voice message,
+/// each null when there is none; [place] is where it is written.
 class MessageDraft {
   const MessageDraft({
     this.body = '',
     this.deliverAt,
     this.image,
     this.place = '',
+    this.audio,
   });
 
   final String body;
   final DateTime? deliverAt;
   final Uint8List? image;
+  final Uint8List? audio;
 
   /// The place as typed; see [sealedPlace] for what is sealed.
   final String place;
@@ -30,6 +32,7 @@ class MessageDraft {
         deliverAt: deliverAt ?? this.deliverAt,
         image: image,
         place: place ?? this.place,
+        audio: audio,
       );
 
   /// This draft with [image] attached, or with none when null.
@@ -38,6 +41,16 @@ class MessageDraft {
     deliverAt: deliverAt,
     image: image,
     place: place,
+    audio: audio,
+  );
+
+  /// This draft with [audio] as its voice message, or with none when null.
+  MessageDraft withAudio(Uint8List? audio) => MessageDraft(
+    body: body,
+    deliverAt: deliverAt,
+    image: image,
+    place: place,
+    audio: audio,
   );
 }
 

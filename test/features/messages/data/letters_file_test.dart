@@ -30,6 +30,7 @@ final letters = [
     openedAt: DateTime.utc(2029, 12, 2),
     image: Uint8List.fromList([1, 2, 3]),
     place: 'On the balcony, Turin',
+    audio: Uint8List.fromList([4, 5, 6]),
   ),
 ];
 
@@ -57,6 +58,36 @@ void main() {
     expect(json, contains('"image":"${base64Encode([1, 2, 3])}"'));
   });
 
+  test('writes audio in base64', () {
+    final json = utf8.decode(encodeLetters(letters, exportedAt));
+
+    expect(json, contains('"audio":null'));
+    expect(json, contains('"audio":"${base64Encode([4, 5, 6])}"'));
+  });
+
+  test('reads a version 3 file as letters with no audio', () {
+    final decoded = decodeLetters(
+      file((j) {
+        j['version'] = 3;
+        for (final l in j['letters'] as List) {
+          (l as Map).remove('audio');
+        }
+      }),
+    );
+
+    expect(decoded, [
+      for (final l in letters) l.copyWith(audio: const Value(null)),
+    ]);
+  });
+
+  test('accepts audio of the largest size', () {
+    final decoded = decodeLetters(
+      file((j) => first(j)['audio'] = base64Encode(Uint8List(maxAudioBytes))),
+    );
+
+    expect(decoded.first.audio, hasLength(maxAudioBytes));
+  });
+
   test('writes places', () {
     final json = utf8.decode(encodeLetters(letters, exportedAt));
 
@@ -69,13 +100,16 @@ void main() {
       file((j) {
         j['version'] = 2;
         for (final l in j['letters'] as List) {
-          (l as Map).remove('place');
+          (l as Map)
+            ..remove('place')
+            ..remove('audio');
         }
       }),
     );
 
     expect(decoded, [
-      for (final l in letters) l.copyWith(place: const Value(null)),
+      for (final l in letters)
+        l.copyWith(place: const Value(null), audio: const Value(null)),
     ]);
   });
 
@@ -107,14 +141,19 @@ void main() {
         for (final l in j['letters'] as List) {
           (l as Map)
             ..remove('image')
-            ..remove('place');
+            ..remove('place')
+            ..remove('audio');
         }
       }),
     );
 
     expect(decoded, [
       for (final l in letters)
-        l.copyWith(image: const Value(null), place: const Value(null)),
+        l.copyWith(
+          image: const Value(null),
+          place: const Value(null),
+          audio: const Value(null),
+        ),
     ]);
   });
 
@@ -156,8 +195,9 @@ void main() {
     'not JSON': utf8.encode('{"letters": ['),
     'not UTF-8': [0xff, 0xfe, 0x00],
     'another format': file((j) => j['format'] = 'other'),
-    'another version': file((j) => j['version'] = 4),
-    'a version that is not a number': file((j) => j['version'] = '3'),
+    'another version': file((j) => j['version'] = 5),
+    'version 0': file((j) => j['version'] = 0),
+    'a version that is not a number': file((j) => j['version'] = '4'),
     'a missing place': file((j) => first(j).remove('place')),
     'a place of the wrong type': file((j) => first(j)['place'] = 3),
     'an empty place': file((j) => first(j)['place'] = ''),
@@ -171,6 +211,13 @@ void main() {
     'an empty image': file((j) => first(j)['image'] = ''),
     'an image too large': file(
       (j) => first(j)['image'] = base64Encode(Uint8List(maxImageBytes + 1)),
+    ),
+    'missing audio': file((j) => first(j).remove('audio')),
+    'audio that is not base64': file((j) => first(j)['audio'] = '%%%'),
+    'audio of the wrong type': file((j) => first(j)['audio'] = 3),
+    'empty audio': file((j) => first(j)['audio'] = ''),
+    'audio too large': file(
+      (j) => first(j)['audio'] = base64Encode(Uint8List(maxAudioBytes + 1)),
     ),
     'letters missing': file((j) => j.remove('letters')),
     'a letter that is not an object': file((j) => j['letters'] = [1]),

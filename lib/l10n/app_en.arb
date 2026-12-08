@@ -5,6 +5,9 @@
   "errorInvalidFile": "This file isn't a Laternote export or is damaged. Nothing was imported.",
   "errorLinkOpen": "Couldn't open the link.",
   "errorImage": "Couldn't use this image. Try another one.",
+  "errorMicrophoneDenied": "To record a voice message, allow the microphone for Laternote in your device's settings.",
+  "errorRecording": "Couldn't record the voice message. Please try again.",
+  "errorPlayback": "Couldn't play the voice message.",
 
   "validationBodyEmpty": "Write something to your future self.",
   "validationBodyTooLong": "Keep it under {max} characters.",
@@ -110,6 +113,27 @@
   "composePlaceHint": "Where are you writing from?",
   "composeAddImage": "Add an image",
   "composeRemoveImage": "Remove image",
+  "voiceTitle": "Voice message",
+  "voicePlay": "Play voice message",
+  "voicePause": "Pause voice message",
+  "voiceProgress": "{position} / {duration}",
+  "@voiceProgress": {
+    "description": "How far a voice message is and how long it can be or is, e.g. '0:12 / 1:30'.",
+    "placeholders": {
+      "position": { "type": "String" },
+      "duration": { "type": "String" }
+    }
+  },
+  "voiceRecord": "Record a voice message",
+  "voiceRecording": "Recording…",
+  "voiceStopRecording": "Stop recording",
+  "voiceRecordAgain": "Record again",
+  "voiceRemove": "Remove recording",
+  "microphoneExplainTitle": "Record your voice",
+  "microphoneExplainBody": "Laternote needs the microphone to record a voice message for your letter. It listens only while you record, and the recording stays on this device.",
+  "microphoneExplainContinue": "Continue",
+  "microphoneDeniedTitle": "The microphone is off",
+  "microphoneOpenSettings": "Open settings",
   "composeSaveFailed": "Not saved on this device. Keep the app open or try again.",
   "composeSavedLocally": "Your draft is saved on this device only.",
 
@@ -177,7 +201,7 @@
 
   "privacyTitle": "Privacy & data",
   "privacyDraftsTitle": "Drafts stay on this device",
-  "privacyDraftsBody": "While you write, your draft's text is saved encrypted on this device only, and an image you attach is kept with it in the app's own folder. Both are deleted when you seal or discard the draft, and they are never included in backups.",
+  "privacyDraftsBody": "While you write, your draft's text is saved encrypted on this device only, and an image or voice message you add is kept with it in the app's own folder. They are all deleted when you seal or discard the draft, and they are never included in backups.",
   "privacySealedTitle": "Sealed messages stay on this device",
   "privacySealedBody": "Laternote has no accounts and no servers. Sealed messages are stored on this device with their opening time and time zone, and never leave it except in backups of your device or exports you make.",
   "privacyNotificationsTitle": "Notifications",

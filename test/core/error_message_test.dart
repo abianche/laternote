@@ -45,6 +45,9 @@ void main() {
   test('every app error has its own text', () {
     final errors = <AppError>[
       const ImageError(),
+      const MicrophoneDeniedError(),
+      const RecordingError(),
+      const PlaybackError(),
       const LinkOpenError(),
       const UnexpectedError(),
       const InvalidFileError(),

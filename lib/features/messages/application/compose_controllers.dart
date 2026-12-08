@@ -18,8 +18,8 @@ part 'compose_controllers.g.dart';
 /// How long body and place edits settle before the draft is saved.
 const draftSaveDelay = Duration(milliseconds: 300);
 
-/// Whether part of the draft, its text or its image, failed to save on the
-/// device. Cleared once both are saved.
+/// Whether part of the draft, its text, image or voice message, failed to
+/// save on the device. Cleared once all are saved.
 @riverpod
 class DraftSaveFailed extends _$DraftSaveFailed {
   @override
@@ -36,10 +36,11 @@ class ComposeDraft extends _$ComposeDraft {
   MessageDraft _latest = const MessageDraft();
   Timer? _pendingSave;
 
-  /// Whether the last save of the text, place and time, or of the image,
-  /// failed. The next save of either retries it.
+  /// Whether the last save of the text, place and time, of the image, or
+  /// of the voice message, failed. The next save of any retries it.
   bool _textFailed = false;
   bool _imageFailed = false;
+  bool _audioFailed = false;
 
   @override
   Future<MessageDraft> build() async {
@@ -53,6 +54,7 @@ class ComposeDraft extends _$ComposeDraft {
       deliverAt: stored?.deliverAt,
       image: await _repository.loadImage(),
       place: stored?.place ?? '',
+      audio: await _repository.loadAudio(),
     );
   }
 
@@ -81,6 +83,13 @@ class ComposeDraft extends _$ComposeDraft {
     await _save(image: true);
   }
 
+  /// Sets the draft's voice message to [audio], or removes it when null, and
+  /// saves it on the device straight away.
+  Future<void> setAudio(Uint8List? audio) async {
+    _set(_latest.withAudio(audio));
+    await _save(audio: true);
+  }
+
   /// Saves an edit that is still waiting for [draftSaveDelay], e.g. when the
   /// app goes to the background and may be killed.
   void flush() {
@@ -93,7 +102,7 @@ class ComposeDraft extends _$ComposeDraft {
   /// Deletes the draft from the device, after sealing or on discard.
   Future<void> clear() async {
     _pendingSave?.cancel();
-    _textFailed = _imageFailed = false;
+    _textFailed = _imageFailed = _audioFailed = false;
     _set(const MessageDraft());
     await _repository.clear();
   }
@@ -102,11 +111,15 @@ class ComposeDraft extends _$ComposeDraft {
 
   Future<void> _saveText() => _save(text: true);
 
-  /// Saves the [text] (with the place and time) or the [image], plus whichever
-  /// failed last time, and records whether anything is still unsaved. A failed
+  /// Saves the [text] (with the place and time) the [image] or the [audio],
+  /// plus whichever failed last time, and records whether anything is still unsaved. A failed
   /// save leaves the in-memory draft editable and sealable; the screen says it
   /// isn't saved and the next edit retries.
-  Future<void> _save({bool text = false, bool image = false}) async {
+  Future<void> _save({
+    bool text = false,
+    bool image = false,
+    bool audio = false,
+  }) async {
     if (text || _textFailed) {
       _textFailed = await _fails(
         () => _repository.save((
@@ -119,10 +132,13 @@ class ComposeDraft extends _$ComposeDraft {
     if (image || _imageFailed) {
       _imageFailed = await _fails(() => _repository.saveImage(_latest.image));
     }
+    if (audio || _audioFailed) {
+      _audioFailed = await _fails(() => _repository.saveAudio(_latest.audio));
+    }
     if (ref.mounted) {
       ref
           .read(draftSaveFailedProvider.notifier)
-          .set(_textFailed || _imageFailed);
+          .set(_textFailed || _imageFailed || _audioFailed);
     }
   }
 
@@ -185,6 +201,7 @@ class SealMessageController extends _$SealMessageController {
             timezone: await ref.read(deviceTimezoneProvider.future),
             image: draft.image,
             place: draft.sealedPlace,
+            audio: draft.audio,
           );
       return draft.deliverAt;
     });

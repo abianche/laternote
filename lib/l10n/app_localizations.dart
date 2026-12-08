@@ -122,6 +122,24 @@ abstract class AppLocalizations {
   /// **'Couldn\'t use this image. Try another one.'**
   String get errorImage;
 
+  /// No description provided for @errorMicrophoneDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'To record a voice message, allow the microphone for Laternote in your device\'s settings.'**
+  String get errorMicrophoneDenied;
+
+  /// No description provided for @errorRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t record the voice message. Please try again.'**
+  String get errorRecording;
+
+  /// No description provided for @errorPlayback.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t play the voice message.'**
+  String get errorPlayback;
+
   /// No description provided for @validationBodyEmpty.
   ///
   /// In en, this message translates to:
@@ -458,6 +476,90 @@ abstract class AppLocalizations {
   /// **'Remove image'**
   String get composeRemoveImage;
 
+  /// No description provided for @voiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice message'**
+  String get voiceTitle;
+
+  /// No description provided for @voicePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play voice message'**
+  String get voicePlay;
+
+  /// No description provided for @voicePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause voice message'**
+  String get voicePause;
+
+  /// How far a voice message is and how long it can be or is, e.g. '0:12 / 1:30'.
+  ///
+  /// In en, this message translates to:
+  /// **'{position} / {duration}'**
+  String voiceProgress(String position, String duration);
+
+  /// No description provided for @voiceRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a voice message'**
+  String get voiceRecord;
+
+  /// No description provided for @voiceRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording…'**
+  String get voiceRecording;
+
+  /// No description provided for @voiceStopRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording'**
+  String get voiceStopRecording;
+
+  /// No description provided for @voiceRecordAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Record again'**
+  String get voiceRecordAgain;
+
+  /// No description provided for @voiceRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove recording'**
+  String get voiceRemove;
+
+  /// No description provided for @microphoneExplainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record your voice'**
+  String get microphoneExplainTitle;
+
+  /// No description provided for @microphoneExplainBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Laternote needs the microphone to record a voice message for your letter. It listens only while you record, and the recording stays on this device.'**
+  String get microphoneExplainBody;
+
+  /// No description provided for @microphoneExplainContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get microphoneExplainContinue;
+
+  /// No description provided for @microphoneDeniedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone is off'**
+  String get microphoneDeniedTitle;
+
+  /// No description provided for @microphoneOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get microphoneOpenSettings;
+
   /// No description provided for @composeSaveFailed.
   ///
   /// In en, this message translates to:
@@ -767,7 +869,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDraftsBody.
   ///
   /// In en, this message translates to:
-  /// **'While you write, your draft\'s text is saved encrypted on this device only, and an image you attach is kept with it in the app\'s own folder. Both are deleted when you seal or discard the draft, and they are never included in backups.'**
+  /// **'While you write, your draft\'s text is saved encrypted on this device only, and an image or voice message you add is kept with it in the app\'s own folder. They are all deleted when you seal or discard the draft, and they are never included in backups.'**
   String get privacyDraftsBody;
 
   /// No description provided for @privacySealedTitle.

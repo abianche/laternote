@@ -16,8 +16,9 @@ import 'letter_image.dart';
 import 'letter_pdf_button.dart';
 import 'letter_place.dart';
 import 'list_notice.dart';
+import 'voice_message.dart';
 
-/// A ready letter: its text, its image if any, and when it was written and
+/// A ready letter: its text, its image and voice message if any, and when it was written and
 /// set to open. Opening it moves it from New to Read in the inbox.
 class MessageScreen extends ConsumerWidget {
   const MessageScreen({super.key, required this.id});
@@ -197,6 +198,10 @@ class _Letter extends ConsumerWidget {
               ],
             ),
           ),
+          if (message.audio case final audio?) ...[
+            const SizedBox(height: 16),
+            VoiceMessage(audio),
+          ],
           if (message.image case final image?) ...[
             const SizedBox(height: 16),
             LetterImage(image),

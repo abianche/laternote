@@ -14,9 +14,11 @@ import '../../../core/ui/button_seal.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/compose_controllers.dart';
 import '../application/message_draft.dart';
+import '../application/voice_controllers.dart';
 import '../data/device_timezone.dart';
 import 'delivery_format.dart';
 import 'letter_image.dart';
+import 'voice_recorder_card.dart';
 
 /// Edits the device-local draft. "Seal…" leads to the review screen, where
 /// the user seals it.
@@ -43,6 +45,8 @@ class ComposeScreen extends ConsumerWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
+    await ref.read(voiceRecorderProvider.notifier).cancel();
+    if (!context.mounted) return;
     await ref.read(composeDraftProvider.notifier).clear();
     if (context.mounted) context.go(Routes.home);
   }
@@ -96,7 +100,10 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
     super.initState();
     // The OS may kill a backgrounded app before a delayed save runs.
     _lifecycle = AppLifecycleListener(
-      onHide: () => ref.read(composeDraftProvider.notifier).flush(),
+      onHide: () {
+        ref.read(composeDraftProvider.notifier).flush();
+        ref.read(voiceRecorderProvider.notifier).stop();
+      },
     );
   }
 
@@ -155,6 +162,9 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
     final deliveryError = _showDeliveryError
         ? validateDeliverAt(deliverAt, ref.read(clockProvider)())
         : null;
+    final recording = ref.watch(
+      voiceRecorderProvider.select((r) => r.phase != RecorderPhase.idle),
+    );
     final attaching = ref.watch(attachImageControllerProvider);
     ref.listen(attachImageControllerProvider, (_, next) {
       if (errorMessage(context, next) case final message?) {
@@ -198,6 +208,8 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
                 onChanged: ref.read(composeDraftProvider.notifier).setBody,
               ),
             ),
+            const SizedBox(height: 16),
+            const VoiceRecorderCard(),
             const SizedBox(height: 16),
             if (draft.image case final image?)
               LetterImage(
@@ -266,7 +278,8 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
               ),
             const SizedBox(height: 24),
             FilledButton.icon(
-              onPressed: _review,
+              // What is being recorded isn't in the draft yet.
+              onPressed: recording ? null : _review,
               // A cream disc so the red sewn button shows on the red one.
               icon: DecoratedBox(
                 decoration: BoxDecoration(

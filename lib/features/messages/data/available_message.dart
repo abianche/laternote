@@ -46,6 +46,7 @@ class AvailableMessage {
     required this.openedAt,
     this.image,
     this.place,
+    this.audio,
   });
 
   final String id;
@@ -69,6 +70,9 @@ class AvailableMessage {
   /// Where it was written, in the writer's words; null when not given.
   final String? place;
 
+  /// The voice message, as m4a; null when there is none.
+  final Uint8List? audio;
+
   @override
   bool operator ==(Object other) =>
       other is AvailableMessage &&
@@ -79,7 +83,8 @@ class AvailableMessage {
       other.createdAt == createdAt &&
       other.openedAt == openedAt &&
       listEquals(other.image, image) &&
-      other.place == place;
+      other.place == place &&
+      listEquals(other.audio, audio);
 
   @override
   int get hashCode => Object.hash(
@@ -91,5 +96,6 @@ class AvailableMessage {
     openedAt,
     image?.length,
     place,
+    audio?.length,
   );
 }
