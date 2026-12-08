@@ -39,7 +39,7 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 - [Notifications](../lib/features/notifications/CLAUDE.md): one local notification per letter, and notification permission.
 - [Install](../lib/features/install/CLAUDE.md): a fresh install clears secure storage left by an earlier one.
 - [Tutorial](../lib/features/tutorial/CLAUDE.md): the first-launch tutorial and its replay.
-- [Settings](../lib/features/settings/CLAUDE.md): the Settings screen, privacy notice and "Made by Althenos" link.
+- [Settings](../lib/features/settings/CLAUDE.md): the Settings screen, appearance, privacy notice and "Made by Althenos" link.
 - [Tools](../tool/CLAUDE.md): paint the icons and store art, and take the store screenshots.
 
 ## App rules
@@ -62,7 +62,7 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 ## Look and feel
 
 - "Knitted": warm, soft and homemade. A message is a letter on stitched cream fabric, in a felt envelope kept shut by a sewn-on button that comes undone when it opens.
-- Light and dark: `MaterialApp` has `theme` and `darkTheme` and follows the OS setting (`ThemeMode.system`, no in-app toggle). Dark mode is deep bark-brown wool with brighter tomato/sage/mustard.
+- Light and dark: `MaterialApp` has `theme` and `darkTheme` and follows the OS setting unless the user picks Light or Dark in [Settings](../lib/features/settings/CLAUDE.md). The launch screen is native and always follows the OS. Dark mode is deep bark-brown wool with brighter tomato/sage/mustard.
 - `appTheme` and `appDarkTheme` (`app/theme.dart`) are built by one function from an oat/tomato/sage/mustard `ColorScheme` (light or dark) and a `Knit` set, Fredoka for all UI text, and the component themes (stitched cards, pill buttons and tabs). Presentation widgets take colors and text styles from the theme, never inline values. A test keeps key text colors at WCAG AA contrast in both themes.
 - Fredoka and Caveat (SIL OFL, variable fonts) are bundled in `assets/fonts/` with their licences; fonts are never fetched at runtime.
 - Drawn pieces and the `Knit` extension live in `core/ui/` ([Drawn UI](../lib/core/ui/CLAUDE.md)).
@@ -112,3 +112,4 @@ The Play listing (text, images and screenshots, English and Italian) lives in `a
 | 2026-12-07 | Store screenshots come from an `integration_test` run on throwaway simulators and an emulator, captured by a host script; `integration_test` and `image` are dev dependencies | One command replaces 48 manual shots. Widget tests are faster but have no status bar; only a device screenshot has the real one. `image` drops the alpha channel the stores reject |
 | 2026-12-08 | TestFlight uploads use a fastlane lane that also builds, run locally with a pinned `Gemfile.lock`; the App Store Connect API key stays outside the repo, with its path and IDs in the gitignored `ios/fastlane/.env`. Signing stays automatic and cloud-managed, without `match`. Both upload lanes run only on a clean `main` | Building in the lane means the flavor and file can't be mixed up, and the git checks mean a store build always matches a commit on `main`. `match` only pays off on CI or with several machines |
 | 2026-12-08 | The App Store text and screenshots live in `ios/fastlane/` and have their own fastlane lane, which reads the description from the Play listing and never submits for review | Same reasons as the Play listing; one description can't drift between stores |
+| 2026-12-08 | Appearance (System, Light or Dark) is chosen in Settings, kept in `flutter_secure_storage` and read before the first frame; the launch screen keeps following the OS | Some people want the app's look to differ from the device's. Reusing secure storage needs no new package, and reading it first avoids a flash of the wrong theme |

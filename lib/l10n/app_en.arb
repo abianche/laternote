@@ -125,6 +125,10 @@
   },
 
   "settingsTitle": "Settings",
+  "settingsAppearance": "Appearance",
+  "appearanceSystem": "System",
+  "appearanceLight": "Light",
+  "appearanceDark": "Dark",
   "settingsPrivacy": "Privacy & data",
   "settingsTutorial": "How Laternote works",
   "settingsExport": "Export letters",

@@ -3,11 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
 import 'features/install/application/install_ready.dart';
+import 'features/settings/application/appearance.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final container = ProviderContainer();
   await container.read(installReadyProvider.future);
+  // Read before the first frame, so the app never opens in the wrong theme.
+  await container.read(appearanceProvider.future);
   runApp(
     UncontrolledProviderScope(
       container: container,

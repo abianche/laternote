@@ -5,6 +5,7 @@ import '../../../app/routes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../messages/presentation/letter_transfer_tiles.dart';
 import '../../notifications/presentation/notifications_tile.dart';
+import 'appearance_tile.dart';
 import 'made_by_tile.dart';
 import 'version_tile.dart';
 
@@ -19,6 +20,7 @@ class SettingsScreen extends StatelessWidget {
       body: ListView(
         children: [
           const NotificationsTile(),
+          const AppearanceTile(),
           const LetterTransferTiles(),
           ListTile(
             leading: const Icon(Icons.help_outline),

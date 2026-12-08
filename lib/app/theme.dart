@@ -97,7 +97,8 @@ const _buttonSize = Size(64, 52);
 final _buttonText = fredoka(600, size: 16).copyWith(letterSpacing: 0.2);
 const _pill = 999.0;
 
-/// "Knitted" (see `Knit`), light and dark; the app follows the OS setting.
+/// "Knitted" (see `Knit`), light and dark; Settings picks one or follows
+/// the OS.
 final ThemeData appTheme = _knitted(_lightScheme, Knit.light);
 final ThemeData appDarkTheme = _knitted(_darkScheme, Knit.dark);
 
