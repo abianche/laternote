@@ -305,6 +305,16 @@ void main() {
       expect(a.openedAt, isNull, reason: 'a stored letter is not changed');
     });
 
+    test('the longest letter in emoji survives export and import', () async {
+      final body = '🧶' * maxMessageLength;
+      await seal(const Duration(hours: 1), body: body);
+      final file = encodeLetters(await repository.exportAll(), now);
+      await db.delete(db.letters).go();
+
+      expect(await repository.importLetters(decodeLetters(file)), 1);
+      expect((await db.select(db.letters).getSingle()).body, body);
+    });
+
     test('a letter with a place survives export and import', () async {
       await repository.createScheduledMessage(
         body: 'Hi',

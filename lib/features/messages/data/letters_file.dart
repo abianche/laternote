@@ -89,8 +89,9 @@ LetterRow _letter(
   }
       when id.isNotEmpty &&
           timezone.isNotEmpty &&
-          body.isNotEmpty &&
-          body.length <= maxMessageLength =>
+          body.trim().isNotEmpty &&
+          // Code points, as when sealing and in the database.
+          body.runes.length <= maxMessageLength =>
     LetterRow(
       id: id,
       body: body,
@@ -125,15 +126,22 @@ Uint8List? _image(Object? item) {
   }
 }
 
-/// A letter's `place`: null, or text that isn't blank, of at most
+/// A letter's `place`, trimmed: null, or text that isn't blank, of at most
 /// [maxPlaceLength] characters.
-String? _place(Object? item) => switch (item) {
-  {'place': null} => null,
-  {'place': final String place}
-      when place.trim().isNotEmpty && place.runes.length <= maxPlaceLength =>
-    place,
-  _ => throw const InvalidFileError(),
-};
+String? _place(Object? item) {
+  switch (item) {
+    case {'place': null}:
+      return null;
+    case {'place': final String place}:
+      final trimmed = place.trim();
+      if (trimmed.isEmpty || trimmed.runes.length > maxPlaceLength) {
+        throw const InvalidFileError();
+      }
+      return trimmed;
+    default:
+      throw const InvalidFileError();
+  }
+}
 
 String _time(DateTime t) => t.toUtc().toIso8601String();
 
