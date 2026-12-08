@@ -3,7 +3,7 @@
 /// Four screens in two languages.
 const screenshotsPerDevice = 8;
 
-/// A size to capture. [folder] is its name in the store folders.
+/// A size to capture. [folder] is its name in the store folders or files.
 sealed class ScreenshotDevice {
   const ScreenshotDevice(this.folder, this.width, this.height);
 
@@ -42,8 +42,11 @@ class IosDevice extends ScreenshotDevice {
   bool get android => false;
 
   @override
-  String path(String language, String name) =>
-      'docs/store/screenshots/ios/$language/$folder/$name.png';
+  String path(String language, String name) {
+    final locale = const {'en': 'en-US', 'it': 'it'}[language]!;
+    // fastlane reads no folders below the language.
+    return 'ios/fastlane/screenshots/$locale/$folder-$name.png';
+  }
 }
 
 const androidDevices = [

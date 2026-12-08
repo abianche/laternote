@@ -1,46 +1,18 @@
 # Store listing
 
-The Google Play listing is in `android/fastlane/metadata/android/`, one folder per language, and is uploaded [with fastlane](../environments.md#play-store-listing). This file holds the App Store listing, which shares its description with Play.
+The Google Play listing is in `android/fastlane/metadata/android/`, one folder per language, and is uploaded [with fastlane](../environments.md#play-store-listing). The App Store one is in `ios/fastlane/`, also uploaded [with fastlane](../environments.md#app-store-listing), and shares its description with Play.
 
-| Field               | Value                                   |
-| ------------------- | --------------------------------------- |
-| Privacy policy URL  | https://althenos.com/laternote/privacy/ |
-| Support URL (Apple) | https://althenos.com/laternote/         |
-| Copyright (Apple)   | 2026 Alessio Bianchetti                 |
-
-## English
-
-**Name** (max 30): Laternote – Time Capsule
-
-**Subtitle** (max 30): Letters to your future self
-
-**Promotional text** (max 170): Write today, open it later. Seal a letter to your future self and pick the day it opens. No account, and your words stay on your device.
-
-**Keywords** (max 100 bytes): letter,future,self,journal,diary,memory,reflection,private,offline
-
-**Description** (max 4000): [full_description.txt](../../android/fastlane/metadata/android/en-US/full_description.txt)
-
-## Italiano
-
-**Nome** (max 30): Laternote – Capsula del tempo
-
-**Sottotitolo** (max 30): Lettere al te del futuro
-
-**Testo promozionale** (max 170): Scrivi oggi, apri più avanti. Sigilla una lettera al te del futuro e scegli quando si aprirà. Senza account, le tue parole restano sul tuo dispositivo.
-
-**Parole chiave** (max 100 byte): lettera,futuro,diario,ricordi,memoria,riflessione,privato,offline
-
-**Descrizione** (max 4000): [full_description.txt](../../android/fastlane/metadata/android/it-IT/full_description.txt)
+Both share the privacy policy URL, https://althenos.com/laternote/privacy/.
 
 ## App Store header and search results
 
-`app-store-header.png` (5244×2950) and `app-store-search.png` (3840×2560): the product page header and search results art in App Store Connect, both languages. RGB PNG without alpha, painted by `tool/branding/` ([how](../../assets/branding/README.md)). The App Store crops them per device and orientation, so the content stays small and centred; check it with Preview in App Store Connect.
+`app-store-header.png` (5244×2950) and `app-store-search.png` (3840×2560): the product page header and search results art in App Store Connect, both languages, uploaded by hand. RGB PNG without alpha, painted by `tool/branding/` ([how](../../assets/branding/README.md)). The App Store crops them per device and orientation, so the content stays small and centred; check it with Preview in App Store Connect.
 
 ## Screenshots
 
-App Store screenshots are in `screenshots/ios/<language>/<size>/`, Play ones in `images/` in each language's metadata folder. RGB PNG without alpha, taken with sample letters.
+App Store screenshots are `ios/fastlane/screenshots/<language>/<size>-<screen>.png`, Play ones in `images/` in each language's metadata folder. RGB PNG without alpha, taken with sample letters.
 
-| Folder                 | Size in pixels | Store slot              |
+| Size or folder         | Size in pixels | Store slot              |
 | ---------------------- | -------------- | ----------------------- |
 | `iphone-6.3`           | 1206×2622      | iPhone (required)       |
 | `iphone-6.9`           | 1320×2868      | iPhone, larger display  |

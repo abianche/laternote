@@ -23,6 +23,14 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 Build the production IPA and upload it to TestFlight
 
+### ios listing
+
+```sh
+[bundle exec] fastlane ios listing
+```
+
+Upload the App Store listing: text and screenshots
+
 ----
 
 This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.

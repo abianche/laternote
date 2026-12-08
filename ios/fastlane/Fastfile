@@ -17,4 +17,23 @@ platform :ios do
 
     upload_to_testflight(ipa: "../build/ios/ipa/laternote.ipa")
   end
+
+  desc "Upload the App Store listing: text and screenshots"
+  lane :listing do
+    app_store_connect_api_key
+
+    # The description is the same as on Play.
+    play = "../../android/fastlane/metadata/android"
+    upload_to_app_store(
+      app_version: File.read("../../pubspec.yaml")[/^version: (.+)\+\d+$/, 1],
+      description: {
+        "en-US" => File.read("#{play}/en-US/full_description.txt"),
+        "it" => File.read("#{play}/it-IT/full_description.txt")
+      },
+      skip_binary_upload: true,
+      overwrite_screenshots: true,
+      # precheck can't read in-app purchases with an API key.
+      precheck_include_in_app_purchases: false
+    )
+  end
 end

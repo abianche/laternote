@@ -79,7 +79,7 @@ Follows Flutter's [iOS release guide](https://docs.flutter.dev/deployment/ios). 
 
 - [ ] `git switch main && git pull`; `git status` is clean and CI is green on that commit.
 - [ ] Note the commit (`git rev-parse HEAD`); it is the one to tag.
-- [ ] First release only: the App ID `com.althenos.laternote` exists (Xcode registers it) and an App Store Connect app record uses it, with the Apple name from [listing.md](store/listing.md), primary language English and SKU `laternote`.
+- [ ] First release only: the App ID `com.althenos.laternote` exists (Xcode registers it) and an App Store Connect app record uses it, with the name in `ios/fastlane/metadata/en-US/name.txt`, primary language English (U.S.) and SKU `laternote`.
 - [ ] Build the IPA and upload it to TestFlight ([setup](environments.md#upload-to-testflight)):
 
   ```sh
@@ -90,10 +90,15 @@ Follows Flutter's [iOS release guide](https://docs.flutter.dev/deployment/ios). 
 
 ### 3. Listing and screenshots
 
-- [ ] Name, subtitle, promotional text, keywords and description in English and Italian match [listing.md](store/listing.md), and the text still matches the app.
+- [ ] The text and screenshots in `ios/fastlane/` still match the app, in English and Italian. If not, change them through their own issue and PR ([sizes](store/listing.md#screenshots)).
+- [ ] Upload them ([setup](environments.md#app-store-listing)) and check both languages in App Store Connect:
+
+  ```sh
+  cd ios && bundle exec fastlane listing
+  ```
+
 - [ ] The header and search results art from [listing.md](store/listing.md#app-store-header-and-search-results) is uploaded, and Preview shows the envelope and wordmark in view.
-- [ ] iPhone 6.9″/6.3″ and iPad 13″ screenshots from `docs/store/screenshots/ios/` are uploaded for both languages. Retake them if those screens changed.
-- [ ] Support URL, privacy policy URL, category, copyright and age rating are set, and the URLs load.
+- [ ] Category and age rating are set, and the support and privacy policy URLs load.
 - [ ] App Privacy matches [privacy-forms.md](store/privacy-forms.md).
 - [ ] Pricing and Availability are set. The China mainland security assessment is "No": the app has no messaging between people and no AI-generated content.
 
