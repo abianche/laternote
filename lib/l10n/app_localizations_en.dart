@@ -369,6 +369,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportSaved => 'Letters saved';
 
   @override
+  String get pdfAction => 'Print or save as PDF';
+
+  @override
+  String get pdfPrint => 'Print';
+
+  @override
+  String get pdfPreparing => 'Preparing the PDF…';
+
+  @override
+  String get pdfSaved => 'PDF saved';
+
+  @override
   String importAdded(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

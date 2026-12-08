@@ -644,6 +644,30 @@ abstract class AppLocalizations {
   /// **'Letters saved'**
   String get exportSaved;
 
+  /// No description provided for @pdfAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Print or save as PDF'**
+  String get pdfAction;
+
+  /// No description provided for @pdfPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get pdfPrint;
+
+  /// No description provided for @pdfPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the PDF…'**
+  String get pdfPreparing;
+
+  /// No description provided for @pdfSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF saved'**
+  String get pdfSaved;
+
   /// No description provided for @importAdded.
   ///
   /// In en, this message translates to:

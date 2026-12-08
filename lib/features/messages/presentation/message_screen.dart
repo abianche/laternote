@@ -13,6 +13,7 @@ import '../data/available_message.dart';
 import '../data/device_timezone.dart';
 import 'delivery_format.dart';
 import 'letter_image.dart';
+import 'letter_pdf_button.dart';
 import 'letter_place.dart';
 import 'list_notice.dart';
 
@@ -28,7 +29,13 @@ class MessageScreen extends ConsumerWidget {
     final message = ref.watch(openedMessageProvider(id));
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.messageTitle)),
+      appBar: AppBar(
+        title: Text(l10n.messageTitle),
+        actions: [
+          if (message case AsyncData(value: final letter?))
+            LetterPdfButton(letter),
+        ],
+      ),
       body: Woven(
         child: switch (message) {
           AsyncData(value: final message?) => _MessageView(message),

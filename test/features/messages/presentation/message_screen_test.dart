@@ -10,6 +10,9 @@ import 'package:laternote/core/ui/envelope.dart';
 import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/application/inbox.dart';
 import 'package:laternote/features/messages/data/available_message.dart';
+import 'package:laternote/features/messages/data/letter_file_repository.dart';
+import 'package:laternote/features/messages/data/letter_pdf.dart';
+import 'package:laternote/features/messages/data/letter_print_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/presentation/letter_image.dart';
 import 'package:laternote/features/messages/presentation/letter_place.dart';
@@ -17,6 +20,8 @@ import 'package:laternote/features/messages/presentation/message_screen.dart';
 import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../fake_letter_file_repository.dart';
+import '../fake_letter_print_repository.dart';
 import '../fake_messages_repository.dart';
 
 void main() {
@@ -239,6 +244,100 @@ void main() {
 
       expect(find.byType(Envelope), findsNothing);
       expect(repository.opened, ['m1']);
+    });
+  });
+
+  group('print or save as PDF', () {
+    const action = 'Print or save as PDF';
+    late FakeLetterFileRepository files;
+    late FakeLetterPrintRepository printer;
+
+    setUp(() {
+      files = FakeLetterFileRepository();
+      printer = FakeLetterPrintRepository();
+    });
+
+    Future<void> open(WidgetTester tester) async {
+      await pump(
+        tester,
+        extra: [
+          letterFileRepositoryProvider.overrideWithValue(files),
+          letterPrintRepositoryProvider.overrideWithValue(printer),
+        ],
+      );
+      await tester.pumpAndSettle();
+    }
+
+    /// Picks [target] in the sheet and waits for the PDF, which is drawn and
+    /// compressed outside the test's fake time.
+    Future<void> export(WidgetTester tester, String target) async {
+      await tester.tap(find.byTooltip(action));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(target));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byTooltip('Preparing the PDF…'), findsOneWidget);
+      for (
+        var i = 0;
+        i < 200 && find.byTooltip(action).evaluate().isEmpty;
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump();
+      }
+      expect(find.byTooltip(action), findsOneWidget);
+      await tester.pump();
+    }
+
+    testWidgets('prints on the paper of the device country', (tester) async {
+      tester.platformDispatcher.localeTestValue = const Locale('en', 'US');
+      addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+      repository.available.add(released('m1', openedAt: DateTime(2030, 1, 2)));
+      await open(tester);
+
+      await export(tester, 'Print');
+
+      expect(printer.printed.single.paper, PaperSize.usLetter);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('shares', (tester) async {
+      repository.available.add(released('m1', openedAt: DateTime(2030, 1, 2)));
+      await open(tester);
+
+      await export(tester, 'Share');
+
+      expect(files.shared.single.type, LetterFileType.pdf);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('saves and says so', (tester) async {
+      repository.available.add(released('m1', openedAt: DateTime(2030, 1, 2)));
+      await open(tester);
+
+      await export(tester, 'Save to device');
+
+      expect(files.saved.single.type, LetterFileType.pdf);
+      expect(find.text('PDF saved'), findsOneWidget);
+    });
+
+    testWidgets('a failure is shown', (tester) async {
+      printer.error = const UnexpectedError();
+      repository.available.add(released('m1', openedAt: DateTime(2030, 1, 2)));
+      await open(tester);
+
+      await export(tester, 'Print');
+
+      expect(find.text(AppLocalizationsEn().errorUnexpected), findsOneWidget);
+    });
+
+    testWidgets('is not offered for a sealed letter', (tester) async {
+      // Sealed letters aren't available to the screen.
+      await open(tester);
+
+      expect(find.byTooltip(action), findsNothing);
     });
   });
 }

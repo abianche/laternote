@@ -55,11 +55,11 @@ class LetterTransfer extends _$LetterTransfer {
     final files = ref.read(letterFileRepositoryProvider);
     switch (target) {
       case ExportTarget.save:
-        return await files.save(bytes, _fileName(now))
+        return await files.save(bytes, _fileName(now), LetterFileType.json)
             ? const ExportSaved()
             : null;
       case ExportTarget.share:
-        await files.share(bytes, _fileName(now), origin);
+        await files.share(bytes, _fileName(now), LetterFileType.json, origin);
         return null;
     }
   });

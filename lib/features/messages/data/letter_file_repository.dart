@@ -13,34 +13,52 @@ part 'letter_file_repository.g.dart';
 /// keeps a wrong pick from loading a huge file into memory.
 const maxImportBytes = 200 * 1024 * 1024;
 
+/// Kinds of file the app writes.
+enum LetterFileType {
+  /// An export of every letter.
+  json('application/json'),
+
+  /// One opened letter.
+  pdf('application/pdf');
+
+  const LetterFileType(this.mimeType);
+
+  final String mimeType;
+}
+
 /// The only place that hands files to and takes files from the OS. Plugin
 /// failures are rethrown as [AppError]s.
 class LetterFileRepository {
   const LetterFileRepository();
 
-  /// Opens the share sheet with [bytes] as a JSON file named [name].
+  /// Opens the share sheet with [bytes] as a [type] file named [name].
   /// [origin] anchors the sheet on iPad.
-  Future<void> share(Uint8List bytes, String name, Rect? origin) =>
-      _guard(() async {
-        await SharePlus.instance.share(
-          ShareParams(
-            files: [XFile.fromData(bytes, mimeType: 'application/json')],
-            fileNameOverrides: [name],
-            sharePositionOrigin: origin,
-          ),
-        );
-      });
-
-  /// Opens the system save dialog for [bytes] as a JSON file named [name].
-  /// Returns false when the user cancels.
-  Future<bool> save(Uint8List bytes, String name) => _guard(() async {
-    final saved = await FilePicker.saveFile(
-      fileName: name,
-      bytes: bytes,
-      mimeType: 'application/json',
+  Future<void> share(
+    Uint8List bytes,
+    String name,
+    LetterFileType type,
+    Rect? origin,
+  ) => _guard(() async {
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile.fromData(bytes, mimeType: type.mimeType)],
+        fileNameOverrides: [name],
+        sharePositionOrigin: origin,
+      ),
     );
-    return saved != null;
   });
+
+  /// Opens the system save dialog for [bytes] as a [type] file named [name].
+  /// Returns false when the user cancels.
+  Future<bool> save(Uint8List bytes, String name, LetterFileType type) =>
+      _guard(() async {
+        final saved = await FilePicker.saveFile(
+          fileName: name,
+          bytes: bytes,
+          mimeType: type.mimeType,
+        );
+        return saved != null;
+      });
 
   /// Lets the user pick a JSON file and returns its content, or null when
   /// they cancel.

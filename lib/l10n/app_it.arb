@@ -102,6 +102,10 @@
   "exportSave": "Salva sul dispositivo",
   "exportShare": "Condividi",
   "exportSaved": "Lettere salvate",
+  "pdfAction": "Stampa o salva come PDF",
+  "pdfPrint": "Stampa",
+  "pdfPreparing": "Preparazione del PDF…",
+  "pdfSaved": "PDF salvato",
   "importAdded": "{count, plural, =0{Nessuna lettera nuova in questo file} =1{1 lettera aggiunta} other{{count} lettere aggiunte}}",
 
   "tutorialSkip": "Salta",
