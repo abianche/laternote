@@ -100,7 +100,10 @@ void main() {
 
   testWidgets('says how many letters an import added', (tester) async {
     await pump(tester);
-    files.toPick = fileWith(['a', 'b']);
+    files.toPick = fileWith([
+      '0b7e2c1a-4f3d-4c2b-9a8e-1d2c3b4a5f6e',
+      '5c9d8e7f-1a2b-4c3d-8e4f-5a6b7c8d9e0f',
+    ]);
 
     await tester.tap(find.text('Import letters'));
     await tester.pumpAndSettle();

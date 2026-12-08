@@ -27,7 +27,7 @@ Writing, sealing, listing and opening letters, and moving them to and from a fil
 - The place is typed by hand; there is no location permission or GPS. Only the review screen and the opened letter show it, handwritten at the top of the paper; lists and notifications never do.
 - The draft is kept in the device's secure storage (on iOS this device only, never in backups); its image is a file in the cache directory, also left out of backups.
 - The export file is versioned JSON with every letter's fields, times in UTC and images in base64; the format is defined next to its reader and writer in `data/`. Import reads the current version and the two before it (letters without places, and without images either).
-- An unknown format or version, one invalid letter, a repeated ID or a time without a zone rejects the whole file, and nothing is added. Very large files (over 200 MB) are refused before reading. Importing the same file twice adds nothing.
+- An unknown format or version, one invalid letter, an ID that isn't a UUID, a repeated ID or a time without a zone rejects the whole file, and nothing is added. Very large files (over 200 MB) are refused before reading. Importing the same file twice adds nothing.
 - The file, image and share plugins are each used by one repository, which turns their failures into app errors.
 
 ## Why
@@ -37,6 +37,7 @@ Writing, sealing, listing and opening letters, and moving them to and from a fil
 - Import reads older versions because those files exist outside the app, and a letter without an image or place is still valid. An accepted exception to the no-fallbacks rule (decisions log, 2026-12-04).
 - Export offers Save as well as Share because Android's share sheet can't save to Files. It is how to move letters to another device or keep a copy outside the OS backup.
 - Import times must carry a zone; one without would depend on the reading device's zone.
+- Import checks that IDs are UUIDs because notification IDs are derived from them; one that isn't would stop the notification sync for other letters.
 - The import size cap keeps a wrong pick from loading a huge file into memory.
 - A failed delete still refreshes the list: the letter has usually just started opening, and the list should say so.
 

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import '../../../core/app_error.dart';
 import '../../../core/database.dart';
+import '../../../core/letter_id.dart';
 import '../../../core/limits.dart';
 
 const _format = 'laternote-letters';
@@ -87,7 +88,7 @@ LetterRow _letter(
     'createdAt': final String createdAt,
     'openedAt': final String? openedAt,
   }
-      when id.isNotEmpty &&
+      when isLetterId(id) &&
           timezone.isNotEmpty &&
           body.trim().isNotEmpty &&
           // Code points, as when sealing and in the database.

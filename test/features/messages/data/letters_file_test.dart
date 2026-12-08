@@ -10,16 +10,19 @@ import 'package:laternote/features/messages/data/letters_file.dart';
 
 final exportedAt = DateTime.utc(2030, 1, 1);
 
+const idA = '0b7e2c1a-4f3d-4c2b-9a8e-1d2c3b4a5f6e';
+const idB = '5c9d8e7f-1a2b-4c3d-8e4f-5a6b7c8d9e0f';
+
 final letters = [
   LetterRow(
-    id: 'a',
+    id: idA,
     body: 'Dear me',
     scheduledFor: DateTime.utc(2030, 1, 2, 9),
     timezone: 'Europe/Rome',
     createdAt: DateTime.utc(2029, 6, 1),
   ),
   LetterRow(
-    id: 'b',
+    id: idB,
     body: 'Ciao',
     scheduledFor: DateTime.utc(2029, 12, 1),
     timezone: 'America/New_York',
@@ -174,6 +177,8 @@ void main() {
     'a missing field': file((j) => first(j).remove('timezone')),
     'a field of the wrong type': file((j) => first(j)['body'] = 3),
     'an empty id': file((j) => first(j)['id'] = ''),
+    'an id that is not a UUID': file((j) => first(j)['id'] = 'not-a-uuid'),
+    'an id with more than a UUID': file((j) => first(j)['id'] = '$idA/x'),
     'an empty body': file((j) => first(j)['body'] = ''),
     'a blank body': file((j) => first(j)['body'] = ' \n '),
     'a body too long': file(
@@ -186,7 +191,7 @@ void main() {
     'a date without zone': file(
       (j) => first(j)['createdAt'] = '2029-06-01T00:00:00',
     ),
-    'a repeated id': file((j) => (j['letters'] as List)[1]['id'] = 'a'),
+    'a repeated id': file((j) => (j['letters'] as List)[1]['id'] = idA),
   };
   for (final MapEntry(key: name, value: bytes) in invalid.entries) {
     test('rejects $name', () {
