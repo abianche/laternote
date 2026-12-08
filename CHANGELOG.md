@@ -4,6 +4,20 @@ All notable changes to Laternote are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 Each version is tagged per platform (`<version>+<build>-android`, `<version>+<build>-ios`); its link and date are those of the newer of the two tags.
 
+## [1.2.2] - 2026-12-08
+
+### Added
+
+- Print an opened letter, or save or share it as a PDF.
+- Choose a light or dark look in Settings, or keep following the system.
+- Settings lists the open-source licenses.
+
+### Fixed
+
+- Exported letters with a lot of emoji can now be imported back.
+- Turning on notifications in the device settings now also covers letters you've already sealed, without restarting the app.
+- If a draft's image can't be saved, the app tries again at your next edit and keeps the warning until it's saved.
+
 ## [1.2.1] - 2026-12-06
 
 ### Fixed
@@ -45,6 +59,7 @@ First release.
 - Export letters to a file, save or share it, and import it back.
 - English and Italian.
 
+[1.2.2]: https://github.com/abianche/laternote/releases/tag/1.2.2%2B7-ios
 [1.2.1]: https://github.com/abianche/laternote/releases/tag/1.2.1%2B6-ios
 [1.2.0]: https://github.com/abianche/laternote/releases/tag/1.2.0%2B5-ios
 [1.1.0]: https://github.com/abianche/laternote/releases/tag/1.1.0%2B3-ios
