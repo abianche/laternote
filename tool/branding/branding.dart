@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
+import 'package:laternote/core/ui/app_icon.dart';
 import 'package:laternote/core/ui/button_seal.dart';
 import 'package:laternote/core/ui/envelope.dart';
 import 'package:laternote/core/ui/knit.dart';
@@ -36,7 +37,7 @@ Future<Map<String, Uint8List>> renderBranding() async {
       ),
       'icon-${_flavor(dev)}-foreground.png': await _png(
         iconSize,
-        (c) => _paintMark(c, dev: dev, scale: 0.72),
+        (c) => _paintForeground(c, dev: dev),
       ),
     },
     'splash.png': await _png(splashSize, _paintSplash),
@@ -101,58 +102,36 @@ Future<Uint8List> _png(double size, void Function(Canvas) paint) async {
   return data!.buffer.asUint8List();
 }
 
-/// The full icon: background, a stitched rim and the mark.
+/// The full icon; the development one is sage with a "DEV" patch.
 void _paintIcon(Canvas canvas, {required bool dev}) {
-  const s = iconSize;
-  canvas.drawRect(
-    const Rect.fromLTWH(0, 0, s, s),
-    Paint()..color = dev ? developmentBackground : productionBackground,
-  );
-  drawStitches(
-    canvas,
-    Path()..addRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(s * 0.07, s * 0.07, s * 0.86, s * 0.86),
-        const Radius.circular(s * 0.17),
-      ),
-    ),
-    stitchPaint(
-      (dev ? Palette.sageDeep : Palette.tan).withValues(alpha: 0.8),
-      width: s / 90,
-    ),
-    dash: s / 28,
-    gap: s / 40,
-  );
-  _paintMark(canvas, dev: dev, scale: 0.62);
+  if (dev) {
+    paintAppIcon(
+      canvas,
+      iconSize,
+      background: developmentBackground,
+      rim: Palette.sageDeep,
+    );
+    _paintDevPatch(canvas, scale: appIconMarkScale);
+  } else {
+    paintAppIcon(canvas, iconSize);
+  }
 }
 
-/// A sealed envelope centred on the canvas, [scale] × its width wide; the
-/// development flavor gets a "DEV" patch sewn over its lower edge. At 0.72,
-/// after the 16% inset Android adds, it stays in the adaptive safe zone.
-void _paintMark(Canvas canvas, {required bool dev, required double scale}) {
-  const s = iconSize;
-  final w = s * scale;
-  final h = w * Envelope.aspect;
-  final bodyH = w * 0.64;
-  final bodyCenterY = h - bodyH / 2;
-  canvas
-    ..save()
-    ..translate((s - w) / 2, s / 2 - bodyCenterY);
-  EnvelopePainter(
-    _k,
-    flap: 0,
-    sealed: true,
-    undone: 0,
-    glow: 0,
-    stamped: false,
-    calm: false,
-    letter: null,
-  ).paint(canvas, Size(w, h));
-  canvas.restore();
-  if (dev) _paintDevPatch(canvas, Offset(s / 2, s / 2 + bodyH * 0.5), w);
+/// The adaptive icon's foreground: the mark alone. At 0.72, after the 16%
+/// inset Android adds, it stays in the adaptive safe zone.
+void _paintForeground(Canvas canvas, {required bool dev}) {
+  const scale = 0.72;
+  paintAppIconMark(canvas, iconSize, scale: scale);
+  if (dev) _paintDevPatch(canvas, scale: scale);
 }
 
-void _paintDevPatch(Canvas canvas, Offset center, double envelopeWidth) {
+/// A "DEV" patch sewn over the lower edge of a mark painted at [scale].
+void _paintDevPatch(Canvas canvas, {required double scale}) {
+  final envelopeWidth = iconSize * scale;
+  final center = Offset(
+    iconSize / 2,
+    iconSize / 2 + envelopeWidth * 0.64 * 0.5,
+  );
   final w = envelopeWidth * 0.52;
   final h = envelopeWidth * 0.2;
   final patch = RRect.fromRectAndRadius(
