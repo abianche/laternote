@@ -141,6 +141,7 @@
     "placeholders": { "version": { "type": "String" }, "build": { "type": "String" } }
   },
   "settingsVersionUnavailable": "Unavailable",
+  "settingsLicenses": "Open-source licenses",
   "settingsMadeBy": "Made by Althenos",
   "settingsMadeByHint": "Opens althenos.com in the browser",
   "exportWarningTitle": "Export your letters?",

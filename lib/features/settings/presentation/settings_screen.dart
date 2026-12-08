@@ -6,6 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../messages/presentation/letter_transfer_tiles.dart';
 import '../../notifications/presentation/notifications_tile.dart';
 import 'appearance_tile.dart';
+import 'licenses_tile.dart';
 import 'made_by_tile.dart';
 import 'version_tile.dart';
 
@@ -33,6 +34,7 @@ class SettingsScreen extends StatelessWidget {
             onTap: () => context.go(Routes.privacy),
           ),
           const VersionTile(),
+          const LicensesTile(),
           const MadeByTile(),
         ],
       ),

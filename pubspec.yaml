@@ -52,6 +52,11 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Shown on the license page.
+  assets:
+    - assets/fonts/Caveat-OFL.txt
+    - assets/fonts/Fredoka-OFL.txt
+
   fonts:
     # SIL Open Font License 1.1 (assets/fonts/*-OFL.txt). Both are variable
     # fonts; weights are set with FontVariation.weight.

@@ -255,7 +255,7 @@ void main() {
   });
 
   testWidgets(
-    'settings has notifications, appearance, export, import, tutorial, privacy and version',
+    'settings has notifications, appearance, export, import, tutorial, privacy, version and licenses',
     (
       tester,
     ) async {
@@ -265,12 +265,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Settings'), findsOneWidget);
-      expect(find.byType(ListTile), findsNWidgets(7));
+      expect(find.byType(ListTile), findsNWidgets(8));
       expect(find.text('Notifications'), findsOneWidget);
       expect(find.text('Appearance'), findsOneWidget);
       expect(find.text('Export letters'), findsOneWidget);
       expect(find.text('Import letters'), findsOneWidget);
       expect(find.text('Version'), findsOneWidget);
+      expect(find.text('Open-source licenses'), findsOneWidget);
 
       await tester.tap(find.text('Privacy & data'));
       await tester.pumpAndSettle();
