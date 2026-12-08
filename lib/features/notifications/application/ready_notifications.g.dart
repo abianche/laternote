@@ -9,22 +9,25 @@ part of 'ready_notifications.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// Keeps one notification pending for each of the nearest letters. Synced
-/// when the app starts (OS updates, reinstalls and restores can drop them)
-/// and after every seal and delete. Notifications are best effort: every
+/// when the app starts (OS updates, reinstalls and restores can drop them),
+/// after every seal, import and delete, and when permission is granted, in
+/// the app or in the device settings. Notifications are best effort: every
 /// failure is swallowed so they never get in the way of sealing or deleting.
 
 @ProviderFor(ReadyNotifications)
 final readyNotificationsProvider = ReadyNotificationsProvider._();
 
 /// Keeps one notification pending for each of the nearest letters. Synced
-/// when the app starts (OS updates, reinstalls and restores can drop them)
-/// and after every seal and delete. Notifications are best effort: every
+/// when the app starts (OS updates, reinstalls and restores can drop them),
+/// after every seal, import and delete, and when permission is granted, in
+/// the app or in the device settings. Notifications are best effort: every
 /// failure is swallowed so they never get in the way of sealing or deleting.
 final class ReadyNotificationsProvider
     extends $NotifierProvider<ReadyNotifications, void> {
   /// Keeps one notification pending for each of the nearest letters. Synced
-  /// when the app starts (OS updates, reinstalls and restores can drop them)
-  /// and after every seal and delete. Notifications are best effort: every
+  /// when the app starts (OS updates, reinstalls and restores can drop them),
+  /// after every seal, import and delete, and when permission is granted, in
+  /// the app or in the device settings. Notifications are best effort: every
   /// failure is swallowed so they never get in the way of sealing or deleting.
   ReadyNotificationsProvider._()
     : super(
@@ -54,11 +57,12 @@ final class ReadyNotificationsProvider
 }
 
 String _$readyNotificationsHash() =>
-    r'44edd093d5f885d10401d795fb8d3b4ee94cf049';
+    r'38c3e520d84b72a6760d3a4e4ac620cbc5b55a4d';
 
 /// Keeps one notification pending for each of the nearest letters. Synced
-/// when the app starts (OS updates, reinstalls and restores can drop them)
-/// and after every seal and delete. Notifications are best effort: every
+/// when the app starts (OS updates, reinstalls and restores can drop them),
+/// after every seal, import and delete, and when permission is granted, in
+/// the app or in the device settings. Notifications are best effort: every
 /// failure is swallowed so they never get in the way of sealing or deleting.
 
 abstract class _$ReadyNotifications extends $Notifier<void> {

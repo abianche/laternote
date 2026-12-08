@@ -7,6 +7,7 @@ import '../../messages/data/messages_repository.dart';
 import '../../messages/data/scheduled_message.dart';
 import '../data/local_notifications_repository.dart';
 import '../presentation/ready_notification_text.dart';
+import 'notification_permission.dart';
 
 part 'ready_notifications.g.dart';
 
@@ -22,8 +23,9 @@ List<ScheduledMessage> lettersToNotify(
         .toList();
 
 /// Keeps one notification pending for each of the nearest letters. Synced
-/// when the app starts (OS updates, reinstalls and restores can drop them)
-/// and after every seal and delete. Notifications are best effort: every
+/// when the app starts (OS updates, reinstalls and restores can drop them),
+/// after every seal, import and delete, and when permission is granted, in
+/// the app or in the device settings. Notifications are best effort: every
 /// failure is swallowed so they never get in the way of sealing or deleting.
 @Riverpod(keepAlive: true)
 class ReadyNotifications extends _$ReadyNotifications {
@@ -31,7 +33,19 @@ class ReadyNotifications extends _$ReadyNotifications {
   Future<void> _queue = Future.value();
 
   @override
-  void build() => unawaited(sync());
+  void build() {
+    // The OS refuses schedules until permission is granted. The first read
+    // has no earlier value: the sync below covers it.
+    ref.listen(notificationPermissionProvider, (previous, next) {
+      final before = previous?.value;
+      if (before != null &&
+          before != NotificationAccess.granted &&
+          next.value == NotificationAccess.granted) {
+        unawaited(sync());
+      }
+    });
+    unawaited(sync());
+  }
 
   /// Schedules the nearest letters and cancels notifications for any other.
   Future<void> sync() => _queue = _queue.then((_) => _sync());

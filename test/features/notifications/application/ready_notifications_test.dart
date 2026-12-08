@@ -1,9 +1,11 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/clock.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/data/scheduled_message.dart';
+import 'package:laternote/features/notifications/application/notification_permission.dart';
 import 'package:laternote/features/notifications/application/ready_notifications.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
 import 'package:laternote/features/notifications/presentation/ready_notification_text.dart';
@@ -22,7 +24,19 @@ ScheduledMessage letter(int n) => ScheduledMessage(
   createdAt: DateTime(2029),
 );
 
+class CountingReadyNotifications extends ReadyNotifications {
+  int syncs = 0;
+
+  @override
+  Future<void> sync() {
+    syncs++;
+    return super.sync();
+  }
+}
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('lettersToNotify', () {
     test('keeps every future letter when under the cap, soonest first', () {
       final picked = lettersToNotify([letter(3), letter(1), letter(2)], now);
@@ -51,9 +65,11 @@ void main() {
   group('ReadyNotifications', () {
     late FakeMessagesRepository messages;
     late FakeLocalNotificationsRepository notifications;
+    late CountingReadyNotifications ready;
     late ProviderContainer container;
 
     setUp(() {
+      ready = CountingReadyNotifications();
       messages = FakeMessagesRepository();
       notifications = FakeLocalNotificationsRepository();
       container = ProviderContainer.test(
@@ -64,6 +80,7 @@ void main() {
           ),
           clockProvider.overrideWithValue(() => now),
           readyNotificationTextProvider.overrideWithValue(text),
+          readyNotificationsProvider.overrideWith(() => ready),
         ],
       );
     });
@@ -112,5 +129,68 @@ void main() {
       await expectLater(notifier().sync(), completes);
       expect(notifications.pending, isEmpty);
     });
+
+    /// Starts the app with permission [before], then resumes it with [after].
+    Future<void> resume(
+      NotificationAccess before,
+      NotificationAccess after,
+    ) async {
+      notifications.status = before;
+      container.listen(readyNotificationsProvider, (_, _) {});
+      await pumpEventQueue();
+      expect(ready.syncs, 1, reason: 'only the sync on start');
+
+      notifications.pending.clear();
+      notifications.status = after;
+      TestWidgetsFlutterBinding.instance
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await pumpEventQueue();
+    }
+
+    for (final before in [
+      NotificationAccess.denied,
+      NotificationAccess.notDetermined,
+    ]) {
+      test('syncs once when ${before.name} was turned on in the device '
+          'settings', () async {
+        messages.upcoming.add(letter(1));
+        await resume(before, NotificationAccess.granted);
+
+        expect(ready.syncs, 2);
+        expect(notifications.pending.keys, ['l1']);
+      });
+    }
+
+    for (final (before, after) in [
+      (NotificationAccess.granted, NotificationAccess.granted),
+      (NotificationAccess.denied, NotificationAccess.denied),
+      (NotificationAccess.granted, NotificationAccess.denied),
+    ]) {
+      test('resuming from ${before.name} to ${after.name} '
+          "doesn't sync", () async {
+        await resume(before, after);
+
+        expect(ready.syncs, 1);
+      });
+    }
+
+    for (final (answer, syncs) in [
+      (NotificationAccess.granted, 2),
+      (NotificationAccess.denied, 1),
+    ]) {
+      test('a prompt answered ${answer.name} leaves $syncs syncs', () async {
+        notifications
+          ..status = NotificationAccess.notDetermined
+          ..afterRequest = answer;
+        container.listen(readyNotificationsProvider, (_, _) {});
+        await pumpEventQueue();
+
+        await container.read(notificationPermissionProvider.notifier).request();
+        await pumpEventQueue();
+
+        expect(ready.syncs, syncs);
+      });
+    }
   });
 }
