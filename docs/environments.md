@@ -109,3 +109,15 @@ Run in `ios/`:
 ```sh
 bundle exec fastlane beta
 ```
+
+### App Store listing
+
+`ios/fastlane/metadata/` and `ios/fastlane/screenshots/` are the only source of the App Store name, subtitle, promotional text, keywords, URLs, copyright and screenshots, in `en-US` and `it` (`default` is for both). The description is Play's `full_description.txt`. Change them there, not in App Store Connect: the next upload overwrites it.
+
+The `listing` lane uploads them without a build and never submits for review. It needs the same setup as above, except signing. It writes to the version in `pubspec.yaml`: the version being prepared in App Store Connect is renamed to it, or a new one is created, so it must not be released yet. It also turns off phased release and removes any App Review attachment. "What's New" and the [header and search results art](store/listing.md#app-store-header-and-search-results) are added by hand.
+
+Run in `ios/`; it opens a preview and uploads only after you confirm:
+
+```sh
+bundle exec fastlane listing
+```
