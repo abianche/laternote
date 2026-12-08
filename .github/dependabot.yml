@@ -18,3 +18,12 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: deps
+  - package-ecosystem: bundler
+    directory: /ios
+    schedule:
+      interval: weekly
+    groups:
+      bundler:
+        patterns: ["*"]
+    commit-message:
+      prefix: deps
