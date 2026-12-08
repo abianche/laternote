@@ -49,6 +49,12 @@ App Store screenshots are in `screenshots/ios/<language>/<size>/`, Play ones in 
 | `sevenInchScreenshots` | 1440×2560      | 7-inch tablet           |
 | `tenInchScreenshots`   | 1800×3200      | 10-inch tablet          |
 
-`tool/screenshots/capture.dart` is a prototype that takes the inbox only ([#132](https://github.com/abianche/laternote/issues/132)); its header says how to run it.
+Retake all 48 when these screens change, with one command from the repo root:
 
-Retake them when these screens change, and check the sizes against [Apple's](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) and [Google's](https://support.google.com/googleplay/android-developer/answer/9866151) current requirements.
+```sh
+dart run tool/screenshots/capture.dart
+```
+
+Add `ios` or `android` to retake only that platform's. It creates its own simulators and emulator, removes them afterwards and overwrites the files above. It needs macOS with Xcode's iOS simulators, and the Android SDK with its command-line tools and the `system-images;android-36;google_apis;arm64-v8a` image. Sample letters are in `tool/screenshots/sample_app.dart`, sizes and simulator types in `tool/screenshots/devices.dart`.
+
+Check the sizes against [Apple's](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) and [Google's](https://support.google.com/googleplay/android-developer/answer/9866151) current requirements.

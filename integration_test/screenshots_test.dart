@@ -11,16 +11,25 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   for (final language in ['en', 'it']) {
-    testWidgets('inbox, $language', (tester) async {
+    testWidgets('screenshots, $language', (tester) async {
       WidgetsApp.debugAllowBannerOverride = false;
-      tester.platformDispatcher.localesTestValue = [Locale(language)];
-      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      tester.platformDispatcher
+        ..localesTestValue = [Locale(language)]
+        ..platformBrightnessTestValue = Brightness.light
+        ..alwaysUse24HourFormatTestValue = false;
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final sample = await sampleApp(language);
 
-      await tester.pumpWidget(await sampleApp(key: UniqueKey()));
-      await tester.pumpAndSettle();
+      await tester.pumpWidget(sample.app);
+      for (final MapEntry(key: name, value: route) in sampleScreens.entries) {
+        sample.router.go(route);
+        await tester.pumpAndSettle();
+        debugPrint('SCREENSHOT $language $name');
+        await Future<void>.delayed(const Duration(seconds: 8));
+      }
 
-      debugPrint('SCREENSHOT $language 1-inbox');
-      await Future<void>.delayed(const Duration(seconds: 5));
+      await tester.pumpWidget(const SizedBox());
+      await sample.close();
     });
   }
 }

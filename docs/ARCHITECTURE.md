@@ -88,7 +88,7 @@ Android has `development` and `production` product flavors with distinct applica
 
 Each flavor has its own launcher icon (development: sage with a "DEV" patch); the launch screen is shared. Their source art in `assets/branding/` is painted by `tool/branding/` with the app's own painters; regenerate it and the native assets as described in `assets/branding/README.md`. The same tool paints the Play icon and feature graphic in `android/fastlane/metadata/android/` and the App Store header and search results art in `docs/store/`.
 
-The Play listing (text, images and screenshots, English and Italian) lives in `android/fastlane/metadata/android/` and is uploaded with fastlane, separately from the bundle (`docs/environments.md`).
+The Play listing (text, images and screenshots, English and Italian) lives in `android/fastlane/metadata/android/` and is uploaded with fastlane, separately from the bundle (`docs/environments.md`). The store screenshots are taken by `tool/screenshots/` ([how](store/listing.md#screenshots)): an integration test shows the app with in-memory sample data on throwaway devices.
 
 ## Decisions log
 
@@ -108,3 +108,4 @@ The Play listing (text, images and screenshots, English and Italian) lives in `a
 | 2026-12-05 | A marker file in the app support directory detects a fresh install, which clears secure storage before anything reads it; a denied notification row opens the device settings via `flutter_local_notifications` | The iOS Keychain survives uninstall but notification permission doesn't, so a reinstall saw notifications as denied with no way to turn them on, skipped the tutorial and restored an old draft. A file the OS deletes with the app needs no new package |
 | 2026-12-06 | Android uploads to Play closed testing use fastlane, run locally; the Play key stays outside the repo, with its path in the gitignored `android/fastlane/.env` | Flutter's documented approach, and fastlane maintains the Play API code; running locally keeps store keys and signing out of CI |
 | 2026-12-07 | The Play listing lives in `android/fastlane/metadata/android/` and has its own fastlane lane; the bundle lane skips it | One source for each text and image, reviewed in PRs instead of edited by hand in Play Console; a release never changes the listing by accident |
+| 2026-12-07 | Store screenshots come from an `integration_test` run on throwaway simulators and an emulator, captured by a host script; `integration_test` and `image` are dev dependencies | One command replaces 48 manual shots. Widget tests are faster but have no status bar; only a device screenshot has the real one. `image` drops the alpha channel the stores reject |
