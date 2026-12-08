@@ -11,6 +11,7 @@ Laternote is local-only: letters live on the device, with no accounts, server or
 - **Navigation:** go_router
 - **Storage:** `drift` (SQLite) for sealed letters, `flutter_secure_storage` for the draft and small flags
 - **Notifications:** `flutter_local_notifications` with `timezone`
+- **Voice messages:** `record` for the microphone, `audioplayers` for playback, `app_settings` to open the device settings when the microphone is off
 - **Printing:** `pdf` and `image` to build a letter's PDF on the device, `printing` for the system print dialog
 - **Models:** plain Dart classes, `sealed` classes for states/results, records where handy
 
@@ -36,7 +37,7 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 
 - [App](../lib/app/CLAUDE.md): startup, routes, opening letters from notifications.
 - [Drawn UI](../lib/core/ui/CLAUDE.md): the `Knit` theme extension, stitched shapes and the painted envelopes, button, patches, paper and app icon.
-- [Messages](../lib/features/messages/CLAUDE.md): drafts, sealing, the Sealed and Inbox lists, opening, images, places, printing and PDFs, export and import.
+- [Messages](../lib/features/messages/CLAUDE.md): drafts, sealing, the Sealed and Inbox lists, opening, images, voice messages, places, printing and PDFs, export and import.
 - [Notifications](../lib/features/notifications/CLAUDE.md): one local notification per letter, and notification permission.
 - [Install](../lib/features/install/CLAUDE.md): a fresh install clears secure storage left by an earlier one.
 - [Tutorial](../lib/features/tutorial/CLAUDE.md): the first-launch tutorial and its replay.
@@ -71,7 +72,7 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 
 ## Storage
 
-- Sealed letters live in one drift (SQLite) database in the app's documents directory. A letter has an ID (UUID), `body` (capped at 20,000 characters), `scheduled_for` (UTC), `timezone` (IANA zone at composition), `created_at`, `opened_at`, an optional `image` (blob, at most 5 MB) and an optional `place` (where it was written, in the writer's words: trimmed, never blank, at most 80 characters). The app shows opening times in the device's current zone, not the stored one.
+- Sealed letters live in one drift (SQLite) database in the app's documents directory. A letter has an ID (UUID), `body` (capped at 20,000 characters), `scheduled_for` (UTC), `timezone` (IANA zone at composition), `created_at`, `opened_at`, an optional `image` (blob, at most 5 MB), an optional `place` (where it was written, in the writer's words: trimmed, never blank, at most 80 characters) and an optional `audio` (voice message, m4a blob, at most 2 MB). The app shows opening times in the device's current zone, not the stored one.
 - A letter is ready when `scheduled_for <= now` on the device clock; `opened_at` (null until first read) separates the inbox's new letters from the read archive and keeps the first time.
 - The schema is defined only in drift tables.
 - **Schema changes are migrations.** The database is the only copy of a user's letters, so every change to a drift table bumps `schemaVersion` by one and adds a step to the database's `MigrationStrategy`; a version is never edited after it is merged. Use `dart run drift_dev make-migrations` (it runs `schema dump` and `schema generate`): configured in `build.yaml`, it saves each version's snapshot in `drift_schemas/app_database/` and generates the step-by-step helpers and migration tests in `test/drift/`. Each migration has a test that migrates from every older snapshot to the new version, checks the resulting schema, and checks that existing rows survive. This and reading older export files ([Messages](../lib/features/messages/CLAUDE.md)) are the only exceptions to the no-fallbacks rule.
@@ -115,3 +116,4 @@ The Play listing (text, images and screenshots, English and Italian) lives in `a
 | 2026-12-08 | The App Store text and screenshots live in `ios/fastlane/` and have their own fastlane lane, which reads the description from the Play listing and never submits for review | Same reasons as the Play listing; one description can't drift between stores |
 | 2026-12-08 | Appearance (System, Light or Dark) is chosen in Settings, kept in `flutter_secure_storage` and read before the first frame; the launch screen keeps following the OS | Some people want the app's look to differ from the device's. Reusing secure storage needs no new package, and reading it first avoids a flash of the wrong theme |
 | 2026-12-08 | An opened letter can be printed, shared or saved as a PDF whose pages are images drawn by Flutter; `pdf` and `image` build it on the device and `printing` opens the print dialog | `pdf` draws only characters in the fonts it is given, so emoji and many scripts would print as boxes, and it ignores variable font weights. Drawn pages look like the app and reuse its paper; text that can't be selected and larger files are accepted for a keepsake. JPEG pages keep files and memory small |
+| 2026-12-08 | One optional voice message per letter, up to 2 minutes, a nullable `audio` blob (schema v4); text is still required. Recorded with `record` as mono AAC at 64 kbps and played with `audioplayers` from a temporary file; export format version 4 carries it in base64 and import still reads versions 1 to 3 | Stored like the image, for the same reasons. AAC in m4a plays on both platforms, and 2 minutes take about 1 MB. Voice-only letters would have an empty page and PDF. `just_audio` brings streaming modules the app doesn't need, and plays from memory through a local web server. `app_settings` opens the app's settings page; the notifications plugin only opens the notification one |
