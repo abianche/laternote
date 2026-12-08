@@ -4,7 +4,7 @@ Starts the app and wires it together: routes, opening letters from notifications
 
 ## Flows
 
-- **Start:** finish the fresh-install check ([install](../features/install/CLAUDE.md)) → start the notification sync and listen for notification taps → home, behind the [tutorial](../features/tutorial/CLAUDE.md) gate.
+- **Start:** finish the fresh-install check ([install](../features/install/CLAUDE.md)) → read the chosen appearance, so the first frame has the right theme ([settings](../features/settings/CLAUDE.md)) → start the notification sync and listen for notification taps → home, behind the [tutorial](../features/tutorial/CLAUDE.md) gate.
 - **Notification tap:** whether it launched the app or came while it runs → if the letter is ready, open it → if it is gone or not ready (e.g. the clock was moved back), go to the inbox → if it can't be looked up, open the letter screen, which explains the error.
 
 ## Rules and edge cases
