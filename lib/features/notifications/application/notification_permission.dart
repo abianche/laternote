@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../data/local_notifications_repository.dart';
-import 'ready_notifications.dart';
 
 part 'notification_permission.g.dart';
 
@@ -17,17 +16,12 @@ class NotificationPermission extends _$NotificationPermission {
     return ref.watch(localNotificationsRepositoryProvider).permission();
   }
 
-  /// Shows the system prompt; does nothing once the user has decided. Once
-  /// granted, schedules the letters the OS refused while it wasn't.
+  /// Shows the system prompt; does nothing once the user has decided.
   Future<void> request() async {
     final result = await AsyncValue.guard(
       ref.read(localNotificationsRepositoryProvider).requestPermission,
     );
-    if (!ref.mounted) return;
-    state = result;
-    if (result.value == NotificationAccess.granted) {
-      await ref.read(readyNotificationsProvider.notifier).sync();
-    }
+    if (ref.mounted) state = result;
   }
 
   /// Opens the device settings, where a denied permission can be turned on.

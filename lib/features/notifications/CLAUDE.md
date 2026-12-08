@@ -4,16 +4,16 @@ Tells the user a letter is ready with one local notification at its opening time
 
 ## Flows
 
-- **Sync:** on app start and after every seal, import and permission grant → take the 64 nearest letters still to open → cancel notifications for any other letter → schedule one for each of the 64, replacing what is pending. Syncs run one at a time.
+- **Sync:** on app start, after every seal and import, and when permission is granted → take the 64 nearest letters still to open → cancel notifications for any other letter → schedule one for each of the 64, replacing what is pending. Syncs run one at a time.
 - **Delete:** cancel the deleted letter's notification → sync, so the next letter takes its slot.
 - **Ask:** after a seal, while the user hasn't decided → explain notifications first → "Turn on" shows the system prompt → if granted, sync. "Not now" asks again after the next seal.
-- **Settings row:** shows on, off or undecided → a tap asks while undecided, or opens the app's notification settings on the device once denied → the status is read again when the app resumes.
+- **Settings row:** shows on, off or undecided → a tap asks while undecided, or opens the app's notification settings on the device once denied → the status is read again when the app resumes, and if it was turned on there, sync.
 - **Tap:** the notification carries the letter ID; [app](../../app/CLAUDE.md) opens it.
 
 ## Rules and edge cases
 
 - Notifications are best effort: failures are swallowed so they never get in the way of sealing or deleting, and the next sync retries.
-- The OS refuses schedules until permission is granted, hence the sync on grant. Syncing on start also restores notifications that OS updates, reinstalls and restores drop. Without permission, ready letters still show in the inbox.
+- The OS refuses schedules until permission is granted, hence the sync on grant, whether in the app or in the device settings. Syncing on start also restores notifications that OS updates, reinstalls and restores drop. Without permission, ready letters still show in the inbox.
 - The OS reports only on or off, so the app remembers whether this install asked, to tell "not asked yet" from "denied". A fresh install forgets it ([install](../install/CLAUDE.md)). Nothing else asks for permission, including the tutorial.
 - The notification ID is derived from the letter ID; two pending letters sharing one is about one in a million.
 - The text says only that a letter is ready, never its content or place, in the device's language. It is rebuilt on every sync, so it follows a change of language. On Android it is private on the lock screen.
