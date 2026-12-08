@@ -69,6 +69,6 @@ ValidationProblem? validateDeliverAt(DateTime? deliverAt, DateTime now) {
 }
 
 extension on String {
-  /// Length in Unicode code points, matching Postgres `char_length`.
+  /// Length in Unicode code points, as the database checks count it.
   int get characters => runes.length;
 }

@@ -8,47 +8,6 @@ part of 'compose_controllers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The device's IANA time zone (e.g. `Europe/Rome`). Local [DateTime]s are
-/// in this zone, so `toUtc()` gives the matching instant.
-
-@ProviderFor(deviceTimezone)
-final deviceTimezoneProvider = DeviceTimezoneProvider._();
-
-/// The device's IANA time zone (e.g. `Europe/Rome`). Local [DateTime]s are
-/// in this zone, so `toUtc()` gives the matching instant.
-
-final class DeviceTimezoneProvider
-    extends $FunctionalProvider<AsyncValue<String>, String, FutureOr<String>>
-    with $FutureModifier<String>, $FutureProvider<String> {
-  /// The device's IANA time zone (e.g. `Europe/Rome`). Local [DateTime]s are
-  /// in this zone, so `toUtc()` gives the matching instant.
-  DeviceTimezoneProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'deviceTimezoneProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$deviceTimezoneHash();
-
-  @$internal
-  @override
-  $FutureProviderElement<String> $createElement($ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
-
-  @override
-  FutureOr<String> create(Ref ref) {
-    return deviceTimezone(ref);
-  }
-}
-
-String _$deviceTimezoneHash() => r'039acde58df262d7ab50de8b598ed4288bc2f6eb';
-
 /// Whether part of the draft, its text or its image, failed to save on the
 /// device. Cleared once both are saved.
 
@@ -112,17 +71,17 @@ abstract class _$DraftSaveFailed extends $Notifier<bool> {
 }
 
 /// The unsealed message being composed, shared by the compose and review
-/// screens. Restored from and autosaved to the device; never synced.
+/// screens. Restored from and autosaved to the device.
 
 @ProviderFor(ComposeDraft)
 final composeDraftProvider = ComposeDraftProvider._();
 
 /// The unsealed message being composed, shared by the compose and review
-/// screens. Restored from and autosaved to the device; never synced.
+/// screens. Restored from and autosaved to the device.
 final class ComposeDraftProvider
     extends $AsyncNotifierProvider<ComposeDraft, MessageDraft> {
   /// The unsealed message being composed, shared by the compose and review
-  /// screens. Restored from and autosaved to the device; never synced.
+  /// screens. Restored from and autosaved to the device.
   ComposeDraftProvider._()
     : super(
         from: null,
@@ -145,7 +104,7 @@ final class ComposeDraftProvider
 String _$composeDraftHash() => r'8a832a8d23d783d8f9b84f632565c1858ce0cd54';
 
 /// The unsealed message being composed, shared by the compose and review
-/// screens. Restored from and autosaved to the device; never synced.
+/// screens. Restored from and autosaved to the device.
 
 abstract class _$ComposeDraft extends $AsyncNotifier<MessageDraft> {
   FutureOr<MessageDraft> build();

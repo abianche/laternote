@@ -35,16 +35,17 @@ void main() {
     expect(
       errorMessage(
         context,
-        const AsyncError<void>(NetworkError(), StackTrace.empty),
+        const AsyncError<void>(ImageError(), StackTrace.empty),
       ),
-      en.errorNetwork,
+      en.errorImage,
     );
     expect(errorMessage(context, const AsyncData<void>(null)), isNull);
   });
 
   test('every app error has its own text', () {
     final errors = <AppError>[
-      const NetworkError(),
+      const ImageError(),
+      const LinkOpenError(),
       const UnexpectedError(),
       const InvalidFileError(),
       ...[for (final p in ValidationProblem.values) ValidationError(p)],

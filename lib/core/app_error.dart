@@ -5,12 +5,7 @@ sealed class AppError implements Exception {
   const AppError();
 }
 
-/// The device could not reach the backend.
-final class NetworkError extends AppError {
-  const NetworkError();
-}
-
-/// Input that a client-side check or the backend rejected.
+/// Why input or an action was rejected.
 enum ValidationProblem {
   bodyEmpty,
   bodyTooLong,

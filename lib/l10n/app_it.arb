@@ -1,7 +1,6 @@
 {
   "@@locale": "it",
 
-  "errorNetwork": "Nessuna connessione. Controlla la rete e riprova.",
   "errorUnexpected": "Qualcosa è andato storto. Riprova.",
   "errorInvalidFile": "Questo file non è un'esportazione di Laternote o è danneggiato. Non è stato importato nulla.",
   "errorLinkOpen": "Impossibile aprire il link.",
@@ -71,7 +70,7 @@
   "composeAddImage": "Aggiungi un'immagine",
   "composeRemoveImage": "Rimuovi immagine",
   "composeSaveFailed": "Non salvata su questo dispositivo. Tieni aperta l'app o riprova.",
-  "composeSavedLocally": "La bozza è salvata solo su questo dispositivo. Non viene inviato nulla finché non la sigilli.",
+  "composeSavedLocally": "La bozza è salvata solo su questo dispositivo.",
 
   "reviewTitle": "Rivedi",
   "reviewSealing": "Sigillatura del messaggio",

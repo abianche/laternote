@@ -37,8 +37,8 @@ void main() {
   });
 
   test('surfaces repository errors', () async {
-    repository.error = const NetworkError();
+    repository.error = const UnexpectedError();
 
-    await expectLater(load(), throwsA(isA<NetworkError>()));
+    await expectLater(load(), throwsA(isA<UnexpectedError>()));
   });
 }

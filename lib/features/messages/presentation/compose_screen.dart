@@ -14,11 +14,12 @@ import '../../../core/ui/button_seal.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/compose_controllers.dart';
 import '../application/message_draft.dart';
+import '../data/device_timezone.dart';
 import 'delivery_format.dart';
 import 'letter_image.dart';
 
-/// Edits the device-local draft. Nothing leaves the device until "Seal…"
-/// leads to the review screen and the user seals it there.
+/// Edits the device-local draft. "Seal…" leads to the review screen, where
+/// the user seals it.
 class ComposeScreen extends ConsumerWidget {
   const ComposeScreen({super.key});
 

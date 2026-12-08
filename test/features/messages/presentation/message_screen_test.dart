@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/app/localization.dart';
 import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/ui/envelope.dart';
-import 'package:laternote/features/messages/application/compose_controllers.dart';
+import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/application/inbox.dart';
 import 'package:laternote/features/messages/data/available_message.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
@@ -146,11 +146,11 @@ void main() {
   });
 
   testWidgets('an error offers retry', (tester) async {
-    repository.error = const NetworkError();
+    repository.error = const UnexpectedError();
     await pump(tester);
     await tester.pumpAndSettle();
 
-    expect(find.text(AppLocalizationsEn().errorNetwork), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().errorUnexpected), findsOneWidget);
 
     repository.error = null;
     await tester.tap(find.text('Retry'));
