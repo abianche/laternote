@@ -11,6 +11,7 @@ Laternote is local-only: letters live on the device, with no accounts, server or
 - **Navigation:** go_router
 - **Storage:** `drift` (SQLite) for sealed letters, `flutter_secure_storage` for the draft and small flags
 - **Notifications:** `flutter_local_notifications` with `timezone`
+- **Printing:** `pdf` and `image` to build a letter's PDF on the device, `printing` for the system print dialog
 - **Models:** plain Dart classes, `sealed` classes for states/results, records where handy
 
 ## Folder structure (feature-first)
@@ -35,7 +36,7 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 
 - [App](../lib/app/CLAUDE.md): startup, routes, opening letters from notifications.
 - [Drawn UI](../lib/core/ui/CLAUDE.md): the `Knit` theme extension, stitched shapes and the painted envelopes, button, patches, paper and app icon.
-- [Messages](../lib/features/messages/CLAUDE.md): drafts, sealing, the Sealed and Inbox lists, opening, images, places, export and import.
+- [Messages](../lib/features/messages/CLAUDE.md): drafts, sealing, the Sealed and Inbox lists, opening, images, places, printing and PDFs, export and import.
 - [Notifications](../lib/features/notifications/CLAUDE.md): one local notification per letter, and notification permission.
 - [Install](../lib/features/install/CLAUDE.md): a fresh install clears secure storage left by an earlier one.
 - [Tutorial](../lib/features/tutorial/CLAUDE.md): the first-launch tutorial and its replay.
@@ -79,7 +80,7 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 
 ## Privacy
 
-Nothing leaves the device unless the user exports it or the OS backs it up. The app has no analytics and no network calls.
+Nothing leaves the device unless the user exports, shares or prints it, or the OS backs it up. The app has no analytics and no network calls.
 
 The only way out to the web is a low-key "Made by Althenos" line at the bottom of Settings, which opens https://althenos.com in the external browser only when tapped ([Settings](../lib/features/settings/CLAUDE.md)).
 
@@ -113,3 +114,4 @@ The Play listing (text, images and screenshots, English and Italian) lives in `a
 | 2026-12-08 | TestFlight uploads use a fastlane lane that also builds, run locally with a pinned `Gemfile.lock`; the App Store Connect API key stays outside the repo, with its path and IDs in the gitignored `ios/fastlane/.env`. Signing stays automatic and cloud-managed, without `match`. Both upload lanes run only on a clean `main` | Building in the lane means the flavor and file can't be mixed up, and the git checks mean a store build always matches a commit on `main`. `match` only pays off on CI or with several machines |
 | 2026-12-08 | The App Store text and screenshots live in `ios/fastlane/` and have their own fastlane lane, which reads the description from the Play listing and never submits for review | Same reasons as the Play listing; one description can't drift between stores |
 | 2026-12-08 | Appearance (System, Light or Dark) is chosen in Settings, kept in `flutter_secure_storage` and read before the first frame; the launch screen keeps following the OS | Some people want the app's look to differ from the device's. Reusing secure storage needs no new package, and reading it first avoids a flash of the wrong theme |
+| 2026-12-08 | An opened letter can be printed, shared or saved as a PDF whose pages are images drawn by Flutter; `pdf` and `image` build it on the device and `printing` opens the print dialog | `pdf` draws only characters in the fonts it is given, so emoji and many scripts would print as boxes, and it ignores variable font weights. Drawn pages look like the app and reuse its paper; text that can't be selected and larger files are accepted for a keepsake. JPEG pages keep files and memory small |
