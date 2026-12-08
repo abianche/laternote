@@ -5,7 +5,8 @@ Writing, sealing, listing and opening letters, and moving them to and from a fil
 ## Flows
 
 - **Compose:** the draft is restored → edits are autosaved on the device, and a pending edit is saved when the app goes to the background → "Seal…" checks the text, place and time and opens the review screen.
-- **Seal:** review → check text, place and time again → insert the letter with the device's time zone → refresh the Sealed list and sync notifications → delete the draft → sew the button on, offer notifications after a first seal, and go to the Sealed tab.
+- **Seal:** review → check text, place and time again → insert the letter with the device's time zone → refresh the Sealed list and sync notifications → delete the draft → sew the button on, offer notifications while the user hasn't decided, and go to the Sealed tab.
+- **Discard:** confirm → delete the draft and its image from the device → home.
 - **Attach an image:** pick a photo → it comes back scaled down → reject it if too large or unreadable → save it with the draft.
 - **Delete:** Sealed list → confirm → delete only if the letter isn't ready → refresh the list, also on failure → cancel its notification.
 - **Open:** Inbox (new letters before read ones) → read the letter if it is ready → record the first open → show it, with the opening animation the first time only.
@@ -16,7 +17,7 @@ Writing, sealing, listing and opening letters, and moving them to and from a fil
 
 - A letter's text can't be blank and holds at most 20,000 characters; a place holds at most 80 and is trimmed, with blank meaning none. Lengths count code points, as the database checks do.
 - The delivery time must still be in the future when sealing, not only when reviewing. It is stored in UTC with the zone at writing time, and shown in the device's current zone.
-- Before a letter is ready nothing reads its text, image or place: lists show dates only. The lists never load images.
+- Before a letter is ready only export reads its text, image or place; lists show dates only. The lists never load images.
 - A sealed letter can't be edited. It can be deleted only before it is ready; past its time the Sealed entry shows "opening soon" with no delete button until the next refresh moves it to the inbox. Ready letters can't be deleted.
 - Once the insert succeeds the letter counts as sealed even if deleting the draft fails, so it is never sealed twice. A failed notification never fails a seal.
 - Back is blocked while sealing; a failed seal takes the letter back out and shows why.
@@ -27,7 +28,7 @@ Writing, sealing, listing and opening letters, and moving them to and from a fil
 - The place is typed by hand; there is no location permission or GPS. Only the review screen and the opened letter show it, handwritten at the top of the paper; lists and notifications never do.
 - The draft is kept in the device's secure storage (on iOS this device only, never in backups); its image is a file in the cache directory, also left out of backups.
 - The export file is versioned JSON with every letter's fields, times in UTC and images in base64; the format is defined next to its reader and writer in `data/`. Import reads the current version and the two before it (letters without places, and without images either).
-- An unknown format or version, one invalid letter, an ID that isn't a UUID, a repeated ID or a time without a zone rejects the whole file, and nothing is added. Very large files (over 200 MB) are refused before reading. Importing the same file twice adds nothing.
+- An unknown format or version, one invalid letter, an ID that isn't a UUID, a repeated ID or a time without a zone rejects the whole file, and nothing is added. Very large files (over 200 MB) are refused before reading. Importing the same file twice adds nothing. Imported images are checked for size but not decoded; one that can't be shown gets a placeholder.
 - The file, image and share plugins are each used by one repository, which turns their failures into app errors.
 
 ## Why

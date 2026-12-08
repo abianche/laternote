@@ -1,6 +1,6 @@
 # Drawn UI
 
-The drawn pieces of the "knitted" look and the theme extension they share: felt envelopes, the sewn-on button, date patches, ruled letter paper, the wordmark, stitched shapes and the wool texture behind the main screens. Everything is painted in code; there are no image assets.
+The drawn pieces of the "knitted" look and the theme extension they share: felt envelopes, the sewn-on button, date patches, ruled letter paper, the wordmark, stitched shapes and the wool texture behind the main screens. The drawings are painted in code; there are no image assets. Two plain form widgets live here too: a submit button that shows progress, and a form error line.
 
 ## Rules and edge cases
 
@@ -18,3 +18,4 @@ The drawn pieces of the "knitted" look and the theme extension they share: felt 
 
 - [App](../../app/CLAUDE.md): the theme that carries `Knit` and the stitched shapes.
 - [Messages](../../features/messages/CLAUDE.md) and [tutorial](../../features/tutorial/CLAUDE.md): the main users of the drawings.
+- [Tools](../../../tool/CLAUDE.md): paints the icons and store art with the same painters.

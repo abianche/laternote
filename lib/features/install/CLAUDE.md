@@ -9,7 +9,7 @@ Tells a fresh install from a later launch, so a reinstall starts like a first la
 ## Rules and edge cases
 
 - The check finishes before anything reads secure storage.
-- If the check fails the app starts anyway; at worst the old draft and flags stay.
+- If the check fails the app starts anyway. If storage can't be cleared, the old draft and flags stay and the next launch tries again. If only the marker can't be written, the next launch clears storage again, including a draft written since.
 
 ## Why
 

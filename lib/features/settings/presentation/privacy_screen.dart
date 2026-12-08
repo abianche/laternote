@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 
-/// Plain-language privacy notice as (title, text) pairs. Keep in sync with
-/// PRIVACY.md.
+/// Plain-language privacy notice as (title, text) pairs. Keep consistent with
+/// the published policy (linked from PRIVACY.md).
 List<(String, String)> privacySections(AppLocalizations l10n) => [
   (l10n.privacyDraftsTitle, l10n.privacyDraftsBody),
   (l10n.privacySealedTitle, l10n.privacySealedBody),

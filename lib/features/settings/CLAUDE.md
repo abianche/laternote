@@ -1,6 +1,6 @@
 # Settings
 
-The Settings screen and the privacy notice. Settings gathers notifications, Export and Import, the tutorial replay, privacy, the installed version and a "Made by Althenos" line. Only the version, the privacy notice and the link live here; the other rows come from their features.
+The Settings screen and the privacy notice. Settings gathers notifications, Export and Import, the tutorial replay, privacy, the installed version and a "Made by Althenos" line. The notifications, Export and Import rows come from their features; the rest live here.
 
 ## Flows
 
@@ -9,7 +9,7 @@ The Settings screen and the privacy notice. Settings gathers notifications, Expo
 ## Rules and edge cases
 
 - `ExternalLinkRepository` is the only code that opens web links, and only on a tap.
-- The privacy notice is kept in sync with `PRIVACY.md`.
+- The privacy notice is a short version of the published policy, which `PRIVACY.md` links to. The policy isn't in this repo, so a change to what the app stores or shares means checking both.
 
 ## Why
 
@@ -17,4 +17,5 @@ The Settings screen and the privacy notice. Settings gathers notifications, Expo
 
 ## Related
 
-- [Notifications](../notifications/CLAUDE.md), [messages](../messages/CLAUDE.md) (Export and Import) and [tutorial](../tutorial/CLAUDE.md): their rows.
+- [Notifications](../notifications/CLAUDE.md) and [messages](../messages/CLAUDE.md) (Export and Import): their rows.
+- [Tutorial](../tutorial/CLAUDE.md): replayed from here.
