@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/notifications/application/ready_notifications.dart';
+import '../features/settings/application/appearance.dart';
 import 'localization.dart';
 import 'notification_routing.dart';
 import 'router.dart';
@@ -19,7 +20,7 @@ class LaternoteApp extends ConsumerWidget {
       title: 'Laternote',
       theme: appTheme,
       darkTheme: appDarkTheme,
-      themeMode: ThemeMode.system,
+      themeMode: ref.watch(appearanceProvider).value ?? ThemeMode.system,
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: appSupportedLocales,
       routerConfig: ref.watch(routerProvider),

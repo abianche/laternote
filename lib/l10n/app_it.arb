@@ -81,6 +81,10 @@
   "reviewSealedUntil": "Sigillato fino a {delivery}.",
 
   "settingsTitle": "Impostazioni",
+  "settingsAppearance": "Aspetto",
+  "appearanceSystem": "Sistema",
+  "appearanceLight": "Chiaro",
+  "appearanceDark": "Scuro",
   "settingsPrivacy": "Privacy e dati",
   "settingsTutorial": "Come funziona Laternote",
   "settingsExport": "Esporta lettere",

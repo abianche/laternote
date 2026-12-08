@@ -12,11 +12,13 @@ import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/data/draft_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
+import 'package:laternote/features/settings/data/appearance_repository.dart';
 import 'package:laternote/features/tutorial/data/tutorial_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../test/features/messages/fake_draft_repository.dart';
 import '../../test/features/notifications/fake_local_notifications_repository.dart';
+import '../../test/features/settings/fake_appearance_repository.dart';
 import '../../test/features/tutorial/fake_tutorial_repository.dart';
 
 /// What the device's status bar shows too.
@@ -122,6 +124,9 @@ sampleApp(
       draftRepositoryProvider.overrideWithValue(drafts),
       tutorialRepositoryProvider.overrideWithValue(
         FakeTutorialRepository(seen: true),
+      ),
+      appearanceRepositoryProvider.overrideWithValue(
+        FakeAppearanceRepository(),
       ),
       localNotificationsRepositoryProvider.overrideWithValue(notifications),
     ],
