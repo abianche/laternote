@@ -5,7 +5,6 @@ import '../../../core/error_message.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/letter_pdf_export.dart';
 import '../data/available_message.dart';
-import '../data/device_timezone.dart';
 import '../data/letter_pdf.dart';
 import 'delivery_format.dart';
 import 'letter_pages.dart';
@@ -58,11 +57,8 @@ class LetterPdfButton extends ConsumerWidget {
     final dates = [
       l10n.messageWrittenOn(material.formatFullDate(letter.createdAt)),
       l10n.messageSetToOpen(
-        formatDelivery(
-          context,
-          letter.scheduledFor,
-          ref.read(deviceTimezoneProvider).value,
-        ),
+        // No zone: on paper it's only noise.
+        formatDelivery(context, letter.scheduledFor, null),
       ),
     ];
     final target = await showModalBottomSheet<PdfTarget>(

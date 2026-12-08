@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 const dates = [
   'Written on Monday, December 24, 2029',
-  'Set to open Saturday, June 1, 2030 at 9:00 AM (Europe/Rome)',
+  'Set to open Saturday, June 1, 2030 at 9:00 AM',
 ];
 
 AvailableMessage letter(String body, {Uint8List? image, String? place}) =>
@@ -195,5 +195,28 @@ void main() {
     );
     expect(hasPixel(strip, (r, g, b) => r < 110 && g < 90 && b < 80), isFalse);
     expect(hasPixel(page, (r, g, b) => r < 110 && g < 90 && b < 80), isTrue);
+  });
+
+  test('every page has the wordmark at the foot', () async {
+    final pages = await draw(letter('line\n' * 60));
+
+    expect(pages.length, greaterThan(1));
+    for (final page in pages) {
+      // Between the last rule and the stitching, in 300 dpi pixels.
+      final foot = LetterPage(
+        pixels: Uint8List.sublistView(
+          page.pixels,
+          (3508 - 60 * 300 ~/ 96) * page.width * 4,
+          (3508 - 40 * 300 ~/ 96) * page.width * 4,
+        ),
+        width: page.width,
+        height: 20 * 300 ~/ 96,
+      );
+      // Tomato thread on cream.
+      expect(
+        hasPixel(foot, (r, g, b) => r > 165 && r < 190 && g < 75 && b < 65),
+        isTrue,
+      );
+    }
   });
 }

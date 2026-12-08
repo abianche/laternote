@@ -30,7 +30,7 @@ const _framePadding = 14.0;
 
 /// Draws [letter] on sheets of stitched, ruled paper, one image per page:
 /// [dates] and a sewn-on button, the place, the text over as many pages as it
-/// needs, then the image. Always in the light colors, for printing.
+/// needs, then the image. Each page has a small wordmark at the foot. Always in the light colors, for printing.
 ///
 /// Flutter draws the pages, rather than the PDF holding text, so emoji and
 /// scripts the bundled fonts lack come out as they do in the app.
@@ -198,6 +198,16 @@ void _paintPaper(
     color: k.rule,
     lineHeight: lineHeight,
   );
+  // Centered between the last rule and the stitching.
+  final wordmark = _text(
+    'Laternote',
+    k.wordmark.copyWith(fontSize: 12),
+    size.width,
+    align: TextAlign.center,
+  );
+  wordmark
+    ..paint(canvas, Offset(0, size.height - 50 - wordmark.height / 2))
+    ..dispose();
 }
 
 Future<LetterPage> _drawPage(Size size, void Function(Canvas) paint) async {
