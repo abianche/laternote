@@ -90,6 +90,13 @@ void main() {
     expect(decoded.first.place, place);
   });
 
+  test('trims a place before checking its length', () {
+    final place = 'x' * maxPlaceLength;
+    final decoded = decodeLetters(file((j) => first(j)['place'] = ' $place '));
+
+    expect(decoded.first.place, place);
+  });
+
   test('reads a version 1 file as letters with no image', () {
     final decoded = decodeLetters(
       file((j) {
@@ -168,8 +175,12 @@ void main() {
     'a field of the wrong type': file((j) => first(j)['body'] = 3),
     'an empty id': file((j) => first(j)['id'] = ''),
     'an empty body': file((j) => first(j)['body'] = ''),
+    'a blank body': file((j) => first(j)['body'] = ' \n '),
     'a body too long': file(
       (j) => first(j)['body'] = 'x' * (maxMessageLength + 1),
+    ),
+    'a body of too many emoji': file(
+      (j) => first(j)['body'] = '🧶' * (maxMessageLength + 1),
     ),
     'a bad date': file((j) => first(j)['createdAt'] = 'yesterday'),
     'a date without zone': file(
