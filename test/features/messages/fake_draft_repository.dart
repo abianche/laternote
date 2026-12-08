@@ -3,13 +3,16 @@ import 'dart:typed_data';
 import 'package:laternote/features/messages/data/draft_repository.dart';
 
 /// In-memory [DraftRepository] holding a single [stored] draft and its
-/// [image]. Saving or clearing throws [saveError] / [clearError] when set.
+/// [image]. Saving the draft, saving its image or clearing throws
+/// [saveError] / [imageError] / [clearError] when set.
 class FakeDraftRepository implements DraftRepository {
   StoredDraft? stored;
   Uint8List? image;
   int saves = 0;
+  int imageSaves = 0;
   int clears = 0;
   Object? saveError;
+  Object? imageError;
   Object? clearError;
 
   @override
@@ -27,7 +30,8 @@ class FakeDraftRepository implements DraftRepository {
 
   @override
   Future<void> saveImage(Uint8List? image) async {
-    if (saveError case final error?) throw error;
+    imageSaves++;
+    if (imageError case final error?) throw error;
     this.image = image;
   }
 
