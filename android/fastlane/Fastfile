@@ -18,6 +18,9 @@ default_platform(:android)
 platform :android do
   desc "Upload the production bundle and its release notes to Play closed testing"
   lane :alpha do
+    ensure_git_branch(branch: "^main$")
+    ensure_git_status_clean
+
     # supply sends blank notes for a language that has none.
     build = File.read("../../pubspec.yaml")[/^version: .*\+(\d+)$/, 1]
     Dir["metadata/android/*/"].each do |language|
