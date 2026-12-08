@@ -1,6 +1,6 @@
 # Settings
 
-The Settings screen, the app's appearance, the privacy notice and the open-source licenses. Settings gathers notifications, appearance, Export and Import, the tutorial replay, privacy, the installed version, the licenses and a "Made by Althenos" line. The notifications, Export and Import rows come from their features; the rest live here.
+The Settings screen, the app's appearance, the privacy notice and the open-source licenses. Settings gathers notifications, appearance, Export and Import, the tutorial replay, privacy, the licenses, the installed version and a "Made by Althenos" line. The notifications, Export and Import rows come from their features; the rest live here.
 
 ## Flows
 
