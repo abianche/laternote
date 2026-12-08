@@ -10,10 +10,6 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
-  String get errorNetwork =>
-      'Nessuna connessione. Controlla la rete e riprova.';
-
-  @override
   String get errorUnexpected => 'Qualcosa è andato storto. Riprova.';
 
   @override
@@ -281,7 +277,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get composeSavedLocally =>
-      'La bozza è salvata solo su questo dispositivo. Non viene inviato nulla finché non la sigilli.';
+      'La bozza è salvata solo su questo dispositivo.';
 
   @override
   String get reviewTitle => 'Rivedi';

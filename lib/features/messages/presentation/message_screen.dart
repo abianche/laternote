@@ -8,9 +8,9 @@ import '../../../core/ui/stitches.dart';
 import '../../../core/ui/date_patch.dart';
 import '../../../core/ui/knit.dart';
 import '../../../l10n/app_localizations.dart';
-import '../application/compose_controllers.dart';
 import '../application/inbox.dart';
 import '../data/available_message.dart';
+import '../data/device_timezone.dart';
 import 'delivery_format.dart';
 import 'letter_image.dart';
 import 'letter_place.dart';
@@ -37,7 +37,7 @@ class MessageScreen extends ConsumerWidget {
             text: l10n.messageUnavailable,
           ),
           AsyncError() when !message.isLoading => ListNotice(
-            icon: Icons.cloud_off_outlined,
+            icon: Icons.error_outline,
             text: errorMessage(context, message)!,
             action: TextButton(
               onPressed: () => ref.invalidate(openedMessageProvider(id)),

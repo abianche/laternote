@@ -98,12 +98,6 @@ abstract class AppLocalizations {
     Locale('it'),
   ];
 
-  /// No description provided for @errorNetwork.
-  ///
-  /// In en, this message translates to:
-  /// **'No connection. Check your network and try again.'**
-  String get errorNetwork;
-
   /// No description provided for @errorUnexpected.
   ///
   /// In en, this message translates to:
@@ -473,7 +467,7 @@ abstract class AppLocalizations {
   /// No description provided for @composeSavedLocally.
   ///
   /// In en, this message translates to:
-  /// **'Your draft is saved on this device only. Nothing is sent until you seal it.'**
+  /// **'Your draft is saved on this device only.'**
   String get composeSavedLocally;
 
   /// No description provided for @reviewTitle.

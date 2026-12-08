@@ -119,11 +119,11 @@ void main() {
   });
 
   testWidgets('an error offers retry', (tester) async {
-    repository.error = const NetworkError();
+    repository.error = const UnexpectedError();
     await pump(tester);
     await tester.pumpAndSettle();
 
-    expect(find.text(AppLocalizationsEn().errorNetwork), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().errorUnexpected), findsOneWidget);
 
     repository.error = null;
     await tester.tap(find.text('Retry'));

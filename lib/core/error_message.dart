@@ -17,7 +17,6 @@ String? errorMessage(BuildContext context, AsyncValue<Object?> value) =>
 
 /// Localized text for [error].
 String appErrorText(AppLocalizations l10n, AppError error) => switch (error) {
-  NetworkError() => l10n.errorNetwork,
   ValidationError(:final problem) => validationText(l10n, problem),
   InvalidFileError() => l10n.errorInvalidFile,
   ImageError() => l10n.errorImage,

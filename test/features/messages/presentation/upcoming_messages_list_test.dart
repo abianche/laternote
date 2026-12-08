@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/app/localization.dart';
 import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/clock.dart';
-import 'package:laternote/features/messages/application/compose_controllers.dart';
+import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/application/upcoming_messages.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/data/scheduled_message.dart';
@@ -122,11 +122,11 @@ void main() {
   });
 
   testWidgets('an error offers retry', (tester) async {
-    repository.error = const NetworkError();
+    repository.error = const UnexpectedError();
     await pump(tester);
     await tester.pumpAndSettle();
 
-    expect(find.text(AppLocalizationsEn().errorNetwork), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().errorUnexpected), findsOneWidget);
 
     repository.error = null;
     await tester.tap(find.text('Retry'));
@@ -204,11 +204,11 @@ void main() {
       repository.deleteGate = Completer<void>();
       await tester.tap(find.widgetWithText(TextButton, 'Delete'));
       await tester.pump();
-      repository.error = const NetworkError();
+      repository.error = const UnexpectedError();
       repository.deleteGate!.complete();
       await tester.pumpAndSettle();
 
-      expect(find.text(AppLocalizationsEn().errorNetwork), findsWidgets);
+      expect(find.text(AppLocalizationsEn().errorUnexpected), findsWidgets);
     });
   });
 }

@@ -68,7 +68,7 @@ class UpcomingMessagesList extends ConsumerWidget {
               onRefresh: refresh,
               child: FillScroll(
                 child: ListNotice(
-                  icon: Icons.cloud_off_outlined,
+                  icon: Icons.error_outline,
                   text: errorMessage(context, messages)!,
                   action: TextButton(
                     onPressed: () => ref.invalidate(upcomingMessagesProvider),

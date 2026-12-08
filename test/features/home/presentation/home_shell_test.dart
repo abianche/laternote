@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/app/localization.dart';
 import 'package:laternote/app/theme.dart';
 import 'package:laternote/features/home/presentation/home_shell.dart';
-import 'package:laternote/features/messages/application/compose_controllers.dart';
+import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -18,7 +18,7 @@ void main() {
       expect(validateBody('a' * (maxMessageLength + 1)), isNotNull);
     });
 
-    test('counts code points, like Postgres char_length', () {
+    test('counts code points, as the database checks do', () {
       // Each emoji is 2 UTF-16 units but 1 code point.
       expect(validateBody('😀' * maxMessageLength), isNull);
     });

@@ -38,12 +38,12 @@ void main() {
     });
 
     test('surfaces repository errors', () async {
-      repository.error = const NetworkError();
+      repository.error = const UnexpectedError();
       container.listen(availableMessagesProvider, (_, _) {});
 
       await expectLater(
         container.read(availableMessagesProvider.future),
-        throwsA(isA<NetworkError>()),
+        throwsA(isA<UnexpectedError>()),
       );
     });
   });
@@ -81,18 +81,18 @@ void main() {
 
     test('failing to record the open still shows the message', () async {
       repository.available.add(released('m1'));
-      repository.markOpenedError = const NetworkError();
+      repository.markOpenedError = const UnexpectedError();
 
       expect((await load(openedMessageProvider('m1')))!.body, 'Body of m1');
     });
 
     test('surfaces errors loading the message', () async {
-      repository.error = const NetworkError();
+      repository.error = const UnexpectedError();
       container.listen(openedMessageProvider('m1'), (_, _) {});
 
       await expectLater(
         container.read(openedMessageProvider('m1').future),
-        throwsA(isA<NetworkError>()),
+        throwsA(isA<UnexpectedError>()),
       );
     });
   });

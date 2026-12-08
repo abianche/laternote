@@ -1,7 +1,6 @@
 {
   "@@locale": "en",
 
-  "errorNetwork": "No connection. Check your network and try again.",
   "errorUnexpected": "Something went wrong. Please try again.",
   "errorInvalidFile": "This file isn't a Laternote export or is damaged. Nothing was imported.",
   "errorLinkOpen": "Couldn't open the link.",
@@ -112,7 +111,7 @@
   "composeAddImage": "Add an image",
   "composeRemoveImage": "Remove image",
   "composeSaveFailed": "Not saved on this device. Keep the app open or try again.",
-  "composeSavedLocally": "Your draft is saved on this device only. Nothing is sent until you seal it.",
+  "composeSavedLocally": "Your draft is saved on this device only.",
 
   "reviewTitle": "Review",
   "reviewSealing": "Sealing your message",

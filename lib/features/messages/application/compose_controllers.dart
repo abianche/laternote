@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/app_error.dart';
 import '../../../core/clock.dart';
 import '../../notifications/application/ready_notifications.dart';
+import '../data/device_timezone.dart';
 import '../data/draft_repository.dart';
 import '../data/letter_image_repository.dart';
 import '../data/messages_repository.dart';
@@ -14,12 +14,6 @@ import 'message_draft.dart';
 import 'upcoming_messages.dart';
 
 part 'compose_controllers.g.dart';
-
-/// The device's IANA time zone (e.g. `Europe/Rome`). Local [DateTime]s are
-/// in this zone, so `toUtc()` gives the matching instant.
-@Riverpod(keepAlive: true)
-Future<String> deviceTimezone(Ref ref) async =>
-    (await FlutterTimezone.getLocalTimezone()).identifier;
 
 /// How long body and place edits settle before the draft is saved.
 const draftSaveDelay = Duration(milliseconds: 300);
@@ -35,7 +29,7 @@ class DraftSaveFailed extends _$DraftSaveFailed {
 }
 
 /// The unsealed message being composed, shared by the compose and review
-/// screens. Restored from and autosaved to the device; never synced.
+/// screens. Restored from and autosaved to the device.
 @riverpod
 class ComposeDraft extends _$ComposeDraft {
   late DraftRepository _repository;

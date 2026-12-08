@@ -8,6 +8,7 @@ import 'package:laternote/app/routes.dart';
 import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/clock.dart';
 import 'package:laternote/features/messages/application/compose_controllers.dart';
+import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/data/draft_repository.dart';
 import 'package:laternote/features/messages/data/letter_image_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
@@ -471,14 +472,14 @@ void main() {
   testWidgets('a failed save shows the error and keeps the draft', (
     tester,
   ) async {
-    repository.error = const NetworkError();
+    repository.error = const UnexpectedError();
     await pumpApp(tester);
     await tester.enterText(find.byType(TextFormField).first, 'Dear me');
     container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
     await tapButton(tester, 'Seal…');
     await tapButton(tester, 'Seal message');
 
-    expect(find.text(AppLocalizationsEn().errorNetwork), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().errorUnexpected), findsOneWidget);
     expect(find.byType(ReviewScreen), findsOneWidget);
 
     await tapButton(tester, 'Edit');
@@ -504,7 +505,7 @@ void main() {
   });
 
   testWidgets('back works again after a failed save', (tester) async {
-    repository.error = const NetworkError();
+    repository.error = const UnexpectedError();
     await pumpApp(tester);
     await tester.enterText(find.byType(TextFormField).first, 'Dear me');
     container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);

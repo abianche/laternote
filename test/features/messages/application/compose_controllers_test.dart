@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/clock.dart';
 import 'package:laternote/features/messages/application/compose_controllers.dart';
+import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/application/message_draft.dart';
 import 'package:laternote/features/messages/application/upcoming_messages.dart';
 import 'package:laternote/features/messages/data/draft_repository.dart';
@@ -249,12 +250,12 @@ void main() {
       place: null,
     );
     await loadDraft();
-    repository.error = const NetworkError();
+    repository.error = const UnexpectedError();
     final state = await seal(
       MessageDraft(body: 'Hi', deliverAt: now.add(const Duration(hours: 1))),
     );
 
-    expect(state.error, isA<NetworkError>());
+    expect(state.error, isA<UnexpectedError>());
     expect(drafts.stored, isNotNull);
   });
 

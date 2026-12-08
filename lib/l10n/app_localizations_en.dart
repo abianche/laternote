@@ -10,9 +10,6 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get errorNetwork => 'No connection. Check your network and try again.';
-
-  @override
   String get errorUnexpected => 'Something went wrong. Please try again.';
 
   @override
@@ -276,8 +273,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Not saved on this device. Keep the app open or try again.';
 
   @override
-  String get composeSavedLocally =>
-      'Your draft is saved on this device only. Nothing is sent until you seal it.';
+  String get composeSavedLocally => 'Your draft is saved on this device only.';
 
   @override
   String get reviewTitle => 'Review';
