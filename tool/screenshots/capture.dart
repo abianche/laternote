@@ -162,7 +162,7 @@ Future<String> _startEmulator() async {
   ], environment: environment);
   final emulator = await Process.start('$_sdk/emulator/emulator', [
     ...['-avd', _name, '-port', '$_emulatorPort'],
-    ...['-no-window', '-no-snapshot', '-no-boot-anim', '-no-audio'],
+    ...['-no-snapshot', '-no-boot-anim', '-no-audio'],
     // A new emulator gets neither by default, and then app launches can hang.
     ...['-gpu', 'host', '-memory', '4096'],
   ], environment: environment);
