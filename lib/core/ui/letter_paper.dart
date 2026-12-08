@@ -64,23 +64,13 @@ class _RulesPainter extends CustomPainter {
   final double sideInset;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final pen = Paint()
-      ..color = rule
-      ..strokeWidth = 1.5;
-    // Just under each line's baseline, inside the stitching.
-    for (
-      var y = top + lineHeight * 0.8;
-      y < size.height - 14;
-      y += lineHeight
-    ) {
-      canvas.drawLine(
-        Offset(sideInset, y),
-        Offset(size.width - sideInset, y),
-        pen,
-      );
-    }
-  }
+  void paint(Canvas canvas, Size size) => paintLetterRules(
+    canvas,
+    // Inside the stitching.
+    Rect.fromLTRB(sideInset, top, size.width - sideInset, size.height - 14),
+    color: rule,
+    lineHeight: lineHeight,
+  );
 
   @override
   bool shouldRepaint(_RulesPainter old) =>
@@ -88,4 +78,20 @@ class _RulesPainter extends CustomPainter {
       old.top != top ||
       old.lineHeight != lineHeight ||
       old.sideInset != sideInset;
+}
+
+/// Rules [area] for text lines of [lineHeight] that start at its top, each
+/// just under a baseline; shared with the printed letter.
+void paintLetterRules(
+  Canvas canvas,
+  Rect area, {
+  required Color color,
+  required double lineHeight,
+}) {
+  final pen = Paint()
+    ..color = color
+    ..strokeWidth = 1.5;
+  for (var y = area.top + lineHeight * 0.8; y < area.bottom; y += lineHeight) {
+    canvas.drawLine(Offset(area.left, y), Offset(area.right, y), pen);
+  }
 }
