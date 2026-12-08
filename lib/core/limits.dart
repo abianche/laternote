@@ -7,6 +7,13 @@ const maxImageBytes = 5 * 1024 * 1024;
 /// Longest side of an attached image, in pixels; larger ones are scaled down.
 const maxImageSide = 2048;
 
+/// Longest voice message; recording stops by itself when it is reached.
+const maxVoiceDuration = Duration(minutes: 2);
+
+/// Largest voice message, in bytes. About twice what [maxVoiceDuration] takes
+/// at the bit rate it is recorded at.
+const maxAudioBytes = 2 * 1024 * 1024;
+
 /// Longest place a letter was written in, in characters; the drift `place`
 /// check enforces it.
 const maxPlaceLength = 80;

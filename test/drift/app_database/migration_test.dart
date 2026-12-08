@@ -10,6 +10,7 @@ import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
+import 'generated/schema_v4.dart' as v4;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -151,4 +152,85 @@ void main() {
       );
     },
   );
+
+  final v3Letters = <v3.LettersData>[
+    for (final l in v2Letters)
+      v3.LettersData(
+        id: l.id,
+        body: l.body,
+        scheduledFor: l.scheduledFor,
+        timezone: l.timezone,
+        createdAt: l.createdAt,
+        openedAt: l.openedAt,
+        image: l.image,
+      ),
+    const v3.LettersData(
+      id: 'placed',
+      body: 'From here',
+      scheduledFor: 1924992000,
+      timezone: 'UTC',
+      createdAt: 1861920000,
+      place: 'Turin',
+    ),
+  ];
+
+  /// The first [count] of [v3Letters] as v4 rows, with no audio.
+  List<v4.LettersData> v4Letters(int count) => [
+    for (final l in v3Letters.take(count))
+      v4.LettersData(
+        id: l.id,
+        body: l.body,
+        scheduledFor: l.scheduledFor,
+        timezone: l.timezone,
+        createdAt: l.createdAt,
+        openedAt: l.openedAt,
+        image: l.image,
+        place: l.place,
+      ),
+  ];
+
+  test('letters survive the migration from v1 to v4, with no audio', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 1,
+      newVersion: 4,
+      createOld: v1.DatabaseAtV1.new,
+      createNew: v4.DatabaseAtV4.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) => batch.insertAll(oldDb.letters, v1Letters),
+      validateItems: (newDb) async => expect(
+        await newDb.select(newDb.letters).get(),
+        v4Letters(v1Letters.length),
+      ),
+    );
+  });
+
+  test('letters survive the migration from v2 to v4, with no audio', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 2,
+      newVersion: 4,
+      createOld: v2.DatabaseAtV2.new,
+      createNew: v4.DatabaseAtV4.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) => batch.insertAll(oldDb.letters, v2Letters),
+      validateItems: (newDb) async => expect(
+        await newDb.select(newDb.letters).get(),
+        v4Letters(v2Letters.length),
+      ),
+    );
+  });
+
+  test('letters survive the migration from v3 to v4, with no audio', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 3,
+      newVersion: 4,
+      createOld: v3.DatabaseAtV3.new,
+      createNew: v4.DatabaseAtV4.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) => batch.insertAll(oldDb.letters, v3Letters),
+      validateItems: (newDb) async => expect(
+        await newDb.select(newDb.letters).get(),
+        v4Letters(v3Letters.length),
+      ),
+    );
+  });
 }
