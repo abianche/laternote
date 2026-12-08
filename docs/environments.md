@@ -57,7 +57,7 @@ The `alpha` lane in `android/fastlane/` uploads the built production bundle and 
 
 The release notes are in `android/fastlane/metadata/android/<language>/changelogs/<build number>.txt`, at most 500 characters each, about what Android users will notice. The lane stops if English or Italian has none for the build number in `pubspec.yaml`.
 
-After building the bundle, run in `android/`:
+The lane stops unless the repo is on `main` with no uncommitted changes. After building the bundle, run in `android/`:
 
 ```sh
 SUPPLY_VALIDATE_ONLY=true fastlane alpha  # checks the upload with Play, publishes nothing
@@ -89,3 +89,23 @@ Signing is local only and automatic: the project sets the team (`DEVELOPMENT_TEA
 On a new machine, sign in under Xcode › Settings › Accounts with an account of that team, then run `flutter build ipa --flavor production`. The `.xcarchive` is development-signed; the exported `build/ios/ipa/laternote.ipa` is signed for distribution.
 
 Verify it: in `build/ios/ipa/DistributionSummary.plist`, the certificate type must be `Cloud Managed Apple Distribution`, the profile `iOS Team Store Provisioning Profile: com.althenos.laternote`, `get-task-allow` false, and the version and build number those in `pubspec.yaml`.
+
+### Upload to TestFlight
+
+The `beta` lane in `ios/fastlane/` builds the production IPA, uploads it to TestFlight and waits until Apple has processed it. It runs locally only, and stops before building unless the repo is on `main` with no uncommitted changes. Setup on a new machine, besides the signing above:
+
+- `bundle install` in `ios/`.
+- The App Store Connect API key (`.p8`) lives outside the repo, with a backup in the maintainer's password manager. It only uploads; signing uses the Xcode account. To create one, add a team key with the App Manager role in App Store Connect › Users and Access › Integrations. Apple lets you download it only once.
+- `ios/fastlane/.env` (gitignored, never committed) holds its path and IDs:
+
+  ```properties
+  APP_STORE_CONNECT_API_KEY_KEY_ID=...
+  APP_STORE_CONNECT_API_KEY_ISSUER_ID=...
+  APP_STORE_CONNECT_API_KEY_KEY_FILEPATH=/absolute/path/to/AuthKey_XXXXXXXXXX.p8
+  ```
+
+Run in `ios/`:
+
+```sh
+bundle exec fastlane beta
+```

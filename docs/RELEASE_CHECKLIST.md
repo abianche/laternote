@@ -44,7 +44,7 @@ Do the steps in order. Fix this file in a PR whenever a release shows it is wron
 
 ### 4. Submission
 
-- [ ] Upload the AAB and its release notes to closed testing ([setup](environments.md#upload-with-fastlane)):
+- [ ] Upload the AAB and its release notes to closed testing, still on a clean `main` at the commit from step 2 ([setup](environments.md#upload-with-fastlane)):
 
   ```sh
   cd android && fastlane alpha
@@ -75,21 +75,21 @@ Follows Flutter's [iOS release guide](https://docs.flutter.dev/deployment/ios). 
 - [ ] Set `version:` in `pubspec.yaml` ([scheme](environments.md#versioning)) and merge it through its own issue and PR.
 - [ ] The build number has never been uploaded to App Store Connect.
 
-### 2. Signed build
+### 2. Build and upload
 
 - [ ] `git switch main && git pull`; `git status` is clean and CI is green on that commit.
 - [ ] Note the commit (`git rev-parse HEAD`); it is the one to tag.
-- [ ] Build:
+- [ ] First release only: the App ID `com.althenos.laternote` exists (Xcode registers it) and an App Store Connect app record uses it, with the Apple name from [listing.md](store/listing.md), primary language English and SKU `laternote`.
+- [ ] Build the IPA and upload it to TestFlight ([setup](environments.md#upload-to-testflight)):
 
   ```sh
-  flutter clean && flutter pub get && flutter build ipa --flavor production
+  cd ios && bundle exec fastlane beta
   ```
 
 - [ ] Verify `build/ios/ipa/DistributionSummary.plist` ([how](environments.md#release-signing-1)).
 
 ### 3. Listing and screenshots
 
-- [ ] First release only: the App ID `com.althenos.laternote` exists (Xcode registers it) and an App Store Connect app record uses it, with the Apple name from [listing.md](store/listing.md), primary language English and SKU `laternote`.
 - [ ] Name, subtitle, promotional text, keywords and description in English and Italian match [listing.md](store/listing.md), and the text still matches the app.
 - [ ] The header and search results art from [listing.md](store/listing.md#app-store-header-and-search-results) is uploaded, and Preview shows the envelope and wordmark in view.
 - [ ] iPhone 6.9″/6.3″ and iPad 13″ screenshots from `docs/store/screenshots/ios/` are uploaded for both languages. Retake them if those screens changed.
@@ -99,7 +99,6 @@ Follows Flutter's [iOS release guide](https://docs.flutter.dev/deployment/ios). 
 
 ### 4. Submission
 
-- [ ] Upload `build/ios/ipa/laternote.ipa` with [Transporter](https://apps.apple.com/app/transporter/id1450874784) and wait for it to finish processing in App Store Connect.
 - [ ] The build needs no export compliance answer: `ITSAppUsesNonExemptEncryption` is `false` in `Info.plist`, since the app uses only the encryption built into iOS (Keychain). Revisit it if that changes.
 - [ ] Install it from TestFlight (internal testing) on a device and check: compose, seal, the notification (also after a restart), opening a message, export and import, and the app in Italian. For an update, install over the previous release and check that its messages are still there.
 - [ ] Select the build in the version, add "What's New" in English and Italian (not on the first release), and submit for review with manual release.
