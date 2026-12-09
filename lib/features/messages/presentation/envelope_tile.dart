@@ -86,21 +86,35 @@ class EnvelopeTile extends StatelessWidget {
   }
 }
 
-/// Header above a group of envelopes.
+/// Header above a group of envelopes, with an optional [trailing] control.
 class EnvelopeGroupHeader extends StatelessWidget {
-  const EnvelopeGroupHeader(this.text, {super.key});
+  const EnvelopeGroupHeader(this.text, {super.key, this.trailing});
 
   final String text;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
+    final label = Text(
+      text,
+      style: Knit.of(
+        context,
+      ).label.copyWith(color: Theme.of(context).colorScheme.secondary),
+    );
+    final trailing = this.trailing;
+    if (trailing == null) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 6),
+        child: label,
+      );
+    }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 6),
-      child: Text(
-        text,
-        style: Knit.of(
-          context,
-        ).label.copyWith(color: Theme.of(context).colorScheme.secondary),
+      padding: const EdgeInsets.fromLTRB(20, 8, 8, 0),
+      child: Row(
+        children: [
+          Expanded(child: label),
+          trailing,
+        ],
       ),
     );
   }

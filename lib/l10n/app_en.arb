@@ -44,6 +44,15 @@
   "@inboxWrittenOn": {
     "placeholders": { "date": { "type": "String" } }
   },
+  "inboxGroupCount": "{count, plural, =1{1 letter} other{{count} letters}}",
+  "@inboxGroupCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "inboxNoPlace": "No place",
+  "inboxGroupingTooltip": "Group letters",
+  "inboxGroupingYearWritten": "By year written",
+  "inboxGroupingYearOpened": "By year opened",
+  "inboxGroupingPlace": "By place",
 
   "sealedLoading": "Loading your sealed messages… You can start a new one meanwhile.",
   "sealedEmpty": "Nothing sealed yet. Tap New message to write to your future self.",

@@ -32,6 +32,12 @@
   "inboxReadHeader": "Letti",
   "inboxArrived": "Arrivato il {date}",
   "inboxWrittenOn": "Scritto il {date}",
+  "inboxGroupCount": "{count, plural, =1{1 lettera} other{{count} lettere}}",
+  "inboxNoPlace": "Nessun luogo",
+  "inboxGroupingTooltip": "Raggruppa le lettere",
+  "inboxGroupingYearWritten": "Per anno di scrittura",
+  "inboxGroupingYearOpened": "Per anno di apertura",
+  "inboxGroupingPlace": "Per luogo",
 
   "sealedLoading": "Caricamento dei messaggi sigillati… Intanto puoi iniziarne uno nuovo.",
   "sealedEmpty": "Ancora nessun messaggio sigillato. Tocca Nuovo messaggio per scrivere al te del futuro.",

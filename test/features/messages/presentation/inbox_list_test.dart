@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -6,20 +7,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:laternote/app/localization.dart';
 import 'package:laternote/core/app_error.dart';
+import 'package:laternote/core/clock.dart';
 import 'package:laternote/features/messages/application/inbox.dart';
 import 'package:laternote/features/messages/data/available_message.dart';
+import 'package:laternote/features/messages/data/inbox_grouping_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
+import 'package:laternote/features/messages/presentation/envelope_tile.dart';
 import 'package:laternote/features/messages/presentation/inbox_list.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
 import 'package:laternote/features/notifications/presentation/ready_notification_text.dart';
 import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../fake_inbox_grouping_repository.dart';
 import '../../notifications/fake_local_notifications_repository.dart';
 import '../fake_messages_repository.dart';
 
 void main() {
   late FakeMessagesRepository repository;
+  late FakeInboxGroupingRepository grouping;
 
   Future<void> pump(
     WidgetTester tester, {
@@ -29,6 +35,7 @@ void main() {
       retry: (_, _) => null,
       overrides: [
         messagesRepositoryProvider.overrideWithValue(repository),
+        inboxGroupingRepositoryProvider.overrideWithValue(grouping),
         localNotificationsRepositoryProvider.overrideWithValue(
           FakeLocalNotificationsRepository(),
         ),
@@ -56,7 +63,10 @@ void main() {
     ),
   );
 
-  setUp(() => repository = FakeMessagesRepository());
+  setUp(() {
+    repository = FakeMessagesRepository();
+    grouping = FakeInboxGroupingRepository();
+  });
 
   testWidgets('shows progress while loading', (tester) async {
     await pump(
@@ -139,6 +149,194 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Nothing has opened yet'), findsOneWidget);
+  });
+
+  group('groups', () {
+    /// Pins "now" to mid-2030.
+    final in2030 = clockProvider.overrideWithValue(() => DateTime(2030, 6, 1));
+
+    AvailableMessage read(
+      String id, {
+      required DateTime written,
+      DateTime? opened,
+      String? place,
+    }) => AvailableMessage(
+      id: id,
+      body: 'Body of $id',
+      scheduledFor: opened ?? DateTime(2030, 1, 1, 9),
+      timezone: 'Europe/Rome',
+      createdAt: written,
+      openedAt: opened ?? DateTime(2030, 1, 1, 9),
+      place: place,
+    );
+
+    setUp(
+      () => repository.available.addAll([
+        read('this', written: DateTime(2030, 1, 2), place: 'Rome'),
+        read('last', written: DateTime(2029, 4, 3)),
+        read('last2', written: DateTime(2029, 5, 3), place: 'rome'),
+      ]),
+    );
+
+    testWidgets('by year written, this year open and older ones closed', (
+      tester,
+    ) async {
+      await pump(tester, extra: [in2030]);
+      await tester.pumpAndSettle();
+
+      expect(find.text('2030'), findsOneWidget);
+      expect(find.text('1 letter'), findsOneWidget);
+      expect(find.text('2029'), findsOneWidget);
+      expect(find.text('2 letters'), findsOneWidget);
+      expect(find.text('Written on Jan 2, 2030'), findsOneWidget);
+      expect(find.text('Written on Apr 3, 2029'), findsNothing);
+    });
+
+    testWidgets('a header opens and closes its group, and remembers it', (
+      tester,
+    ) async {
+      await pump(tester, extra: [in2030]);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('2029'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('2030'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Written on Apr 3, 2029'), findsOneWidget);
+      expect(find.text('Written on Jan 2, 2030'), findsNothing);
+      expect(grouping.expanded, {'written:2029': true, 'written:2030': false});
+
+      // A restart on the same device.
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester, extra: [in2030]);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Written on Apr 3, 2029'), findsOneWidget);
+      expect(find.text('Written on Jan 2, 2030'), findsNothing);
+    });
+
+    testWidgets('a header that cannot be saved still toggles, and says so', (
+      tester,
+    ) async {
+      grouping.failSave = true;
+      await pump(tester, extra: [in2030]);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('2029'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Written on Apr 3, 2029'), findsOneWidget);
+      expect(find.text(AppLocalizationsEn().errorUnexpected), findsOneWidget);
+    });
+
+    testWidgets('headers are headings with their count and state', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester, extra: [in2030]);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getSemantics(find.text('2030')),
+        isSemantics(
+          label: '2030\n1 letter',
+          isHeader: true,
+          isButton: true,
+          hasExpandedState: true,
+          isExpanded: true,
+          hasTapAction: true,
+        ),
+      );
+      expect(
+        tester.getSemantics(find.text('2029')),
+        isSemantics(
+          label: '2029\n2 letters',
+          isHeader: true,
+          hasExpandedState: true,
+          isExpanded: false,
+        ),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('switches to places, with one group for no place', (
+      tester,
+    ) async {
+      await pump(tester, extra: [in2030]);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Group letters'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('By place'));
+      await tester.pumpAndSettle();
+
+      expect(grouping.grouping, InboxGrouping.place);
+      expect(find.text('2030'), findsNothing);
+      // Both written in Rome; the newest names it.
+      expect(find.text('Rome'), findsOneWidget);
+      expect(find.text('2 letters'), findsOneWidget);
+      expect(find.text('No place'), findsOneWidget);
+    });
+
+    testWidgets('switches to year opened', (tester) async {
+      repository.available.add(
+        read('early', written: DateTime(2020), opened: DateTime(2028, 3, 3)),
+      );
+      await pump(tester, extra: [in2030]);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Group letters'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('By year opened'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('2030'), findsOneWidget);
+      expect(find.text('3 letters'), findsOneWidget);
+      expect(find.text('2028'), findsOneWidget);
+      expect(find.text('2020'), findsNothing);
+    });
+
+    testWidgets('a long year is split into months', (tester) async {
+      repository.available.addAll([
+        for (var i = 0; i < 21; i++)
+          read('m$i', written: DateTime(2030, 1 + i % 2, 1 + i)),
+      ]);
+      await pump(tester, extra: [in2030]);
+      await tester.pumpAndSettle();
+
+      expect(find.text('February 2030'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('February 2030')).dy,
+        lessThan(tester.getTopLeft(find.text('Written on Feb 20, 2030')).dy),
+      );
+    });
+
+    testWidgets('500 letters build lazily, without their text or images', (
+      tester,
+    ) async {
+      repository.available
+        ..clear()
+        ..addAll([
+          for (var i = 0; i < 500; i++)
+            released(
+              'r$i',
+              openedAt: DateTime(2030, 1, 5),
+              image: Uint8List(1),
+            ),
+        ]);
+      await pump(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('500 letters'), findsOneWidget);
+      final built = find
+          .byType(EnvelopeTile, skipOffstage: false)
+          .evaluate()
+          .length;
+      expect(built, inExclusiveRange(1, 50));
+      expect(repository.getCalls, 0);
+      expect(find.byType(Image), findsNothing);
+    });
   });
 
   group('delete', () {

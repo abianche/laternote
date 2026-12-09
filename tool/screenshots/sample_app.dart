@@ -10,6 +10,7 @@ import 'package:laternote/core/clock.dart';
 import 'package:laternote/core/database.dart';
 import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/data/draft_repository.dart';
+import 'package:laternote/features/messages/data/inbox_grouping_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
 import 'package:laternote/features/settings/data/appearance_repository.dart';
@@ -17,6 +18,7 @@ import 'package:laternote/features/tutorial/data/tutorial_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../test/features/messages/fake_draft_repository.dart';
+import '../../test/features/messages/fake_inbox_grouping_repository.dart';
 import '../../test/features/notifications/fake_local_notifications_repository.dart';
 import '../../test/features/settings/fake_appearance_repository.dart';
 import '../../test/features/tutorial/fake_tutorial_repository.dart';
@@ -122,6 +124,10 @@ sampleApp(
       clockProvider.overrideWithValue(() => sampleNow),
       deviceTimezoneProvider.overrideWithValue(const AsyncData('Europe/Rome')),
       draftRepositoryProvider.overrideWithValue(drafts),
+      // Opened sample letters were written last year, which starts collapsed.
+      inboxGroupingRepositoryProvider.overrideWithValue(
+        FakeInboxGroupingRepository(expanded: {'written:2025': true}),
+      ),
       tutorialRepositoryProvider.overrideWithValue(
         FakeTutorialRepository(seen: true),
       ),
