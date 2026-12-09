@@ -96,11 +96,12 @@ class MessagesRepository {
     ];
   });
 
-  /// Ready letters, newest first. Metadata only.
+  /// Ready letters, newest first. Metadata only, plus the place of opened
+  /// ones.
   Future<List<InboxItem>> listAvailable() => _guard(() async {
     final l = _letters;
     final query = _db.selectOnly(l)
-      ..addColumns([l.id, l.createdAt, l.scheduledFor, l.openedAt])
+      ..addColumns([l.id, l.createdAt, l.scheduledFor, l.openedAt, l.place])
       ..where(_ready(l))
       ..orderBy([OrderingTerm.desc(l.scheduledFor)]);
     final rows = await query.get();
@@ -111,6 +112,8 @@ class MessagesRepository {
           createdAt: row.read(l.createdAt)!.toLocal(),
           scheduledFor: row.read(l.scheduledFor)!.toLocal(),
           openedAt: row.read(l.openedAt)?.toLocal(),
+          // A new letter's place stays unknown until it is read.
+          place: row.read(l.openedAt) == null ? null : row.read(l.place),
         ),
     ];
   });

@@ -8,6 +8,7 @@ class InboxItem {
     required this.createdAt,
     required this.scheduledFor,
     required this.openedAt,
+    this.place,
   });
 
   final String id;
@@ -21,6 +22,10 @@ class InboxItem {
   /// First time the owner opened it; null while it's new.
   final DateTime? openedAt;
 
+  /// Where it was written; always null while it's new, so a letter's place
+  /// is never known before it is read.
+  final String? place;
+
   bool get isNew => openedAt == null;
 
   @override
@@ -29,10 +34,11 @@ class InboxItem {
       other.id == id &&
       other.createdAt == createdAt &&
       other.scheduledFor == scheduledFor &&
-      other.openedAt == openedAt;
+      other.openedAt == openedAt &&
+      other.place == place;
 
   @override
-  int get hashCode => Object.hash(id, createdAt, scheduledFor, openedAt);
+  int get hashCode => Object.hash(id, createdAt, scheduledFor, openedAt, place);
 }
 
 /// A ready letter with its content.

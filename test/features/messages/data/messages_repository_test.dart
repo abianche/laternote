@@ -235,6 +235,29 @@ void main() {
       );
       expect(items.last.isNew, isFalse);
     });
+
+    test('gives the place of opened letters only', () async {
+      for (final hours in [1, 2]) {
+        await repository.createScheduledMessage(
+          body: 'Hi',
+          scheduledFor: now.add(Duration(hours: hours)),
+          timezone: 'Europe/Rome',
+          place: 'Rome',
+        );
+      }
+      now = now.add(const Duration(hours: 2));
+      await repository.markOpened(idOf(1));
+
+      final items = await repository.listAvailable();
+
+      expect(
+        {for (final m in items) m.id: m.place},
+        {
+          idOf(2): null,
+          idOf(1): 'Rome',
+        },
+      );
+    });
   });
 
   group('getAvailable', () {
