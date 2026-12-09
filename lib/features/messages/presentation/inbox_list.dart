@@ -21,9 +21,10 @@ import 'envelope_tile.dart';
 import 'list_notice.dart';
 
 /// Ready letters: new ones first, then the read archive in groups that can
-/// be collapsed, by year written, year opened or place. Lists dates only and
-/// builds rows lazily; tapping an item opens it, and read ones can be
-/// deleted. Pull down to refresh.
+/// be collapsed, by year written, year opened or place. Rows show dates only,
+/// and opened letters' places appear only as group names. Rows build lazily;
+/// tapping an item opens it, and read ones can be deleted. Pull down to
+/// refresh.
 class InboxList extends ConsumerWidget {
   const InboxList({super.key});
 
