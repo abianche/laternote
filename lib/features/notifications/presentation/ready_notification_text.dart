@@ -11,15 +11,24 @@ part 'ready_notification_text.g.dart';
 /// so it follows a change of device language.
 @riverpod
 ReadyNotificationText readyNotificationText(Ref ref) {
-  final l10n = lookupAppLocalizations(
-    basicLocaleListResolution(
-      WidgetsBinding.instance.platformDispatcher.locales,
-      AppLocalizations.supportedLocales,
-    ),
-  );
+  final l10n = _deviceLocalizations();
   return (
     title: l10n.notificationReadyTitle,
     body: l10n.notificationReadyBody,
     channelName: l10n.notificationChannelName,
   );
 }
+
+/// The ready notification's title for a letter received from [sender], in
+/// the app's language. Like [readyNotificationText], it never holds the
+/// letter's content or place.
+@riverpod
+String Function(String sender) readyFromNotificationTitle(Ref ref) =>
+    _deviceLocalizations().notificationReadyFromTitle;
+
+AppLocalizations _deviceLocalizations() => lookupAppLocalizations(
+  basicLocaleListResolution(
+    WidgetsBinding.instance.platformDispatcher.locales,
+    AppLocalizations.supportedLocales,
+  ),
+);

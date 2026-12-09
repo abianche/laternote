@@ -77,7 +77,18 @@ class ReadyNotifications extends _$ReadyNotifications {
       // device language changed.
       final text = ref.read(readyNotificationTextProvider);
       for (final m in wanted) {
-        await notifications.schedule(m.id, m.scheduledFor, text);
+        await notifications.schedule(
+          m.id,
+          m.scheduledFor,
+          switch (m.sender) {
+            null => text,
+            final sender => (
+              title: ref.read(readyFromNotificationTitleProvider)(sender),
+              body: text.body,
+              channelName: text.channelName,
+            ),
+          },
+        );
       }
     } on Object {
       // Best effort (see class doc); the next sync tries again.

@@ -65,4 +65,66 @@ final class ReadyNotificationTextProvider
 }
 
 String _$readyNotificationTextHash() =>
-    r'2aa56bd4e814de743e8aa3284e65dc35d8a30cc1';
+    r'8f75e5974ff37a9b22d60875c954a9734ae2f9da';
+
+/// The ready notification's title for a letter received from [sender], in
+/// the app's language. Like [readyNotificationText], it never holds the
+/// letter's content or place.
+
+@ProviderFor(readyFromNotificationTitle)
+final readyFromNotificationTitleProvider =
+    ReadyFromNotificationTitleProvider._();
+
+/// The ready notification's title for a letter received from [sender], in
+/// the app's language. Like [readyNotificationText], it never holds the
+/// letter's content or place.
+
+final class ReadyFromNotificationTitleProvider
+    extends
+        $FunctionalProvider<
+          String Function(String sender),
+          String Function(String sender),
+          String Function(String sender)
+        >
+    with $Provider<String Function(String sender)> {
+  /// The ready notification's title for a letter received from [sender], in
+  /// the app's language. Like [readyNotificationText], it never holds the
+  /// letter's content or place.
+  ReadyFromNotificationTitleProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'readyFromNotificationTitleProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$readyFromNotificationTitleHash();
+
+  @$internal
+  @override
+  $ProviderElement<String Function(String sender)> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  String Function(String sender) create(Ref ref) {
+    return readyFromNotificationTitle(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String Function(String sender) value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String Function(String sender)>(
+        value,
+      ),
+    );
+  }
+}
+
+String _$readyFromNotificationTitleHash() =>
+    r'69c3cf20b5d65de0a4745f984aa9a49a5047c2fa';
