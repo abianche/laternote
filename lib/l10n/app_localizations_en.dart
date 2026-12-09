@@ -67,6 +67,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This message is already opening, so it can\'t be deleted.';
 
   @override
+  String get validationNotOpenedYet =>
+      'Read this letter once before deleting it.';
+
+  @override
   String get commonRetry => 'Retry';
 
   @override
@@ -224,6 +228,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get messageOpening => 'Opening your message…';
+
+  @override
+  String get messageDeleteTitle => 'Delete this letter?';
+
+  @override
+  String get messageDeleteContent =>
+      'It will be deleted from this device for good, with its image, place and voice message. This can\'t be undone. Copies in files you exported or in device backups stay as they are.';
+
+  @override
+  String get messageDeleted => 'Letter deleted.';
 
   @override
   String messageWrittenOn(String date) {

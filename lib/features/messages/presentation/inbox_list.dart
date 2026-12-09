@@ -6,19 +6,25 @@ import '../../../app/routes.dart';
 import '../../../core/ui/envelope.dart';
 import '../../../core/error_message.dart';
 import '../../../l10n/app_localizations.dart';
+import '../application/delete_opened_message_controller.dart';
 import '../application/inbox.dart';
 import '../data/available_message.dart';
+import 'delete_opened_message.dart';
 import 'envelope_tile.dart';
 import 'list_notice.dart';
 
 /// Ready letters: new ones first, then the read archive. Lists dates
-/// only; tapping an item opens it. Pull down to refresh.
+/// only; tapping an item opens it, and read ones can be deleted. Pull down
+/// to refresh.
 class InboxList extends ConsumerWidget {
   const InboxList({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final messages = ref.watch(availableMessagesProvider);
+    // Keeps the controller alive while a deletion runs, even once its row
+    // is gone.
+    ref.watch(deleteOpenedMessageControllerProvider);
     final l10n = AppLocalizations.of(context);
     Future<void> refresh() => ref.refresh(availableMessagesProvider.future);
 
@@ -81,13 +87,13 @@ class InboxList extends ConsumerWidget {
   }
 }
 
-class _InboxTile extends StatelessWidget {
+class _InboxTile extends ConsumerWidget {
   const _InboxTile(this.message);
 
   final InboxItem message;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final material = MaterialLocalizations.of(context);
     final l10n = AppLocalizations.of(context);
     final arrived = material.formatShortDate(message.scheduledFor);
@@ -103,6 +109,17 @@ class _InboxTile extends StatelessWidget {
       subtitle: l10n.inboxWrittenOn(written),
       emphasized: message.isNew,
       faded: !message.isNew,
+      // A letter is read once before it can be deleted.
+      trailing: message.isNew
+          ? null
+          : IconButton(
+              icon: const Icon(Icons.delete_outline),
+              tooltip: l10n.commonDelete,
+              onPressed:
+                  ref.watch(deleteOpenedMessageControllerProvider).isLoading
+                  ? null
+                  : () => confirmDeleteOpenedMessage(context, ref, message.id),
+            ),
       onTap: () => context.go(Routes.message(message.id)),
     );
   }

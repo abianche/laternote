@@ -7,9 +7,14 @@ import 'limits.dart';
 
 /// Localized message to show for a failed [AsyncValue], or null.
 String? errorMessage(BuildContext context, AsyncValue<Object?> value) =>
+    asyncErrorText(AppLocalizations.of(context), value);
+
+/// Like [errorMessage], for when there is no [BuildContext] to read the
+/// localizations from.
+String? asyncErrorText(AppLocalizations l10n, AsyncValue<Object?> value) =>
     switch (value) {
       AsyncError(:final error) => appErrorText(
-        AppLocalizations.of(context),
+        l10n,
         error is AppError ? error : const UnexpectedError(),
       ),
       _ => null,
@@ -40,4 +45,5 @@ String validationText(AppLocalizations l10n, ValidationProblem problem) =>
       ValidationProblem.deliveryMissing => l10n.validationDeliveryMissing,
       ValidationProblem.deliveryInPast => l10n.validationDeliveryInPast,
       ValidationProblem.alreadyOpening => l10n.validationAlreadyOpening,
+      ValidationProblem.notOpenedYet => l10n.validationNotOpenedYet,
     };

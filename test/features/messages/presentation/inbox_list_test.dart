@@ -10,9 +10,12 @@ import 'package:laternote/features/messages/application/inbox.dart';
 import 'package:laternote/features/messages/data/available_message.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/presentation/inbox_list.dart';
+import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
+import 'package:laternote/features/notifications/presentation/ready_notification_text.dart';
 import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../notifications/fake_local_notifications_repository.dart';
 import '../fake_messages_repository.dart';
 
 void main() {
@@ -26,6 +29,12 @@ void main() {
       retry: (_, _) => null,
       overrides: [
         messagesRepositoryProvider.overrideWithValue(repository),
+        localNotificationsRepositoryProvider.overrideWithValue(
+          FakeLocalNotificationsRepository(),
+        ),
+        readyNotificationTextProvider.overrideWithValue(
+          (title: 'Ready', body: 'Tap', channelName: 'Ready'),
+        ),
         ...extra,
       ],
       child: MaterialApp.router(
@@ -130,5 +139,80 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Nothing has opened yet'), findsOneWidget);
+  });
+
+  group('delete', () {
+    setUp(
+      () => repository.available.addAll([
+        released('read', openedAt: DateTime(2030, 1, 5)),
+        AvailableMessage(
+          id: 'new',
+          body: 'Unread',
+          scheduledFor: DateTime(2030, 3, 1, 9),
+          timezone: 'Europe/Rome',
+          createdAt: DateTime(2029, 7, 4),
+          openedAt: null,
+        ),
+      ]),
+    );
+
+    Future<void> tapDelete(WidgetTester tester) async {
+      await pump(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Delete'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('only read messages offer it', (tester) async {
+      await pump(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip('Delete'), findsOneWidget);
+      final button = tester.getTopLeft(find.byTooltip('Delete')).dy;
+      expect(
+        button,
+        greaterThan(tester.getTopLeft(find.text('Read')).dy),
+      );
+    });
+
+    testWidgets('deletes a read message once confirmed', (tester) async {
+      await tapDelete(tester);
+      expect(find.text('Delete this letter?'), findsOneWidget);
+      expect(find.textContaining("can't be undone"), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+      await tester.pumpAndSettle();
+
+      expect(repository.deleted, ['read']);
+      expect(find.text('Letter deleted.'), findsOneWidget);
+      expect(find.text('Read'), findsNothing);
+      expect(find.text('Arrived Mar 1, 2030'), findsOneWidget);
+    });
+
+    testWidgets('cancel keeps the message', (tester) async {
+      await tapDelete(tester);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(repository.deleted, isEmpty);
+      expect(find.text('Arrived Jan 1, 2030'), findsOneWidget);
+    });
+
+    testWidgets('a failure keeps the message and says why', (tester) async {
+      await tapDelete(tester);
+      repository.deleteOpenedError = const ValidationError(
+        ValidationProblem.notOpenedYet,
+      );
+
+      await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(AppLocalizationsEn().validationNotOpenedYet),
+        findsOneWidget,
+      );
+      expect(find.text('Arrived Jan 1, 2030'), findsOneWidget);
+    });
   });
 }

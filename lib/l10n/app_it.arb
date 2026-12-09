@@ -15,6 +15,7 @@
   "validationDeliveryMissing": "Scegli una data e un'ora di consegna.",
   "validationDeliveryInPast": "Scegli un orario nel futuro.",
   "validationAlreadyOpening": "Questo messaggio si sta già aprendo, quindi non può essere eliminato.",
+  "validationNotOpenedYet": "Leggi questa lettera almeno una volta prima di eliminarla.",
 
   "commonRetry": "Riprova",
   "commonCancel": "Annulla",
@@ -53,6 +54,9 @@
   "letterImageLabel": "Immagine allegata alla lettera",
   "messageUnavailable": "Questo messaggio non è disponibile. Forse non si è ancora aperto, oppure è stato eliminato.",
   "messageOpening": "Apertura del messaggio…",
+  "messageDeleteTitle": "Eliminare questa lettera?",
+  "messageDeleteContent": "Verrà eliminata per sempre da questo dispositivo, con la sua immagine, il luogo e il messaggio vocale. L'operazione non può essere annullata. Le copie nei file che hai esportato o nei backup del dispositivo restano come sono.",
+  "messageDeleted": "Lettera eliminata.",
   "messageWrittenOn": "Scritto il {date}",
   "messageSetToOpen": "Da aprire {delivery}",
   "messagePlace": "Luogo: {place}",

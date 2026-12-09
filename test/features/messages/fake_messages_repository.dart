@@ -89,6 +89,20 @@ class FakeMessagesRepository implements MessagesRepository {
     upcoming.removeWhere((m) => m.id == id);
   }
 
+  /// Completes a pending [deleteOpenedMessage] when set.
+  Completer<void>? deleteOpenedGate;
+
+  /// Thrown only by [deleteOpenedMessage] when set.
+  Object? deleteOpenedError;
+
+  @override
+  Future<void> deleteOpenedMessage(String id) async {
+    deleted.add(id);
+    await deleteOpenedGate?.future;
+    if ((deleteOpenedError ?? error) case final error?) throw error;
+    available.removeWhere((m) => m.id == id);
+  }
+
   @override
   Future<List<ScheduledMessage>> listUpcoming() async {
     listCalls++;
