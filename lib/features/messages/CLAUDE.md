@@ -1,6 +1,6 @@
 # Messages
 
-Writing, sealing, listing and opening letters, printing opened ones, and moving them to and from a file. Owns the one unsealed draft, the sealed letters (`MessagesRepository` is the only code that touches them), the attached image, voice message and place, and the export file format. Home's Inbox and Sealed tabs, the compose, review and letter screens, and the Export and Import rows in Settings are built here.
+Writing, sealing, listing, opening and deleting letters, printing opened ones, and moving them to and from a file. Owns the one unsealed draft, the sealed letters (`MessagesRepository` is the only code that touches them), the attached image, voice message and place, and the export file format. Home's Inbox and Sealed tabs, the compose, review and letter screens, and the Export and Import rows in Settings are built here.
 
 ## Flows
 
@@ -9,7 +9,8 @@ Writing, sealing, listing and opening letters, printing opened ones, and moving 
 - **Discard:** confirm → delete the draft, its image and its voice message from the device → home.
 - **Attach an image:** pick a photo → it comes back scaled down → reject it if too large or unreadable → save it with the draft.
 - **Record a voice message:** tap record → if the microphone isn't allowed yet, explain why, then show the system prompt; if denied, say how to turn it on and offer the device settings → record → stop → save it with the draft → play it back, record again or remove it.
-- **Delete:** Sealed list → confirm → delete only if the letter isn't ready → refresh the list, also on failure → cancel its notification.
+- **Delete a sealed letter:** Sealed list → confirm → delete only if the letter isn't ready → refresh the list, also on failure → cancel its notification.
+- **Delete an opened letter:** letter screen or a Read row in the Inbox → confirm, saying it can't be undone and that exports and backups keep their copies → delete only if the letter is ready and opened → refresh the Inbox, also on failure → clear its notification → from the letter screen, go home.
 - **Open:** Inbox (new letters before read ones) → read the letter if it is ready → record the first open → show it, with the opening animation the first time only.
 - **Print or save as PDF:** opened letter → Print, Share or Save → check again that it is ready → draw its pages and build the PDF → system print dialog, share sheet or save dialog.
 - **Export:** warn that the file isn't encrypted → Share or Save → write every letter to one dated JSON file → system save dialog or share sheet.
@@ -20,7 +21,7 @@ Writing, sealing, listing and opening letters, printing opened ones, and moving 
 - A letter's text can't be blank and holds at most 20,000 characters; a place holds at most 80 and is trimmed, with blank meaning none. Lengths count code points, as the database checks do.
 - The delivery time must still be in the future when sealing, not only when reviewing. It is stored in UTC with the zone at writing time, and shown in the device's current zone.
 - Before a letter is ready only export reads its text, image, voice message or place; lists show dates only. The lists never load images or voice messages, and notifications never mention them.
-- A sealed letter can't be edited. It can be deleted only before it is ready; past its time the Sealed entry shows "opening soon" with no delete button until the next refresh moves it to the inbox. Ready letters can't be deleted.
+- A sealed letter can't be edited. It can be deleted only before it is ready; past its time the Sealed entry shows "opening soon" with no delete button until the next refresh moves it to the inbox. A ready letter can be deleted only once it has been opened, so New rows in the Inbox have no delete button; a letter whose first open failed to be recorded is refused until it is opened again.
 - Once the insert succeeds the letter counts as sealed even if deleting the draft fails, so it is never sealed twice. A failed notification never fails a seal.
 - Back is blocked while sealing; a failed seal takes the letter back out and shows why.
 - A failed draft save leaves the draft editable and sealable; compose says it isn't saved until its text, image and voice message all are, and the next edit retries whichever failed.
@@ -50,6 +51,7 @@ Writing, sealing, listing and opening letters, printing opened ones, and moving 
 - Import checks that IDs are UUIDs because notification IDs are derived from them; one that isn't would stop the notification sync for other letters.
 - The import size cap keeps a wrong pick from loading a huge file into memory.
 - A failed delete still refreshes the list: the letter has usually just started opening, and the list should say so.
+- A letter is read once before it can be deleted, so the seal's promise is kept (decisions log, 2026-12-09). Deleting removes the whole row, so its image, place, voice message and anything added later go with it; anything else that shows ready letters has to refresh after a delete.
 
 ## Related
 
