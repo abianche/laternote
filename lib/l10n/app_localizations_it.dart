@@ -69,6 +69,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Questo messaggio si sta già aprendo, quindi non può essere eliminato.';
 
   @override
+  String get validationNotOpenedYet =>
+      'Leggi questo messaggio almeno una volta prima di eliminarlo.';
+
+  @override
   String get commonRetry => 'Riprova';
 
   @override
@@ -227,6 +231,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get messageOpening => 'Apertura del messaggio…';
+
+  @override
+  String get messageDeleteTitle => 'Eliminare questo messaggio?';
+
+  @override
+  String get messageDeleteContent =>
+      'Verrà eliminato per sempre da questo dispositivo, con la sua immagine, il luogo e il messaggio vocale. L\'operazione non può essere annullata. Le copie nei file che hai esportato o nei backup del dispositivo restano come sono.';
+
+  @override
+  String get messageDeleted => 'Messaggio eliminato.';
 
   @override
   String messageWrittenOn(String date) {

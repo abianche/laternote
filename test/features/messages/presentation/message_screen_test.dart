@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:laternote/app/localization.dart';
 import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/ui/envelope.dart';
@@ -19,9 +20,12 @@ import 'package:laternote/features/messages/presentation/letter_image.dart';
 import 'package:laternote/features/messages/presentation/letter_place.dart';
 import 'package:laternote/features/messages/presentation/message_screen.dart';
 import 'package:laternote/features/messages/presentation/voice_message.dart';
+import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
+import 'package:laternote/features/notifications/presentation/ready_notification_text.dart';
 import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../notifications/fake_local_notifications_repository.dart';
 import '../fake_letter_file_repository.dart';
 import '../fake_letter_print_repository.dart';
 import '../fake_letter_voice_repository.dart';
@@ -448,6 +452,114 @@ void main() {
       await open(tester);
 
       expect(find.byTooltip(action), findsNothing);
+    });
+  });
+
+  group('delete', () {
+    Future<void> openFromHome(WidgetTester tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          overrides: [
+            messagesRepositoryProvider.overrideWithValue(repository),
+            deviceTimezoneProvider.overrideWithValue(
+              const AsyncData('Europe/Rome'),
+            ),
+            localNotificationsRepositoryProvider.overrideWithValue(
+              FakeLocalNotificationsRepository(),
+            ),
+            readyNotificationTextProvider.overrideWithValue(
+              (title: 'Ready', body: 'Tap', channelName: 'Ready'),
+            ),
+          ],
+          child: MaterialApp.router(
+            localizationsDelegates: appLocalizationsDelegates,
+            routerConfig: GoRouter(
+              initialLocation: '/messages/m1',
+              routes: [
+                GoRoute(
+                  path: '/',
+                  builder: (_, _) => const Scaffold(body: Text('Home')),
+                  routes: [
+                    GoRoute(
+                      path: 'messages/:id',
+                      builder: (_, state) =>
+                          MessageScreen(id: state.pathParameters['id']!),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Delete'));
+      await tester.pumpAndSettle();
+    }
+
+    setUp(
+      () => repository.available.add(
+        released('m1', openedAt: DateTime(2030, 1, 5)),
+      ),
+    );
+
+    testWidgets('warns it is permanent and leaves copies alone', (
+      tester,
+    ) async {
+      await openFromHome(tester);
+
+      expect(find.text('Delete this message?'), findsOneWidget);
+      expect(
+        find.text(AppLocalizationsEn().messageDeleteContent),
+        findsOneWidget,
+      );
+      expect(
+        AppLocalizationsEn().messageDeleteContent,
+        allOf(contains("can't be undone"), contains('backups')),
+      );
+    });
+
+    testWidgets('deletes once confirmed and goes home', (tester) async {
+      await openFromHome(tester);
+
+      await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+      await tester.pumpAndSettle();
+
+      expect(repository.deleted, ['m1']);
+      expect(find.text('Home'), findsOneWidget);
+      expect(find.text('Message deleted.'), findsOneWidget);
+    });
+
+    testWidgets('cancel keeps the letter open', (tester) async {
+      await openFromHome(tester);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(repository.deleted, isEmpty);
+      expect(find.text('Body of m1'), findsOneWidget);
+    });
+
+    testWidgets('a failure keeps the letter open and says why', (
+      tester,
+    ) async {
+      repository.deleteOpenedError = const UnexpectedError();
+      await openFromHome(tester);
+
+      await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Body of m1'), findsOneWidget);
+      expect(find.text(AppLocalizationsEn().errorUnexpected), findsOneWidget);
+    });
+
+    testWidgets('is not offered for a sealed letter', (tester) async {
+      repository.available.clear();
+      await pump(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip('Delete'), findsNothing);
     });
   });
 }

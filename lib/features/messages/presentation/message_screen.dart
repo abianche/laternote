@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/error_message.dart';
@@ -7,10 +8,13 @@ import '../../../core/ui/letter_paper.dart';
 import '../../../core/ui/stitches.dart';
 import '../../../core/ui/date_patch.dart';
 import '../../../core/ui/knit.dart';
+import '../../../app/routes.dart';
 import '../../../l10n/app_localizations.dart';
+import '../application/delete_opened_message_controller.dart';
 import '../application/inbox.dart';
 import '../data/available_message.dart';
 import '../data/device_timezone.dart';
+import 'delete_opened_message.dart';
 import 'delivery_format.dart';
 import 'letter_image.dart';
 import 'letter_pdf_button.dart';
@@ -19,7 +23,8 @@ import 'list_notice.dart';
 import 'voice_message.dart';
 
 /// A ready letter: its text, its image and voice message if any, and when it was written and
-/// set to open. Opening it moves it from New to Read in the inbox.
+/// set to open. Opening it moves it from New to Read in the inbox, and from
+/// then on it can be deleted.
 class MessageScreen extends ConsumerWidget {
   const MessageScreen({super.key, required this.id});
 
@@ -29,12 +34,30 @@ class MessageScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final message = ref.watch(openedMessageProvider(id));
     final l10n = AppLocalizations.of(context);
+    // Also keeps the controller alive while a deletion runs.
+    final deleting = ref.watch(deleteOpenedMessageControllerProvider).isLoading;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.messageTitle),
         actions: [
-          if (message case AsyncData(value: final letter?))
+          if (message case AsyncData(value: final letter?)) ...[
             LetterPdfButton(letter),
+            IconButton(
+              icon: const Icon(Icons.delete_outline),
+              tooltip: l10n.commonDelete,
+              onPressed: deleting
+                  ? null
+                  : () {
+                      final router = GoRouter.of(context);
+                      confirmDeleteOpenedMessage(
+                        context,
+                        ref,
+                        id,
+                        onDeleted: () => router.go(Routes.home),
+                      );
+                    },
+            ),
+          ],
         ],
       ),
       body: Woven(
