@@ -6,6 +6,7 @@ class ScheduledMessage {
     required this.scheduledFor,
     required this.timezone,
     required this.createdAt,
+    this.sender,
   });
 
   final String id;
@@ -19,6 +20,12 @@ class ScheduledMessage {
   /// When it was sealed, in device-local time.
   final DateTime createdAt;
 
+  /// Who gave it, for a letter received from someone else; null for the
+  /// user's own.
+  final String? sender;
+
+  bool get isReceived => sender != null;
+
   /// Past its time while the list still shows it; it moves to the inbox on
   /// the next refresh.
   bool isOpeningSoon(DateTime now) => !scheduledFor.isAfter(now);
@@ -29,8 +36,10 @@ class ScheduledMessage {
       other.id == id &&
       other.scheduledFor == scheduledFor &&
       other.timezone == timezone &&
-      other.createdAt == createdAt;
+      other.createdAt == createdAt &&
+      other.sender == sender;
 
   @override
-  int get hashCode => Object.hash(id, scheduledFor, timezone, createdAt);
+  int get hashCode =>
+      Object.hash(id, scheduledFor, timezone, createdAt, sender);
 }

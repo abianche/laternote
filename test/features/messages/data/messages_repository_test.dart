@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:drift/drift.dart'
-    show ApplyInterceptor, QueryExecutor, QueryInterceptor;
+    show ApplyInterceptor, QueryExecutor, QueryInterceptor, Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/core/app_error.dart';
@@ -495,6 +495,96 @@ void main() {
       for (final sql in log.selects) {
         expect(sql, isNot(anyOf(contains('audio'), contains('*'))));
       }
+    });
+  });
+
+  group('received letters', () {
+    final received = LetterRow(
+      id: idOf(99),
+      body: 'For you',
+      scheduledFor: DateTime.utc(2030, 1, 2, 12),
+      timezone: 'Europe/Rome',
+      createdAt: DateTime.utc(2029, 6, 1),
+      place: 'Turin',
+      sender: 'Alessio',
+    );
+
+    test('are listed with their sender, own letters with none', () async {
+      final own = await seal(const Duration(hours: 1));
+      await repository.importLetters([received]);
+
+      expect(
+        {for (final m in await repository.listUpcoming()) m.id: m.sender},
+        {own: null, received.id: 'Alessio'},
+      );
+
+      now = DateTime.utc(2030, 1, 3);
+      expect(
+        {for (final m in await repository.listAvailable()) m.id: m.sender},
+        {own: null, received.id: 'Alessio'},
+      );
+      expect(
+        (await repository.getAvailable(received.id))?.sender,
+        'Alessio',
+      );
+    });
+
+    test('never show their place before they are read', () async {
+      await repository.importLetters([received]);
+      now = DateTime.utc(2030, 1, 3);
+
+      expect((await repository.listAvailable()).single.place, isNull);
+    });
+
+    test('survive export and import with their sender', () async {
+      await repository.importLetters([received]);
+      final file = encodeLetters(await repository.exportAll(), now);
+      await db.delete(db.letters).go();
+
+      expect(await repository.importLetters(decodeLetters(file)), 1);
+      final row = await db.select(db.letters).getSingle();
+      expect(row.sender, 'Alessio');
+      expect(row.body, received.body);
+    });
+
+    test('are added once, however many times the file comes', () async {
+      final file = encodeGift(
+        received.copyWith(sender: const Value(null)),
+        'Alessio',
+      );
+
+      expect(await repository.importLetters([decodeGift(file)]), 1);
+      expect(await repository.importLetters([decodeGift(file)]), 0);
+    });
+  });
+
+  group('getToGive', () {
+    test('returns an own sealed letter with its content', () async {
+      final id = await seal(const Duration(hours: 1), body: 'For you');
+
+      final letter = await repository.getToGive(id);
+
+      expect(letter?.body, 'For you');
+      expect(letter?.sender, isNull);
+    });
+
+    test('refuses a ready letter, a received one and an unknown id', () async {
+      final ready = await seal(const Duration(hours: 1));
+      await repository.importLetters([
+        LetterRow(
+          id: idOf(99),
+          body: 'For you',
+          scheduledFor: DateTime.utc(2030, 2, 1),
+          timezone: 'UTC',
+          createdAt: DateTime.utc(2029, 6, 1),
+          sender: 'Alessio',
+        ),
+      ]);
+      now = now.add(const Duration(hours: 1));
+
+      expect(await repository.getToGive(ready), isNull);
+      expect(await repository.getToGive(idOf(99)), isNull);
+      expect(await repository.getToGive(idOf(42)), isNull);
     });
   });
 }
