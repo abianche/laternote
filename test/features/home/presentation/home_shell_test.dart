@@ -4,9 +4,11 @@ import 'package:laternote/app/localization.dart';
 import 'package:laternote/app/theme.dart';
 import 'package:laternote/features/home/presentation/home_shell.dart';
 import 'package:laternote/features/messages/data/device_timezone.dart';
+import 'package:laternote/features/messages/data/inbox_grouping_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../messages/fake_inbox_grouping_repository.dart';
 import '../../messages/fake_messages_repository.dart';
 
 void main() {
@@ -19,6 +21,9 @@ void main() {
       overrides: [
         messagesRepositoryProvider.overrideWithValue(
           FakeMessagesRepository(),
+        ),
+        inboxGroupingRepositoryProvider.overrideWithValue(
+          FakeInboxGroupingRepository(),
         ),
         deviceTimezoneProvider.overrideWithValue(
           const AsyncData('Europe/Rome'),

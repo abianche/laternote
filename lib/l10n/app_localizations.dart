@@ -260,6 +260,42 @@ abstract class AppLocalizations {
   /// **'Written on {date}'**
   String inboxWrittenOn(String date);
 
+  /// No description provided for @inboxGroupCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 letter} other{{count} letters}}'**
+  String inboxGroupCount(int count);
+
+  /// No description provided for @inboxNoPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'No place'**
+  String get inboxNoPlace;
+
+  /// No description provided for @inboxGroupingTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Group letters'**
+  String get inboxGroupingTooltip;
+
+  /// No description provided for @inboxGroupingYearWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'By year written'**
+  String get inboxGroupingYearWritten;
+
+  /// No description provided for @inboxGroupingYearOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'By year opened'**
+  String get inboxGroupingYearOpened;
+
+  /// No description provided for @inboxGroupingPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'By place'**
+  String get inboxGroupingPlace;
+
   /// No description provided for @sealedLoading.
   ///
   /// In en, this message translates to:

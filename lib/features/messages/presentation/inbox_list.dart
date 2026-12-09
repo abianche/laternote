@@ -3,25 +3,34 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
-import '../../../core/ui/envelope.dart';
+import '../../../core/app_error.dart';
+import '../../../core/clock.dart';
 import '../../../core/error_message.dart';
+import '../../../core/ui/envelope.dart';
+import '../../../core/ui/knit.dart';
+import '../../../core/ui/stitches.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/delete_opened_message_controller.dart';
 import '../application/inbox.dart';
+import '../application/inbox_grouping.dart';
+import '../application/inbox_groups.dart';
 import '../data/available_message.dart';
+import '../data/inbox_grouping_repository.dart';
 import 'delete_opened_message.dart';
 import 'envelope_tile.dart';
 import 'list_notice.dart';
 
-/// Ready letters: new ones first, then the read archive. Lists dates
-/// only; tapping an item opens it, and read ones can be deleted. Pull down
-/// to refresh.
+/// Ready letters: new ones first, then the read archive in groups that can
+/// be collapsed, by year written, year opened or place. Rows show dates only,
+/// and opened letters' places appear only as group names. Rows build lazily;
+/// tapping an item opens it, and read ones can be deleted. Pull down to
+/// refresh.
 class InboxList extends ConsumerWidget {
   const InboxList({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final messages = ref.watch(availableMessagesProvider);
+    final sections = ref.watch(inboxSectionsProvider);
     // Keeps the controller alive while a deletion runs, even once its row
     // is gone.
     ref.watch(deleteOpenedMessageControllerProvider);
@@ -30,9 +39,10 @@ class InboxList extends ConsumerWidget {
 
     final loading = ListNotice(progress: true, text: l10n.inboxLoading);
 
-    return messages.when(
-      data: (list) {
-        if (list.isEmpty) {
+    return sections.when(
+      data: (sections) {
+        final (:fresh, :groups) = sections;
+        if (fresh.isEmpty && groups.isEmpty) {
           return RefreshIndicator(
             onRefresh: refresh,
             child: FillScroll(
@@ -46,35 +56,46 @@ class InboxList extends ConsumerWidget {
             ),
           );
         }
-        final fresh = list.where((m) => m.isNew).toList();
-        final read = list.where((m) => !m.isNew).toList();
+        final prefs = ref.watch(inboxGroupingControllerProvider).requireValue;
+        final year = ref.watch(clockProvider)().year;
         return RefreshIndicator(
           onRefresh: refresh,
-          child: ListView(
-            // Room for the floating action button.
-            padding: const EdgeInsets.only(top: 4, bottom: 88),
-            children: [
+          child: CustomScrollView(
+            slivers: [
+              const SliverPadding(padding: EdgeInsets.only(top: 4)),
               if (fresh.isNotEmpty) ...[
-                EnvelopeGroupHeader(l10n.inboxNewHeader),
-                for (final m in fresh) _InboxTile(m),
+                SliverToBoxAdapter(
+                  child: EnvelopeGroupHeader(l10n.inboxNewHeader),
+                ),
+                SliverList.builder(
+                  itemCount: fresh.length,
+                  itemBuilder: (_, i) => _InboxTile(fresh[i]),
+                ),
               ],
-              if (read.isNotEmpty) ...[
-                EnvelopeGroupHeader(l10n.inboxReadHeader),
-                for (final m in read) _InboxTile(m),
-              ],
+              if (groups.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: EnvelopeGroupHeader(
+                    l10n.inboxReadHeader,
+                    trailing: _GroupingMenu(prefs.grouping),
+                  ),
+                ),
+              for (final group in groups)
+                ..._group(group, isGroupExpanded(prefs, group, year)),
+              // Room for the floating action button.
+              const SliverPadding(padding: EdgeInsets.only(bottom: 88)),
             ],
           ),
         );
       },
       // A refresh after an error keeps the error; show progress instead.
-      error: (_, _) => messages.isLoading
+      error: (_, _) => sections.isLoading
           ? loading
           : RefreshIndicator(
               onRefresh: refresh,
               child: FillScroll(
                 child: ListNotice(
                   icon: Icons.error_outline,
-                  text: errorMessage(context, messages)!,
+                  text: errorMessage(context, sections)!,
                   action: TextButton(
                     onPressed: () => ref.invalidate(availableMessagesProvider),
                     child: Text(l10n.commonRetry),
@@ -84,6 +105,176 @@ class InboxList extends ConsumerWidget {
             ),
       loading: () => loading,
     );
+  }
+
+  /// [group]'s header and, when [expanded], its rows: month labels and
+  /// letters, built only as they scroll into view.
+  Iterable<Widget> _group(InboxGroup group, bool expanded) sync* {
+    yield SliverToBoxAdapter(
+      child: _GroupHeader(group, expanded: expanded),
+    );
+    if (!expanded) return;
+    final rows = <Object>[
+      if (group.months case final months?)
+        for (final (:month, :items) in months) ...[month, ...items]
+      else
+        ...group.items,
+    ];
+    yield SliverList.builder(
+      itemCount: rows.length,
+      itemBuilder: (_, i) => switch (rows[i]) {
+        final InboxItem m => _InboxTile(m),
+        final month => _MonthLabel(month as DateTime),
+      },
+    );
+  }
+}
+
+/// Switches how read letters are grouped.
+class _GroupingMenu extends ConsumerWidget {
+  const _GroupingMenu(this.current);
+
+  final InboxGrouping current;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return PopupMenuButton<InboxGrouping>(
+      icon: const Icon(Icons.sort),
+      tooltip: l10n.inboxGroupingTooltip,
+      initialValue: current,
+      onSelected: (grouping) => _save(
+        context,
+        ref.read(inboxGroupingControllerProvider.notifier).choose(grouping),
+      ),
+      itemBuilder: (_) => [
+        for (final grouping in InboxGrouping.values)
+          CheckedPopupMenuItem(
+            value: grouping,
+            checked: grouping == current,
+            child: Text(switch (grouping) {
+              InboxGrouping.yearWritten => l10n.inboxGroupingYearWritten,
+              InboxGrouping.yearOpened => l10n.inboxGroupingYearOpened,
+              InboxGrouping.place => l10n.inboxGroupingPlace,
+            }),
+          ),
+      ],
+    );
+  }
+}
+
+/// A group's name and count in a stitched pill; tapping it expands or
+/// collapses the group. Announced as a heading with its expanded state.
+class _GroupHeader extends ConsumerWidget {
+  const _GroupHeader(this.group, {required this.expanded});
+
+  final InboxGroup group;
+  final bool expanded;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final material = MaterialLocalizations.of(context);
+    final theme = Theme.of(context);
+    final knit = Knit.of(context);
+    final shape = StitchedBorder(
+      radius: 999,
+      stitch: knit.stitchCalm,
+      inset: 4,
+    );
+    final label = switch (group.label) {
+      YearGroupLabel(:final year) => material.formatYear(DateTime(year)),
+      PlaceGroupLabel(:final place) => place,
+      NoPlaceGroupLabel() => l10n.inboxNoPlace,
+    };
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      child: MergeSemantics(
+        child: Semantics(
+          header: true,
+          button: true,
+          expanded: expanded,
+          child: Material(
+            color: knit.fabric,
+            shape: shape,
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              customBorder: shape,
+              onTap: () => _save(
+                context,
+                ref
+                    .read(inboxGroupingControllerProvider.notifier)
+                    .setExpanded(group.key, !expanded),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 10, 12, 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        label,
+                        style: theme.textTheme.titleMedium,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      l10n.inboxGroupCount(group.items.length),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    AnimatedRotation(
+                      turns: expanded ? 0.5 : 0,
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 200),
+                      child: const Icon(Icons.expand_more),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The month above its letters in a year that is split.
+class _MonthLabel extends StatelessWidget {
+  const _MonthLabel(this.month);
+
+  final DateTime month;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 4),
+      child: Text(
+        MaterialLocalizations.of(context).formatMonthYear(month),
+        style: theme.textTheme.labelLarge?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
+/// Waits for [saving]; if it fails the choice still applies, and a snack
+/// bar says it wasn't saved.
+Future<void> _save(BuildContext context, Future<void> saving) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final l10n = AppLocalizations.of(context);
+  try {
+    await saving;
+  } on AppError catch (error) {
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(appErrorText(l10n, error))));
   }
 }
 

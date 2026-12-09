@@ -117,6 +117,32 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String inboxGroupCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lettere',
+      one: '1 lettera',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inboxNoPlace => 'Nessun luogo';
+
+  @override
+  String get inboxGroupingTooltip => 'Raggruppa le lettere';
+
+  @override
+  String get inboxGroupingYearWritten => 'Per anno di scrittura';
+
+  @override
+  String get inboxGroupingYearOpened => 'Per anno di apertura';
+
+  @override
+  String get inboxGroupingPlace => 'Per luogo';
+
+  @override
   String get sealedLoading =>
       'Caricamento dei messaggi sigillati… Intanto puoi iniziarne uno nuovo.';
 

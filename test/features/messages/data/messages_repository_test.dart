@@ -235,6 +235,48 @@ void main() {
       );
       expect(items.last.isNew, isFalse);
     });
+
+    test('gives times in the device zone, so the year can differ from '
+        'UTC', () async {
+      final written = DateTime.utc(2029, 12, 31, 23, 30);
+      now = written;
+      final id = await seal(const Duration(hours: 1));
+      now = now.add(const Duration(hours: 1));
+      await repository.markOpened(id);
+
+      final item = (await repository.listAvailable()).single;
+
+      expect(item.createdAt.isUtc, isFalse);
+      expect(item.openedAt!.isUtc, isFalse);
+      // Thirty minutes before New Year in UTC is already 2030 in a zone at
+      // least half an hour ahead of it.
+      final ahead = written.toLocal().timeZoneOffset.inMinutes >= 30;
+      expect(item.createdAt.year, ahead ? 2030 : 2029);
+      expect(item.createdAt.isAtSameMomentAs(written), isTrue);
+    });
+
+    test('gives the place of opened letters only', () async {
+      for (final hours in [1, 2]) {
+        await repository.createScheduledMessage(
+          body: 'Hi',
+          scheduledFor: now.add(Duration(hours: hours)),
+          timezone: 'Europe/Rome',
+          place: 'Rome',
+        );
+      }
+      now = now.add(const Duration(hours: 2));
+      await repository.markOpened(idOf(1));
+
+      final items = await repository.listAvailable();
+
+      expect(
+        {for (final m in items) m.id: m.place},
+        {
+          idOf(2): null,
+          idOf(1): 'Rome',
+        },
+      );
+    });
   });
 
   group('getAvailable', () {
