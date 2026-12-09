@@ -70,7 +70,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get validationNotOpenedYet =>
-      'Leggi questo messaggio almeno una volta prima di eliminarlo.';
+      'Leggi questa lettera almeno una volta prima di eliminarla.';
 
   @override
   String get commonRetry => 'Riprova';
@@ -233,14 +233,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get messageOpening => 'Apertura del messaggio…';
 
   @override
-  String get messageDeleteTitle => 'Eliminare questo messaggio?';
+  String get messageDeleteTitle => 'Eliminare questa lettera?';
 
   @override
   String get messageDeleteContent =>
-      'Verrà eliminato per sempre da questo dispositivo, con la sua immagine, il luogo e il messaggio vocale. L\'operazione non può essere annullata. Le copie nei file che hai esportato o nei backup del dispositivo restano come sono.';
+      'Verrà eliminata per sempre da questo dispositivo, con la sua immagine, il luogo e il messaggio vocale. L\'operazione non può essere annullata. Le copie nei file che hai esportato o nei backup del dispositivo restano come sono.';
 
   @override
-  String get messageDeleted => 'Messaggio eliminato.';
+  String get messageDeleted => 'Lettera eliminata.';
 
   @override
   String messageWrittenOn(String date) {

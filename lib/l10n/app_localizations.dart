@@ -179,7 +179,7 @@ abstract class AppLocalizations {
   /// No description provided for @validationNotOpenedYet.
   ///
   /// In en, this message translates to:
-  /// **'Read this message once before deleting it.'**
+  /// **'Read this letter once before deleting it.'**
   String get validationNotOpenedYet;
 
   /// No description provided for @commonRetry.
@@ -389,7 +389,7 @@ abstract class AppLocalizations {
   /// No description provided for @messageDeleteTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete this message?'**
+  /// **'Delete this letter?'**
   String get messageDeleteTitle;
 
   /// No description provided for @messageDeleteContent.
@@ -401,7 +401,7 @@ abstract class AppLocalizations {
   /// No description provided for @messageDeleted.
   ///
   /// In en, this message translates to:
-  /// **'Message deleted.'**
+  /// **'Letter deleted.'**
   String get messageDeleted;
 
   /// No description provided for @messageWrittenOn.

@@ -509,7 +509,7 @@ void main() {
     ) async {
       await openFromHome(tester);
 
-      expect(find.text('Delete this message?'), findsOneWidget);
+      expect(find.text('Delete this letter?'), findsOneWidget);
       expect(
         find.text(AppLocalizationsEn().messageDeleteContent),
         findsOneWidget,
@@ -528,7 +528,7 @@ void main() {
 
       expect(repository.deleted, ['m1']);
       expect(find.text('Home'), findsOneWidget);
-      expect(find.text('Message deleted.'), findsOneWidget);
+      expect(find.text('Letter deleted.'), findsOneWidget);
     });
 
     testWidgets('cancel keeps the letter open', (tester) async {

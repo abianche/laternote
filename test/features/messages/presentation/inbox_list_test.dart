@@ -177,14 +177,14 @@ void main() {
 
     testWidgets('deletes a read message once confirmed', (tester) async {
       await tapDelete(tester);
-      expect(find.text('Delete this message?'), findsOneWidget);
+      expect(find.text('Delete this letter?'), findsOneWidget);
       expect(find.textContaining("can't be undone"), findsOneWidget);
 
       await tester.tap(find.widgetWithText(TextButton, 'Delete'));
       await tester.pumpAndSettle();
 
       expect(repository.deleted, ['read']);
-      expect(find.text('Message deleted.'), findsOneWidget);
+      expect(find.text('Letter deleted.'), findsOneWidget);
       expect(find.text('Read'), findsNothing);
       expect(find.text('Arrived Mar 1, 2030'), findsOneWidget);
     });
