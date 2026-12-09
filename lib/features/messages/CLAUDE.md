@@ -1,6 +1,6 @@
 # Messages
 
-Writing, sealing, listing, opening and deleting letters, printing opened ones, and moving them to and from a file. Owns the one unsealed draft, the sealed letters (`MessagesRepository` is the only code that touches them), the attached image, voice message and place, and the export file format. Home's Inbox and Sealed tabs, the compose, review and letter screens, and the Export and Import rows in Settings are built here.
+Writing, sealing, listing, opening and deleting letters, printing opened ones, and moving them to and from a file. Owns the one unsealed draft, the sealed letters (`MessagesRepository` is the only code that touches them), the attached image, voice message and place, and the export file format. Home's Inbox (with its groups) and Sealed tabs, the compose, review and letter screens, and the Export and Import rows in Settings are built here.
 
 ## Flows
 
@@ -11,6 +11,7 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, a
 - **Record a voice message:** tap record → if the microphone isn't allowed yet, explain why, then show the system prompt; if denied, say how to turn it on and offer the device settings → record → stop → save it with the draft → play it back, record again or remove it.
 - **Delete a sealed letter:** Sealed list → confirm → delete only if the letter isn't ready → refresh the list, also on failure → cancel its notification.
 - **Delete an opened letter:** letter screen or a Read row in the Inbox → confirm, saying it can't be undone and that exports and backups keep their copies → delete only if the letter is ready and opened → refresh the Inbox, also on failure → clear its notification → from the letter screen, go home.
+- **Browse the Inbox:** new letters at the top → read ones in groups by year written (the default), year opened or place, chosen from the Read header → tap a group's header to open or close it → the grouping and each opened or closed group are saved on the device.
 - **Open:** Inbox (new letters before read ones) → read the letter if it is ready → record the first open → show it, with the opening animation the first time only.
 - **Print or save as PDF:** opened letter → Print, Share or Save → check again that it is ready → draw its pages and build the PDF → system print dialog, share sheet or save dialog.
 - **Export:** warn that the file isn't encrypted → Share or Save → write every letter to one dated JSON file → system save dialog or share sheet.
@@ -32,7 +33,9 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, a
 - Recording stops, and keeps what was recorded, at 2 minutes, when a call interrupts it, when the app goes to the background (also when the screen locks) and when compose is left. Discarding the draft drops it. "Seal…" is off while recording.
 - A voice message is loaded only when played, and pauses in the background. It is recorded to and played from a temporary file in the cache, deleted afterwards; one left by a killed app goes with the next recording or playback, or with the draft.
 - `LetterVoiceRepository` owns both the recorder and the player, and closes the player before recording: on iOS a closing player turns off the audio session they share.
-- The place is typed by hand; there is no location permission or GPS. Only the review screen, the opened letter and its PDF show it, handwritten at the top of the paper; lists and notifications never do.
+- The place is typed by hand; there is no location permission or GPS. The review screen, the opened letter and its PDF show it, handwritten at the top of the paper. The Inbox shows opened letters' places only as group names; the list never gets a new letter's place, and notifications never show it.
+- Inbox groups are made on the device from the dates and place, in the device's current zone, newest first; a year with more than 20 letters is split into months. Places match ignoring case and outer spaces, are named as the newest letter writes them, and are ordered by their newest letter, with "No place" last. A group starts open if its year (for a place, the year its newest letter arrived) is the current one, and stays as the user leaves it. Closed groups build no rows, and rows build as they scroll into view.
+- The grouping and the groups the user opened or closed are kept in secure storage; if they can't be read every group gets its default, and if saving fails the choice still applies until the app closes.
 - The draft is kept in the device's secure storage (on iOS this device only, never in backups); its image and voice message are files in the cache directory, also left out of backups.
 - Only a ready letter can become a PDF, one at a time. It holds the dates as the letter screen words them but without the time zone (the opening date is the one it was set to), the place, the text over as many pages as it needs, and the image, under the text if it fits or on its own page. An image that can't be shown gets a placeholder. The voice message is left out.
 - The PDF is always in the light colors, on US Letter paper where the device's country uses it and A4 elsewhere. Each page has a small "Laternote" at the foot. Its pages are images, so the text can't be selected. Closing the letter while its PDF is being made cancels it.
@@ -51,6 +54,7 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, a
 - Import checks that IDs are UUIDs because notification IDs are derived from them; one that isn't would stop the notification sync for other letters.
 - The import size cap keeps a wrong pick from loading a huge file into memory.
 - A failed delete still refreshes the list: the letter has usually just started opening, and the list should say so.
+- Opened letters are grouped automatically, with no folders or tags to manage, so a long Inbox stays easy to browse (decisions log, 2026-12-09).
 - A letter is read once before it can be deleted, so the seal's promise is kept (decisions log, 2026-12-09). Deleting removes the whole row, so its image, place, voice message and anything added later go with it; anything else that shows ready letters has to refresh after a delete.
 
 ## Related
