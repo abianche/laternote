@@ -698,12 +698,6 @@ abstract class AppLocalizations {
   /// **'Unavailable'**
   String get settingsVersionUnavailable;
 
-  /// No description provided for @settingsLicenses.
-  ///
-  /// In en, this message translates to:
-  /// **'Open-source licenses'**
-  String get settingsLicenses;
-
   /// No description provided for @settingsMadeBy.
   ///
   /// In en, this message translates to:
