@@ -73,7 +73,7 @@ void main() {
     final bomb = Uint8List.fromList(gzip.encode(Uint8List(maxGiftBytes + 1)));
 
     expect(bomb.length, lessThan(maxGiftBytes));
-    expect(() => decodeGift(bomb), throwsA(isA<InvalidFileError>()));
+    expect(() => decodeGift(bomb), throwsA(isA<InvalidLetterFileError>()));
   });
 
   final invalid = <String, List<int>>{
@@ -106,7 +106,7 @@ void main() {
     test('rejects $name', () {
       expect(
         () => decodeGift(Uint8List.fromList(bytes)),
-        throwsA(isA<InvalidFileError>()),
+        throwsA(isA<InvalidLetterFileError>()),
       );
     });
   }

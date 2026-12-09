@@ -413,4 +413,19 @@ void main() {
       expect(find.text('Arrived Jan 1, 2030'), findsOneWidget);
     });
   });
+
+  testWidgets('a received letter shows its sender, never its place', (
+    tester,
+  ) async {
+    repository.available.addAll([
+      released('gift', sender: 'Alessio', place: 'Turin'),
+      released('mine'),
+    ]);
+    await pump(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('From Alessio, written on Jun 1, 2029'), findsOneWidget);
+    expect(find.text('Written on Jun 1, 2029'), findsOneWidget);
+    expect(find.textContaining('Turin'), findsNothing);
+  });
 }

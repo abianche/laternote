@@ -551,14 +551,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get privacySealedBody =>
-      'Laternote non ha account né server. I messaggi sigillati sono conservati su questo dispositivo insieme all\'orario di apertura e al fuso orario, e non lo lasciano mai, se non nei backup del dispositivo o nelle esportazioni che fai tu.';
+      'Laternote non ha account né server. I messaggi sigillati sono conservati su questo dispositivo insieme all\'orario di apertura e al fuso orario, e non lo lasciano mai, se non nei backup del dispositivo, nelle esportazioni che fai tu o nelle lettere che mandi a qualcuno come file. Il file di una lettera mandata non è criptato, e chiunque lo riceva può aggiungerla.';
 
   @override
   String get privacyNotificationsTitle => 'Notifiche';
 
   @override
   String get privacyNotificationsBody =>
-      'Una notifica dice solo che un messaggio è pronto. Non contiene mai ciò che hai scritto, quindi sulla schermata di blocco non compare nulla di privato. È il telefono stesso a programmarla quando sigilli un messaggio, quindi non viene inviato nulla.';
+      'Una notifica dice solo che un messaggio è pronto, e da chi arriva quando qualcuno te l\'ha mandato. Non contiene mai ciò che è stato scritto, quindi sulla schermata di blocco non compare nulla di privato. È il telefono stesso a programmarla quando sigilli un messaggio, quindi non viene inviato nulla.';
 
   @override
   String get privacyTrackingTitle => 'Nessun tracciamento';
@@ -619,4 +619,108 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get notificationChannelName => 'Messaggi pronti';
+
+  @override
+  String get errorInvalidLetterFile =>
+      'Questa non è una lettera di Laternote, oppure è danneggiata. Non è stato aggiunto nulla.';
+
+  @override
+  String get validationSenderEmpty => 'Scrivi da chi arriva la lettera.';
+
+  @override
+  String validationSenderTooLong(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Resta sotto i $maxString caratteri per il nome.';
+  }
+
+  @override
+  String sealedFrom(String sender, String date) {
+    return 'Da $sender, sigillato il $date';
+  }
+
+  @override
+  String inboxFrom(String sender, String date) {
+    return 'Da $sender, scritto il $date';
+  }
+
+  @override
+  String messageFrom(String sender) {
+    return 'Da $sender';
+  }
+
+  @override
+  String notificationReadyFromTitle(String sender) {
+    return 'Un messaggio da $sender è pronto';
+  }
+
+  @override
+  String get sealedGive => 'Manda a qualcuno';
+
+  @override
+  String get giveTitle => 'Manda questa lettera a qualcuno';
+
+  @override
+  String get giveBody =>
+      'Riceverà un file da aprire in Laternote, dove resta sigillato fino alla sua data. Il file non è criptato: chiunque lo riceva, anche inoltrato, può aggiungere la lettera, e chi si impegna potrebbe leggerla prima.';
+
+  @override
+  String get giveFromLabel => 'Da';
+
+  @override
+  String get giveFromHint => 'Il tuo nome';
+
+  @override
+  String get giveShare => 'Condividi';
+
+  @override
+  String giveFileName(String sender) {
+    return 'Lettera da $sender';
+  }
+
+  @override
+  String giveShareText(
+    String sender,
+    String date,
+    String appStore,
+    String googlePlay,
+  ) {
+    return 'Una lettera da $sender, sigillata fino al $date. Aprila con Laternote:\nApp Store: $appStore\nGoogle Play: $googlePlay';
+  }
+
+  @override
+  String get giveKeepTitle => 'Tenere la tua copia?';
+
+  @override
+  String get giveKeepBody =>
+      'Tienila tra i sigillati per vederla aprirsi anche per te, oppure rimuovila da questo dispositivo. La lettera che hai condiviso resta com\'è.';
+
+  @override
+  String get giveKeep => 'Tieni';
+
+  @override
+  String get giveRemove => 'Rimuovi';
+
+  @override
+  String get settingsOpenLetter => 'Apri il file di una lettera';
+
+  @override
+  String get settingsOpenLetterSubtitle =>
+      'Aggiungi una lettera che ti hanno mandato';
+
+  @override
+  String receiveAdded(String sender, String delivery) {
+    return 'È arrivata una lettera da $sender. Si apre $delivery.';
+  }
+
+  @override
+  String receiveAddedReady(String sender) {
+    return 'È arrivata una lettera da $sender, pronta da aprire.';
+  }
+
+  @override
+  String get receiveAlreadyHave => 'Hai già questa lettera.';
 }

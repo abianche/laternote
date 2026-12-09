@@ -297,7 +297,10 @@ class _InboxTile extends ConsumerWidget {
         stamped: true,
       ),
       title: l10n.inboxArrived(arrived),
-      subtitle: l10n.inboxWrittenOn(written),
+      subtitle: switch (message.sender) {
+        null => l10n.inboxWrittenOn(written),
+        final sender => l10n.inboxFrom(sender, written),
+      },
       emphasized: message.isNew,
       faded: !message.isNew,
       // A letter is read once before it can be deleted.

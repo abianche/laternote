@@ -935,7 +935,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacySealedBody.
   ///
   /// In en, this message translates to:
-  /// **'Laternote has no accounts and no servers. Sealed messages are stored on this device with their opening time and time zone, and never leave it except in backups of your device or exports you make.'**
+  /// **'Laternote has no accounts and no servers. Sealed messages are stored on this device with their opening time and time zone, and never leave it except in backups of your device, exports you make or letters you give to someone as a file. A given letter\'s file isn\'t encrypted, and anyone it reaches can add it.'**
   String get privacySealedBody;
 
   /// No description provided for @privacyNotificationsTitle.
@@ -947,7 +947,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyNotificationsBody.
   ///
   /// In en, this message translates to:
-  /// **'A notification only says \"A message is ready\". It never contains what you wrote, so nothing private shows on your lock screen. Your phone schedules it itself when you seal a message, so nothing is sent anywhere.'**
+  /// **'A notification only says \"A message is ready\", and who it\'s from when someone gave it to you. It never contains what was written, so nothing private shows on your lock screen. Your phone schedules it itself when you seal a message, so nothing is sent anywhere.'**
   String get privacyNotificationsBody;
 
   /// No description provided for @privacyTrackingTitle.
@@ -1057,6 +1057,155 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ready messages'**
   String get notificationChannelName;
+
+  /// No description provided for @errorInvalidLetterFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This isn\'t a Laternote letter, or it\'s damaged. Nothing was added.'**
+  String get errorInvalidLetterFile;
+
+  /// No description provided for @validationSenderEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write who the letter is from.'**
+  String get validationSenderEmpty;
+
+  /// No description provided for @validationSenderTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the name under {max} characters.'**
+  String validationSenderTooLong(int max);
+
+  /// No description provided for @sealedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {sender}, sealed on {date}'**
+  String sealedFrom(String sender, String date);
+
+  /// No description provided for @inboxFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {sender}, written on {date}'**
+  String inboxFrom(String sender, String date);
+
+  /// No description provided for @messageFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {sender}'**
+  String messageFrom(String sender);
+
+  /// No description provided for @notificationReadyFromTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A message from {sender} is ready'**
+  String notificationReadyFromTitle(String sender);
+
+  /// No description provided for @sealedGive.
+  ///
+  /// In en, this message translates to:
+  /// **'Give to someone'**
+  String get sealedGive;
+
+  /// No description provided for @giveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Give this letter to someone'**
+  String get giveTitle;
+
+  /// No description provided for @giveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They get a file to open in Laternote, where it stays sealed until its date. The file isn\'t encrypted: anyone who gets it, also forwarded, can add the letter, and someone determined could read it early.'**
+  String get giveBody;
+
+  /// No description provided for @giveFromLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get giveFromLabel;
+
+  /// No description provided for @giveFromHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get giveFromHint;
+
+  /// No description provided for @giveShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get giveShare;
+
+  /// File name of a given letter, without extension. Never the letter's content.
+  ///
+  /// In en, this message translates to:
+  /// **'Letter from {sender}'**
+  String giveFileName(String sender);
+
+  /// Sent with the letter file. Never the letter's content or place.
+  ///
+  /// In en, this message translates to:
+  /// **'A letter from {sender}, sealed until {date}. Open it with Laternote:\nApp Store: {appStore}\nGoogle Play: {googlePlay}'**
+  String giveShareText(
+    String sender,
+    String date,
+    String appStore,
+    String googlePlay,
+  );
+
+  /// No description provided for @giveKeepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your copy?'**
+  String get giveKeepTitle;
+
+  /// No description provided for @giveKeepBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it in Sealed to have it open for you too, or remove it from this device. The letter you shared stays as it is.'**
+  String get giveKeepBody;
+
+  /// No description provided for @giveKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get giveKeep;
+
+  /// No description provided for @giveRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get giveRemove;
+
+  /// No description provided for @settingsOpenLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a letter file'**
+  String get settingsOpenLetter;
+
+  /// No description provided for @settingsOpenLetterSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a letter someone gave you'**
+  String get settingsOpenLetterSubtitle;
+
+  /// No description provided for @receiveAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'A letter from {sender} arrived. It opens {delivery}.'**
+  String receiveAdded(String sender, String delivery);
+
+  /// No description provided for @receiveAddedReady.
+  ///
+  /// In en, this message translates to:
+  /// **'A letter from {sender} arrived, ready to open.'**
+  String receiveAddedReady(String sender);
+
+  /// No description provided for @receiveAlreadyHave.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have this letter.'**
+  String get receiveAlreadyHave;
 }
 
 class _AppLocalizationsDelegate

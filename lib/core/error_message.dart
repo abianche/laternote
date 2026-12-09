@@ -24,6 +24,7 @@ String? asyncErrorText(AppLocalizations l10n, AsyncValue<Object?> value) =>
 String appErrorText(AppLocalizations l10n, AppError error) => switch (error) {
   ValidationError(:final problem) => validationText(l10n, problem),
   InvalidFileError() => l10n.errorInvalidFile,
+  InvalidLetterFileError() => l10n.errorInvalidLetterFile,
   ImageError() => l10n.errorImage,
   MicrophoneDeniedError() => l10n.errorMicrophoneDenied,
   RecordingError() => l10n.errorRecording,
@@ -41,6 +42,10 @@ String validationText(AppLocalizations l10n, ValidationProblem problem) =>
       ),
       ValidationProblem.placeTooLong => l10n.validationPlaceTooLong(
         maxPlaceLength,
+      ),
+      ValidationProblem.senderEmpty => l10n.validationSenderEmpty,
+      ValidationProblem.senderTooLong => l10n.validationSenderTooLong(
+        maxSenderLength,
       ),
       ValidationProblem.deliveryMissing => l10n.validationDeliveryMissing,
       ValidationProblem.deliveryInPast => l10n.validationDeliveryInPast,

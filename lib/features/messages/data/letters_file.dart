@@ -196,6 +196,11 @@ const maxGiftBytes = 12 * 1024 * 1024;
 /// Extension of a letter file.
 const giftExtension = 'laternote';
 
+/// A letter file's name: [label] with characters file systems refuse
+/// replaced, and the letter file extension.
+String giftFileName(String label) =>
+    '${label.replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1f]'), '-')}.$giftExtension';
+
 /// Writes sealed letter [letter] as a letter file given by [sender]: gzip of
 /// UTF-8 JSON with the letter's fields as in an export, not yet opened. The
 /// compression keeps previews and text editors from showing the text at a
@@ -219,33 +224,38 @@ Uint8List encodeGift(LetterRow letter, String sender) => Uint8List.fromList(
 
 /// Reads a letter file as a received letter: one that has a sender and was
 /// never opened. Anything else, or a file over [maxGiftBytes] compressed or
-/// not, throws an [InvalidFileError].
+/// not, throws an [InvalidLetterFileError].
 LetterRow decodeGift(Uint8List bytes) {
-  if (bytes.length > maxGiftBytes) throw const InvalidFileError();
+  if (bytes.length > maxGiftBytes) throw const InvalidLetterFileError();
   final Object? json;
   try {
     json = jsonDecode(utf8.decode(_gunzip(bytes)));
   } on FormatException {
-    throw const InvalidFileError();
+    throw const InvalidLetterFileError();
   }
   if (json case {
     'format': _giftFormat,
     'version': _giftVersion,
     'letter': final Object? item,
   }) {
-    final letter = _letter(
-      item,
-      withImage: true,
-      withPlace: true,
-      withAudio: true,
-      withSender: true,
-    );
+    final LetterRow letter;
+    try {
+      letter = _letter(
+        item,
+        withImage: true,
+        withPlace: true,
+        withAudio: true,
+        withSender: true,
+      );
+    } on InvalidFileError {
+      throw const InvalidLetterFileError();
+    }
     if (letter.sender == null || letter.openedAt != null) {
-      throw const InvalidFileError();
+      throw const InvalidLetterFileError();
     }
     return letter;
   }
-  throw const InvalidFileError();
+  throw const InvalidLetterFileError();
 }
 
 /// [bytes] decompressed, stopping as soon as they pass [maxGiftBytes].
@@ -258,7 +268,7 @@ List<int> _gunzip(Uint8List bytes) {
   return out.bytes.takeBytes();
 }
 
-/// Collects bytes, and throws an [InvalidFileError] past [max].
+/// Collects bytes, and throws an [InvalidLetterFileError] past [max].
 class _CappedSink implements Sink<List<int>> {
   _CappedSink(this.max);
 
@@ -267,7 +277,7 @@ class _CappedSink implements Sink<List<int>> {
 
   @override
   void add(List<int> chunk) {
-    if (bytes.length + chunk.length > max) throw const InvalidFileError();
+    if (bytes.length + chunk.length > max) throw const InvalidLetterFileError();
     bytes.add(chunk);
   }
 

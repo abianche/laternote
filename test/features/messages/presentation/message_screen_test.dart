@@ -562,4 +562,22 @@ void main() {
       expect(find.byTooltip('Delete'), findsNothing);
     });
   });
+
+  testWidgets('a received letter says who it is from', (tester) async {
+    repository.available.add(
+      released('m1', openedAt: DateTime(2030, 1, 2), sender: 'Alessio'),
+    );
+    await pump(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('From Alessio'), findsOneWidget);
+  });
+
+  testWidgets('the user\'s own letter names no sender', (tester) async {
+    repository.available.add(released('m1', openedAt: DateTime(2030, 1, 2)));
+    await pump(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('From '), findsNothing);
+  });
 }

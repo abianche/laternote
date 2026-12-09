@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/app_error.dart';
+import 'letters_file.dart';
 
 part 'letter_file_repository.g.dart';
 
@@ -19,7 +20,10 @@ enum LetterFileType {
   json('application/json'),
 
   /// One opened letter.
-  pdf('application/pdf');
+  pdf('application/pdf'),
+
+  /// One sealed letter given to someone.
+  letter('application/vnd.laternote.letter');
 
   const LetterFileType(this.mimeType);
 
@@ -31,18 +35,20 @@ enum LetterFileType {
 class LetterFileRepository {
   const LetterFileRepository();
 
-  /// Opens the share sheet with [bytes] as a [type] file named [name].
-  /// [origin] anchors the sheet on iPad.
+  /// Opens the share sheet with [bytes] as a [type] file named [name], and
+  /// [text] if given. [origin] anchors the sheet on iPad.
   Future<void> share(
     Uint8List bytes,
     String name,
     LetterFileType type,
-    Rect? origin,
-  ) => _guard(() async {
+    Rect? origin, {
+    String? text,
+  }) => _guard(() async {
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile.fromData(bytes, mimeType: type.mimeType)],
         fileNameOverrides: [name],
+        text: text,
         sharePositionOrigin: origin,
       ),
     );
@@ -70,6 +76,18 @@ class LetterFileRepository {
     if (file == null) return null;
     if ((await file.length() ?? 0) > maxImportBytes) {
       throw const InvalidFileError();
+    }
+    return file.readAsBytes();
+  });
+
+  /// Lets the user pick a letter file and returns its content, or null when
+  /// they cancel. Any file can be picked: apps often lose the extension, and
+  /// the content is checked when it is read.
+  Future<Uint8List?> pickLetter() => _guard(() async {
+    final file = await FilePicker.pickFile();
+    if (file == null) return null;
+    if ((await file.length() ?? 0) > maxGiftBytes) {
+      throw const InvalidLetterFileError();
     }
     return file.readAsBytes();
   });

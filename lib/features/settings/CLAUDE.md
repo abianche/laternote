@@ -1,6 +1,6 @@
 # Settings
 
-The Settings screen, the app's appearance, the privacy notice and the open-source licenses. Settings gathers notifications, appearance, Export and Import, the tutorial replay, privacy, the installed version (which opens the licenses) and a "Made by Althenos" line. The notifications, Export and Import rows come from their features; the rest live here.
+The Settings screen, the app's appearance, the privacy notice and the open-source licenses. Settings gathers notifications, appearance, Export, Import and Open a letter file, the tutorial replay, privacy, the installed version (which opens the licenses) and a "Made by Althenos" line. The notifications, Export, Import and Open a letter file rows come from their features; the rest live here.
 
 ## Flows
 
@@ -25,5 +25,5 @@ The Settings screen, the app's appearance, the privacy notice and the open-sourc
 - [App](../../app/CLAUDE.md): registers the font licenses, then reads the appearance before the first frame and applies it.
 - [Drawn UI](../../core/ui/CLAUDE.md): the app icon on the license page.
 - [Install](../install/CLAUDE.md): a fresh install goes back to System.
-- [Notifications](../notifications/CLAUDE.md) and [messages](../messages/CLAUDE.md) (Export and Import): their rows.
+- [Notifications](../notifications/CLAUDE.md) and [messages](../messages/CLAUDE.md) (Export, Import and Open a letter file): their rows.
 - [Tutorial](../tutorial/CLAUDE.md): replayed from here.

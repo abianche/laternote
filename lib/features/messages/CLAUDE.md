@@ -1,6 +1,6 @@
 # Messages
 
-Writing, sealing, listing, opening and deleting letters, printing opened ones, and moving them to and from a file. Owns the one unsealed draft, the sealed letters (`MessagesRepository` is the only code that touches them), the attached image, voice message and place, and the export file format. Home's Inbox (with its groups) and Sealed tabs, the compose, review and letter screens, and the Export and Import rows in Settings are built here.
+Writing, sealing, listing, opening and deleting letters, printing opened ones, moving them to and from a file, and giving them to someone else. Owns the one unsealed draft, the sealed letters (`MessagesRepository` is the only code that touches them), the attached image, voice message and place, the export and letter file formats, and the native code that receives letter files opened with the app. Home's Inbox (with its groups) and Sealed tabs, the compose, review and letter screens, and the Export, Import and Open a letter file rows in Settings are built here.
 
 ## Flows
 
@@ -16,12 +16,14 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, a
 - **Print or save as PDF:** opened letter → Print, Share or Save → check again that it is ready → draw its pages and build the PDF → system print dialog, share sheet or save dialog.
 - **Export:** warn that the file isn't encrypted → Share or Save → write every letter to one dated JSON file → system save dialog or share sheet.
 - **Import:** pick a file → read the whole file → add the letters whose ID isn't stored yet, in one transaction → refresh lists and sync notifications → say how many were added.
+- **Give:** an own Sealed row → Give to someone → a dialog says the file isn't encrypted and asks who it's from (the last name used is suggested) → check the name → read the letter, refusing it if it is ready or was received → write the letter file → share sheet with a file named after the sender and a line with the opening date and store links → "Keep your copy?": Keep leaves it sealed, Remove deletes it as a sealed letter.
+- **Receive:** a letter file opened with the app ([app](../../app/CLAUDE.md)) or picked with Open a letter file → read it → add it if its ID isn't stored yet → refresh lists and sync notifications → say who it's from and when it opens, or that it is already here → if added, go to Sealed, or the Inbox if it is already ready.
 
 ## Rules and edge cases
 
 - A letter's text can't be blank and holds at most 20,000 characters; a place holds at most 80 and is trimmed, with blank meaning none. Lengths count code points, as the database checks do.
 - The delivery time must still be in the future when sealing, not only when reviewing. It is stored in UTC with the zone at writing time, and shown in the device's current zone.
-- Before a letter is ready only export reads its text, image, voice message or place; lists show dates, and the Inbox shows opened letters' places only as group names. The lists never load images or voice messages, and notifications never mention them.
+- Before a letter is ready only export and giving read its text, image, voice message or place; lists show dates, and the Inbox shows opened letters' places only as group names. The lists never load images or voice messages, and notifications never mention them.
 - A sealed letter can't be edited. It can be deleted only before it is ready; past its time the Sealed entry shows "opening soon" with no delete button until the next refresh moves it to the inbox. A ready letter can be deleted only once it has been opened, so New rows in the Inbox have no delete button; a letter whose first open failed to be recorded is refused until it is opened again.
 - Once the insert succeeds the letter counts as sealed even if deleting the draft fails, so it is never sealed twice. A failed notification never fails a seal.
 - Back is blocked while sealing; a failed seal takes the letter back out and shows why.
@@ -39,20 +41,27 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, a
 - The draft is kept in the device's secure storage (on iOS this device only, never in backups); its image and voice message are files in the cache directory, also left out of backups.
 - Only a ready letter can become a PDF, one at a time. It holds the dates as the letter screen words them but without the time zone (the opening date is the one it was set to), the place, the text over as many pages as it needs, and the image, under the text if it fits or on its own page. An image that can't be shown gets a placeholder. The voice message is left out.
 - The PDF is always in the light colors, on US Letter paper where the device's country uses it and A4 elsewhere. Each page has a small "Laternote" at the foot. Its pages are images, so the text can't be selected. Closing the letter while its PDF is being made cancels it.
-- The export file is versioned JSON with every letter's fields, times in UTC, and images and voice messages in base64; the format is defined next to its reader and writer in `data/`. Import reads the current version and the three before it (letters without voice messages, then without places, then without images either).
+- The export file is versioned JSON with every letter's fields, times in UTC, and images and voice messages in base64; the format is defined next to its reader and writer in `data/`. Import reads the current version and the four before it (letters that are all the user's own, then without voice messages either, then without places, then without images).
 - An unknown format or version, one invalid letter, an ID that isn't a UUID, a repeated ID or a time without a zone rejects the whole file, and nothing is added. Very large files (over 200 MB) are refused before reading. Importing the same file twice adds nothing. Imported images and voice messages are checked for size but not decoded; an image that can't be shown gets a placeholder, and a voice message that can't be played says so.
-- The file, image, voice, share and print plugins are each used by one repository, which turns their failures into app errors.
+- A received letter has a sender; the user's own have none. Received letters show "From …" in Sealed, the Inbox and the letter screen, are sealed like the user's own (they can't be edited, can be deleted before they are ready) and can't be given on. The sender is a trimmed name of at most 40 characters, never blank.
+- A letter file holds one never-opened letter with its sender, image and voice message, as gzip of versioned JSON; the format is defined next to the export's in `data/`. Anything else, a file over 12 MB compressed or unpacked, or one invalid field rejects it and adds nothing. Receiving the same file twice, or the sender opening their own, adds nothing.
+- The share text and file name give only the sender and the opening date, never the text or place.
+- Opened files are received one at a time, in order, also when one is picked meanwhile.
+- The file, image, voice, share and print plugins are each used by one repository, which turns their failures into app errors. `OpenedFilesRepository` is the only code that talks to the native side receiving opened files: the file is read off the main thread, refused over the cap before it is read, and on iOS the copy the system made is deleted.
 
 ## Why
 
 - Drafts stay on the device and sealing is a separate step, so people can take their time while sealed letters stay final (decisions log, 2026-11-18).
 - The image and voice message live in the letter's row, so they are sealed, backed up, exported and deleted with the letter; the draft's stay in the cache to keep them out of backups (decisions log, 2026-12-04 and 2026-12-08).
-- Import reads older versions because those files exist outside the app, and a letter without an image, place or voice message is still valid. An accepted exception to the no-fallbacks rule (decisions log, 2026-12-04).
+- Import reads older versions because those files exist outside the app, and a letter without an image, place, voice message or sender is still valid. An accepted exception to the no-fallbacks rule (decisions log, 2026-12-04).
 - Export offers Save as well as Share because Android's share sheet can't save to Files. It is how to move letters to another device or keep a copy outside the OS backup.
 - PDF pages are drawn by Flutter so emoji and any script look as they do in the app (decisions log, 2026-12-08). Unlike export there is no encryption warning: it is one letter the user is already reading.
 - Import times must carry a zone; one without would depend on the reading device's zone.
 - Import checks that IDs are UUIDs because notification IDs are derived from them; one that isn't would stop the notification sync for other letters.
 - The import size cap keeps a wrong pick from loading a huge file into memory.
+- A letter file is compressed so previews (Quick Look, Files, Mail) don't show the text; a key inside the same file couldn't truly protect it, so the seal stays a promise, and forwarding is accepted (decisions log, 2026-12-10). The unpacked size is capped too, so a small file can't fill memory.
+- Open a letter file accepts any file because apps often drop the extension or type, mostly on Android; the content is checked instead.
+- The sender's copy isn't removed by itself: the share sheet can't reliably tell a send from a cancel, so the user decides.
 - A failed delete still refreshes the list: the letter has usually just started opening, and the list should say so.
 - Opened letters are grouped automatically, with no folders or tags to manage, so a long Inbox stays easy to browse (decisions log, 2026-12-09).
 - A letter is read once before it can be deleted, so the seal's promise is kept (decisions log, 2026-12-09). Deleting removes the whole row, so its image, place, voice message and anything added later go with it; anything else that shows ready letters has to refresh after a delete.
@@ -62,4 +71,5 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, a
 - [Notifications](../notifications/CLAUDE.md): synced after sealing, deleting and importing; offered after a seal.
 - [App](../../app/CLAUDE.md): routes, and opening a letter from a notification.
 - [Drawn UI](../../core/ui/CLAUDE.md): envelopes, letter paper, date patches and the sewn button.
-- [Settings](../settings/CLAUDE.md): hosts the Export and Import rows.
+- [Settings](../settings/CLAUDE.md): hosts the Export, Import and Open a letter file rows.
+- [App](../../app/CLAUDE.md): receives letter files opened with the app, shows the outcome and goes to the letter's tab.

@@ -10,6 +10,8 @@ enum ValidationProblem {
   bodyEmpty,
   bodyTooLong,
   placeTooLong,
+  senderEmpty,
+  senderTooLong,
   deliveryMissing,
   deliveryInPast,
   alreadyOpening,
@@ -25,6 +27,11 @@ final class ValidationError extends AppError {
 /// A file to import that isn't a valid export; nothing was imported.
 final class InvalidFileError extends AppError {
   const InvalidFileError();
+}
+
+/// A file to receive that isn't a valid letter file; nothing was added.
+final class InvalidLetterFileError extends AppError {
+  const InvalidLetterFileError();
 }
 
 /// A picked image that can't be attached: unreadable, or too large even

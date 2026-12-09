@@ -545,14 +545,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacySealedBody =>
-      'Laternote has no accounts and no servers. Sealed messages are stored on this device with their opening time and time zone, and never leave it except in backups of your device or exports you make.';
+      'Laternote has no accounts and no servers. Sealed messages are stored on this device with their opening time and time zone, and never leave it except in backups of your device, exports you make or letters you give to someone as a file. A given letter\'s file isn\'t encrypted, and anyone it reaches can add it.';
 
   @override
   String get privacyNotificationsTitle => 'Notifications';
 
   @override
   String get privacyNotificationsBody =>
-      'A notification only says \"A message is ready\". It never contains what you wrote, so nothing private shows on your lock screen. Your phone schedules it itself when you seal a message, so nothing is sent anywhere.';
+      'A notification only says \"A message is ready\", and who it\'s from when someone gave it to you. It never contains what was written, so nothing private shows on your lock screen. Your phone schedules it itself when you seal a message, so nothing is sent anywhere.';
 
   @override
   String get privacyTrackingTitle => 'No tracking';
@@ -612,4 +612,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationChannelName => 'Ready messages';
+
+  @override
+  String get errorInvalidLetterFile =>
+      'This isn\'t a Laternote letter, or it\'s damaged. Nothing was added.';
+
+  @override
+  String get validationSenderEmpty => 'Write who the letter is from.';
+
+  @override
+  String validationSenderTooLong(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Keep the name under $maxString characters.';
+  }
+
+  @override
+  String sealedFrom(String sender, String date) {
+    return 'From $sender, sealed on $date';
+  }
+
+  @override
+  String inboxFrom(String sender, String date) {
+    return 'From $sender, written on $date';
+  }
+
+  @override
+  String messageFrom(String sender) {
+    return 'From $sender';
+  }
+
+  @override
+  String notificationReadyFromTitle(String sender) {
+    return 'A message from $sender is ready';
+  }
+
+  @override
+  String get sealedGive => 'Give to someone';
+
+  @override
+  String get giveTitle => 'Give this letter to someone';
+
+  @override
+  String get giveBody =>
+      'They get a file to open in Laternote, where it stays sealed until its date. The file isn\'t encrypted: anyone who gets it, also forwarded, can add the letter, and someone determined could read it early.';
+
+  @override
+  String get giveFromLabel => 'From';
+
+  @override
+  String get giveFromHint => 'Your name';
+
+  @override
+  String get giveShare => 'Share';
+
+  @override
+  String giveFileName(String sender) {
+    return 'Letter from $sender';
+  }
+
+  @override
+  String giveShareText(
+    String sender,
+    String date,
+    String appStore,
+    String googlePlay,
+  ) {
+    return 'A letter from $sender, sealed until $date. Open it with Laternote:\nApp Store: $appStore\nGoogle Play: $googlePlay';
+  }
+
+  @override
+  String get giveKeepTitle => 'Keep your copy?';
+
+  @override
+  String get giveKeepBody =>
+      'Keep it in Sealed to have it open for you too, or remove it from this device. The letter you shared stays as it is.';
+
+  @override
+  String get giveKeep => 'Keep';
+
+  @override
+  String get giveRemove => 'Remove';
+
+  @override
+  String get settingsOpenLetter => 'Open a letter file';
+
+  @override
+  String get settingsOpenLetterSubtitle => 'Add a letter someone gave you';
+
+  @override
+  String receiveAdded(String sender, String delivery) {
+    return 'A letter from $sender arrived. It opens $delivery.';
+  }
+
+  @override
+  String receiveAddedReady(String sender) {
+    return 'A letter from $sender arrived, ready to open.';
+  }
+
+  @override
+  String get receiveAlreadyHave => 'You already have this letter.';
 }

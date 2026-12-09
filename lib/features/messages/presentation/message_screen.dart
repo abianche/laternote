@@ -192,6 +192,11 @@ class _Letter extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (message.sender case final sender?)
+                      Text(
+                        l10n.messageFrom(sender),
+                        style: theme.textTheme.titleMedium,
+                      ),
                     Text(
                       l10n.messageWrittenOn(
                         material.formatFullDate(message.createdAt),

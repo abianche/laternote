@@ -51,6 +51,7 @@ void main() {
       const LinkOpenError(),
       const UnexpectedError(),
       const InvalidFileError(),
+      const InvalidLetterFileError(),
       ...[for (final p in ValidationProblem.values) ValidationError(p)],
     ];
     final texts = errors.map((e) => appErrorText(en, e)).toSet();
