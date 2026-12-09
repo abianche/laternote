@@ -8,6 +8,22 @@
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
 	<string>$(APP_DISPLAY_NAME)</string>
+	<!-- Letter files given from another device (docs/ARCHITECTURE.md). -->
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Laternote letter</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.althenos.laternote.letter</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -33,6 +49,9 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<!-- Opened letter files are copied into the app, read once and deleted. -->
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<false/>
 	<!-- Never shown: Laternote doesn't use the camera. Required only because
 	     image_picker links camera code (App Store ITMS-90683). -->
 	<key>NSCameraUsageDescription</key>
@@ -80,6 +99,30 @@
 		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>Laternote letter</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.althenos.laternote.letter</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>laternote</string>
+				</array>
+				<key>public.mime-type</key>
+				<array>
+					<string>application/vnd.laternote.letter</string>
+				</array>
+			</dict>
+		</dict>
 	</array>
 </dict>
 </plist>
