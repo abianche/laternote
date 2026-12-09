@@ -1,11 +1,11 @@
 # Settings
 
-The Settings screen, the app's appearance, the privacy notice and the open-source licenses. Settings gathers notifications, appearance, Export and Import, the tutorial replay, privacy, the licenses, the installed version and a "Made by Althenos" line. The notifications, Export and Import rows come from their features; the rest live here.
+The Settings screen, the app's appearance, the privacy notice and the open-source licenses. Settings gathers notifications, appearance, Export and Import, the tutorial replay, privacy, the installed version (which opens the licenses) and a "Made by Althenos" line. The notifications, Export and Import rows come from their features; the rest live here.
 
 ## Flows
 
 - **Appearance:** tap → choose System, Light or Dark → the whole app changes at once → the choice is saved in secure storage.
-- **Open-source licenses:** tap → Flutter's license page, with the app's icon, name and version.
+- **Version:** the row shows the version and build → tap → Flutter's license page, with the app's icon, name and version. It still opens when the version can't be read.
 - **Made by Althenos:** tap → open https://althenos.com in the external browser → if it can't be opened, say so.
 
 ## Rules and edge cases
