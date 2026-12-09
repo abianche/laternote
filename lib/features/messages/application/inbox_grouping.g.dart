@@ -10,17 +10,29 @@ part of 'inbox_grouping.dart';
 // ignore_for_file: type=lint, type=warning
 /// How the Inbox groups opened letters, and which groups the user expanded
 /// or collapsed. Choices that can't be read count as none made.
+///
+/// A place group's key holds the place, so it is forgotten once no opened
+/// letter has that place, as when its letters are deleted: deleting a letter
+/// leaves none of its place behind.
 
 @ProviderFor(InboxGroupingController)
 final inboxGroupingControllerProvider = InboxGroupingControllerProvider._();
 
 /// How the Inbox groups opened letters, and which groups the user expanded
 /// or collapsed. Choices that can't be read count as none made.
+///
+/// A place group's key holds the place, so it is forgotten once no opened
+/// letter has that place, as when its letters are deleted: deleting a letter
+/// leaves none of its place behind.
 final class InboxGroupingControllerProvider
     extends
         $AsyncNotifierProvider<InboxGroupingController, InboxGroupingPrefs> {
   /// How the Inbox groups opened letters, and which groups the user expanded
   /// or collapsed. Choices that can't be read count as none made.
+  ///
+  /// A place group's key holds the place, so it is forgotten once no opened
+  /// letter has that place, as when its letters are deleted: deleting a letter
+  /// leaves none of its place behind.
   InboxGroupingControllerProvider._()
     : super(
         from: null,
@@ -41,10 +53,14 @@ final class InboxGroupingControllerProvider
 }
 
 String _$inboxGroupingControllerHash() =>
-    r'3781756937d5942de5c728bec1b7a7c677acc55a';
+    r'0eacd90534991cd0a6ce247276d1053372aa3a08';
 
 /// How the Inbox groups opened letters, and which groups the user expanded
 /// or collapsed. Choices that can't be read count as none made.
+///
+/// A place group's key holds the place, so it is forgotten once no opened
+/// letter has that place, as when its letters are deleted: deleting a letter
+/// leaves none of its place behind.
 
 abstract class _$InboxGroupingController
     extends $AsyncNotifier<InboxGroupingPrefs> {

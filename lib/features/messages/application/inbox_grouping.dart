@@ -10,17 +10,48 @@ part 'inbox_grouping.g.dart';
 
 /// How the Inbox groups opened letters, and which groups the user expanded
 /// or collapsed. Choices that can't be read count as none made.
+///
+/// A place group's key holds the place, so it is forgotten once no opened
+/// letter has that place, as when its letters are deleted: deleting a letter
+/// leaves none of its place behind.
 @Riverpod(keepAlive: true)
 class InboxGroupingController extends _$InboxGroupingController {
   @override
   Future<InboxGroupingPrefs> build() async {
+    ref.listen(availableMessagesProvider, (_, next) {
+      if (next.value case final list?) _forgetGonePlaces(list);
+    });
+    final InboxGroupingPrefs prefs;
     try {
-      return await ref.watch(inboxGroupingRepositoryProvider).load();
+      prefs = await ref.watch(inboxGroupingRepositoryProvider).load();
     } on AppError {
       return (
         grouping: InboxGrouping.yearWritten,
         expanded: const <String, bool>{},
       );
+    }
+    final list = ref.read(availableMessagesProvider).value;
+    if (list == null) return prefs;
+    final kept = _withoutGonePlaces(prefs, list);
+    if (!identical(kept, prefs)) await _saveQuietly(kept.expanded);
+    return kept;
+  }
+
+  void _forgetGonePlaces(List<InboxItem> list) {
+    final prefs = state.value;
+    if (prefs == null) return;
+    final kept = _withoutGonePlaces(prefs, list);
+    if (identical(kept, prefs)) return;
+    state = AsyncData(kept);
+    _saveQuietly(kept.expanded);
+  }
+
+  /// A failure keeps the gone places stored until the list loads again.
+  Future<void> _saveQuietly(Map<String, bool> expanded) async {
+    try {
+      await ref.read(inboxGroupingRepositoryProvider).saveExpanded(expanded);
+    } on AppError {
+      // Tried again on the next load.
     }
   }
 
@@ -42,6 +73,24 @@ class InboxGroupingController extends _$InboxGroupingController {
     state = AsyncData((grouping: prefs.grouping, expanded: all));
     await ref.read(inboxGroupingRepositoryProvider).saveExpanded(all);
   }
+}
+
+/// [prefs] without the place groups no opened letter in [list] has, or
+/// [prefs] itself if there are none.
+InboxGroupingPrefs _withoutGonePlaces(
+  InboxGroupingPrefs prefs,
+  List<InboxItem> list,
+) {
+  final places = {
+    for (final m in list)
+      if (!m.isNew) placeGroupKey(m),
+  };
+  bool gone(String key) => isPlaceGroupKey(key) && !places.contains(key);
+  if (!prefs.expanded.keys.any(gone)) return prefs;
+  return (
+    grouping: prefs.grouping,
+    expanded: {...prefs.expanded}..removeWhere((key, _) => gone(key)),
+  );
 }
 
 /// Whether [group] is shown open: as the user left it, or by default only

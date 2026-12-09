@@ -105,23 +105,31 @@ List<InboxMonth> _byMonth(
   ];
 }
 
+/// The key of the place group letter [m] goes in; places match ignoring case
+/// and outer spaces, and `place:` holds letters with no place.
+String placeGroupKey(InboxItem m) =>
+    'place:${m.place?.trim().toLowerCase() ?? ''}';
+
+/// Whether [key] belongs to a place group.
+bool isPlaceGroupKey(String key) => key.startsWith('place:');
+
 List<InboxGroup> _byPlace(Iterable<InboxItem> opened) {
   final sorted = opened.toList()
     ..sort((a, b) => b.scheduledFor.compareTo(a.scheduledFor));
   final places = <String, List<InboxItem>>{};
   final none = <InboxItem>[];
   for (final m in sorted) {
-    switch (m.place?.trim().toLowerCase()) {
-      case null || '':
+    switch (placeGroupKey(m)) {
+      case 'place:':
         none.add(m);
-      case final place:
-        (places[place] ??= []).add(m);
+      case final key:
+        (places[key] ??= []).add(m);
     }
   }
   return [
-    for (final MapEntry(key: place, value: items) in places.entries)
+    for (final MapEntry(key: key, value: items) in places.entries)
       InboxGroup(
-        key: 'place:$place',
+        key: key,
         label: PlaceGroupLabel(items.first.place!.trim()),
         year: items.first.scheduledFor.year,
         items: items,

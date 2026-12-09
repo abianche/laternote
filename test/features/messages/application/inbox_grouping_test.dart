@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/core/app_error.dart';
+import 'package:laternote/features/messages/application/inbox.dart';
 import 'package:laternote/features/messages/application/inbox_grouping.dart';
 import 'package:laternote/features/messages/data/inbox_grouping_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
@@ -28,6 +29,8 @@ void main() {
         grouping: InboxGrouping.place,
         expanded: {'place:': true},
       ),
+      messages: FakeMessagesRepository()
+        ..available.add(released('read', openedAt: DateTime(2030, 1, 5))),
     );
 
     final prefs = await c.read(inboxGroupingControllerProvider.future);
@@ -95,6 +98,73 @@ void main() {
 
     expect(prefs.grouping, InboxGrouping.yearOpened);
     expect(prefs.expanded, {'written:2026': false, 'written:2020': true});
+  });
+
+  group('forgets places no opened letter has', () {
+    test('when the choices load', () async {
+      final repository = FakeInboxGroupingRepository(
+        expanded: {
+          'written:2029': true,
+          'place:rome': true,
+          'place:paris': false,
+          'place:': true,
+        },
+      );
+      final messages = FakeMessagesRepository()
+        ..available.addAll([
+          released('read', openedAt: DateTime(2030, 1, 5), place: 'Rome'),
+          // Not read yet, so its place isn't known.
+          released('new', place: 'Paris'),
+        ]);
+      final c = container(repository, messages: messages);
+      await c.read(availableMessagesProvider.future);
+
+      final prefs = await c.read(inboxGroupingControllerProvider.future);
+
+      expect(prefs.expanded, {'written:2029': true, 'place:rome': true});
+      expect(repository.expanded, prefs.expanded);
+    });
+
+    test('once their letters are deleted', () async {
+      final repository = FakeInboxGroupingRepository(
+        expanded: {'place:rome': true},
+      );
+      final messages = FakeMessagesRepository()
+        ..available.add(
+          released('read', openedAt: DateTime(2030, 1, 5), place: 'Rome'),
+        );
+      final c = container(repository, messages: messages);
+      c.listen(inboxSectionsProvider, (_, _) {});
+      await c.read(inboxSectionsProvider.future);
+      expect(repository.expanded, {'place:rome': true});
+
+      await messages.deleteOpenedMessage('read');
+      c.invalidate(availableMessagesProvider);
+      await c.read(inboxSectionsProvider.future);
+
+      expect(c.read(inboxGroupingControllerProvider).value?.expanded, isEmpty);
+      expect(repository.expanded, isEmpty);
+    });
+
+    test('a failed save is tried again on the next load', () async {
+      final repository = FakeInboxGroupingRepository(
+        expanded: {'place:rome': true},
+        failSave: true,
+      );
+      final messages = FakeMessagesRepository();
+      final c = container(repository, messages: messages);
+      c.listen(inboxSectionsProvider, (_, _) {});
+      await c.read(inboxSectionsProvider.future);
+
+      expect(c.read(inboxGroupingControllerProvider).value?.expanded, isEmpty);
+      expect(repository.expanded, {'place:rome': true});
+
+      repository.failSave = false;
+      c.invalidate(inboxGroupingControllerProvider);
+      await c.read(inboxSectionsProvider.future);
+
+      expect(repository.expanded, isEmpty);
+    });
   });
 
   group('inboxSections', () {
