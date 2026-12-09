@@ -17,3 +17,7 @@ const maxAudioBytes = 2 * 1024 * 1024;
 /// Longest place a letter was written in, in characters; the drift `place`
 /// check enforces it.
 const maxPlaceLength = 80;
+
+/// Longest name a letter is given from, in characters; the drift `sender`
+/// check enforces it.
+const maxSenderLength = 40;

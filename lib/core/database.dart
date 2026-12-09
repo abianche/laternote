@@ -41,6 +41,12 @@ class Letters extends Table {
   /// (m4a); null when there is none. At most [maxAudioBytes].
   BlobColumn get audio => blob().nullable()();
 
+  /// Who gave the letter, in their words, for a letter received from someone
+  /// else; null for the user's own letters. Never blank.
+  TextColumn get sender => text()
+      .check(sender.length.isBetweenValues(1, maxSenderLength))
+      .nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -50,7 +56,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -63,6 +69,9 @@ class AppDatabase extends _$AppDatabase {
       },
       from3To4: (m, schema) async {
         await m.addColumn(schema.letters, schema.letters.audio);
+      },
+      from4To5: (m, schema) async {
+        await m.addColumn(schema.letters, schema.letters.sender);
       },
     ),
   );
