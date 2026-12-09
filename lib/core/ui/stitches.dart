@@ -104,6 +104,69 @@ class StitchedBorder extends OutlinedBorder {
   int get hashCode => Object.hash(side, radius, stitch, inset);
 }
 
+/// A seam sewn from start to end: bold up to [value] (0 to 1), faint after.
+/// Decorative; say the progress in text.
+class StitchedProgress extends StatelessWidget {
+  const StitchedProgress(this.value, {super.key});
+
+  final double value;
+
+  @override
+  Widget build(BuildContext context) {
+    final knit = Knit.of(context);
+    return CustomPaint(
+      size: const Size(double.infinity, 4),
+      painter: _ProgressPainter(
+        value.clamp(0, 1),
+        sewn: knit.stitch,
+        unsewn: knit.rule,
+        direction: Directionality.of(context),
+      ),
+    );
+  }
+}
+
+class _ProgressPainter extends CustomPainter {
+  const _ProgressPainter(
+    this.value, {
+    required this.sewn,
+    required this.unsewn,
+    required this.direction,
+  });
+
+  final double value;
+  final Color sewn;
+  final Color unsewn;
+  final TextDirection direction;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (direction == TextDirection.rtl) {
+      canvas
+        ..translate(size.width, 0)
+        ..scale(-1, 1);
+    }
+    final y = size.height / 2;
+    final seam = Path()
+      ..moveTo(0, y)
+      ..lineTo(size.width, y);
+    drawStitches(canvas, seam, stitchPaint(unsewn, width: 3), dash: 7, gap: 6);
+    canvas.clipRect(
+      Rect.fromLTRB(-size.height, 0, size.width * value, size.height),
+    );
+    if (value > 0) {
+      drawStitches(canvas, seam, stitchPaint(sewn, width: 3), dash: 7, gap: 6);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ProgressPainter old) =>
+      old.value != value ||
+      old.sewn != sewn ||
+      old.unsewn != unsewn ||
+      old.direction != direction;
+}
+
 /// A stitched pill behind the selected tab, inset from the tab's edges.
 class StitchedPill extends Decoration {
   const StitchedPill({

@@ -37,6 +37,8 @@
 	     image_picker links camera code (App Store ITMS-90683). -->
 	<key>NSCameraUsageDescription</key>
 	<string>Laternote doesn't use the camera. Letters only take photos you pick from your library.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Laternote uses the microphone to record a voice message for your letter. It stays on this device.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Laternote lets you attach a photo to a letter. It stays on this device.</string>
 	<key>UIApplicationSceneManifest</key>

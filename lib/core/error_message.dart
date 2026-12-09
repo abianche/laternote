@@ -20,6 +20,9 @@ String appErrorText(AppLocalizations l10n, AppError error) => switch (error) {
   ValidationError(:final problem) => validationText(l10n, problem),
   InvalidFileError() => l10n.errorInvalidFile,
   ImageError() => l10n.errorImage,
+  MicrophoneDeniedError() => l10n.errorMicrophoneDenied,
+  RecordingError() => l10n.errorRecording,
+  PlaybackError() => l10n.errorPlayback,
   LinkOpenError() => l10n.errorLinkOpen,
   UnexpectedError() => l10n.errorUnexpected,
 };

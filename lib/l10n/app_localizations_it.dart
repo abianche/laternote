@@ -24,6 +24,17 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile usare questa immagine. Provane un\'altra.';
 
   @override
+  String get errorMicrophoneDenied =>
+      'Per registrare un messaggio vocale, consenti il microfono a Laternote nelle impostazioni del dispositivo.';
+
+  @override
+  String get errorRecording =>
+      'Impossibile registrare il messaggio vocale. Riprova.';
+
+  @override
+  String get errorPlayback => 'Impossibile riprodurre il messaggio vocale.';
+
+  @override
   String get validationBodyEmpty => 'Scrivi qualcosa al te del futuro.';
 
   @override
@@ -272,6 +283,51 @@ class AppLocalizationsIt extends AppLocalizations {
   String get composeRemoveImage => 'Rimuovi immagine';
 
   @override
+  String get voiceTitle => 'Messaggio vocale';
+
+  @override
+  String get voicePlay => 'Riproduci messaggio vocale';
+
+  @override
+  String get voicePause => 'Metti in pausa il messaggio vocale';
+
+  @override
+  String voiceProgress(String position, String duration) {
+    return '$position / $duration';
+  }
+
+  @override
+  String get voiceRecord => 'Registra un messaggio vocale';
+
+  @override
+  String get voiceRecording => 'Registrazione in corso…';
+
+  @override
+  String get voiceStopRecording => 'Ferma la registrazione';
+
+  @override
+  String get voiceRecordAgain => 'Registra di nuovo';
+
+  @override
+  String get voiceRemove => 'Rimuovi registrazione';
+
+  @override
+  String get microphoneExplainTitle => 'Registra la tua voce';
+
+  @override
+  String get microphoneExplainBody =>
+      'Laternote ha bisogno del microfono per registrare un messaggio vocale per la tua lettera. Ascolta solo mentre registri, e la registrazione resta su questo dispositivo.';
+
+  @override
+  String get microphoneExplainContinue => 'Continua';
+
+  @override
+  String get microphoneDeniedTitle => 'Il microfono è disattivato';
+
+  @override
+  String get microphoneOpenSettings => 'Apri impostazioni';
+
+  @override
   String get composeSaveFailed =>
       'Non salvata su questo dispositivo. Tieni aperta l\'app o riprova.';
 
@@ -450,7 +506,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get privacyDraftsBody =>
-      'Mentre scrivi, il testo della bozza viene salvato cifrato solo su questo dispositivo, e l\'immagine che alleghi viene conservata con esso nella cartella dell\'app. Entrambi vengono cancellati quando sigilli o elimini la bozza e non vengono mai inclusi nei backup.';
+      'Mentre scrivi, il testo della bozza viene salvato cifrato solo su questo dispositivo, e l\'immagine o il messaggio vocale che aggiungi vengono conservati con esso nella cartella dell\'app. Viene cancellato tutto quando sigilli o elimini la bozza, e nulla viene mai incluso nei backup.';
 
   @override
   String get privacySealedTitle =>

@@ -8,18 +8,18 @@ part of 'compose_controllers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Whether part of the draft, its text or its image, failed to save on the
-/// device. Cleared once both are saved.
+/// Whether part of the draft, its text, image or voice message, failed to
+/// save on the device. Cleared once all are saved.
 
 @ProviderFor(DraftSaveFailed)
 final draftSaveFailedProvider = DraftSaveFailedProvider._();
 
-/// Whether part of the draft, its text or its image, failed to save on the
-/// device. Cleared once both are saved.
+/// Whether part of the draft, its text, image or voice message, failed to
+/// save on the device. Cleared once all are saved.
 final class DraftSaveFailedProvider
     extends $NotifierProvider<DraftSaveFailed, bool> {
-  /// Whether part of the draft, its text or its image, failed to save on the
-  /// device. Cleared once both are saved.
+  /// Whether part of the draft, its text, image or voice message, failed to
+  /// save on the device. Cleared once all are saved.
   DraftSaveFailedProvider._()
     : super(
         from: null,
@@ -49,8 +49,8 @@ final class DraftSaveFailedProvider
 
 String _$draftSaveFailedHash() => r'fa1f262927af220631c2a44639025fb68fd1804c';
 
-/// Whether part of the draft, its text or its image, failed to save on the
-/// device. Cleared once both are saved.
+/// Whether part of the draft, its text, image or voice message, failed to
+/// save on the device. Cleared once all are saved.
 
 abstract class _$DraftSaveFailed extends $Notifier<bool> {
   bool build();
@@ -101,7 +101,7 @@ final class ComposeDraftProvider
   ComposeDraft create() => ComposeDraft();
 }
 
-String _$composeDraftHash() => r'8a832a8d23d783d8f9b84f632565c1858ce0cd54';
+String _$composeDraftHash() => r'db72f1f966b445ca16e1d453878ad3a669f65858';
 
 /// The unsealed message being composed, shared by the compose and review
 /// screens. Restored from and autosaved to the device.
@@ -211,7 +211,7 @@ final class SealMessageControllerProvider
 }
 
 String _$sealMessageControllerHash() =>
-    r'b52aaa58ee221d98af20724d7b07a2f10028b199';
+    r'9d70100a28e10dd15de52ac6dc24920988f6aa3c';
 
 /// Seals the draft: saves it as a sealed letter, schedules its notification,
 /// then deletes the draft. Holds the delivery time once sealed.

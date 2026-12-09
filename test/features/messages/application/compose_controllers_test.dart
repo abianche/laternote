@@ -473,4 +473,63 @@ void main() {
       expect(drafts.image, isNull);
     });
   });
+
+  group('audio', () {
+    final audio = Uint8List.fromList([1, 2, 3]);
+
+    test('is restored, and kept by other edits', () async {
+      drafts.audio = audio;
+      final notifier = await loadDraft();
+
+      notifier
+        ..setBody('Hi')
+        ..setDeliverAt(now.add(const Duration(days: 1)));
+      await notifier.setImage(Uint8List.fromList([9]));
+
+      expect(container.read(composeDraftProvider).requireValue.audio, audio);
+    });
+
+    test('a failed save is reported and retried by the next edit', () async {
+      container.listen(draftSaveFailedProvider, (_, _) {});
+      final notifier = await loadDraft();
+      drafts.audioError = Exception('disk full');
+      await notifier.setAudio(audio);
+      expect(container.read(draftSaveFailedProvider), isTrue);
+
+      drafts.audioError = null;
+      notifier.setDeliverAt(now.add(const Duration(days: 1)));
+      await pumpEventQueue();
+
+      expect(drafts.audio, audio);
+      expect(container.read(draftSaveFailedProvider), isFalse);
+    });
+
+    test('is sealed with the letter and cleared', () async {
+      drafts.audio = audio;
+      await loadDraft();
+
+      await seal(
+        MessageDraft(
+          body: 'Hi',
+          deliverAt: now.add(const Duration(hours: 1)),
+          audio: audio,
+        ),
+      );
+
+      expect(repository.audios.single, audio);
+      expect(drafts.audio, isNull);
+    });
+
+    test('does not replace the text', () async {
+      final state = await seal(
+        MessageDraft(
+          deliverAt: now.add(const Duration(hours: 1)),
+          audio: audio,
+        ),
+      );
+
+      expect(state.error, isA<ValidationError>());
+      expect(repository.calls, isEmpty);
+    });
+  });
 }

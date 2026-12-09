@@ -37,6 +37,10 @@ class Letters extends Table {
       .check(place.length.isBetweenValues(1, maxPlaceLength))
       .nullable()();
 
+  /// The voice message recorded when composing, as AAC in an MP4 container
+  /// (m4a); null when there is none. At most [maxAudioBytes].
+  BlobColumn get audio => blob().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -46,7 +50,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -56,6 +60,9 @@ class AppDatabase extends _$AppDatabase {
       },
       from2To3: (m, schema) async {
         await m.addColumn(schema.letters, schema.letters.place);
+      },
+      from3To4: (m, schema) async {
+        await m.addColumn(schema.letters, schema.letters.audio);
       },
     ),
   );

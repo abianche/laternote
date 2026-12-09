@@ -22,6 +22,7 @@ import '../data/device_timezone.dart';
 import 'delivery_format.dart';
 import 'letter_image.dart';
 import 'letter_place.dart';
+import 'voice_message.dart';
 
 /// The draft read back before sealing. "Seal message" tucks the letter into
 /// its envelope while the message is saved; the button is sewn on once the
@@ -168,6 +169,10 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen>
                 ],
               ),
             ),
+            if (draft.audio case final audio?) ...[
+              const SizedBox(height: 16),
+              VoiceMessage(audio),
+            ],
             if (draft.image case final image?) ...[
               const SizedBox(height: 16),
               LetterImage(image),

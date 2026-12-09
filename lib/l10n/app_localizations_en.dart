@@ -23,6 +23,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorImage => 'Couldn\'t use this image. Try another one.';
 
   @override
+  String get errorMicrophoneDenied =>
+      'To record a voice message, allow the microphone for Laternote in your device\'s settings.';
+
+  @override
+  String get errorRecording =>
+      'Couldn\'t record the voice message. Please try again.';
+
+  @override
+  String get errorPlayback => 'Couldn\'t play the voice message.';
+
+  @override
   String get validationBodyEmpty => 'Write something to your future self.';
 
   @override
@@ -269,6 +280,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composeRemoveImage => 'Remove image';
 
   @override
+  String get voiceTitle => 'Voice message';
+
+  @override
+  String get voicePlay => 'Play voice message';
+
+  @override
+  String get voicePause => 'Pause voice message';
+
+  @override
+  String voiceProgress(String position, String duration) {
+    return '$position / $duration';
+  }
+
+  @override
+  String get voiceRecord => 'Record a voice message';
+
+  @override
+  String get voiceRecording => 'Recording…';
+
+  @override
+  String get voiceStopRecording => 'Stop recording';
+
+  @override
+  String get voiceRecordAgain => 'Record again';
+
+  @override
+  String get voiceRemove => 'Remove recording';
+
+  @override
+  String get microphoneExplainTitle => 'Record your voice';
+
+  @override
+  String get microphoneExplainBody =>
+      'Laternote needs the microphone to record a voice message for your letter. It listens only while you record, and the recording stays on this device.';
+
+  @override
+  String get microphoneExplainContinue => 'Continue';
+
+  @override
+  String get microphoneDeniedTitle => 'The microphone is off';
+
+  @override
+  String get microphoneOpenSettings => 'Open settings';
+
+  @override
   String get composeSaveFailed =>
       'Not saved on this device. Keep the app open or try again.';
 
@@ -445,7 +501,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyDraftsBody =>
-      'While you write, your draft\'s text is saved encrypted on this device only, and an image you attach is kept with it in the app\'s own folder. Both are deleted when you seal or discard the draft, and they are never included in backups.';
+      'While you write, your draft\'s text is saved encrypted on this device only, and an image or voice message you add is kept with it in the app\'s own folder. They are all deleted when you seal or discard the draft, and they are never included in backups.';
 
   @override
   String get privacySealedTitle => 'Sealed messages stay on this device';

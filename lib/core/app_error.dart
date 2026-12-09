@@ -32,6 +32,21 @@ final class ImageError extends AppError {
   const ImageError();
 }
 
+/// The microphone is turned off for the app.
+final class MicrophoneDeniedError extends AppError {
+  const MicrophoneDeniedError();
+}
+
+/// A voice message couldn't be recorded.
+final class RecordingError extends AppError {
+  const RecordingError();
+}
+
+/// A voice message couldn't be played.
+final class PlaybackError extends AppError {
+  const PlaybackError();
+}
+
 /// An external link (e.g. a website) could not be opened.
 final class LinkOpenError extends AppError {
   const LinkOpenError();

@@ -6,6 +6,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'letter_voice_repository.dart';
+
 part 'draft_repository.g.dart';
 
 /// An unsealed message as stored on the device. [deliverAt] is device-local.
@@ -13,14 +15,15 @@ typedef StoredDraft = ({String body, DateTime? deliverAt, String? place});
 
 /// Keeps the one unsealed draft in the platform's encrypted storage
 /// (Keychain on iOS, never backed up or moved to another device), and its
-/// image as a file in the app's cache directory, which isn't backed up
-/// either and may be emptied by the OS. Sealing goes through
+/// image and voice message as files in the app's cache directory, which isn't
+/// backed up either and may be emptied by the OS. Sealing goes through
 /// `MessagesRepository`.
 class DraftRepository {
   DraftRepository(this._storage, this._cacheDirectory);
 
   static const _key = 'compose_draft';
   static const _imageFile = 'draft_image';
+  static const _audioFile = 'draft_audio';
 
   final FlutterSecureStorage _storage;
   final Future<Directory> Function() _cacheDirectory;
@@ -55,35 +58,49 @@ class DraftRepository {
     }),
   );
 
-  /// Deletes the draft and its image.
+  /// Deletes the draft, its image and its voice message, with anything
+  /// recording or playing one left behind.
   Future<void> clear() async {
     await _storage.delete(key: _key);
     await saveImage(null);
+    await saveAudio(null);
+    final voice = voiceDirectory(await _cacheDirectory());
+    if (await voice.exists()) await voice.delete(recursive: true);
   }
 
   /// The draft's image, or null when there is none or it can't be read
   /// (e.g. the OS emptied the cache).
-  Future<Uint8List?> loadImage() async {
+  Future<Uint8List?> loadImage() => _load(_imageFile);
+
+  /// Saves [image] as the draft's image, or deletes it when null.
+  Future<void> saveImage(Uint8List? image) => _saveFile(_imageFile, image);
+
+  /// The draft's voice message, or null like [loadImage].
+  Future<Uint8List?> loadAudio() => _load(_audioFile);
+
+  /// Saves [audio] as the draft's voice message, or deletes it when null.
+  Future<void> saveAudio(Uint8List? audio) => _saveFile(_audioFile, audio);
+
+  Future<Uint8List?> _load(String name) async {
     try {
-      final file = await _image();
+      final file = await _file(name);
       return await file.exists() ? await file.readAsBytes() : null;
     } on Exception {
       return null;
     }
   }
 
-  /// Saves [image] as the draft's image, or deletes it when null.
-  Future<void> saveImage(Uint8List? image) async {
-    final file = await _image();
-    if (image != null) {
-      await file.writeAsBytes(image, flush: true);
+  Future<void> _saveFile(String name, Uint8List? bytes) async {
+    final file = await _file(name);
+    if (bytes != null) {
+      await file.writeAsBytes(bytes, flush: true);
     } else if (await file.exists()) {
       await file.delete();
     }
   }
 
-  Future<File> _image() async =>
-      File('${(await _cacheDirectory()).path}/$_imageFile');
+  Future<File> _file(String name) async =>
+      File('${(await _cacheDirectory()).path}/$name');
 }
 
 @Riverpod(keepAlive: true)

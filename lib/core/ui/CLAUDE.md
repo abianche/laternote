@@ -1,6 +1,6 @@
 # Drawn UI
 
-The drawn pieces of the "knitted" look and the theme extension they share: felt envelopes, the sewn-on button, date patches, ruled letter paper, the wordmark, the app icon, stitched shapes and the wool texture behind the main screens. The drawings are painted in code; there are no image assets. Two plain form widgets live here too: a submit button that shows progress, and a form error line.
+The drawn pieces of the "knitted" look and the theme extension they share: felt envelopes, the sewn-on button, date patches, ruled letter paper, the wordmark, the app icon, stitched shapes, the stitched progress line and the wool texture behind the main screens. The drawings are painted in code; there are no image assets. Two plain form widgets live here too: a submit button that shows progress, and a form error line.
 
 ## Rules and edge cases
 

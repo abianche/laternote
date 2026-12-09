@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart'
+    show ApplyInterceptor, QueryExecutor, QueryInterceptor;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/core/app_error.dart';
@@ -334,5 +336,82 @@ void main() {
         'On the balcony, Turin',
       );
     });
+
+    test('a letter with audio survives export and import', () async {
+      final audio = Uint8List.fromList([1, 2, 3]);
+      await repository.createScheduledMessage(
+        body: 'Hi',
+        scheduledFor: now.add(const Duration(hours: 1)),
+        timezone: 'Europe/Rome',
+        audio: audio,
+      );
+      final file = encodeLetters(await repository.exportAll(), now);
+      await db.delete(db.letters).go();
+
+      expect(await repository.importLetters(decodeLetters(file)), 1);
+      expect((await db.select(db.letters).getSingle()).audio, audio);
+    });
   });
+
+  group('audio', () {
+    final audio = Uint8List.fromList([1, 2, 3]);
+
+    test('is returned only once the letter is ready', () async {
+      await repository.createScheduledMessage(
+        body: 'Hi',
+        scheduledFor: now.add(const Duration(hours: 1)),
+        timezone: 'Europe/Rome',
+        audio: audio,
+      );
+      expect(await repository.getAvailable(idOf(1)), isNull);
+
+      now = now.add(const Duration(hours: 1));
+      expect((await repository.getAvailable(idOf(1)))!.audio, audio);
+    });
+
+    test('a letter sealed without it has none', () async {
+      final id = await seal(const Duration(hours: 1));
+      now = now.add(const Duration(hours: 1));
+
+      expect((await repository.getAvailable(id))!.audio, isNull);
+    });
+
+    test('is never read by the lists', () async {
+      final log = _SelectLog();
+      final logged = AppDatabase(NativeDatabase.memory().interceptWith(log));
+      addTearDown(logged.close);
+      final repository = MessagesRepository(logged, () => now, () => idOf(1));
+      await repository.createScheduledMessage(
+        body: 'Hi',
+        scheduledFor: now.add(const Duration(hours: 1)),
+        timezone: 'Europe/Rome',
+        audio: audio,
+      );
+      log.selects.clear();
+
+      expect(await repository.listUpcoming(), hasLength(1));
+      now = now.add(const Duration(hours: 1));
+      expect(await repository.listAvailable(), hasLength(1));
+
+      expect(log.selects, hasLength(2));
+      for (final sql in log.selects) {
+        expect(sql, isNot(anyOf(contains('audio'), contains('*'))));
+      }
+    });
+  });
+}
+
+/// Keeps the SQL of every select.
+class _SelectLog extends QueryInterceptor {
+  final selects = <String>[];
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) {
+    selects.add(statement);
+    return super.runSelect(executor, statement, args);
+  }
 }

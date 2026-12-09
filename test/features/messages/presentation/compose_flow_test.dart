@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,7 @@ import 'package:laternote/features/messages/application/compose_controllers.dart
 import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/data/draft_repository.dart';
 import 'package:laternote/features/messages/data/letter_image_repository.dart';
+import 'package:laternote/features/messages/data/letter_voice_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/presentation/compose_screen.dart';
 import 'package:laternote/core/limits.dart';
@@ -25,6 +27,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../notifications/fake_local_notifications_repository.dart';
 import '../fake_draft_repository.dart';
 import '../fake_letter_image_repository.dart';
+import '../fake_letter_voice_repository.dart';
 import '../fake_messages_repository.dart';
 
 void main() {
@@ -33,6 +36,7 @@ void main() {
   late FakeMessagesRepository repository;
   late FakeDraftRepository drafts;
   late FakeLetterImageRepository images;
+  late FakeLetterVoiceRepository voice;
   late FakeLocalNotificationsRepository notifications;
   late ProviderContainer container;
 
@@ -81,6 +85,7 @@ void main() {
     repository = FakeMessagesRepository();
     drafts = FakeDraftRepository();
     images = FakeLetterImageRepository();
+    voice = FakeLetterVoiceRepository();
     notifications = FakeLocalNotificationsRepository();
     container = ProviderContainer.test(
       overrides: [
@@ -88,6 +93,7 @@ void main() {
         messagesRepositoryProvider.overrideWithValue(repository),
         draftRepositoryProvider.overrideWithValue(drafts),
         letterImageRepositoryProvider.overrideWithValue(images),
+        letterVoiceRepositoryProvider.overrideWithValue(voice),
         clockProvider.overrideWithValue(() => now),
         deviceTimezoneProvider.overrideWithValue(
           const AsyncData('Europe/Rome'),
@@ -181,6 +187,168 @@ void main() {
 
       expect(repository.images.single, png);
       expect(drafts.image, isNull);
+    });
+  });
+
+  group('voice message', () {
+    final play = find.byTooltip('Play voice message');
+    final stop = find.byTooltip('Stop recording');
+
+    Future<void> record(WidgetTester tester) async {
+      await tester.ensureVisible(find.text('Record a voice message'));
+      await tester.tap(find.text('Record a voice message'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('is recorded, played back and removed', (tester) async {
+      await pumpApp(tester);
+      expect(voice.prompts, 0);
+
+      await record(tester);
+      await tester.pump(const Duration(seconds: 3));
+      expect(find.text('0:03 / 2:00'), findsOneWidget);
+
+      await tester.tap(stop);
+      await tester.pumpAndSettle();
+      expect(drafts.audio, voice.recorded);
+
+      await tester.tap(play);
+      await tester.pumpAndSettle();
+      expect(voice.playback!.playing, isTrue);
+      expect(voice.playback!.audio, voice.recorded);
+
+      await tapButton(tester, 'Remove recording');
+      expect(drafts.audio, isNull);
+      expect(voice.playback!.closed, isTrue);
+      expect(find.text('Record a voice message'), findsOneWidget);
+    });
+
+    testWidgets('recording again keeps the old one until it ends', (
+      tester,
+    ) async {
+      final old = drafts.audio = Uint8List.fromList([9]);
+      await pumpApp(tester);
+
+      await tapButton(tester, 'Record again');
+      expect(stop, findsOneWidget);
+      expect(drafts.audio, old);
+
+      await tester.tap(stop);
+      await tester.pumpAndSettle();
+      expect(drafts.audio, voice.recorded);
+    });
+
+    testWidgets('explains the microphone before the system prompt', (
+      tester,
+    ) async {
+      voice.allowed = false;
+      await pumpApp(tester);
+
+      await record(tester);
+      expect(find.text('Record your voice'), findsOneWidget);
+      expect(voice.prompts, 0);
+
+      voice.grants = true;
+      await tapButton(tester, 'Continue');
+      expect(voice.prompts, 1);
+      expect(stop, findsOneWidget);
+      await tester.tap(stop);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a denied microphone says how to turn it on', (tester) async {
+      voice.allowed = false;
+      await pumpApp(tester);
+
+      await record(tester);
+      await tapButton(tester, 'Continue');
+      expect(find.text('The microphone is off'), findsOneWidget);
+      expect(find.textContaining("your device's settings"), findsOneWidget);
+
+      await tapButton(tester, 'Open settings');
+      expect(voice.settingsOpened, 1);
+      expect(voice.recording, isFalse);
+      expect(find.text('Record a voice message'), findsOneWidget);
+    });
+
+    testWidgets('a failed recording says so', (tester) async {
+      voice.recordError = const RecordingError();
+      await pumpApp(tester);
+
+      await record(tester);
+
+      expect(
+        find.text("Couldn't record the voice message. Please try again."),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('sealing waits for the recording to end', (tester) async {
+      drafts.stored = (body: 'Hi', deliverAt: deliverAt, place: null);
+      await pumpApp(tester);
+      await record(tester);
+
+      await tapButton(tester, 'Seal…');
+      expect(find.byType(ReviewScreen), findsNothing);
+
+      await tester.ensureVisible(stop);
+      await tester.tap(stop);
+      await tester.pumpAndSettle();
+      await tapButton(tester, 'Seal…');
+      expect(find.byType(ReviewScreen), findsOneWidget);
+      expect(play, findsOneWidget);
+      expect(find.text('Remove recording'), findsNothing);
+
+      await tester.scrollUntilVisible(find.text('Seal message'), 200);
+      await tapButton(tester, 'Seal message');
+      expect(repository.audios.single, voice.recorded);
+      expect(drafts.audio, isNull);
+    });
+
+    testWidgets('going to the background keeps what was recorded', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await record(tester);
+
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await tester.pump();
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(drafts.audio, voice.recorded);
+      expect(play, findsOneWidget);
+    });
+
+    testWidgets('leaving keeps what was recorded', (tester) async {
+      await pumpApp(tester);
+      await record(tester);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ComposeScreen), findsNothing);
+      expect(voice.recording, isFalse);
+      expect(drafts.audio, voice.recorded);
+    });
+
+    testWidgets('discarding the draft drops what is being recorded', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await record(tester);
+
+      await tester.tap(find.byTooltip('Discard draft'));
+      await tester.pumpAndSettle();
+      await tapButton(tester, 'Discard');
+
+      expect(voice.recording, isFalse);
+      expect(voice.cancels, 1);
+      expect(drafts.audio, isNull);
     });
   });
 
