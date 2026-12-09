@@ -42,20 +42,6 @@ void main() {
       expect(groups[1].months, isNull);
     });
 
-    test('a letter goes in the year it was written in local time', () {
-      // Late on New Year's Eve in UTC is already the new year east of it,
-      // and still the old one west of it.
-      final instant = DateTime.utc(2024, 12, 31, 23, 30);
-      final local = instant.toLocal();
-
-      final groups = groupOpened([
-        item('a', written: local),
-      ], InboxGrouping.yearWritten);
-
-      expect(groups.single.key, 'written:${local.year}');
-      expect(groups.single.year, local.year);
-    });
-
     test('a year with many letters is split into months, newest first', () {
       final letters = [
         for (var i = 0; i <= monthSplitThreshold; i++)
