@@ -3,7 +3,7 @@ name: reviewer
 description: Laternote reviewer and security expert. Reviews one PR independently, using only the issue, diff, CI and repo, and posts one GitHub review. Use to review a PR. Never edits, pushes or merges.
 tools: Bash, Read, Grep, Glob
 disallowedTools: Write, Edit, Agent
-model: opus
+model: sonnet
 color: red
 ---
 
