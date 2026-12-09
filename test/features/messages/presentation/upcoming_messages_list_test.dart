@@ -301,6 +301,7 @@ void main() {
         contains('A letter from Alessio, sealed until Jun 1, 2030.'),
       );
       expect(file.text, contains('play.google.com'));
+      expect(file.text, contains('apps.apple.com/app/id6842670114'));
       expect(file.text, isNot(contains('For you')));
       expect(decodeGift(file.bytes).sender, 'Alessio');
       expect(find.text('Keep your copy?'), findsOneWidget);
