@@ -63,6 +63,20 @@ class MessagesRepository {
     }
   });
 
+  /// Deletes ready letter [id] with everything in its row, once it has been
+  /// opened; otherwise nothing is deleted and this throws a
+  /// [ValidationError].
+  Future<void> deleteOpenedMessage(String id) => _guard(() async {
+    final deleted =
+        await (_db.delete(_letters)..where(
+              (l) => l.id.equals(id) & _ready(l) & l.openedAt.isNotNull(),
+            ))
+            .go();
+    if (deleted == 0) {
+      throw const ValidationError(ValidationProblem.notOpenedYet);
+    }
+  });
+
   /// Letters not ready yet, soonest first. Metadata only.
   Future<List<ScheduledMessage>> listUpcoming() => _guard(() async {
     final l = _letters;

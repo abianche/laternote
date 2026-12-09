@@ -134,6 +134,62 @@ void main() {
     });
   });
 
+  group('deleteOpenedMessage', () {
+    test('deletes an opened letter with its whole row', () async {
+      await repository.createScheduledMessage(
+        body: 'Dear me',
+        scheduledFor: now.add(const Duration(hours: 1)),
+        timezone: 'Europe/Rome',
+        image: Uint8List.fromList([1, 2, 3]),
+        place: 'Rome',
+        audio: Uint8List.fromList([4, 5]),
+      );
+      final id = idOf(ids);
+      final kept = await seal(const Duration(hours: 1));
+      now = now.add(const Duration(hours: 1));
+      await repository.markOpened(id);
+
+      await repository.deleteOpenedMessage(id);
+
+      final rows = await db.select(db.letters).get();
+      expect(rows.map((r) => r.id), [kept]);
+    });
+
+    test('an unopened ready letter is not deleted', () async {
+      final id = await seal(const Duration(hours: 1));
+      now = now.add(const Duration(hours: 1));
+
+      await expectLater(
+        repository.deleteOpenedMessage(id),
+        throwsA(
+          isA<ValidationError>().having(
+            (e) => e.problem,
+            'problem',
+            ValidationProblem.notOpenedYet,
+          ),
+        ),
+      );
+      expect(await db.select(db.letters).get(), hasLength(1));
+    });
+
+    test('a sealed letter is not deleted', () async {
+      final id = await seal(const Duration(hours: 1));
+
+      await expectLater(
+        repository.deleteOpenedMessage(id),
+        throwsA(isA<ValidationError>()),
+      );
+      expect(await db.select(db.letters).get(), hasLength(1));
+    });
+
+    test('an unknown id is rejected', () async {
+      await expectLater(
+        repository.deleteOpenedMessage('nope'),
+        throwsA(isA<ValidationError>()),
+      );
+    });
+  });
+
   group('listUpcoming', () {
     test('lists letters not ready yet, soonest first, in local time', () async {
       final later = await seal(const Duration(days: 2));

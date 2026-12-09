@@ -13,6 +13,7 @@ enum ValidationProblem {
   deliveryMissing,
   deliveryInPast,
   alreadyOpening,
+  notOpenedYet,
 }
 
 final class ValidationError extends AppError {
