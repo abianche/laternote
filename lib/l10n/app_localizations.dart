@@ -1115,7 +1115,7 @@ abstract class AppLocalizations {
   /// No description provided for @giveBody.
   ///
   /// In en, this message translates to:
-  /// **'They get a file to open in Laternote, where it stays sealed until its date. The file isn\'t encrypted: anyone who gets it, also forwarded, can add the letter, and someone determined could read it early.'**
+  /// **'They get a file to open in Laternote, where it stays sealed until its date. The file isn\'t encrypted.'**
   String get giveBody;
 
   /// No description provided for @giveFromLabel.

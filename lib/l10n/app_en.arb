@@ -251,7 +251,7 @@
   "@notificationReadyFromTitle": {"placeholders": {"sender": {"type": "String"}}},
   "sealedGive": "Give to someone",
   "giveTitle": "Give this letter to someone",
-  "giveBody": "They get a file to open in Laternote, where it stays sealed until its date. The file isn't encrypted: anyone who gets it, also forwarded, can add the letter, and someone determined could read it early.",
+  "giveBody": "They get a file to open in Laternote, where it stays sealed until its date. The file isn't encrypted.",
   "giveFromLabel": "From",
   "giveFromHint": "Your name",
   "giveShare": "Share",

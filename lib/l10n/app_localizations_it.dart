@@ -665,7 +665,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get giveBody =>
-      'Riceverà un file da aprire in Laternote, dove resta sigillato fino alla sua data. Il file non è criptato: chiunque lo riceva, anche inoltrato, può aggiungere la lettera, e chi si impegna potrebbe leggerla prima.';
+      'Riceverà un file da aprire in Laternote, dove resta sigillato fino alla sua data. Il file non è criptato.';
 
   @override
   String get giveFromLabel => 'Da';
