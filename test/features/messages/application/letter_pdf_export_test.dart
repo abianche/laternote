@@ -18,6 +18,14 @@ import '../fake_letter_file_repository.dart';
 import '../fake_letter_print_repository.dart';
 
 final now = DateTime.utc(2030, 1, 10, 12);
+final opened = DateTime.utc(2030, 1, 5, 12);
+
+/// The file is named after the opening date in the device's zone.
+String expectedName() {
+  final local = opened.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return 'laternote-letter-${local.year}-${two(local.month)}-${two(local.day)}.pdf';
+}
 
 final blank = LetterPage(
   pixels: Uint8List(8 * 8 * 4)..fillRange(0, 8 * 8 * 4, 255),
@@ -60,7 +68,7 @@ void main() {
       ],
     );
     screen = container.listen(letterPdfExportProvider, (_, _) {});
-    await add('opened', DateTime.utc(2030, 1, 5, 12));
+    await add('opened', opened);
     await add('sealed', DateTime.utc(2030, 2, 1, 12));
   });
 
@@ -98,7 +106,7 @@ void main() {
 
     expect(drawn.single.body, 'Body of opened');
     final job = printer.printed.single;
-    expect(job.name, 'laternote-letter-2030-01-05.pdf');
+    expect(job.name, expectedName());
     expect(job.paper, PaperSize.a4);
     expect(latin1.decode(job.pdf.sublist(0, 5)), '%PDF-');
     expect(state().value, isFalse);
@@ -107,7 +115,7 @@ void main() {
   test('shares the letter', () async {
     await export('opened', PdfTarget.share);
 
-    expect(files.shared.single.name, 'laternote-letter-2030-01-05.pdf');
+    expect(files.shared.single.name, expectedName());
     expect(files.shared.single.type, LetterFileType.pdf);
     expect(state().value, isFalse);
   });
