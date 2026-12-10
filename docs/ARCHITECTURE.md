@@ -13,6 +13,7 @@ Laternote is local-only: letters live on the device, with no accounts, server or
 - **Notifications:** `flutter_local_notifications` with `timezone`
 - **Voice messages:** `record` for the microphone, `audioplayers` for playback, `app_settings` to open the device settings when the microphone is off
 - **Printing:** `pdf` and `image` to build a letter's PDF on the device, `printing` for the system print dialog
+- **Native code:** `pigeon` (dev dependency) generates the typed channel that hands letter files opened from other apps to Dart; the Kotlin and Swift sides live in the app
 - **Models:** plain Dart classes, `sealed` classes for states/results, records where handy
 
 ## Folder structure (feature-first)
@@ -35,9 +36,9 @@ test/                  # mirrors lib/
 
 Each area has a `CLAUDE.md` with its flows, rules and reasons.
 
-- [App](../lib/app/CLAUDE.md): startup, routes, opening letters from notifications.
+- [App](../lib/app/CLAUDE.md): startup, routes, opening letters from notifications and letter files opened with the app.
 - [Drawn UI](../lib/core/ui/CLAUDE.md): the `Knit` theme extension, stitched shapes and the painted envelopes, button, patches, paper and app icon.
-- [Messages](../lib/features/messages/CLAUDE.md): drafts, sealing, the Sealed and Inbox lists, opening, deleting, images, voice messages, places, printing and PDFs, export and import.
+- [Messages](../lib/features/messages/CLAUDE.md): drafts, sealing, the Sealed and Inbox lists, opening, deleting, images, voice messages, places, printing and PDFs, export and import, giving and receiving letters.
 - [Notifications](../lib/features/notifications/CLAUDE.md): one local notification per letter, and notification permission.
 - [Install](../lib/features/install/CLAUDE.md): a fresh install clears secure storage left by an earlier one.
 - [Tutorial](../lib/features/tutorial/CLAUDE.md): the first-launch tutorial and its replay.
@@ -72,16 +73,16 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 
 ## Storage
 
-- Sealed letters live in one drift (SQLite) database in the app's documents directory. A letter has an ID (UUID), `body` (capped at 20,000 characters), `scheduled_for` (UTC), `timezone` (IANA zone at composition), `created_at`, `opened_at`, an optional `image` (blob, at most 5 MB), an optional `place` (where it was written, in the writer's words: trimmed, never blank, at most 80 characters) and an optional `audio` (voice message, m4a blob, at most 2 MB). The app shows opening times in the device's current zone, not the stored one.
+- Sealed letters live in one drift (SQLite) database in the app's documents directory. A letter has an ID (UUID), `body` (capped at 20,000 characters), `scheduled_for` (UTC), `timezone` (IANA zone at composition), `created_at`, `opened_at`, an optional `image` (blob, at most 5 MB), an optional `place` (where it was written, in the writer's words: trimmed, never blank, at most 80 characters), an optional `audio` (voice message, m4a blob, at most 2 MB) and an optional `sender` (who gave it, for a letter received from someone else: trimmed, never blank, at most 40 characters; null for the user's own). The app shows opening times in the device's current zone, not the stored one.
 - A letter is ready when `scheduled_for <= now` on the device clock; `opened_at` (null until first read) separates the inbox's new letters from the read archive and keeps the first time.
 - The schema is defined only in drift tables.
 - **Schema changes are migrations.** The database is the only copy of a user's letters, so every change to a drift table bumps `schemaVersion` by one and adds a step to the database's `MigrationStrategy`; a version is never edited after it is merged. Use `dart run drift_dev make-migrations` (it runs `schema dump` and `schema generate`): configured in `build.yaml`, it saves each version's snapshot in `drift_schemas/app_database/` and generates the step-by-step helpers and migration tests in `test/drift/`. Each migration has a test that migrates from every older snapshot to the new version, checks the resulting schema, and checks that existing rows survive. This and reading older export files ([Messages](../lib/features/messages/CLAUDE.md)) are the only exceptions to the no-fallbacks rule.
 - The database is included in the OS backup: iCloud/Finder device backup on iOS, Auto Backup and device transfer on Android (`allowBackup` on; the backup rules include only the database, so secure storage, whose Keystore key does not survive a restore, is left out). Restoring a backup brings the letters back.
-- **A seal is a promise, not a guarantee.** Release follows the device clock and the files are readable by the device owner, so someone who changes the clock or reads the database can open a letter early. That is accepted.
+- **A seal is a promise, not a guarantee.** Release follows the device clock and the files are readable by the device owner, so someone who changes the clock or reads the database can open a letter early. That is accepted. The same holds for a letter given as a file: it is compressed, not encrypted, so it can be read early with some effort, and anyone the file reaches, also by forwarding, can add it.
 
 ## Privacy
 
-Nothing leaves the device unless the user exports, shares or prints it, or the OS backs it up. The app has no analytics and no network calls.
+Nothing leaves the device unless the user exports, shares, gives or prints it, or the OS backs it up. A given letter is a file the user hands to the share sheet; the app itself sends nothing. The app has no analytics and no network calls.
 
 The only way out to the web is a low-key "Made by Althenos" line at the bottom of Settings, which opens https://althenos.com in the external browser only when tapped ([Settings](../lib/features/settings/CLAUDE.md)).
 
@@ -119,3 +120,5 @@ The Play listing (text, images and screenshots, English and Italian) lives in `a
 | 2026-12-08 | One optional voice message per letter, up to 2 minutes, a nullable `audio` blob (schema v4); text is still required. Recorded with `record` as mono AAC at 64 kbps and played with `audioplayers` from a temporary file; export format version 4 carries it in base64 and import still reads versions 1 to 3 | Stored like the image, for the same reasons. AAC in m4a plays on both platforms, and 2 minutes take about 1 MB. Voice-only letters would have an empty page and PDF. `just_audio` brings streaming modules the app doesn't need, and plays from memory through a local web server. `app_settings` opens the app's settings page; the notifications plugin only opens the notification one |
 | 2026-12-09 | A letter can be deleted after it has been opened, from its screen or its Inbox row, after a confirmation and with no undo; a ready letter not yet opened can't be | Letters someone no longer wants shouldn't stay forever, but a seal promises the letter is read once. A confirmation needs no delayed delete or re-insert, which an undo would |
 | 2026-12-09 | The Inbox groups opened letters by year written, year opened or place, computed on the device from existing fields; the chosen grouping and each group's open or closed state live in `flutter_secure_storage`. Opened letters' places now appear in the list as group names | Keeps hundreds of letters easy to browse with no schema change or manual sorting. Reusing secure storage needs no new package. A place is shown only once its letter has been read, so the seal still hides it |
+| 2026-12-10 | A sealed letter can be given as a one-letter `.laternote` file through the share sheet: gzip of versioned JSON with the letter's fields, its image and voice message, and a required "from" name, never opened. Received letters keep the name in a nullable `sender` column (schema v5); export format version 5 carries it and import still reads versions 1 to 4. The file has its own MIME type (`application/vnd.laternote.letter`) and iOS type (`com.althenos.laternote.letter`); "Open a letter file" in Settings offers only letter files on iOS and every file on Android, which doesn't know the extension. The sender's copy is theirs to keep or remove. Forwarded files are accepted, and the same ID is added once | Letters for someone else need no network, account or pairing: any messaging app can carry a file. Compression keeps previews and text editors from showing the text at a glance; a key in the same file couldn't truly protect it, so the seal stays a promise, as on the device. Android apps often drop custom types, hence the picker |
+| 2026-12-10 | Letter files opened from other apps reach Dart through an in-app `pigeon` API (platform channels): Android reads the `ACTION_VIEW` content URI in `MainActivity`, iOS takes it through a scene life-cycle delegate registered as an app plugin, each off the main thread with a size cap. Dart takes the pending file at start and when told one arrived | Flutter recommends Pigeon over hand-written channels for new native code: one typed contract, generated for both sides. It is a dev dependency, so nothing ships with it. Existing packages either don't read Android content URIs or are poorly maintained |

@@ -1,0 +1,114 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:laternote/core/app_error.dart';
+import 'package:laternote/core/database.dart';
+import 'package:laternote/core/limits.dart';
+import 'package:laternote/features/messages/application/give_letter.dart';
+import 'package:laternote/features/messages/data/letter_file_repository.dart';
+import 'package:laternote/features/messages/data/letters_file.dart';
+
+import '../gift_device.dart';
+
+const id = '0b7e2c1a-4f3d-4c2b-9a8e-1d2c3b4a5f6e';
+
+void main() {
+  late GiftDevice phone;
+
+  setUp(() async {
+    FlutterSecureStorage.setMockInitialValues({});
+    phone = GiftDevice();
+    await phone.seal(id);
+  });
+
+  test('shares a letter file from the trimmed sender', () async {
+    expect(await phone.giveAs(id, '  Alessio '), isTrue);
+
+    final file = phone.files.shared.single;
+    expect(file.type, LetterFileType.letter);
+    expect(file.name, 'Letter from Alessio.laternote');
+    expect(file.text, 'A letter from Alessio');
+    final letter = decodeGift(file.bytes);
+    expect(letter.sender, 'Alessio');
+    expect(letter.body, 'Body of $id');
+    expect(letter.place, 'Turin');
+    expect(phone.giveState.value?.id, id);
+  });
+
+  test('keeps the sender copy as it was', () async {
+    final before = await phone.letters();
+
+    await phone.giveAs(id, 'Alessio');
+
+    expect(await phone.letters(), before);
+  });
+
+  test('remembers the name for next time', () async {
+    expect(await phone.container.read(giverNameProvider.future), isNull);
+
+    await phone.giveAs(id, 'Alessio');
+    phone.container.invalidate(giverNameProvider);
+
+    expect(await phone.container.read(giverNameProvider.future), 'Alessio');
+  });
+
+  test('a name file systems refuse still makes a file name', () {
+    expect(
+      giftFileName('Letter from A/B: "C"'),
+      'Letter from A-B- -C-.laternote',
+    );
+  });
+
+  for (final (name, sender, problem) in [
+    ('a blank name', '  ', ValidationProblem.senderEmpty),
+    (
+      'a name too long',
+      'x' * (maxSenderLength + 1),
+      ValidationProblem.senderTooLong,
+    ),
+  ]) {
+    test('refuses $name and shares nothing', () async {
+      expect(await phone.giveAs(id, sender), isFalse);
+
+      expect(phone.files.shared, isEmpty);
+      expect(
+        phone.giveState.error,
+        isA<ValidationError>().having((e) => e.problem, 'problem', problem),
+      );
+    });
+  }
+
+  test('validateSender counts code points', () {
+    expect(validateSender('🧶' * maxSenderLength), isNull);
+    expect(
+      validateSender('🧶' * (maxSenderLength + 1)),
+      ValidationProblem.senderTooLong,
+    );
+  });
+
+  test('refuses a ready letter', () async {
+    phone.now = phone.now.add(const Duration(days: 2));
+
+    expect(await phone.giveAs(id, 'Alessio'), isFalse);
+    expect(phone.files.shared, isEmpty);
+    expect(phone.giveState.error, isA<ValidationError>());
+  });
+
+  test('refuses a received letter', () async {
+    await phone.db
+        .update(phone.db.letters)
+        .write(
+          const LettersCompanion(sender: Value('Someone')),
+        );
+
+    expect(await phone.giveAs(id, 'Alessio'), isFalse);
+    expect(phone.files.shared, isEmpty);
+  });
+
+  test('a failed share is an error', () async {
+    phone.files.error = const UnexpectedError();
+
+    expect(await phone.giveAs(id, 'Alessio'), isFalse);
+    expect(phone.giveState.error, isA<UnexpectedError>());
+  });
+}

@@ -82,6 +82,17 @@ class FakeMessagesRepository implements MessagesRepository {
   }
 
   @override
+  Future<LetterRow?> getToGive(String id) async {
+    if (error case final error?) throw error;
+    return letters
+        .where(
+          (l) =>
+              l.id == id && l.sender == null && upcoming.any((m) => m.id == id),
+        )
+        .firstOrNull;
+  }
+
+  @override
   Future<void> deleteScheduledMessage(String id) async {
     deleted.add(id);
     await deleteGate?.future;
@@ -123,6 +134,7 @@ class FakeMessagesRepository implements MessagesRepository {
           scheduledFor: m.scheduledFor,
           openedAt: m.openedAt,
           place: m.openedAt == null ? null : m.place,
+          sender: m.sender,
         ),
     ]..sort((a, b) => b.scheduledFor.compareTo(a.scheduledFor));
   }
@@ -151,6 +163,7 @@ class FakeMessagesRepository implements MessagesRepository {
       image: m.image,
       place: m.place,
       audio: m.audio,
+      sender: m.sender,
     );
   }
 }
@@ -162,6 +175,7 @@ AvailableMessage released(
   Uint8List? image,
   String? place,
   Uint8List? audio,
+  String? sender,
 }) => AvailableMessage(
   id: id,
   body: 'Body of $id',
@@ -172,4 +186,5 @@ AvailableMessage released(
   image: image,
   place: place,
   audio: audio,
+  sender: sender,
 );

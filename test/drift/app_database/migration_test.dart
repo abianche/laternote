@@ -11,6 +11,7 @@ import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
+import 'generated/schema_v5.dart' as v5;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -233,4 +234,107 @@ void main() {
       ),
     );
   });
+
+  final v4All = <v4.LettersData>[
+    ...v4Letters(v3Letters.length),
+    v4.LettersData(
+      id: 'spoken',
+      body: 'Listen',
+      scheduledFor: 1924992000,
+      timezone: 'UTC',
+      createdAt: 1861920000,
+      audio: Uint8List.fromList([0, 0, 0, 24]),
+    ),
+  ];
+
+  /// The first [count] of [v4All] as v5 rows: the user's own, with no sender.
+  List<v5.LettersData> v5Letters(int count) => [
+    for (final l in v4All.take(count))
+      v5.LettersData(
+        id: l.id,
+        body: l.body,
+        scheduledFor: l.scheduledFor,
+        timezone: l.timezone,
+        createdAt: l.createdAt,
+        openedAt: l.openedAt,
+        image: l.image,
+        place: l.place,
+        audio: l.audio,
+      ),
+  ];
+
+  test(
+    'letters survive the migration from v1 to v5 as the user\'s own',
+    () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: 1,
+        newVersion: 5,
+        createOld: v1.DatabaseAtV1.new,
+        createNew: v5.DatabaseAtV5.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) =>
+            batch.insertAll(oldDb.letters, v1Letters),
+        validateItems: (newDb) async => expect(
+          await newDb.select(newDb.letters).get(),
+          v5Letters(v1Letters.length),
+        ),
+      );
+    },
+  );
+
+  test(
+    'letters survive the migration from v2 to v5 as the user\'s own',
+    () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: 2,
+        newVersion: 5,
+        createOld: v2.DatabaseAtV2.new,
+        createNew: v5.DatabaseAtV5.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) =>
+            batch.insertAll(oldDb.letters, v2Letters),
+        validateItems: (newDb) async => expect(
+          await newDb.select(newDb.letters).get(),
+          v5Letters(v2Letters.length),
+        ),
+      );
+    },
+  );
+
+  test(
+    'letters survive the migration from v3 to v5 as the user\'s own',
+    () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: 3,
+        newVersion: 5,
+        createOld: v3.DatabaseAtV3.new,
+        createNew: v5.DatabaseAtV5.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) =>
+            batch.insertAll(oldDb.letters, v3Letters),
+        validateItems: (newDb) async => expect(
+          await newDb.select(newDb.letters).get(),
+          v5Letters(v3Letters.length),
+        ),
+      );
+    },
+  );
+
+  test(
+    'letters survive the migration from v4 to v5 as the user\'s own',
+    () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: 4,
+        newVersion: 5,
+        createOld: v4.DatabaseAtV4.new,
+        createNew: v5.DatabaseAtV5.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) => batch.insertAll(oldDb.letters, v4All),
+        validateItems: (newDb) async => expect(
+          await newDb.select(newDb.letters).get(),
+          v5Letters(v4All.length),
+        ),
+      );
+    },
+  );
 }

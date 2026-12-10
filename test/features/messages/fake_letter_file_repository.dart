@@ -7,7 +7,8 @@ import 'package:laternote/features/messages/data/letter_file_repository.dart';
 /// shared and saved, [cancelSave] cancels the save dialog, [toPick] is what
 /// the picker returns (null for a cancel), [error] makes every call throw.
 class FakeLetterFileRepository implements LetterFileRepository {
-  final shared = <({Uint8List bytes, String name, LetterFileType type})>[];
+  final shared =
+      <({Uint8List bytes, String name, LetterFileType type, String? text})>[];
   final saved = <({Uint8List bytes, String name, LetterFileType type})>[];
   bool cancelSave = false;
   Uint8List? toPick;
@@ -18,10 +19,11 @@ class FakeLetterFileRepository implements LetterFileRepository {
     Uint8List bytes,
     String name,
     LetterFileType type,
-    Rect? origin,
-  ) async {
+    Rect? origin, {
+    String? text,
+  }) async {
     if (error case final error?) throw error;
-    shared.add((bytes: bytes, name: name, type: type));
+    shared.add((bytes: bytes, name: name, type: type, text: text));
   }
 
   @override
@@ -36,5 +38,14 @@ class FakeLetterFileRepository implements LetterFileRepository {
   Future<Uint8List?> pick() async {
     if (error case final error?) throw error;
     return toPick;
+  }
+
+  /// What [pickLetter] returns (null for a cancel).
+  Uint8List? letterToPick;
+
+  @override
+  Future<Uint8List?> pickLetter() async {
+    if (error case final error?) throw error;
+    return letterToPick;
   }
 }

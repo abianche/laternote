@@ -9,6 +9,7 @@ class InboxItem {
     required this.scheduledFor,
     required this.openedAt,
     this.place,
+    this.sender,
   });
 
   final String id;
@@ -26,6 +27,10 @@ class InboxItem {
   /// is never known before it is read.
   final String? place;
 
+  /// Who gave it, for a letter received from someone else; null for the
+  /// user's own.
+  final String? sender;
+
   bool get isNew => openedAt == null;
 
   @override
@@ -35,10 +40,12 @@ class InboxItem {
       other.createdAt == createdAt &&
       other.scheduledFor == scheduledFor &&
       other.openedAt == openedAt &&
-      other.place == place;
+      other.place == place &&
+      other.sender == sender;
 
   @override
-  int get hashCode => Object.hash(id, createdAt, scheduledFor, openedAt, place);
+  int get hashCode =>
+      Object.hash(id, createdAt, scheduledFor, openedAt, place, sender);
 }
 
 /// A ready letter with its content.
@@ -53,6 +60,7 @@ class AvailableMessage {
     this.image,
     this.place,
     this.audio,
+    this.sender,
   });
 
   final String id;
@@ -79,6 +87,10 @@ class AvailableMessage {
   /// The voice message, as m4a; null when there is none.
   final Uint8List? audio;
 
+  /// Who gave it, for a letter received from someone else; null for the
+  /// user's own.
+  final String? sender;
+
   @override
   bool operator ==(Object other) =>
       other is AvailableMessage &&
@@ -90,7 +102,8 @@ class AvailableMessage {
       other.openedAt == openedAt &&
       listEquals(other.image, image) &&
       other.place == place &&
-      listEquals(other.audio, audio);
+      listEquals(other.audio, audio) &&
+      other.sender == sender;
 
   @override
   int get hashCode => Object.hash(
@@ -103,5 +116,6 @@ class AvailableMessage {
     image?.length,
     place,
     audio?.length,
+    sender,
   );
 }

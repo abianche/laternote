@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/error_message.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/letter_transfer.dart';
+import '../application/receive_letter.dart';
 
-/// Settings rows to export letters to a file and import them back.
+/// Settings rows to export letters to a file, import them back and open a
+/// letter file someone gave. The app reports received letters.
 class LetterTransferTiles extends ConsumerWidget {
   const LetterTransferTiles({super.key});
 
@@ -48,6 +50,13 @@ class LetterTransferTiles extends ConsumerWidget {
           subtitle: Text(l10n.settingsImportSubtitle),
           enabled: !busy,
           onTap: () => ref.read(letterTransferProvider.notifier).import(),
+        ),
+        ListTile(
+          leading: const Icon(Icons.mark_email_unread_outlined),
+          title: Text(l10n.settingsOpenLetter),
+          subtitle: Text(l10n.settingsOpenLetterSubtitle),
+          enabled: !ref.watch(receiveLetterProvider).isLoading,
+          onTap: () => ref.read(receiveLetterProvider.notifier).pick(),
         ),
       ],
     );

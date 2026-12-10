@@ -6,16 +6,19 @@ import '../../../core/ui/envelope.dart';
 import '../../../core/error_message.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/delete_message_controller.dart';
+import '../application/give_letter.dart';
 import '../application/upcoming_messages.dart';
 import '../data/scheduled_message.dart';
 import 'countdown.dart';
 import 'delivery_format.dart';
 import 'envelope_tile.dart';
+import 'give_letter_dialog.dart';
 import 'list_notice.dart';
 
-/// The user's sealed messages, showing only when each opens and when it
-/// was sealed. Pull down to refresh. A message can be deleted until it
-/// starts opening.
+/// The user's sealed messages, showing only when each opens, when it was
+/// sealed and who gave it, for received ones. Pull down to refresh. A
+/// message can be deleted until it starts opening, and the user's own can be
+/// given to someone until then.
 class UpcomingMessagesList extends ConsumerWidget {
   const UpcomingMessagesList({super.key});
 
@@ -33,6 +36,13 @@ class UpcomingMessagesList extends ConsumerWidget {
             content: Text(errorMessage(context, next) ?? l10n.sealedDeleted),
           ),
         );
+    });
+    // Also keeps the notifier alive while a letter is given.
+    ref.listen(giveLetterProvider, (previous, next) {
+      if (!(previous?.isLoading ?? false) || !next.hasError) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(errorMessage(context, next)!)));
     });
     Future<void> refresh() => ref.refresh(upcomingMessagesProvider.future);
 
@@ -95,6 +105,7 @@ class _MessageTile extends ConsumerWidget {
     ).formatShortDate(message.createdAt);
     final openingSoon = message.isOpeningSoon(now);
     final deleting = ref.watch(deleteMessageControllerProvider).isLoading;
+    final giving = ref.watch(giveLetterProvider).isLoading;
     final l10n = AppLocalizations.of(context);
     return EnvelopeTile(
       envelope: openingSoon
@@ -105,7 +116,10 @@ class _MessageTile extends ConsumerWidget {
           : l10n.sealedOpens(
               formatDelivery(context, message.scheduledFor, null),
             ),
-      subtitle: l10n.sealedOn(sealed),
+      subtitle: switch (message.sender) {
+        null => l10n.sealedOn(sealed),
+        final sender => l10n.sealedFrom(sender, sealed),
+      },
       note: openingSoon
           ? null
           : l10n.sealedCountdown(
@@ -114,13 +128,32 @@ class _MessageTile extends ConsumerWidget {
                 countdownBetween(now, message.scheduledFor),
               ),
             ),
-      // Past its time the letter can't be deleted, so don't offer it.
+      // Past its time the letter can't be given or deleted, so don't offer
+      // it. Only the user's own letters can be given.
       trailing: openingSoon
           ? null
-          : IconButton(
-              icon: const Icon(Icons.delete_outline),
-              tooltip: l10n.commonDelete,
-              onPressed: deleting ? null : () => _confirmDelete(context, ref),
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!message.isReceived)
+                  Builder(
+                    // Own context so the iPad share sheet points at it.
+                    builder: (buttonContext) => IconButton(
+                      icon: const Icon(Icons.card_giftcard_outlined),
+                      tooltip: l10n.sealedGive,
+                      onPressed: giving || deleting
+                          ? null
+                          : () => giveLetter(buttonContext, ref, message),
+                    ),
+                  ),
+                IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  tooltip: l10n.commonDelete,
+                  onPressed: deleting
+                      ? null
+                      : () => _confirmDelete(context, ref),
+                ),
+              ],
             ),
     );
   }

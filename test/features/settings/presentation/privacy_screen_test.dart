@@ -25,7 +25,8 @@ void main() {
     }
     expect(find.textContaining('PRIVACY.md'), findsNothing);
     final localOnly = find.textContaining(
-      'never leave it except in backups of your device or exports you make',
+      'never leave it except in backups of your device, exports you make or '
+      'letters you give to someone as a file',
     );
     await tester.scrollUntilVisible(localOnly, -100);
     expect(localOnly, findsOneWidget);

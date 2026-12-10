@@ -101,6 +101,17 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
     type: DriftSqlType.blob,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _senderMeta = const VerificationMeta('sender');
+  @override
+  late final GeneratedColumn<String> sender = GeneratedColumn<String>(
+    'sender',
+    aliasedName,
+    true,
+    check: () =>
+        ComparableExpr(sender.length).isBetweenValues(1, maxSenderLength),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -112,6 +123,7 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
     image,
     place,
     audio,
+    sender,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -189,6 +201,12 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
         audio.isAcceptableOrUnknown(data['audio']!, _audioMeta),
       );
     }
+    if (data.containsKey('sender')) {
+      context.handle(
+        _senderMeta,
+        sender.isAcceptableOrUnknown(data['sender']!, _senderMeta),
+      );
+    }
     return context;
   }
 
@@ -234,6 +252,10 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
         DriftSqlType.blob,
         data['${effectivePrefix}audio'],
       ),
+      sender: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sender'],
+      ),
     );
   }
 
@@ -268,6 +290,10 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
   /// The voice message recorded when composing, as AAC in an MP4 container
   /// (m4a); null when there is none. At most [maxAudioBytes].
   final Uint8List? audio;
+
+  /// Who gave the letter, in their words, for a letter received from someone
+  /// else; null for the user's own letters. Never blank.
+  final String? sender;
   const LetterRow({
     required this.id,
     required this.body,
@@ -278,6 +304,7 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     this.image,
     this.place,
     this.audio,
+    this.sender,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -298,6 +325,9 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     }
     if (!nullToAbsent || audio != null) {
       map['audio'] = Variable<Uint8List>(audio);
+    }
+    if (!nullToAbsent || sender != null) {
+      map['sender'] = Variable<String>(sender);
     }
     return map;
   }
@@ -321,6 +351,9 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
       audio: audio == null && nullToAbsent
           ? const Value.absent()
           : Value(audio),
+      sender: sender == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sender),
     );
   }
 
@@ -339,6 +372,7 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
       image: serializer.fromJson<Uint8List?>(json['image']),
       place: serializer.fromJson<String?>(json['place']),
       audio: serializer.fromJson<Uint8List?>(json['audio']),
+      sender: serializer.fromJson<String?>(json['sender']),
     );
   }
   @override
@@ -354,6 +388,7 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
       'image': serializer.toJson<Uint8List?>(image),
       'place': serializer.toJson<String?>(place),
       'audio': serializer.toJson<Uint8List?>(audio),
+      'sender': serializer.toJson<String?>(sender),
     };
   }
 
@@ -367,6 +402,7 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     Value<Uint8List?> image = const Value.absent(),
     Value<String?> place = const Value.absent(),
     Value<Uint8List?> audio = const Value.absent(),
+    Value<String?> sender = const Value.absent(),
   }) => LetterRow(
     id: id ?? this.id,
     body: body ?? this.body,
@@ -377,6 +413,7 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     image: image.present ? image.value : this.image,
     place: place.present ? place.value : this.place,
     audio: audio.present ? audio.value : this.audio,
+    sender: sender.present ? sender.value : this.sender,
   );
   LetterRow copyWithCompanion(LettersCompanion data) {
     return LetterRow(
@@ -391,6 +428,7 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
       image: data.image.present ? data.image.value : this.image,
       place: data.place.present ? data.place.value : this.place,
       audio: data.audio.present ? data.audio.value : this.audio,
+      sender: data.sender.present ? data.sender.value : this.sender,
     );
   }
 
@@ -405,7 +443,8 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
           ..write('openedAt: $openedAt, ')
           ..write('image: $image, ')
           ..write('place: $place, ')
-          ..write('audio: $audio')
+          ..write('audio: $audio, ')
+          ..write('sender: $sender')
           ..write(')'))
         .toString();
   }
@@ -421,6 +460,7 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     $driftBlobEquality.hash(image),
     place,
     $driftBlobEquality.hash(audio),
+    sender,
   );
   @override
   bool operator ==(Object other) =>
@@ -434,7 +474,8 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
           other.openedAt == this.openedAt &&
           $driftBlobEquality.equals(other.image, this.image) &&
           other.place == this.place &&
-          $driftBlobEquality.equals(other.audio, this.audio));
+          $driftBlobEquality.equals(other.audio, this.audio) &&
+          other.sender == this.sender);
 }
 
 class LettersCompanion extends UpdateCompanion<LetterRow> {
@@ -447,6 +488,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
   final Value<Uint8List?> image;
   final Value<String?> place;
   final Value<Uint8List?> audio;
+  final Value<String?> sender;
   final Value<int> rowid;
   const LettersCompanion({
     this.id = const Value.absent(),
@@ -458,6 +500,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     this.image = const Value.absent(),
     this.place = const Value.absent(),
     this.audio = const Value.absent(),
+    this.sender = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LettersCompanion.insert({
@@ -470,6 +513,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     this.image = const Value.absent(),
     this.place = const Value.absent(),
     this.audio = const Value.absent(),
+    this.sender = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        body = Value(body),
@@ -486,6 +530,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     Expression<Uint8List>? image,
     Expression<String>? place,
     Expression<Uint8List>? audio,
+    Expression<String>? sender,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -498,6 +543,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
       if (image != null) 'image': image,
       if (place != null) 'place': place,
       if (audio != null) 'audio': audio,
+      if (sender != null) 'sender': sender,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -512,6 +558,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     Value<Uint8List?>? image,
     Value<String?>? place,
     Value<Uint8List?>? audio,
+    Value<String?>? sender,
     Value<int>? rowid,
   }) {
     return LettersCompanion(
@@ -524,6 +571,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
       image: image ?? this.image,
       place: place ?? this.place,
       audio: audio ?? this.audio,
+      sender: sender ?? this.sender,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -558,6 +606,9 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     if (audio.present) {
       map['audio'] = Variable<Uint8List>(audio.value);
     }
+    if (sender.present) {
+      map['sender'] = Variable<String>(sender.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -576,6 +627,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
           ..write('image: $image, ')
           ..write('place: $place, ')
           ..write('audio: $audio, ')
+          ..write('sender: $sender, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -603,6 +655,7 @@ typedef $$LettersTableCreateCompanionBuilder = LettersCompanion Function({
   Value<Uint8List?> image,
   Value<String?> place,
   Value<Uint8List?> audio,
+  Value<String?> sender,
   Value<int> rowid,
 });
 typedef $$LettersTableUpdateCompanionBuilder = LettersCompanion Function({
@@ -615,6 +668,7 @@ typedef $$LettersTableUpdateCompanionBuilder = LettersCompanion Function({
   Value<Uint8List?> image,
   Value<String?> place,
   Value<Uint8List?> audio,
+  Value<String?> sender,
   Value<int> rowid,
 });
 
@@ -669,6 +723,11 @@ class $$LettersTableFilterComposer
 
   ColumnFilters<Uint8List> get audio => $composableBuilder(
     column: $table.audio,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sender => $composableBuilder(
+    column: $table.sender,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -726,6 +785,11 @@ class $$LettersTableOrderingComposer
     column: $table.audio,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get sender => $composableBuilder(
+    column: $table.sender,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LettersTableAnnotationComposer
@@ -765,6 +829,9 @@ class $$LettersTableAnnotationComposer
 
   GeneratedColumn<Uint8List> get audio =>
       $composableBuilder(column: $table.audio, builder: (column) => column);
+
+  GeneratedColumn<String> get sender =>
+      $composableBuilder(column: $table.sender, builder: (column) => column);
 }
 
 class $$LettersTableTableManager
@@ -804,6 +871,7 @@ class $$LettersTableTableManager
                 Value<Uint8List?> image = const Value.absent(),
                 Value<String?> place = const Value.absent(),
                 Value<Uint8List?> audio = const Value.absent(),
+                Value<String?> sender = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LettersCompanion(
                 id: id,
@@ -815,6 +883,7 @@ class $$LettersTableTableManager
                 image: image,
                 place: place,
                 audio: audio,
+                sender: sender,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -828,6 +897,7 @@ class $$LettersTableTableManager
                 Value<Uint8List?> image = const Value.absent(),
                 Value<String?> place = const Value.absent(),
                 Value<Uint8List?> audio = const Value.absent(),
+                Value<String?> sender = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LettersCompanion.insert(
                 id: id,
@@ -839,6 +909,7 @@ class $$LettersTableTableManager
                 image: image,
                 place: place,
                 audio: audio,
+                sender: sender,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

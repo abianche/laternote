@@ -2,10 +2,15 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/app/localization.dart';
 import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/clock.dart';
+import 'package:laternote/core/database.dart';
+import 'package:laternote/features/messages/data/giver_name_repository.dart';
+import 'package:laternote/features/messages/data/letter_file_repository.dart';
+import 'package:laternote/features/messages/data/letters_file.dart';
 import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/application/upcoming_messages.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
@@ -15,6 +20,7 @@ import 'package:laternote/features/messages/presentation/upcoming_messages_list.
 import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../fake_letter_file_repository.dart';
 import '../fake_messages_repository.dart';
 
 void main() {
@@ -210,5 +216,158 @@ void main() {
 
       expect(find.text(AppLocalizationsEn().errorUnexpected), findsWidgets);
     });
+  });
+
+  group('giving', () {
+    late FakeLetterFileRepository files;
+    final opens = DateTime(2030, 6, 1, 9);
+
+    setUp(() {
+      FlutterSecureStorage.setMockInitialValues({});
+      files = FakeLetterFileRepository();
+      repository.upcoming.add(
+        ScheduledMessage(
+          id: 'mine',
+          scheduledFor: opens,
+          timezone: 'Europe/Rome',
+          createdAt: DateTime(2029, 12, 24),
+        ),
+      );
+      repository.letters.add(
+        LetterRow(
+          id: '0b7e2c1a-4f3d-4c2b-9a8e-1d2c3b4a5f6e',
+          body: 'For you',
+          scheduledFor: opens,
+          timezone: 'Europe/Rome',
+          createdAt: DateTime(2029, 12, 24),
+        ),
+      );
+    });
+
+    Future<void> pumpGiving(WidgetTester tester) async {
+      // The fake finds the letter to give by the row's ID.
+      repository.upcoming[0] = ScheduledMessage(
+        id: repository.letters.single.id,
+        scheduledFor: opens,
+        timezone: 'Europe/Rome',
+        createdAt: DateTime(2029, 12, 24),
+      );
+      await pump(
+        tester,
+        extra: [
+          letterFileRepositoryProvider.overrideWithValue(files),
+          giverNameRepositoryProvider.overrideWithValue(
+            GiverNameRepository(const FlutterSecureStorage()),
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> shareAs(WidgetTester tester, String name) async {
+      await tester.tap(find.byTooltip('Give to someone'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), name);
+      await tester.tap(find.text('Share'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('asks who it is from and shares a letter file', (
+      tester,
+    ) async {
+      await pumpGiving(tester);
+      await tester.tap(find.byTooltip('Give to someone'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Give this letter to someone'), findsOneWidget);
+      expect(find.textContaining("isn't encrypted"), findsOneWidget);
+
+      await tester.enterText(find.byType(TextFormField), '  ');
+      await tester.tap(find.text('Share'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Write who the letter is from.'), findsOneWidget);
+      expect(files.shared, isEmpty);
+
+      await tester.enterText(find.byType(TextFormField), 'Alessio');
+      await tester.tap(find.text('Share'));
+      await tester.pumpAndSettle();
+
+      final file = files.shared.single;
+      expect(file.type, LetterFileType.letter);
+      expect(file.name, 'Letter from Alessio.laternote');
+      expect(
+        file.text,
+        contains('A letter from Alessio, sealed until Jun 1, 2030.'),
+      );
+      expect(file.text, contains('play.google.com'));
+      expect(file.text, contains('apps.apple.com/app/id6842670114'));
+      expect(file.text, isNot(contains('For you')));
+      expect(decodeGift(file.bytes).sender, 'Alessio');
+      expect(find.text('Keep your copy?'), findsOneWidget);
+    });
+
+    testWidgets('keeping the copy leaves it sealed', (tester) async {
+      await pumpGiving(tester);
+      await shareAs(tester, 'Alessio');
+
+      await tester.tap(find.text('Keep'));
+      await tester.pumpAndSettle();
+
+      expect(repository.deleted, isEmpty);
+      expect(find.textContaining('Opens'), findsOneWidget);
+    });
+
+    testWidgets('removing the copy deletes it', (tester) async {
+      await pumpGiving(tester);
+      await shareAs(tester, 'Alessio');
+
+      await tester.tap(find.text('Remove'));
+      await tester.pumpAndSettle();
+
+      expect(repository.deleted, [repository.letters.single.id]);
+      expect(find.text('Message deleted.'), findsOneWidget);
+    });
+
+    testWidgets('suggests the last name used', (tester) async {
+      FlutterSecureStorage.setMockInitialValues({'giver_name': 'Ale'});
+      await pumpGiving(tester);
+
+      await tester.tap(find.byTooltip('Give to someone'));
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(TextFormField, 'Ale'), findsOneWidget);
+    });
+
+    testWidgets('a failed share says why and asks nothing more', (
+      tester,
+    ) async {
+      files.error = const UnexpectedError();
+      await pumpGiving(tester);
+      await shareAs(tester, 'Alessio');
+
+      expect(find.text(AppLocalizationsEn().errorUnexpected), findsOneWidget);
+      expect(find.text('Keep your copy?'), findsNothing);
+    });
+  });
+
+  testWidgets('a received letter shows its sender and cannot be given', (
+    tester,
+  ) async {
+    repository.upcoming.add(
+      ScheduledMessage(
+        id: 'gift',
+        scheduledFor: DateTime(2030, 6, 1, 9),
+        timezone: 'Europe/Rome',
+        createdAt: DateTime(2029, 12, 24),
+        sender: 'Alessio',
+      ),
+    );
+    await pump(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('From Alessio, sealed on Dec 24, 2029'), findsOneWidget);
+    expect(find.byTooltip('Give to someone'), findsNothing);
+    expect(find.byTooltip('Delete'), findsOneWidget);
   });
 }

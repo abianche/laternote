@@ -80,6 +80,9 @@ void main() {
           ),
           clockProvider.overrideWithValue(() => now),
           readyNotificationTextProvider.overrideWithValue(text),
+          readyFromNotificationTitleProvider.overrideWithValue(
+            (sender) => 'From $sender',
+          ),
           readyNotificationsProvider.overrideWith(() => ready),
         ],
       );
@@ -97,6 +100,26 @@ void main() {
       expect(notifications.pending['l1'], now.add(const Duration(hours: 1)));
       expect(notifications.pending, isNot(contains('l65')));
       expect(notifications.texts['l1'], text);
+    });
+
+    test('names the sender of a received letter, never more', () async {
+      messages.upcoming.add(
+        ScheduledMessage(
+          id: 'gift',
+          scheduledFor: now.add(const Duration(hours: 1)),
+          timezone: 'Europe/Rome',
+          createdAt: DateTime(2029),
+          sender: 'Alessio',
+        ),
+      );
+
+      await notifier().sync();
+
+      expect(notifications.texts['gift'], (
+        title: 'From Alessio',
+        body: text.body,
+        channelName: text.channelName,
+      ));
     });
 
     test('cancels notifications for letters no longer among them', () async {

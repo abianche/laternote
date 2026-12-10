@@ -1,18 +1,26 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/app/app.dart';
 import 'package:laternote/app/theme.dart';
+import 'package:laternote/core/database.dart';
 import 'package:laternote/core/ui/knit.dart';
+import 'package:laternote/features/home/presentation/home_shell.dart';
+import 'package:laternote/features/messages/data/letters_file.dart';
 import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/data/inbox_grouping_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
+import 'package:laternote/features/messages/data/opened_files_repository.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
 import 'package:laternote/features/settings/data/appearance_repository.dart';
 import 'package:laternote/features/tutorial/data/tutorial_repository.dart';
+import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/messages/fake_inbox_grouping_repository.dart';
 import '../features/messages/fake_messages_repository.dart';
+import '../features/messages/fake_opened_files_repository.dart';
 import '../features/notifications/fake_local_notifications_repository.dart';
 import '../features/settings/fake_appearance_repository.dart';
 import '../features/tutorial/fake_tutorial_repository.dart';
@@ -25,6 +33,7 @@ void main() {
     FakeTutorialRepository? tutorial,
     FakeAppearanceRepository? appearance,
     FakeLocalNotificationsRepository? notifications,
+    FakeOpenedFilesRepository? opened,
   }) async {
     notifications ??= FakeLocalNotificationsRepository();
     addTearDown(notifications.close);
@@ -49,6 +58,9 @@ void main() {
           ),
           deviceTimezoneProvider.overrideWithValue(
             const AsyncData('Europe/Rome'),
+          ),
+          openedFilesRepositoryProvider.overrideWithValue(
+            opened ?? FakeOpenedFilesRepository(),
           ),
         ],
         child: const LaternoteApp(),
@@ -260,7 +272,8 @@ void main() {
   });
 
   testWidgets(
-    'settings has notifications, appearance, export, import, tutorial, privacy and version',
+    'settings has notifications, appearance, export, import, opening a '
+    'letter, tutorial, privacy and version',
     (
       tester,
     ) async {
@@ -270,11 +283,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Settings'), findsOneWidget);
-      expect(find.byType(ListTile), findsNWidgets(7));
+      expect(find.byType(ListTile), findsNWidgets(8));
       expect(find.text('Notifications'), findsOneWidget);
       expect(find.text('Appearance'), findsOneWidget);
       expect(find.text('Export letters'), findsOneWidget);
       expect(find.text('Import letters'), findsOneWidget);
+      expect(find.text('Open a letter file'), findsOneWidget);
       expect(find.text('Version'), findsOneWidget);
       expect(find.text('Open-source licenses'), findsNothing);
       expect(
@@ -291,4 +305,65 @@ void main() {
       expect(find.text('Sealed messages stay on this device'), findsOneWidget);
     },
   );
+
+  group('letter files opened with the app', () {
+    Uint8List gift({required DateTime opens}) => encodeGift(
+      LetterRow(
+        id: '0b7e2c1a-4f3d-4c2b-9a8e-1d2c3b4a5f6e',
+        body: 'For you',
+        scheduledFor: opens,
+        timezone: 'Europe/Rome',
+        createdAt: DateTime.utc(2025),
+      ),
+      'Alessio',
+    );
+
+    testWidgets('the file that launched the app is added and shown in '
+        'Sealed', (tester) async {
+      final opened = FakeOpenedFilesRepository(
+        pending: gift(opens: DateTime.utc(2099, 3, 12, 9)),
+      );
+      await launch(tester, opened: opened);
+
+      expect(
+        find.textContaining('A letter from Alessio arrived.'),
+        findsOneWidget,
+      );
+      expect(
+        tester.widget<HomeShell>(find.byType(HomeShell)).initialTab,
+        HomeTab.sealed,
+      );
+    });
+
+    testWidgets('a file opened while the app runs is added too', (
+      tester,
+    ) async {
+      final opened = FakeOpenedFilesRepository();
+      await launch(tester, opened: opened);
+
+      opened.open(gift(opens: DateTime.utc(2020)));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('A letter from Alessio arrived, ready to open.'),
+        findsOneWidget,
+      );
+      expect(
+        tester.widget<HomeShell>(find.byType(HomeShell)).initialTab,
+        HomeTab.inbox,
+      );
+    });
+
+    testWidgets('an invalid file says so and adds nothing', (tester) async {
+      final opened = FakeOpenedFilesRepository(
+        pending: Uint8List.fromList([1, 2, 3]),
+      );
+      await launch(tester, opened: opened);
+
+      expect(
+        find.text(AppLocalizationsEn().errorInvalidLetterFile),
+        findsOneWidget,
+      );
+    });
+  });
 }

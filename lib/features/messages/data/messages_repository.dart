@@ -81,7 +81,7 @@ class MessagesRepository {
   Future<List<ScheduledMessage>> listUpcoming() => _guard(() async {
     final l = _letters;
     final query = _db.selectOnly(l)
-      ..addColumns([l.id, l.scheduledFor, l.timezone, l.createdAt])
+      ..addColumns([l.id, l.scheduledFor, l.timezone, l.createdAt, l.sender])
       ..where(_notReady(l))
       ..orderBy([OrderingTerm.asc(l.scheduledFor)]);
     final rows = await query.get();
@@ -92,6 +92,7 @@ class MessagesRepository {
           scheduledFor: row.read(l.scheduledFor)!.toLocal(),
           timezone: row.read(l.timezone)!,
           createdAt: row.read(l.createdAt)!.toLocal(),
+          sender: row.read(l.sender),
         ),
     ];
   });
@@ -101,7 +102,14 @@ class MessagesRepository {
   Future<List<InboxItem>> listAvailable() => _guard(() async {
     final l = _letters;
     final query = _db.selectOnly(l)
-      ..addColumns([l.id, l.createdAt, l.scheduledFor, l.openedAt, l.place])
+      ..addColumns([
+        l.id,
+        l.createdAt,
+        l.scheduledFor,
+        l.openedAt,
+        l.place,
+        l.sender,
+      ])
       ..where(_ready(l))
       ..orderBy([OrderingTerm.desc(l.scheduledFor)]);
     final rows = await query.get();
@@ -114,6 +122,7 @@ class MessagesRepository {
           openedAt: row.read(l.openedAt)?.toLocal(),
           // A new letter's place stays unknown until it is read.
           place: row.read(l.openedAt) == null ? null : row.read(l.place),
+          sender: row.read(l.sender),
         ),
     ];
   });
@@ -135,8 +144,19 @@ class MessagesRepository {
       image: row.image,
       place: row.place,
       audio: row.audio,
+      sender: row.sender,
     );
   });
+
+  /// The user's own sealed letter [id] with its content, to give it to
+  /// someone, or null if it doesn't exist, is ready or was received.
+  Future<LetterRow?> getToGive(String id) => _guard(
+    () =>
+        (_db.select(_letters)..where(
+              (l) => l.id.equals(id) & _notReady(l) & l.sender.isNull(),
+            ))
+            .getSingleOrNull(),
+  );
 
   /// Records the first time ready letter [id] was opened. Repeats and
   /// letters that aren't ready are ignored.

@@ -124,4 +124,24 @@ void main() {
     expect(find.textContaining('Nothing was imported'), findsOneWidget);
     expect(messages.letters, isEmpty);
   });
+
+  testWidgets('opening a letter file adds the letter', (tester) async {
+    await pump(tester);
+    const id = '0b7e2c1a-4f3d-4c2b-9a8e-1d2c3b4a5f6e';
+    files.letterToPick = encodeGift(
+      LetterRow(
+        id: id,
+        body: 'For you',
+        scheduledFor: DateTime.utc(2031),
+        timezone: 'Europe/Rome',
+        createdAt: DateTime.utc(2029),
+      ),
+      'Alessio',
+    );
+
+    await tester.tap(find.text('Open a letter file'));
+    await tester.pumpAndSettle();
+
+    expect(messages.letters.single.sender, 'Alessio');
+  });
 }

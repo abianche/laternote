@@ -31,6 +31,7 @@ final letters = [
     image: Uint8List.fromList([1, 2, 3]),
     place: 'On the balcony, Turin',
     audio: Uint8List.fromList([4, 5, 6]),
+    sender: 'Alessio',
   ),
 ];
 
@@ -65,18 +66,58 @@ void main() {
     expect(json, contains('"audio":"${base64Encode([4, 5, 6])}"'));
   });
 
-  test('reads a version 3 file as letters with no audio', () {
+  test('writes senders', () {
+    final json = utf8.decode(encodeLetters(letters, exportedAt));
+
+    expect(json, contains('"sender":null'));
+    expect(json, contains('"sender":"Alessio"'));
+  });
+
+  test('reads a version 4 file as the user\'s own letters', () {
     final decoded = decodeLetters(
       file((j) {
-        j['version'] = 3;
+        j['version'] = 4;
         for (final l in j['letters'] as List) {
-          (l as Map).remove('audio');
+          (l as Map).remove('sender');
         }
       }),
     );
 
     expect(decoded, [
-      for (final l in letters) l.copyWith(audio: const Value(null)),
+      for (final l in letters) l.copyWith(sender: const Value(null)),
+    ]);
+  });
+
+  test('ignores senders in a version 4 file', () {
+    final decoded = decodeLetters(file((j) => j['version'] = 4));
+
+    expect(decoded.map((l) => l.sender), everyElement(isNull));
+  });
+
+  test('trims a sender and accepts the longest', () {
+    final sender = 'x' * maxSenderLength;
+    final decoded = decodeLetters(
+      file((j) => first(j)['sender'] = ' $sender '),
+    );
+
+    expect(decoded.first.sender, sender);
+  });
+
+  test('reads a version 3 file as letters with no audio', () {
+    final decoded = decodeLetters(
+      file((j) {
+        j['version'] = 3;
+        for (final l in j['letters'] as List) {
+          (l as Map)
+            ..remove('audio')
+            ..remove('sender');
+        }
+      }),
+    );
+
+    expect(decoded, [
+      for (final l in letters)
+        l.copyWith(audio: const Value(null), sender: const Value(null)),
     ]);
   });
 
@@ -102,14 +143,19 @@ void main() {
         for (final l in j['letters'] as List) {
           (l as Map)
             ..remove('place')
-            ..remove('audio');
+            ..remove('audio')
+            ..remove('sender');
         }
       }),
     );
 
     expect(decoded, [
       for (final l in letters)
-        l.copyWith(place: const Value(null), audio: const Value(null)),
+        l.copyWith(
+          place: const Value(null),
+          audio: const Value(null),
+          sender: const Value(null),
+        ),
     ]);
   });
 
@@ -142,7 +188,8 @@ void main() {
           (l as Map)
             ..remove('image')
             ..remove('place')
-            ..remove('audio');
+            ..remove('audio')
+            ..remove('sender');
         }
       }),
     );
@@ -153,6 +200,7 @@ void main() {
           image: const Value(null),
           place: const Value(null),
           audio: const Value(null),
+          sender: const Value(null),
         ),
     ]);
   });
@@ -195,9 +243,15 @@ void main() {
     'not JSON': utf8.encode('{"letters": ['),
     'not UTF-8': [0xff, 0xfe, 0x00],
     'another format': file((j) => j['format'] = 'other'),
-    'another version': file((j) => j['version'] = 5),
+    'another version': file((j) => j['version'] = 6),
+    'a missing sender': file((j) => first(j).remove('sender')),
+    'a sender of the wrong type': file((j) => first(j)['sender'] = 3),
+    'a blank sender': file((j) => first(j)['sender'] = '  '),
+    'a sender too long': file(
+      (j) => first(j)['sender'] = 'x' * (maxSenderLength + 1),
+    ),
     'version 0': file((j) => j['version'] = 0),
-    'a version that is not a number': file((j) => j['version'] = '4'),
+    'a version that is not a number': file((j) => j['version'] = '5'),
     'a missing place': file((j) => first(j).remove('place')),
     'a place of the wrong type': file((j) => first(j)['place'] = 3),
     'an empty place': file((j) => first(j)['place'] = ''),
