@@ -60,7 +60,7 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 - Import checks that IDs are UUIDs because notification IDs are derived from them; one that isn't would stop the notification sync for other letters.
 - The import size cap keeps a wrong pick from loading a huge file into memory.
 - A letter file is compressed so previews (Quick Look, Files, Mail) don't show the text; a key inside the same file couldn't truly protect it, so the seal stays a promise, and forwarding is accepted (decisions log, 2026-12-10). The unpacked size is capped too, so a small file can't fill memory.
-- Open a letter file accepts any file because apps often drop the extension or type, mostly on Android; the content is checked instead.
+- Open a letter file offers only letter files on iOS, which knows the type the app declares. Android doesn't know the extension, so its picker offers every file; that also covers files whose type a messaging app dropped. The content is checked either way.
 - The sender's copy isn't removed by itself: the share sheet can't reliably tell a send from a cancel, so the user decides.
 - A failed delete still refreshes the list: the letter has usually just started opening, and the list should say so.
 - Opened letters are grouped automatically, with no folders or tags to manage, so a long Inbox stays easy to browse (decisions log, 2026-12-09).

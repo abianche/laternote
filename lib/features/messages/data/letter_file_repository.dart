@@ -81,10 +81,14 @@ class LetterFileRepository {
   });
 
   /// Lets the user pick a letter file and returns its content, or null when
-  /// they cancel. Any file can be picked: apps often lose the extension, and
-  /// the content is checked when it is read.
+  /// they cancel. iOS offers only letter files; Android doesn't know the
+  /// extension and offers every file. The content is checked when it is
+  /// read.
   Future<Uint8List?> pickLetter() => _guard(() async {
-    final file = await FilePicker.pickFile();
+    final file = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: const [giftExtension],
+    );
     if (file == null) return null;
     if ((await file.length() ?? 0) > maxGiftBytes) {
       throw const InvalidLetterFileError();
