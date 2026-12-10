@@ -7,3 +7,7 @@ flutter_launcher_icons:
   image_path: assets/branding/icon-development.png
   adaptive_icon_background: "#6F9A8D"
   adaptive_icon_foreground: assets/branding/icon-development-foreground.png
+  image_path_ios_dark_transparent: assets/branding/icon-development-dark.png
+  image_path_ios_tinted_grayscale: assets/branding/icon-development-dark.png
+  desaturate_tinted_to_grayscale_ios: true
+  adaptive_icon_monochrome: assets/branding/icon-development-monochrome.png
