@@ -1206,6 +1206,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You already have this letter.'**
   String get receiveAlreadyHave;
+
+  /// No description provided for @composePromptLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Need a start?'**
+  String get composePromptLabel;
+
+  /// No description provided for @composePromptAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Another'**
+  String get composePromptAnother;
+
+  /// No description provided for @composePromptDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the question'**
+  String get composePromptDismiss;
+
+  /// No description provided for @settingsWritingPrompts.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing prompts'**
+  String get settingsWritingPrompts;
+
+  /// No description provided for @settingsWritingPromptsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a question when a letter is empty'**
+  String get settingsWritingPromptsSubtitle;
+
+  /// No description provided for @writingPrompt1.
+  ///
+  /// In en, this message translates to:
+  /// **'What made you smile today?'**
+  String get writingPrompt1;
+
+  /// No description provided for @writingPrompt2.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you hoping will have changed by the time you read this?'**
+  String get writingPrompt2;
+
+  /// No description provided for @writingPrompt3.
+  ///
+  /// In en, this message translates to:
+  /// **'Who are you most grateful for right now, and why?'**
+  String get writingPrompt3;
+
+  /// No description provided for @writingPrompt4.
+  ///
+  /// In en, this message translates to:
+  /// **'What is worrying you lately that you\'d like to see from a distance?'**
+  String get writingPrompt4;
+
+  /// No description provided for @writingPrompt5.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe an ordinary morning in your life right now.'**
+  String get writingPrompt5;
+
+  /// No description provided for @writingPrompt6.
+  ///
+  /// In en, this message translates to:
+  /// **'What song keeps playing in your head these days?'**
+  String get writingPrompt6;
+
+  /// No description provided for @writingPrompt7.
+  ///
+  /// In en, this message translates to:
+  /// **'What is something you\'re proud of that nobody else noticed?'**
+  String get writingPrompt7;
+
+  /// No description provided for @writingPrompt8.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to remember about this year?'**
+  String get writingPrompt8;
+
+  /// No description provided for @writingPrompt9.
+  ///
+  /// In en, this message translates to:
+  /// **'What advice would you give yourself on a hard day?'**
+  String get writingPrompt9;
+
+  /// No description provided for @writingPrompt10.
+  ///
+  /// In en, this message translates to:
+  /// **'Which small habit do you hope you\'ve kept?'**
+  String get writingPrompt10;
+
+  /// No description provided for @writingPrompt11.
+  ///
+  /// In en, this message translates to:
+  /// **'What does home feel like at the moment?'**
+  String get writingPrompt11;
+
+  /// No description provided for @writingPrompt12.
+  ///
+  /// In en, this message translates to:
+  /// **'Who did you talk to today, and what did they mean to you?'**
+  String get writingPrompt12;
+
+  /// No description provided for @writingPrompt13.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you learning right now?'**
+  String get writingPrompt13;
+
+  /// No description provided for @writingPrompt14.
+  ///
+  /// In en, this message translates to:
+  /// **'What is a decision you\'re unsure about?'**
+  String get writingPrompt14;
+
+  /// No description provided for @writingPrompt15.
+  ///
+  /// In en, this message translates to:
+  /// **'What made you laugh until it hurt recently?'**
+  String get writingPrompt15;
+
+  /// No description provided for @writingPrompt16.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to forgive yourself for?'**
+  String get writingPrompt16;
+
+  /// No description provided for @writingPrompt17.
+  ///
+  /// In en, this message translates to:
+  /// **'Which place makes you feel most like yourself?'**
+  String get writingPrompt17;
+
+  /// No description provided for @writingPrompt18.
+  ///
+  /// In en, this message translates to:
+  /// **'What is a dream you haven\'t told anyone?'**
+  String get writingPrompt18;
+
+  /// No description provided for @writingPrompt19.
+  ///
+  /// In en, this message translates to:
+  /// **'What does a perfect weekend look like for you now?'**
+  String get writingPrompt19;
+
+  /// No description provided for @writingPrompt20.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you reading, watching or listening to?'**
+  String get writingPrompt20;
+
+  /// No description provided for @writingPrompt21.
+  ///
+  /// In en, this message translates to:
+  /// **'What is something kind someone did for you lately?'**
+  String get writingPrompt21;
+
+  /// No description provided for @writingPrompt22.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to ask your future self?'**
+  String get writingPrompt22;
+
+  /// No description provided for @writingPrompt23.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you hope you\'ve stopped worrying about?'**
+  String get writingPrompt23;
+
+  /// No description provided for @writingPrompt24.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the view from where you\'re sitting.'**
+  String get writingPrompt24;
+
+  /// No description provided for @writingPrompt25.
+  ///
+  /// In en, this message translates to:
+  /// **'What is a promise you want to keep to yourself?'**
+  String get writingPrompt25;
+
+  /// No description provided for @writingPrompt26.
+  ///
+  /// In en, this message translates to:
+  /// **'Which smell or taste reminds you of this season of your life?'**
+  String get writingPrompt26;
+
+  /// No description provided for @writingPrompt27.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you looking forward to?'**
+  String get writingPrompt27;
+
+  /// No description provided for @writingPrompt28.
+  ///
+  /// In en, this message translates to:
+  /// **'What is something you\'re still figuring out?'**
+  String get writingPrompt28;
+
+  /// No description provided for @writingPrompt29.
+  ///
+  /// In en, this message translates to:
+  /// **'Who do you hope is still close to you when you read this?'**
+  String get writingPrompt29;
+
+  /// No description provided for @writingPrompt30.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like your future self to know about today?'**
+  String get writingPrompt30;
 }
 
 class _AppLocalizationsDelegate
