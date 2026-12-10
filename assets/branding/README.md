@@ -11,4 +11,6 @@ dart run flutter_native_splash:create         # launch screen
 git checkout ios/Runner/Info.plist            # the splash tool reformats it and adds a default key
 ```
 
+Each flavor has an iOS dark icon (`icon-<flavor>-dark.png`, also used for the tinted one) and an Android monochrome layer for themed icons (`icon-<flavor>-monochrome.png`).
+
 iOS build configurations pick their icon set via `ASSETCATALOG_COMPILER_APPICON_NAME` (`AppIcon-development` / `AppIcon-production`).
