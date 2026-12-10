@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/app/localization.dart';
+import 'package:laternote/features/messages/application/writing_prompts.dart';
 import 'package:laternote/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,6 +56,16 @@ void main() {
       'Nothing has opened yet. Your messages arrive here when their time '
       'comes.',
     );
+  });
+
+  test('every writing prompt has a key in both languages', () {
+    final prompts = {
+      for (var i = 1; i <= writingPromptCount; i++) 'writingPrompt$i',
+    };
+    for (final file in ['app_en.arb', 'app_it.arb']) {
+      final keys = arbKeys(file).where((k) => k.startsWith('writingPrompt'));
+      expect(keys.toSet(), prompts, reason: file);
+    }
   });
 
   test('English and Italian have the same keys', () {
