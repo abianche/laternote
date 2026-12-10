@@ -39,6 +39,14 @@ Future<Map<String, Uint8List>> renderBranding() async {
         iconSize,
         (c) => _paintForeground(c, dev: dev),
       ),
+      'icon-${_flavor(dev)}-dark.png': await _png(
+        iconSize,
+        (c) => _paintDarkIcon(c, dev: dev),
+      ),
+      'icon-${_flavor(dev)}-monochrome.png': await _png(
+        iconSize,
+        (c) => _paintMonochrome(c, dev: dev),
+      ),
     },
     'splash.png': await _png(splashSize, _paintSplash),
   };
@@ -115,6 +123,38 @@ void _paintIcon(Canvas canvas, {required bool dev}) {
   } else {
     paintAppIcon(canvas, iconSize);
   }
+}
+
+/// The iOS dark icon: the rim and mark in the dark colors on a transparent
+/// background, which iOS fills with its own dark gradient. The development
+/// one has a sage rim and the "DEV" patch.
+void _paintDarkIcon(Canvas canvas, {required bool dev}) {
+  paintAppIcon(
+    canvas,
+    iconSize,
+    background: const Color(0x00000000),
+    rim: dev ? Palette.sageBright : Palette.seamLight,
+    knit: Knit.dark,
+  );
+  if (dev) _paintDevPatch(canvas, scale: appIconMarkScale);
+}
+
+/// Android's themed icon layer: the adaptive foreground as a white mask
+/// whose opacity follows the art's brightness, so the launcher's tint keeps
+/// the envelope's outline and button. Android uses only its alpha.
+void _paintMonochrome(Canvas canvas, {required bool dev}) {
+  canvas.saveLayer(
+    Offset.zero & const Size.square(iconSize),
+    Paint()
+      ..colorFilter = const ColorFilter.matrix([
+        0, 0, 0, 0, 255, //
+        0, 0, 0, 0, 255, //
+        0, 0, 0, 0, 255, //
+        0.299, 0.587, 0.114, 0, 0,
+      ]),
+  );
+  _paintForeground(canvas, dev: dev);
+  canvas.restore();
 }
 
 /// The adaptive icon's foreground: the mark alone. At 0.72, after the 16%
