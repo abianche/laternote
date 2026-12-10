@@ -4,6 +4,20 @@ All notable changes to Laternote are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 Each version is tagged per platform (`<version>+<build>-android`, `<version>+<build>-ios`); its link and date are those of the newer of the two tags.
 
+## [1.3.0] - 2026-12-10
+
+### Added
+
+- Give a sealed letter to someone as a file, through WhatsApp, Mail or any other app. They open it in Laternote, and it stays sealed until its date.
+- Letters received from someone show who they're from.
+- Record a voice message of up to 2 minutes with a letter. It plays when the letter opens.
+- Delete a letter once you've opened it.
+- Opened letters in the Inbox are grouped by year written, and you can collapse each group. You can also group them by year opened or by place.
+
+### Changed
+
+- Tapping Version in Settings opens the open-source licenses. The separate row is gone.
+
 ## [1.2.2] - 2026-12-08
 
 ### Added
@@ -59,6 +73,7 @@ First release.
 - Export letters to a file, save or share it, and import it back.
 - English and Italian.
 
+[1.3.0]: https://github.com/abianche/laternote/releases/tag/1.3.0%2B8-ios
 [1.2.2]: https://github.com/abianche/laternote/releases/tag/1.2.2%2B7-ios
 [1.2.1]: https://github.com/abianche/laternote/releases/tag/1.2.1%2B6-ios
 [1.2.0]: https://github.com/abianche/laternote/releases/tag/1.2.0%2B5-ios
