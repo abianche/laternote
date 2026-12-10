@@ -4,8 +4,8 @@ import 'envelope.dart';
 import 'knit.dart';
 import 'stitches.dart';
 
-/// The production app icon with rounded corners. Like the launcher icon, it
-/// looks the same in light and dark. Decorative to screen readers.
+/// The production app icon with rounded corners, in the light colors also in
+/// dark mode, like the store icons. Decorative to screen readers.
 class AppIcon extends StatelessWidget {
   const AppIcon({super.key, this.size = 72});
 
@@ -38,14 +38,15 @@ const _rimInset = 0.07;
 const _rimRadius = 0.17;
 
 /// Paints the full icon, [size] square: background, a stitched rim and the
-/// mark. Shared with `tool/branding/`, which paints the development icon in
-/// other colors. For another size pass it here: shadows don't shrink with a
-/// scaled canvas.
+/// mark in [knit]'s colors (light by default). Shared with `tool/branding/`,
+/// which paints the development and dark icons in other colors. For another
+/// size pass it here: shadows don't shrink with a scaled canvas.
 void paintAppIcon(
   Canvas canvas,
   double size, {
   Color background = Palette.oat,
   Color rim = Palette.tan,
+  Knit? knit,
 }) {
   final s = size;
   final square = Offset.zero & Size.square(s);
@@ -62,15 +63,20 @@ void paintAppIcon(
     dash: s / 28,
     gap: s / 40,
   );
-  paintAppIconMark(canvas, size, scale: appIconMarkScale);
+  paintAppIconMark(canvas, size, scale: appIconMarkScale, knit: knit);
 }
 
 /// The mark's width on the full icon, as a share of the icon's.
 const appIconMarkScale = 0.62;
 
 /// Paints a sealed envelope centred on an icon of [size], [scale] × its width
-/// wide.
-void paintAppIconMark(Canvas canvas, double size, {required double scale}) {
+/// wide, in [knit]'s colors (light by default).
+void paintAppIconMark(
+  Canvas canvas,
+  double size, {
+  required double scale,
+  Knit? knit,
+}) {
   final s = size;
   final w = s * scale;
   final h = w * Envelope.aspect;
@@ -79,7 +85,7 @@ void paintAppIconMark(Canvas canvas, double size, {required double scale}) {
     ..save()
     ..translate((s - w) / 2, s / 2 - bodyCenterY);
   EnvelopePainter(
-    Knit.light,
+    knit ?? Knit.light,
     flap: 0,
     sealed: true,
     undone: 0,
