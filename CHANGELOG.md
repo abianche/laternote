@@ -8,7 +8,7 @@ Each version is tagged per platform (`<version>+<build>-android`, `<version>+<bu
 
 ### Added
 
-- Give a sealed letter to someone as a file, through WhatsApp, Mail or any other app. They open it in Laternote, and it stays sealed until its date.
+- Give a sealed letter to someone as a file, from any app. They open it in Laternote, and it stays sealed until its date.
 - Letters received from someone show who they're from.
 - Record a voice message of up to 2 minutes with a letter. It plays when the letter opens.
 - Delete a letter once you've opened it.

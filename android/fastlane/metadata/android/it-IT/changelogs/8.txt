@@ -1,0 +1,9 @@
+Novità
+• Dai una lettera sigillata a qualcuno come file, da qualsiasi app. Per lui resta sigillata fino alla sua data.
+• Le lettere ricevute mostrano chi le ha scritte.
+• Registra un messaggio vocale di fino a 2 minuti. Si riproduce all'apertura della lettera.
+• Elimina una lettera dopo averla aperta.
+• Le lettere aperte in "In arrivo" si raggruppano per anno, anno di apertura o luogo.
+
+Modifiche
+• Toccando Versione nelle Impostazioni si aprono le licenze open source.

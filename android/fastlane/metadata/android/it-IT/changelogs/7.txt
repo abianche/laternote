@@ -1,0 +1,9 @@
+Novità
+• Stampa una lettera aperta, oppure salvala o condividila come PDF.
+• Scegli un aspetto chiaro o scuro nelle Impostazioni, o segui quello del sistema.
+• Le Impostazioni elencano le licenze open source.
+
+Correzioni
+• Le lettere esportate con molte emoji ora possono essere reimportate.
+• Attivare le notifiche ora vale anche per le lettere già sigillate.
+• Se la foto di una lettera non si salva, l'app riprova alla tua prossima modifica.

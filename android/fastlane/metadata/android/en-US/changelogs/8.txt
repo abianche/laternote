@@ -1,0 +1,9 @@
+New
+• Give a sealed letter to someone as a file, from any app. It stays sealed for them until its date.
+• Letters you receive show who they're from.
+• Record a voice message of up to 2 minutes with a letter. It plays when the letter opens.
+• Delete a letter once you've opened it.
+• Opened letters in the Inbox are grouped by year. You can also group them by year opened or by place.
+
+Changed
+• Tapping Version in Settings opens the open-source licenses.

@@ -1,0 +1,9 @@
+New
+• Print an opened letter, or save or share it as a PDF.
+• Choose a light or dark look in Settings, or follow the system.
+• Settings lists the open-source licenses.
+
+Fixed
+• Exported letters with lots of emoji can be imported again.
+• Turning on notifications now covers letters you've already sealed.
+• If a letter's photo can't be saved, the app tries again at your next edit.
