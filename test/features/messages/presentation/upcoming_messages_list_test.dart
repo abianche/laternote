@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:laternote/app/localization.dart';
 import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/clock.dart';
@@ -244,11 +246,13 @@ void main() {
       );
     });
 
-    Future<void> pumpGiving(WidgetTester tester) async {
+    /// [openWhen] gives a letter that opens when chosen instead.
+    Future<void> pumpGiving(WidgetTester tester, {String? openWhen}) async {
       // The fake finds the letter to give by the row's ID.
       repository.upcoming[0] = ScheduledMessage(
         id: repository.letters.single.id,
-        scheduledFor: opens,
+        scheduledFor: openWhen == null ? opens : null,
+        openWhen: openWhen,
         timezone: 'Europe/Rome',
         createdAt: DateTime(2029, 12, 24),
       );
@@ -307,6 +311,31 @@ void main() {
       expect(find.text('Keep your copy?'), findsOneWidget);
     });
 
+    testWidgets('a letter that opens when chosen is shared without a date '
+        'or its note', (tester) async {
+      repository.letters[0] = repository.letters[0].copyWith(
+        scheduledFor: const Value(null),
+        openWhen: const Value('Open when you feel sad'),
+      );
+      await pumpGiving(tester, openWhen: 'Open when you feel sad');
+      await tester.tap(find.byTooltip('Give to someone'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('until they choose to open it'), findsOne);
+
+      await tester.enterText(find.byType(TextFormField), 'Alessio');
+      await tester.tap(find.text('Share'));
+      await tester.pumpAndSettle();
+
+      final file = files.shared.single;
+      expect(
+        file.text,
+        contains('A letter from Alessio, to open when you choose.'),
+      );
+      expect(file.text, isNot(contains('feel sad')));
+      expect(decodeGift(file.bytes).openWhen, 'Open when you feel sad');
+    });
+
     testWidgets('keeping the copy leaves it sealed', (tester) async {
       await pumpGiving(tester);
       await shareAs(tester, 'Alessio');
@@ -348,6 +377,119 @@ void main() {
 
       expect(find.text(AppLocalizationsEn().errorUnexpected), findsOneWidget);
       expect(find.text('Keep your copy?'), findsNothing);
+    });
+  });
+
+  group('a letter that opens when chosen', () {
+    setUp(
+      () => repository.upcoming.add(
+        ScheduledMessage(
+          id: 'chosen',
+          scheduledFor: null,
+          openWhen: 'Open when you feel sad',
+          timezone: 'Europe/Rome',
+          createdAt: DateTime(2029, 12, 24),
+        ),
+      ),
+    );
+
+    /// The list at home, with a letter screen that names the letter.
+    Future<void> pumpRouted(WidgetTester tester) async {
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => const Scaffold(body: UpcomingMessagesList()),
+          ),
+          GoRoute(
+            path: '/messages/:id',
+            builder: (_, state) => Text('Letter ${state.pathParameters['id']}'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          overrides: [
+            messagesRepositoryProvider.overrideWithValue(repository),
+            clockProvider.overrideWithValue(() => now),
+          ],
+          child: MaterialApp.router(
+            localizationsDelegates: appLocalizationsDelegates,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('shows its note and no date or countdown', (tester) async {
+      await pumpRouted(tester);
+
+      expect(find.text('Open when you feel sad'), findsOneWidget);
+      expect(find.text('tap to open'), findsOneWidget);
+      expect(find.textContaining('Opens'), findsNothing);
+      expect(find.textContaining(RegExp(r'^in ')), findsNothing);
+      expect(find.byTooltip('Give to someone'), findsOneWidget);
+      expect(find.byTooltip('Delete'), findsOneWidget);
+    });
+
+    testWidgets('cancelling the confirmation keeps it sealed', (
+      tester,
+    ) async {
+      await pumpRouted(tester);
+      await tester.tap(find.text('Open when you feel sad'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Open this letter now?'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(repository.openedNow, isEmpty);
+      expect(find.text('Open when you feel sad'), findsOneWidget);
+    });
+
+    testWidgets('confirming opens it and shows the letter', (tester) async {
+      await pumpRouted(tester);
+      await tester.tap(find.text('Open when you feel sad'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Open'));
+      await tester.pumpAndSettle();
+
+      expect(repository.openedNow, ['chosen']);
+      expect(repository.upcoming, isEmpty);
+      expect(find.text('Letter chosen'), findsOneWidget);
+    });
+
+    testWidgets('a failed open says so and stays', (tester) async {
+      await pumpRouted(tester);
+      repository.error = const UnexpectedError();
+      await tester.tap(find.text('Open when you feel sad'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Open'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.textContaining('Letter chosen'), findsNothing);
+    });
+
+    testWidgets('a dated letter does not open on a tap', (tester) async {
+      repository.upcoming
+        ..clear()
+        ..add(
+          ScheduledMessage(
+            id: 'dated',
+            scheduledFor: DateTime(2030, 6, 1, 9),
+            timezone: 'Europe/Rome',
+            createdAt: DateTime(2029, 12, 24),
+          ),
+        );
+      await pumpRouted(tester);
+      await tester.tap(find.textContaining('Opens'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Open this letter now?'), findsNothing);
     });
   });
 

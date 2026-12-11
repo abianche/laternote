@@ -64,14 +64,20 @@ class GiftDevice {
 
   Future<List<LetterRow>> letters() => db.select(db.letters).get();
 
-  /// Stores a letter of the user's own opening [after] from now.
-  Future<void> seal(String id, {Duration after = const Duration(days: 1)}) => db
+  /// Stores a letter of the user's own opening [after] from now, or, with
+  /// [openWhen], when the user chooses.
+  Future<void> seal(
+    String id, {
+    Duration after = const Duration(days: 1),
+    String? openWhen,
+  }) => db
       .into(db.letters)
       .insert(
         LetterRow(
           id: id,
           body: 'Body of $id',
-          scheduledFor: now.add(after),
+          scheduledFor: openWhen == null ? now.add(after) : null,
+          openWhen: openWhen,
           timezone: 'Europe/Rome',
           createdAt: DateTime.utc(2029, 6, 1),
           place: 'Turin',

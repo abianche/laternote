@@ -10,6 +10,8 @@ enum ValidationProblem {
   bodyEmpty,
   bodyTooLong,
   placeTooLong,
+  openWhenEmpty,
+  openWhenTooLong,
   senderEmpty,
   senderTooLong,
   deliveryMissing,

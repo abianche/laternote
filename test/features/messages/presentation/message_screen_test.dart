@@ -89,6 +89,30 @@ void main() {
     expect(repository.opened, ['m1']);
   });
 
+  testWidgets('a letter opened when chosen shows its note and when it was '
+      'opened', (tester) async {
+    repository.available.add(
+      AvailableMessage(
+        id: 'm1',
+        body: 'Cheer up',
+        scheduledFor: DateTime(2030, 6, 1, 9),
+        openWhen: 'Open when you feel sad',
+        timezone: 'Europe/Rome',
+        createdAt: DateTime(2029, 12, 24),
+        openedAt: null,
+      ),
+    );
+    await pump(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Open when you feel sad'), findsOneWidget);
+    expect(
+      find.text('Opened Saturday, June 1, 2030 at 9:00 AM (Europe/Rome)'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Set to open'), findsNothing);
+  });
+
   testWidgets('shows the attached image with the text', (tester) async {
     final image = Uint8List.fromList([1, 2, 3]);
     repository.available.add(

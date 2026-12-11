@@ -11,8 +11,8 @@ import 'scheduled_message.dart';
 part 'messages_repository.g.dart';
 
 /// The only place that touches sealed letters. A letter is ready once its
-/// time has passed on the device clock; before that only its metadata is
-/// read. Every failure is rethrown as an [AppError].
+/// time has passed on the device clock, or, for one sealed to open when the
+/// user chooses, once they open it; before that only its metadata is read. Every failure is rethrown as an [AppError].
 class MessagesRepository {
   MessagesRepository(this._db, this._now, this._newId);
 
@@ -23,17 +23,21 @@ class MessagesRepository {
   $LettersTable get _letters => _db.letters;
 
   /// Seals a letter, with its [image], [place] and voice message ([audio]) if
-  /// any. Its content and time can't be changed afterwards.
+  /// any, to open at [scheduledFor], or, when that is null, when the user
+  /// chooses, as [openWhen] says. Exactly one of the two is given. Its
+  /// content and opening can't be changed afterwards.
   Future<void> createScheduledMessage({
     required String body,
-    required DateTime scheduledFor,
+    required DateTime? scheduledFor,
+    String? openWhen,
     required String timezone,
     Uint8List? image,
     String? place,
     Uint8List? audio,
   }) => _guard(() async {
+    assert((scheduledFor == null) != (openWhen == null));
     final now = _now();
-    if (!scheduledFor.isAfter(now)) {
+    if (scheduledFor != null && !scheduledFor.isAfter(now)) {
       throw const ValidationError(ValidationProblem.deliveryInPast);
     }
     await _db
@@ -42,7 +46,8 @@ class MessagesRepository {
           LettersCompanion.insert(
             id: _newId(),
             body: body,
-            scheduledFor: scheduledFor,
+            scheduledFor: Value(scheduledFor),
+            openWhen: Value(openWhen),
             timezone: timezone,
             createdAt: now,
             image: Value(image),
@@ -50,6 +55,19 @@ class MessagesRepository {
             audio: Value(audio),
           ),
         );
+  });
+
+  /// Makes sealed letter [id], sealed to open when the user chooses, ready
+  /// now, so it moves to the Inbox like any letter whose time came. Letters
+  /// with a date, and ones already opened this way, are left as they are.
+  Future<void> openNow(String id) => _guard(() async {
+    await (_db.update(_letters)..where(
+          (l) =>
+              l.id.equals(id) &
+              l.openWhen.isNotNull() &
+              l.scheduledFor.isNull(),
+        ))
+        .write(LettersCompanion(scheduledFor: Value(_now())));
   });
 
   /// Deletes letter [id] while it is not ready yet; otherwise nothing is
@@ -77,19 +95,34 @@ class MessagesRepository {
     }
   });
 
-  /// Letters not ready yet, soonest first. Metadata only.
+  /// Letters not ready yet, soonest first, then those that open when the
+  /// user chooses, oldest first. Metadata and the "open when…" note only.
   Future<List<ScheduledMessage>> listUpcoming() => _guard(() async {
     final l = _letters;
     final query = _db.selectOnly(l)
-      ..addColumns([l.id, l.scheduledFor, l.timezone, l.createdAt, l.sender])
+      ..addColumns([
+        l.id,
+        l.scheduledFor,
+        l.openWhen,
+        l.timezone,
+        l.createdAt,
+        l.sender,
+      ])
       ..where(_notReady(l))
-      ..orderBy([OrderingTerm.asc(l.scheduledFor)]);
+      ..orderBy([
+        OrderingTerm(
+          expression: l.scheduledFor,
+          nulls: NullsOrder.last,
+        ),
+        OrderingTerm.asc(l.createdAt),
+      ]);
     final rows = await query.get();
     return [
       for (final row in rows)
         ScheduledMessage(
           id: row.read(l.id)!,
-          scheduledFor: row.read(l.scheduledFor)!.toLocal(),
+          scheduledFor: row.read(l.scheduledFor)?.toLocal(),
+          openWhen: row.read(l.openWhen),
           timezone: row.read(l.timezone)!,
           createdAt: row.read(l.createdAt)!.toLocal(),
           sender: row.read(l.sender),
@@ -137,7 +170,9 @@ class MessagesRepository {
     return AvailableMessage(
       id: row.id,
       body: row.body,
-      scheduledFor: row.scheduledFor.toLocal(),
+      // Ready letters always have one.
+      scheduledFor: row.scheduledFor!.toLocal(),
+      openWhen: row.openWhen,
       timezone: row.timezone,
       createdAt: row.createdAt.toLocal(),
       openedAt: row.openedAt?.toLocal(),
@@ -194,8 +229,9 @@ class MessagesRepository {
   Expression<bool> _ready($LettersTable l) =>
       l.scheduledFor.isSmallerOrEqualValue(_now());
 
+  /// Waiting for its time, or for the user to choose to open it.
   Expression<bool> _notReady($LettersTable l) =>
-      l.scheduledFor.isBiggerThanValue(_now());
+      l.scheduledFor.isNull() | l.scheduledFor.isBiggerThanValue(_now());
 
   Future<T> _guard<T>(Future<T> Function() action) async {
     try {

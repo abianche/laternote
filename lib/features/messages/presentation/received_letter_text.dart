@@ -17,7 +17,9 @@ String? receivedLetterText(
     AsyncData(value: LetterReceived(added: false)) => l10n.receiveAlreadyHave,
     AsyncData(value: LetterReceived(:final sender, ready: true)) =>
       l10n.receiveAddedReady(sender),
-    AsyncData(value: LetterReceived(:final sender, :final scheduledFor)) =>
+    AsyncData(value: LetterReceived(:final sender, scheduledFor: null)) =>
+      l10n.receiveAddedWhenChosen(sender),
+    AsyncData(value: LetterReceived(:final sender, :final scheduledFor?)) =>
       l10n.receiveAdded(sender, formatDelivery(context, scheduledFor, null)),
     AsyncData() || AsyncLoading() => null,
     AsyncError() => errorMessage(context, value),

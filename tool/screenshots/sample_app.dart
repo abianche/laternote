@@ -115,6 +115,8 @@ sampleApp(
     ..stored = (
       body: _draft[language]!,
       deliverAt: DateTime(2027, 11, 28, 9),
+      opensWhenChosen: false,
+      openWhen: '',
       place: null,
     );
   final notifications = FakeLocalNotificationsRepository();

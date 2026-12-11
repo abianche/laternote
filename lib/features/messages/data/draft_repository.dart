@@ -11,7 +11,13 @@ import 'letter_voice_repository.dart';
 part 'draft_repository.g.dart';
 
 /// An unsealed message as stored on the device. [deliverAt] is device-local.
-typedef StoredDraft = ({String body, DateTime? deliverAt, String? place});
+typedef StoredDraft = ({
+  String body,
+  DateTime? deliverAt,
+  bool opensWhenChosen,
+  String openWhen,
+  String? place,
+});
 
 /// Keeps the one unsealed draft in the platform's encrypted storage
 /// (Keychain on iOS, never backed up or moved to another device), and its
@@ -39,6 +45,9 @@ class DraftRepository {
       return (
         body: json['body'] as String,
         deliverAt: deliverAt == null ? null : DateTime.parse(deliverAt),
+        // Absent in a draft saved before letters could open when chosen.
+        opensWhenChosen: json['opens_when_chosen'] as bool? ?? false,
+        openWhen: json['open_when'] as String? ?? '',
         place: json['place'] as String?,
       );
     } on Object {
@@ -54,6 +63,8 @@ class DraftRepository {
     value: jsonEncode({
       'body': draft.body,
       'deliver_at': draft.deliverAt?.toIso8601String(),
+      'opens_when_chosen': draft.opensWhenChosen,
+      'open_when': draft.openWhen,
       'place': draft.place,
     }),
   );

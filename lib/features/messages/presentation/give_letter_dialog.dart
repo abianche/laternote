@@ -29,21 +29,31 @@ Future<void> giveLetter(
 
   final sender = await showDialog<String>(
     context: context,
-    builder: (_) => _GiveDialog(initialName: suggested ?? ''),
+    builder: (_) => _GiveDialog(
+      initialName: suggested ?? '',
+      body: message.opensWhenChosen ? l10n.giveBodyWhenChosen : l10n.giveBody,
+    ),
   );
   if (sender == null) return;
 
-  final date = material.formatShortDate(message.scheduledFor);
+  // The share text never carries the "open when…" note, like the text.
+  final opens = message.scheduledFor;
   final shared = await give.give(
     message.id,
     sender,
     fileLabel: l10n.giveFileName,
-    text: (from) => l10n.giveShareText(
-      from,
-      date,
-      StoreLinks.appStore,
-      StoreLinks.googlePlay,
-    ),
+    text: (from) => opens == null
+        ? l10n.giveShareTextWhenChosen(
+            from,
+            StoreLinks.appStore,
+            StoreLinks.googlePlay,
+          )
+        : l10n.giveShareText(
+            from,
+            material.formatShortDate(opens),
+            StoreLinks.appStore,
+            StoreLinks.googlePlay,
+          ),
     origin: origin,
   );
   if (!shared || !context.mounted) return;
@@ -70,9 +80,12 @@ Future<void> giveLetter(
 /// Explains what giving means and asks who the letter is from. Pops the
 /// name, or null when cancelled.
 class _GiveDialog extends StatefulWidget {
-  const _GiveDialog({required this.initialName});
+  const _GiveDialog({required this.initialName, required this.body});
 
   final String initialName;
+
+  /// What giving means for this letter.
+  final String body;
 
   @override
   State<_GiveDialog> createState() => _GiveDialogState();
@@ -103,7 +116,7 @@ class _GiveDialogState extends State<_GiveDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.giveBody),
+            Text(widget.body),
             const SizedBox(height: 16),
             TextFormField(
               controller: _name,

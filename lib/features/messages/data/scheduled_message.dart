@@ -4,6 +4,7 @@ class ScheduledMessage {
   const ScheduledMessage({
     required this.id,
     required this.scheduledFor,
+    this.openWhen,
     required this.timezone,
     required this.createdAt,
     this.sender,
@@ -11,8 +12,16 @@ class ScheduledMessage {
 
   final String id;
 
-  /// Delivery instant, in device-local time.
-  final DateTime scheduledFor;
+  /// Delivery instant, in device-local time; null for a letter that opens
+  /// when the user chooses.
+  final DateTime? scheduledFor;
+
+  /// When to open it, in the writer's words, for a letter that opens when
+  /// the user chooses; null for one with a date.
+  final String? openWhen;
+
+  /// Opens when the user chooses rather than at a time.
+  bool get opensWhenChosen => scheduledFor == null;
 
   /// IANA zone chosen when composing, for display.
   final String timezone;
@@ -28,18 +37,20 @@ class ScheduledMessage {
 
   /// Past its time while the list still shows it; it moves to the inbox on
   /// the next refresh.
-  bool isOpeningSoon(DateTime now) => !scheduledFor.isAfter(now);
+  bool isOpeningSoon(DateTime now) =>
+      scheduledFor != null && !scheduledFor!.isAfter(now);
 
   @override
   bool operator ==(Object other) =>
       other is ScheduledMessage &&
       other.id == id &&
       other.scheduledFor == scheduledFor &&
+      other.openWhen == openWhen &&
       other.timezone == timezone &&
       other.createdAt == createdAt &&
       other.sender == sender;
 
   @override
   int get hashCode =>
-      Object.hash(id, scheduledFor, timezone, createdAt, sender);
+      Object.hash(id, scheduledFor, openWhen, timezone, createdAt, sender);
 }

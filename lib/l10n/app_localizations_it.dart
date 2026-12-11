@@ -58,6 +58,14 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get validationOpenWhenEmpty => 'Scrivi quando aprirla.';
+
+  @override
+  String validationOpenWhenTooLong(int max) {
+    return 'Resta sotto i $max caratteri.';
+  }
+
+  @override
   String get validationDeliveryMissing =>
       'Scegli una data e un\'ora di consegna.';
 
@@ -157,6 +165,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String sealedOpens(String delivery) {
     return 'Si apre $delivery';
   }
+
+  @override
+  String get sealedTapToOpen => 'tocca per aprirla';
+
+  @override
+  String get sealedOpenTitle => 'Aprire questa lettera ora?';
+
+  @override
+  String get sealedOpenContent =>
+      'Passerà in arrivo e non potrà essere sigillata di nuovo.';
+
+  @override
+  String get sealedOpen => 'Apri';
 
   @override
   String messagePlace(String place) {
@@ -279,6 +300,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String messageOpenedWhenChosen(String delivery) {
+    return 'Aperta $delivery';
+  }
+
+  @override
   String deliveryDateTime(String date, String time) {
     return '$date alle $time';
   }
@@ -306,6 +332,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get composeDeliverOn => 'Consegna il';
+
+  @override
+  String get composeOpensOnDate => 'In una data';
+
+  @override
+  String get composeOpensWhenChosen => 'Quando voglio';
+
+  @override
+  String get composeOpenWhenLabel => 'Apri quando…';
+
+  @override
+  String get composeOpenWhenHint => 'Aprila quando ti senti triste';
 
   @override
   String get composePickDateTime => 'Scegli data e ora';
@@ -389,6 +427,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Una volta sigillato, non potrai leggerlo fino ad allora.';
 
   @override
+  String get reviewSealedWhenChosenHint =>
+      'Una volta sigillato, non potrai leggerlo finché non sceglierai di aprirlo.';
+
+  @override
   String get reviewSealButton => 'Sigilla messaggio';
 
   @override
@@ -398,6 +440,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String reviewSealedUntil(String delivery) {
     return 'Sigillato fino a $delivery.';
   }
+
+  @override
+  String get reviewSealedWhenChosen => 'Sigillato. Aprilo quando vuoi.';
 
   @override
   String get settingsTitle => 'Impostazioni';
@@ -512,7 +557,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tutorialWriteBody =>
-      'Scrivi un messaggio, poi scegli il giorno e l\'ora in cui dovrà aprirsi.';
+      'Scrivi un messaggio, poi scegli il giorno e l\'ora in cui dovrà aprirsi, oppure tienilo da aprire quando vorrai.';
 
   @override
   String get tutorialSealTitle => 'Sigillalo';
@@ -551,7 +596,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get privacySealedBody =>
-      'Laternote non ha account né server. I messaggi sigillati sono conservati su questo dispositivo insieme all\'orario di apertura e al fuso orario, e non lo lasciano mai, se non nei backup del dispositivo, nelle esportazioni che fai tu o nelle lettere che mandi a qualcuno come file. Il file di una lettera mandata non è criptato, e chiunque lo riceva può aggiungerla.';
+      'Laternote non ha account né server. I messaggi sigillati sono conservati su questo dispositivo insieme all\'orario di apertura e al fuso orario, o alla nota \"apri quando…\", e non lo lasciano mai, se non nei backup del dispositivo, nelle esportazioni che fai tu o nelle lettere che mandi a qualcuno come file. Il file di una lettera mandata non è criptato, e chiunque lo riceva può aggiungerla.';
 
   @override
   String get privacyNotificationsTitle => 'Notifiche';
@@ -668,6 +713,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Riceverà un file da aprire in Laternote, dove resta sigillato fino alla sua data. Il file non è criptato.';
 
   @override
+  String get giveBodyWhenChosen =>
+      'Riceverà un file da aprire in Laternote, dove resta sigillato finché non sceglierà di aprirlo. Il file non è criptato.';
+
+  @override
   String get giveFromLabel => 'Da';
 
   @override
@@ -689,6 +738,15 @@ class AppLocalizationsIt extends AppLocalizations {
     String googlePlay,
   ) {
     return 'Una lettera da $sender, sigillata fino al $date. Aprila con Laternote:\nApp Store: $appStore\nGoogle Play: $googlePlay';
+  }
+
+  @override
+  String giveShareTextWhenChosen(
+    String sender,
+    String appStore,
+    String googlePlay,
+  ) {
+    return 'Una lettera da $sender, da aprire quando vuoi. Aprila con Laternote:\nApp Store: $appStore\nGoogle Play: $googlePlay';
   }
 
   @override
@@ -714,6 +772,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String receiveAdded(String sender, String delivery) {
     return 'È arrivata una lettera da $sender. Si apre $delivery.';
+  }
+
+  @override
+  String receiveAddedWhenChosen(String sender) {
+    return 'È arrivata una lettera da $sender. Aprila quando vuoi.';
   }
 
   @override

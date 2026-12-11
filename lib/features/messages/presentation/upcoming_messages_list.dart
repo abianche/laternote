@@ -1,12 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/routes.dart';
 import '../../../core/clock.dart';
 import '../../../core/ui/envelope.dart';
 import '../../../core/error_message.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/delete_message_controller.dart';
 import '../application/give_letter.dart';
+import '../application/open_now_controller.dart';
 import '../application/upcoming_messages.dart';
 import '../data/scheduled_message.dart';
 import 'countdown.dart';
@@ -15,10 +18,12 @@ import 'envelope_tile.dart';
 import 'give_letter_dialog.dart';
 import 'list_notice.dart';
 
-/// The user's sealed messages, showing only when each opens, when it was
+/// The user's sealed messages, showing only when each opens (or, for one
+/// that opens when the user chooses, its "open when…" note), when it was
 /// sealed and who gave it, for received ones. Pull down to refresh. A
 /// message can be deleted until it starts opening, and the user's own can be
-/// given to someone until then.
+/// given to someone until then. One that opens when the user chooses opens
+/// on a tap, after a confirmation.
 class UpcomingMessagesList extends ConsumerWidget {
   const UpcomingMessagesList({super.key});
 
@@ -43,6 +48,17 @@ class UpcomingMessagesList extends ConsumerWidget {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(errorMessage(context, next)!)));
+    });
+    // Also keeps the controller alive while a letter is opened.
+    ref.listen(openNowControllerProvider, (previous, next) {
+      if (!(previous?.isLoading ?? false) || next.isLoading) return;
+      if (next case AsyncData(value: final id?)) {
+        context.go(Routes.message(id));
+      } else if (errorMessage(context, next) case final message?) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(message)));
+      }
     });
     Future<void> refresh() => ref.refresh(upcomingMessagesProvider.future);
 
@@ -107,27 +123,32 @@ class _MessageTile extends ConsumerWidget {
     final deleting = ref.watch(deleteMessageControllerProvider).isLoading;
     final giving = ref.watch(giveLetterProvider).isLoading;
     final l10n = AppLocalizations.of(context);
+    final opening = ref.watch(openNowControllerProvider).isLoading;
     return EnvelopeTile(
       envelope: openingSoon
           ? const _GlowingEnvelope()
           : const Envelope(width: 56, calm: true),
-      title: openingSoon
-          ? l10n.sealedOpeningSoon
-          : l10n.sealedOpens(
-              formatDelivery(context, message.scheduledFor, null),
-            ),
+      title: switch ((openingSoon, message.scheduledFor)) {
+        (true, _) => l10n.sealedOpeningSoon,
+        (false, null) => message.openWhen!,
+        (false, final at?) => l10n.sealedOpens(
+          formatDelivery(context, at, null),
+        ),
+      },
       subtitle: switch (message.sender) {
         null => l10n.sealedOn(sealed),
         final sender => l10n.sealedFrom(sender, sealed),
       },
-      note: openingSoon
-          ? null
-          : l10n.sealedCountdown(
-              formatCountdown(
-                l10n,
-                countdownBetween(now, message.scheduledFor),
-              ),
-            ),
+      note: switch ((openingSoon, message.scheduledFor)) {
+        (true, _) => null,
+        (false, null) => l10n.sealedTapToOpen,
+        (false, final at?) => l10n.sealedCountdown(
+          formatCountdown(l10n, countdownBetween(now, at)),
+        ),
+      },
+      onTap: message.opensWhenChosen && !opening && !deleting
+          ? () => _confirmOpen(context, ref)
+          : null,
       // Past its time the letter can't be given or deleted, so don't offer
       // it. Only the user's own letters can be given.
       trailing: openingSoon
@@ -156,6 +177,30 @@ class _MessageTile extends ConsumerWidget {
               ],
             ),
     );
+  }
+
+  Future<void> _confirmOpen(BuildContext context, WidgetRef ref) async {
+    // Read before awaiting: this tile may be gone once the dialog closes.
+    final controller = ref.read(openNowControllerProvider.notifier);
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.sealedOpenTitle),
+        content: Text(l10n.sealedOpenContent),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.commonCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.sealedOpen),
+          ),
+        ],
+      ),
+    );
+    if (confirmed ?? false) await controller.open(message.id);
   }
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {

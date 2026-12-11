@@ -158,6 +158,18 @@ abstract class AppLocalizations {
   /// **'Keep the place under {max} characters.'**
   String validationPlaceTooLong(int max);
 
+  /// No description provided for @validationOpenWhenEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write when to open it.'**
+  String get validationOpenWhenEmpty;
+
+  /// No description provided for @validationOpenWhenTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it under {max} characters.'**
+  String validationOpenWhenTooLong(int max);
+
   /// No description provided for @validationDeliveryMissing.
   ///
   /// In en, this message translates to:
@@ -320,6 +332,30 @@ abstract class AppLocalizations {
   /// **'Opens {delivery}'**
   String sealedOpens(String delivery);
 
+  /// No description provided for @sealedTapToOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'tap to open'**
+  String get sealedTapToOpen;
+
+  /// No description provided for @sealedOpenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this letter now?'**
+  String get sealedOpenTitle;
+
+  /// No description provided for @sealedOpenContent.
+  ///
+  /// In en, this message translates to:
+  /// **'It moves to your Inbox and can\'t be sealed again.'**
+  String get sealedOpenContent;
+
+  /// No description provided for @sealedOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get sealedOpen;
+
   /// Read by screen readers for the place a letter was written, which is shown on its own.
   ///
   /// In en, this message translates to:
@@ -452,6 +488,12 @@ abstract class AppLocalizations {
   /// **'Set to open {delivery}'**
   String messageSetToOpen(String delivery);
 
+  /// No description provided for @messageOpenedWhenChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened {delivery}'**
+  String messageOpenedWhenChosen(String delivery);
+
   /// Full date and time a message opens, e.g. 'Saturday, December 20, 2027 at 9:00 AM'.
   ///
   /// In en, this message translates to:
@@ -505,6 +547,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deliver on'**
   String get composeDeliverOn;
+
+  /// No description provided for @composeOpensOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'On a date'**
+  String get composeOpensOnDate;
+
+  /// No description provided for @composeOpensWhenChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'When I choose'**
+  String get composeOpensWhenChosen;
+
+  /// No description provided for @composeOpenWhenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open when…'**
+  String get composeOpenWhenLabel;
+
+  /// No description provided for @composeOpenWhenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open when you feel sad'**
+  String get composeOpenWhenHint;
 
   /// No description provided for @composePickDateTime.
   ///
@@ -656,6 +722,12 @@ abstract class AppLocalizations {
   /// **'Once sealed, you can\'t read it until then.'**
   String get reviewSealedHint;
 
+  /// No description provided for @reviewSealedWhenChosenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Once sealed, you can\'t read it until you choose to open it.'**
+  String get reviewSealedWhenChosenHint;
+
   /// No description provided for @reviewSealButton.
   ///
   /// In en, this message translates to:
@@ -673,6 +745,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sealed until {delivery}.'**
   String reviewSealedUntil(String delivery);
+
+  /// No description provided for @reviewSealedWhenChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Sealed. Open it when you choose.'**
+  String get reviewSealedWhenChosen;
 
   /// No description provided for @settingsTitle.
   ///
@@ -869,7 +947,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutorialWriteBody.
   ///
   /// In en, this message translates to:
-  /// **'Write a message, then choose the day and time it should open.'**
+  /// **'Write a message, then choose the day and time it should open, or keep it to open whenever you choose.'**
   String get tutorialWriteBody;
 
   /// No description provided for @tutorialSealTitle.
@@ -935,7 +1013,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacySealedBody.
   ///
   /// In en, this message translates to:
-  /// **'Laternote has no accounts and no servers. Sealed messages are stored on this device with their opening time and time zone, and never leave it except in backups of your device, exports you make or letters you give to someone as a file. A given letter\'s file isn\'t encrypted, and anyone it reaches can add it.'**
+  /// **'Laternote has no accounts and no servers. Sealed messages are stored on this device with their opening time and time zone, or their \"open when…\" note, and never leave it except in backups of your device, exports you make or letters you give to someone as a file. A given letter\'s file isn\'t encrypted, and anyone it reaches can add it.'**
   String get privacySealedBody;
 
   /// No description provided for @privacyNotificationsTitle.
@@ -1118,6 +1196,12 @@ abstract class AppLocalizations {
   /// **'They get a file to open in Laternote, where it stays sealed until its date. The file isn\'t encrypted.'**
   String get giveBody;
 
+  /// No description provided for @giveBodyWhenChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'They get a file to open in Laternote, where it stays sealed until they choose to open it. The file isn\'t encrypted.'**
+  String get giveBodyWhenChosen;
+
   /// No description provided for @giveFromLabel.
   ///
   /// In en, this message translates to:
@@ -1149,6 +1233,16 @@ abstract class AppLocalizations {
   String giveShareText(
     String sender,
     String date,
+    String appStore,
+    String googlePlay,
+  );
+
+  /// No description provided for @giveShareTextWhenChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'A letter from {sender}, to open when you choose. Open it with Laternote:\nApp Store: {appStore}\nGoogle Play: {googlePlay}'**
+  String giveShareTextWhenChosen(
+    String sender,
     String appStore,
     String googlePlay,
   );
@@ -1194,6 +1288,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A letter from {sender} arrived. It opens {delivery}.'**
   String receiveAdded(String sender, String delivery);
+
+  /// No description provided for @receiveAddedWhenChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'A letter from {sender} arrived. Open it when you choose.'**
+  String receiveAddedWhenChosen(String sender);
 
   /// No description provided for @receiveAddedReady.
   ///

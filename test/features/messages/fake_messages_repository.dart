@@ -11,7 +11,13 @@ import 'package:laternote/features/messages/data/scheduled_message.dart';
 /// when set. Sealed messages show up in [listUpcoming] alongside [upcoming].
 class FakeMessagesRepository implements MessagesRepository {
   Object? error;
-  final calls = <({String body, DateTime scheduledFor, String timezone})>[];
+  final calls = <({String body, DateTime? scheduledFor, String timezone})>[];
+
+  /// The "open when…" note of each sealed message, in the order of [calls].
+  final openWhens = <String?>[];
+
+  /// Letters opened with [openNow].
+  final openedNow = <String>[];
 
   /// The image of each sealed message, in the order of [calls].
   final images = <Uint8List?>[];
@@ -39,13 +45,15 @@ class FakeMessagesRepository implements MessagesRepository {
   @override
   Future<void> createScheduledMessage({
     required String body,
-    required DateTime scheduledFor,
+    required DateTime? scheduledFor,
+    String? openWhen,
     required String timezone,
     Uint8List? image,
     String? place,
     Uint8List? audio,
   }) async {
     calls.add((body: body, scheduledFor: scheduledFor, timezone: timezone));
+    openWhens.add(openWhen);
     images.add(image);
     places.add(place);
     audios.add(audio);
@@ -54,6 +62,7 @@ class FakeMessagesRepository implements MessagesRepository {
       ScheduledMessage(
         id: 'sealed-${calls.length}',
         scheduledFor: scheduledFor,
+        openWhen: openWhen,
         timezone: timezone,
         createdAt: DateTime(2030),
       ),
@@ -114,12 +123,36 @@ class FakeMessagesRepository implements MessagesRepository {
     available.removeWhere((m) => m.id == id);
   }
 
+  /// Moves an upcoming letter that opens when chosen to [available], new.
+  @override
+  Future<void> openNow(String id) async {
+    openedNow.add(id);
+    if (error case final error?) throw error;
+    final i = upcoming.indexWhere((m) => m.id == id && m.opensWhenChosen);
+    if (i < 0) return;
+    final m = upcoming.removeAt(i);
+    available.add(
+      AvailableMessage(
+        id: m.id,
+        body: 'Body of ${m.id}',
+        scheduledFor: DateTime(2030, 1, 2),
+        openWhen: m.openWhen,
+        timezone: m.timezone,
+        createdAt: m.createdAt,
+        openedAt: null,
+        sender: m.sender,
+      ),
+    );
+  }
+
+  /// Soonest first, then those that open when chosen, as stored.
   @override
   Future<List<ScheduledMessage>> listUpcoming() async {
     listCalls++;
     if (error case final error?) throw error;
-    return [...upcoming]
-      ..sort((a, b) => a.scheduledFor.compareTo(b.scheduledFor));
+    final dated = upcoming.where((m) => m.scheduledFor != null).toList()
+      ..sort((a, b) => a.scheduledFor!.compareTo(b.scheduledFor!));
+    return [...dated, ...upcoming.where((m) => m.scheduledFor == null)];
   }
 
   @override
@@ -157,6 +190,7 @@ class FakeMessagesRepository implements MessagesRepository {
       id: m.id,
       body: m.body,
       scheduledFor: m.scheduledFor,
+      openWhen: m.openWhen,
       timezone: m.timezone,
       createdAt: m.createdAt,
       openedAt: DateTime(2030, 2),

@@ -25,35 +25,69 @@ void main() {
 
   test('round-trips body and local delivery time', () async {
     final at = DateTime(2030, 6, 1, 9, 30);
-    await repository().save((body: 'Dear me', deliverAt: at, place: null));
+    await repository().save((
+      body: 'Dear me',
+      deliverAt: at,
+      opensWhenChosen: false,
+      openWhen: '',
+      place: null,
+    ));
 
     final draft = await repository().load();
-    expect(draft, (body: 'Dear me', deliverAt: at, place: null));
+    expect(draft, (
+      body: 'Dear me',
+      deliverAt: at,
+      opensWhenChosen: false,
+      openWhen: '',
+      place: null,
+    ));
     expect(draft!.deliverAt!.isUtc, isFalse);
   });
 
   test('round-trips a draft without a delivery time', () async {
-    await repository().save((body: 'Hi', deliverAt: null, place: null));
+    await repository().save((
+      body: 'Hi',
+      deliverAt: null,
+      opensWhenChosen: false,
+      openWhen: '',
+      place: null,
+    ));
 
     expect(await repository().load(), (
       body: 'Hi',
       deliverAt: null,
+      opensWhenChosen: false,
+      openWhen: '',
       place: null,
     ));
   });
 
   test('round-trips a place', () async {
-    await repository().save((body: 'Hi', deliverAt: null, place: 'Turin'));
+    await repository().save((
+      body: 'Hi',
+      deliverAt: null,
+      opensWhenChosen: false,
+      openWhen: '',
+      place: 'Turin',
+    ));
 
     expect(await repository().load(), (
       body: 'Hi',
       deliverAt: null,
+      opensWhenChosen: false,
+      openWhen: '',
       place: 'Turin',
     ));
   });
 
   test('clear deletes the draft and all its files', () async {
-    await repository().save((body: 'Hi', deliverAt: null, place: null));
+    await repository().save((
+      body: 'Hi',
+      deliverAt: null,
+      opensWhenChosen: false,
+      openWhen: '',
+      place: null,
+    ));
     await repository().saveImage(Uint8List.fromList([1, 2, 3]));
     await repository().saveAudio(Uint8List.fromList([4, 5, 6]));
     // Left behind when the app was killed while recording.

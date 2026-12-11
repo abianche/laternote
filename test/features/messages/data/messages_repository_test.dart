@@ -52,7 +52,7 @@ void main() {
       final row = await db.select(db.letters).getSingle();
       expect(row.id, idOf(1));
       expect(row.body, 'Hello future me');
-      expect(row.scheduledFor.isAtSameMomentAs(at), isTrue);
+      expect(row.scheduledFor!.isAtSameMomentAs(at), isTrue);
       expect(row.timezone, 'Europe/Rome');
       expect(row.createdAt.isAtSameMomentAs(now), isTrue);
       expect(row.openedAt, isNull);
@@ -585,6 +585,138 @@ void main() {
       expect(await repository.getToGive(ready), isNull);
       expect(await repository.getToGive(idOf(99)), isNull);
       expect(await repository.getToGive(idOf(42)), isNull);
+    });
+  });
+
+  group('letters that open when chosen', () {
+    /// Seals a letter that opens when the user chooses and returns its id.
+    Future<String> sealWhenChosen({
+      String note = 'Open when you feel sad',
+      String? body,
+    }) async {
+      await repository.createScheduledMessage(
+        body: body ?? 'Cheer up',
+        scheduledFor: null,
+        openWhen: note,
+        timezone: 'Europe/Rome',
+      );
+      return idOf(ids);
+    }
+
+    test('are sealed with their note and no time', () async {
+      final id = await sealWhenChosen();
+
+      final row = await db.select(db.letters).getSingle();
+      expect(row.id, id);
+      expect(row.scheduledFor, isNull);
+      expect(row.openWhen, 'Open when you feel sad');
+    });
+
+    test('stay sealed however much time passes', () async {
+      final id = await sealWhenChosen();
+      now = now.add(const Duration(days: 365 * 50));
+
+      expect(await repository.getAvailable(id), isNull);
+      expect(await repository.listAvailable(), isEmpty);
+      expect((await repository.listUpcoming()).single.id, id);
+    });
+
+    test(
+      'are listed after dated ones, oldest first, with their note',
+      () async {
+        final first = await sealWhenChosen(note: 'Open when it snows');
+        now = now.add(const Duration(minutes: 1));
+        final second = await sealWhenChosen();
+        final dated = await seal(const Duration(days: 300));
+
+        final upcoming = await repository.listUpcoming();
+
+        expect(upcoming.map((m) => m.id), [dated, first, second]);
+        expect(
+          upcoming[1],
+          ScheduledMessage(
+            id: first,
+            scheduledFor: null,
+            openWhen: 'Open when it snows',
+            timezone: 'Europe/Rome',
+            createdAt: DateTime.utc(2030, 1, 1, 12).toLocal(),
+          ),
+        );
+      },
+    );
+
+    test('open now: ready and new, opening at that moment', () async {
+      final id = await sealWhenChosen();
+      now = now.add(const Duration(days: 3));
+
+      await repository.openNow(id);
+
+      expect(await repository.listUpcoming(), isEmpty);
+      final item = (await repository.listAvailable()).single;
+      expect(item.id, id);
+      expect(item.isNew, isTrue);
+      expect(item.scheduledFor, now.toLocal());
+      final letter = await repository.getAvailable(id);
+      expect(letter?.body, 'Cheer up');
+      expect(letter?.openWhen, 'Open when you feel sad');
+    });
+
+    test('opening again keeps the first moment', () async {
+      final id = await sealWhenChosen();
+      await repository.openNow(id);
+      final opened = now;
+      now = now.add(const Duration(days: 1));
+
+      await repository.openNow(id);
+
+      expect(
+        (await repository.getAvailable(id))?.scheduledFor,
+        opened.toLocal(),
+      );
+    });
+
+    test('a dated letter is not opened early', () async {
+      final id = await seal(const Duration(days: 1));
+
+      await repository.openNow(id);
+
+      expect(await repository.getAvailable(id), isNull);
+    });
+
+    test('can be deleted and given while sealed', () async {
+      final given = await sealWhenChosen();
+      final deleted = await sealWhenChosen();
+
+      expect((await repository.getToGive(given))?.openWhen, isNotNull);
+      await repository.deleteScheduledMessage(deleted);
+      expect((await repository.listUpcoming()).map((m) => m.id), [given]);
+    });
+
+    test('rejects a note over the length limit', () async {
+      await expectLater(
+        sealWhenChosen(note: 'x' * (maxOpenWhenLength + 1)),
+        throwsA(isA<UnexpectedError>()),
+      );
+    });
+
+    test('survive export and import, sealed and opened', () async {
+      final sealed = await sealWhenChosen();
+      final opened = await sealWhenChosen(note: 'Open when it snows');
+      await repository.openNow(opened);
+      final exported = await repository.exportAll();
+
+      final other = AppDatabase(NativeDatabase.memory());
+      addTearDown(other.close);
+      final imported = MessagesRepository(other, () => now, () => 'unused');
+      await imported.importLetters(
+        decodeLetters(encodeLetters(exported, now)),
+      );
+
+      expect((await imported.listUpcoming()).single.id, sealed);
+      expect(
+        (await imported.getAvailable(opened))?.openWhen,
+        'Open when it snows',
+      );
     });
   });
 }
