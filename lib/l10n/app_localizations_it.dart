@@ -403,6 +403,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsTitle => 'Impostazioni';
 
   @override
+  String get settingsSectionWriting => 'Scrittura';
+
+  @override
+  String get settingsSectionAppearance => 'Aspetto';
+
+  @override
+  String get settingsSectionLetters => 'Le tue lettere';
+
+  @override
+  String get settingsSectionAbout => 'Informazioni';
+
+  @override
   String get settingsAppearance => 'Aspetto';
 
   @override

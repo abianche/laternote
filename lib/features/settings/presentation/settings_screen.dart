@@ -19,9 +19,13 @@ class SettingsScreen extends StatelessWidget {
       appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
         children: [
+          _SectionHeader(l10n.settingsSectionWriting),
           const NotificationsTile(),
+          _SectionHeader(l10n.settingsSectionAppearance),
           const AppearanceTile(),
+          _SectionHeader(l10n.settingsSectionLetters),
           const LetterTransferTiles(),
+          _SectionHeader(l10n.settingsSectionAbout),
           ListTile(
             leading: const Icon(Icons.help_outline),
             title: Text(l10n.settingsTutorial),
@@ -35,6 +39,30 @@ class SettingsScreen extends StatelessWidget {
           const VersionTile(),
           const MadeByTile(),
         ],
+      ),
+    );
+  }
+}
+
+/// A section title, announced by screen readers as a heading.
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      header: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
+        child: Text(
+          title,
+          style: theme.textTheme.titleSmall?.copyWith(
+            color: theme.colorScheme.primary,
+          ),
+        ),
       ),
     );
   }
