@@ -656,6 +656,7 @@ void main() {
       expect(item.id, id);
       expect(item.isNew, isTrue);
       expect(item.scheduledFor, now.toLocal());
+      expect(item.openWhen, 'Open when you feel sad');
       final letter = await repository.getAvailable(id);
       expect(letter?.body, 'Cheer up');
       expect(letter?.openWhen, 'Open when you feel sad');

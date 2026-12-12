@@ -168,6 +168,7 @@ class FakeMessagesRepository implements MessagesRepository {
           openedAt: m.openedAt,
           place: m.openedAt == null ? null : m.place,
           sender: m.sender,
+          openWhen: m.openWhen,
         ),
     ]..sort((a, b) => b.scheduledFor.compareTo(a.scheduledFor));
   }

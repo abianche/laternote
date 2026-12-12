@@ -296,7 +296,9 @@ class _InboxTile extends ConsumerWidget {
         undone: message.isNew ? 0 : 1,
         stamped: true,
       ),
-      title: l10n.inboxArrived(arrived),
+      title: message.openWhen == null
+          ? l10n.inboxArrived(arrived)
+          : l10n.inboxOpened(arrived),
       subtitle: switch (message.sender) {
         null => l10n.inboxWrittenOn(written),
         final sender => l10n.inboxFrom(sender, written),

@@ -120,6 +120,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String inboxOpened(String date) {
+    return 'Aperto il $date';
+  }
+
+  @override
   String inboxWrittenOn(String date) {
     return 'Scritto il $date';
   }

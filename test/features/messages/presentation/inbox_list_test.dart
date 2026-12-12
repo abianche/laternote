@@ -126,6 +126,28 @@ void main() {
     expect(find.text('Read'), findsOneWidget);
   });
 
+  testWidgets('a letter opened when chosen says Opened, not Arrived', (
+    tester,
+  ) async {
+    repository.available.add(
+      AvailableMessage(
+        id: 'chosen',
+        body: 'secret text',
+        scheduledFor: DateTime(2030, 3, 1, 9),
+        openWhen: 'Open when you feel sad',
+        timezone: 'Europe/Rome',
+        createdAt: DateTime(2029, 7, 4),
+        openedAt: null,
+      ),
+    );
+    await pump(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Opened Mar 1, 2030'), findsOneWidget);
+    expect(find.textContaining('Arrived'), findsNothing);
+    expect(find.textContaining('feel sad'), findsNothing);
+  });
+
   testWidgets('tapping a message opens it', (tester) async {
     repository.available.add(released('m1'));
     await pump(tester);

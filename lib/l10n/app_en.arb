@@ -43,6 +43,10 @@
   "@inboxArrived": {
     "placeholders": { "date": { "type": "String" } }
   },
+  "inboxOpened": "Opened {date}",
+  "@inboxOpened": {
+    "placeholders": { "date": { "type": "String" } }
+  },
   "inboxWrittenOn": "Written on {date}",
   "@inboxWrittenOn": {
     "placeholders": { "date": { "type": "String" } }

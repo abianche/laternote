@@ -142,6 +142,7 @@ class MessagesRepository {
         l.openedAt,
         l.place,
         l.sender,
+        l.openWhen,
       ])
       ..where(_ready(l))
       ..orderBy([OrderingTerm.desc(l.scheduledFor)]);
@@ -156,6 +157,7 @@ class MessagesRepository {
           // A new letter's place stays unknown until it is read.
           place: row.read(l.openedAt) == null ? null : row.read(l.place),
           sender: row.read(l.sender),
+          openWhen: row.read(l.openWhen),
         ),
     ];
   });

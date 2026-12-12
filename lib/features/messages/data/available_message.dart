@@ -10,6 +10,7 @@ class InboxItem {
     required this.openedAt,
     this.place,
     this.sender,
+    this.openWhen,
   });
 
   final String id;
@@ -31,6 +32,10 @@ class InboxItem {
   /// user's own.
   final String? sender;
 
+  /// The "open when…" note of a letter the owner chose to open; null for one
+  /// that opened at a set time.
+  final String? openWhen;
+
   bool get isNew => openedAt == null;
 
   @override
@@ -41,11 +46,19 @@ class InboxItem {
       other.scheduledFor == scheduledFor &&
       other.openedAt == openedAt &&
       other.place == place &&
-      other.sender == sender;
+      other.sender == sender &&
+      other.openWhen == openWhen;
 
   @override
-  int get hashCode =>
-      Object.hash(id, createdAt, scheduledFor, openedAt, place, sender);
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    scheduledFor,
+    openedAt,
+    place,
+    sender,
+    openWhen,
+  );
 }
 
 /// A ready letter with its content.

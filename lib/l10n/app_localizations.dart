@@ -266,6 +266,12 @@ abstract class AppLocalizations {
   /// **'Arrived {date}'**
   String inboxArrived(String date);
 
+  /// No description provided for @inboxOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened {date}'**
+  String inboxOpened(String date);
+
   /// No description provided for @inboxWrittenOn.
   ///
   /// In en, this message translates to:

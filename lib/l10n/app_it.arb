@@ -33,6 +33,7 @@
   "inboxNewHeader": "Nuovi",
   "inboxReadHeader": "Letti",
   "inboxArrived": "Arrivato il {date}",
+  "inboxOpened": "Aperto il {date}",
   "inboxWrittenOn": "Scritto il {date}",
   "inboxGroupCount": "{count, plural, =1{1 lettera} other{{count} lettere}}",
   "inboxNoPlace": "Nessun luogo",
