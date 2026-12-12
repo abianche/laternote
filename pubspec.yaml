@@ -63,6 +63,8 @@ flutter:
   assets:
     - assets/fonts/Caveat-OFL.txt
     - assets/fonts/Fredoka-OFL.txt
+    # Althenos logo above "Made by Althenos" in Settings.
+    - assets/althenos/
 
   fonts:
     # SIL Open Font License 1.1 (assets/fonts/*-OFL.txt). Both are variable

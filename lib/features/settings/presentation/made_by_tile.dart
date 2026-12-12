@@ -9,8 +9,14 @@ import '../data/external_link_repository.dart';
 /// The Althenos website, opened from [MadeByTile].
 final althenosUrl = Uri.parse('https://althenos.com');
 
-/// Low-key "Made by Althenos" line at the bottom of Settings that opens the
-/// Althenos website in the browser.
+/// Althenos logo for a light theme (dark mark).
+const althenosLogoLight = 'assets/althenos/logo-light.png';
+
+/// Althenos logo for a dark theme (light mark).
+const althenosLogoDark = 'assets/althenos/logo-dark.png';
+
+/// Low-key Althenos logo and "Made by Althenos" line at the bottom of
+/// Settings; one tap target that opens the Althenos website in the browser.
 class MadeByTile extends ConsumerWidget {
   const MadeByTile({super.key});
 
@@ -29,14 +35,26 @@ class MadeByTile extends ConsumerWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Center(
-              child: Text(
-                l10n.settingsMadeBy,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Image.asset(
+                  theme.brightness == Brightness.dark
+                      ? althenosLogoDark
+                      : althenosLogoLight,
+                  width: 32,
+                  height: 32,
+                  excludeFromSemantics: true,
                 ),
-              ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.settingsMadeBy,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
