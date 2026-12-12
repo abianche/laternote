@@ -596,6 +596,28 @@ void main() {
       );
     });
 
+    testWidgets('a restored place stays open while it is cleared', (
+      tester,
+    ) async {
+      drafts.stored = (
+        body: 'Hi',
+        deliverAt: null,
+        opensWhenChosen: false,
+        openWhen: '',
+        place: 'Turin',
+      );
+      await pumpApp(tester);
+
+      await tester.enterText(placeField, '');
+      await tester.pump(draftSaveDelay);
+      expect(placeFocused(tester), isTrue);
+      expect(find.byTooltip('Add a place'), findsNothing);
+
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Add a place'), findsOneWidget);
+    });
+
     testWidgets('a blank place is sealed as none and not reviewed', (
       tester,
     ) async {

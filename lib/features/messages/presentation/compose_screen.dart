@@ -103,9 +103,10 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
   late final AppLifecycleListener _lifecycle;
   bool _showDeliveryError = false;
 
-  /// Whether the place card was opened from its button. It also shows while
-  /// the draft has a place.
-  bool _placeOpen = false;
+  /// Whether the place card is shown: opened from its button or restored
+  /// with the draft. Only leaving it blank closes it, so clearing it while
+  /// typing doesn't.
+  late bool _placeOpen;
 
   /// A prompt is offered only on a letter that was empty when compose
   /// opened, until the first keystroke.
@@ -114,9 +115,9 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
   @override
   void initState() {
     super.initState();
-    _placeController = TextEditingController(
-      text: ref.read(composeDraftProvider).requireValue.place,
-    );
+    final draft = ref.read(composeDraftProvider).requireValue;
+    _placeController = TextEditingController(text: draft.place);
+    _placeOpen = draft.sealedPlace != null;
     _openWhenController = TextEditingController(
       text: ref.read(composeDraftProvider).requireValue.openWhen,
     );
@@ -207,7 +208,7 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
           ),
         ) ||
         draft.audio != null;
-    final placeShown = _placeOpen || draft.sealedPlace != null;
+    final placeShown = _placeOpen;
     final showPrompt =
         _untouched &&
         ref.watch(writingPromptsEnabledProvider).value == true &&
