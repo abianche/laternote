@@ -7,21 +7,30 @@ import 'package:laternote/app/theme.dart';
 import 'package:laternote/core/database.dart';
 import 'package:laternote/core/ui/knit.dart';
 import 'package:laternote/features/home/presentation/home_shell.dart';
+import 'package:laternote/features/messages/data/draft_repository.dart';
+import 'package:laternote/features/messages/data/letter_image_repository.dart';
+import 'package:laternote/features/messages/data/letter_voice_repository.dart';
 import 'package:laternote/features/messages/data/letters_file.dart';
+import 'package:laternote/features/messages/presentation/compose_screen.dart';
 import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/data/inbox_grouping_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/data/opened_files_repository.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
+import 'package:laternote/features/home/data/quick_actions_repository.dart';
 import 'package:laternote/features/settings/data/appearance_repository.dart';
 import 'package:laternote/features/tutorial/data/tutorial_repository.dart';
 import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/messages/fake_draft_repository.dart';
 import '../features/messages/fake_inbox_grouping_repository.dart';
+import '../features/messages/fake_letter_image_repository.dart';
+import '../features/messages/fake_letter_voice_repository.dart';
 import '../features/messages/fake_messages_repository.dart';
 import '../features/messages/fake_opened_files_repository.dart';
 import '../features/notifications/fake_local_notifications_repository.dart';
+import '../features/home/fake_quick_actions_repository.dart';
 import '../features/settings/fake_appearance_repository.dart';
 import '../features/tutorial/fake_tutorial_repository.dart';
 
@@ -34,6 +43,7 @@ void main() {
     FakeAppearanceRepository? appearance,
     FakeLocalNotificationsRepository? notifications,
     FakeOpenedFilesRepository? opened,
+    FakeQuickActionsRepository? quickActions,
   }) async {
     notifications ??= FakeLocalNotificationsRepository();
     addTearDown(notifications.close);
@@ -61,6 +71,16 @@ void main() {
           ),
           openedFilesRepositoryProvider.overrideWithValue(
             opened ?? FakeOpenedFilesRepository(),
+          ),
+          quickActionsRepositoryProvider.overrideWithValue(
+            quickActions ?? FakeQuickActionsRepository(),
+          ),
+          draftRepositoryProvider.overrideWithValue(FakeDraftRepository()),
+          letterImageRepositoryProvider.overrideWithValue(
+            FakeLetterImageRepository(),
+          ),
+          letterVoiceRepositoryProvider.overrideWithValue(
+            FakeLetterVoiceRepository(),
           ),
         ],
         child: const LaternoteApp(),
@@ -201,6 +221,41 @@ void main() {
       expect(find.text('Step 1 of 4'), findsOneWidget);
     });
   }
+
+  group('quick actions', () {
+    testWidgets('Seal a letter on first launch shows the tutorial, then '
+        'compose, and back goes home', (tester) async {
+      final quickActions = FakeQuickActionsRepository()
+        ..launchAction = QuickAction.sealLetter;
+      await launch(
+        tester,
+        tutorial: FakeTutorialRepository(),
+        quickActions: quickActions,
+      );
+
+      expect(find.text('Step 1 of 4'), findsOneWidget);
+
+      await tap(tester, find.text('Skip'));
+
+      expect(find.byType(ComposeScreen), findsOneWidget);
+
+      await tap(tester, find.byType(BackButton));
+
+      expect(find.text('Inbox'), findsOneWidget);
+    });
+
+    testWidgets('Sealed letters while running opens the Sealed tab', (
+      tester,
+    ) async {
+      final quickActions = FakeQuickActionsRepository();
+      await launch(tester, quickActions: quickActions);
+
+      quickActions.use(QuickAction.sealedLetters);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Nothing sealed yet'), findsOneWidget);
+    });
+  });
 
   testWidgets('a fresh launch after the tutorial opens home', (tester) async {
     await launch(tester);
