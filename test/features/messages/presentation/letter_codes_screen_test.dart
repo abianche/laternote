@@ -18,11 +18,12 @@ void main() {
     WidgetTester tester,
     List<Uint8List> codes, {
     bool disableAnimations = false,
+    ThemeData? theme,
   }) => tester.pumpWidget(
     MediaQuery(
       data: MediaQueryData(disableAnimations: disableAnimations),
       child: MaterialApp(
-        theme: appTheme,
+        theme: theme ?? appTheme,
         localizationsDelegates: appLocalizationsDelegates,
         home: LetterCodesScreen(codes),
       ),
@@ -55,6 +56,20 @@ void main() {
       }
 
       expect(seen, [...codes, codes.first]);
+    });
+  }
+
+  for (final (name, theme) in [('light', appTheme), ('dark', appDarkTheme)]) {
+    testWidgets('is dark on light in the $name theme', (tester) async {
+      await pump(tester, [codes.first], theme: theme);
+
+      final style = tester.widget<BarcodeView>(find.byType(BarcodeView)).style;
+      expect(
+        style.backgroundColor.computeLuminance(),
+        greaterThan(0.8),
+      );
+      expect(style.color.computeLuminance(), lessThan(0.1));
+      expect(style.quietZone, isTrue);
     });
   }
 

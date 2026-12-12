@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_zxing/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/ui/knit.dart';
+import '../../../core/ui/stitches.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// How long each code of a letter stays on screen: several camera frames, so
@@ -68,20 +70,7 @@ class _LetterCodesScreenState extends State<LetterCodesScreen> {
                         480,
                         constraints.biggest.shortestSide - 32,
                       ),
-                      // Always dark on white with a margin, in both themes:
-                      // scanners need it.
-                      child: RepaintBoundary(
-                        child: BarcodeView.bytes(
-                          widget.codes[_index],
-                          // Low: a screen has no scratches, and bigger modules
-                          // are easier to read.
-                          writer: const BarcodeWriter(
-                            BarcodeFormat.qrCode,
-                            errorCorrection: ErrorCorrection.low,
-                          ),
-                          semanticLabel: l10n.codesLabel,
-                        ),
-                      ),
+                      child: _CodePatch(widget.codes[_index]),
                     ),
                     const SizedBox(height: 24),
                     Text(l10n.codesBody, textAlign: TextAlign.center),
@@ -98,6 +87,45 @@ class _LetterCodesScreenState extends State<LetterCodesScreen> {
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One QR code sewn on as a fabric patch. Dark on light in both themes, with
+/// a margin the stitches stay out of: scanners need both.
+class _CodePatch extends StatelessWidget {
+  const _CodePatch(this.code);
+
+  final Uint8List code;
+
+  @override
+  Widget build(BuildContext context) {
+    final knit = Knit.light;
+    return Card(
+      margin: EdgeInsets.zero,
+      color: knit.fabric,
+      shape: StitchedBorder(radius: 22, stitch: knit.stitch),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: RepaintBoundary(
+          child: BarcodeView.bytes(
+            code,
+            // Low: a screen has no scratches, and bigger modules are easier
+            // to read.
+            writer: const BarcodeWriter(
+              BarcodeFormat.qrCode,
+              errorCorrection: ErrorCorrection.low,
+            ),
+            style: BarcodeStyle(
+              color: knit.outline,
+              backgroundColor: knit.fabric,
+              moduleShape: ModuleShape.rounded,
+              finderShape: FinderShape.rounded,
+            ),
+            semanticLabel: AppLocalizations.of(context).codesLabel,
           ),
         ),
       ),
