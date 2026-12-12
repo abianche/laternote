@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -156,6 +157,62 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(LetterImage), findsNothing);
+    });
+
+    testWidgets('shows progress and blocks sealing and discarding while '
+        'adding', (tester) async {
+      await pumpApp(tester);
+      images
+        ..picked = png
+        ..gate = Completer<void>();
+      IconButton discard() => tester.widget(
+        find.widgetWithIcon(IconButton, Icons.delete_outline),
+      );
+      FilledButton seal() => tester.widget(
+        find.ancestor(
+          of: find.text('Seal…'),
+          matching: find.byWidgetPredicate((w) => w is FilledButton),
+        ),
+      );
+
+      await tester.ensureVisible(find.text('Add an image'));
+      await tester.tap(find.text('Add an image'));
+      await tester.pump();
+
+      expect(find.text('Adding the image…'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(discard().onPressed, isNull);
+      expect(seal().onPressed, isNull);
+
+      await tester.tap(find.text('Adding the image…'));
+      await tester.pump();
+      expect(images.picks, 1);
+
+      images.gate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(preview, findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(discard().onPressed, isNotNull);
+      expect(seal().onPressed, isNotNull);
+    });
+
+    testWidgets('a failed pick can be retried', (tester) async {
+      await pumpApp(tester);
+      images.error = const UnexpectedError();
+
+      await tapButton(tester, 'Add an image');
+      expect(find.text('Add an image'), findsOneWidget);
+
+      images
+        ..error = null
+        ..picked = png;
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+
+      expect(images.picks, 2);
+      expect(preview, findsOneWidget);
+      expect(drafts.image, png);
     });
 
     testWidgets('a cancelled pick shows nothing', (tester) async {

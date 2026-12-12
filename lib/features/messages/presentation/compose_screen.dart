@@ -56,6 +56,9 @@ class ComposeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final draft = ref.watch(composeDraftProvider);
+    // Discarding mid-attach would let the image be saved after the draft is
+    // gone.
+    final attaching = ref.watch(attachImageControllerProvider).isLoading;
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
@@ -64,7 +67,9 @@ class ComposeScreen extends ConsumerWidget {
           IconButton(
             tooltip: l10n.composeDiscardTooltip,
             icon: const Icon(Icons.delete_outline),
-            onPressed: draft.hasValue ? () => _discard(context, ref) : null,
+            onPressed: draft.hasValue && !attaching
+                ? () => _discard(context, ref)
+                : null,
           ),
         ],
       ),
@@ -188,7 +193,13 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
     ref.listen(attachImageControllerProvider, (_, next) {
       if (errorMessage(context, next) case final message?) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
+          SnackBar(
+            content: Text(message),
+            action: SnackBarAction(
+              label: l10n.commonRetry,
+              onPressed: ref.read(attachImageControllerProvider.notifier).pick,
+            ),
+          ),
         );
       }
     });
@@ -260,9 +271,8 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
               )
             else
               _AddImageCard(
-                onTap: attaching.isLoading
-                    ? null
-                    : ref.read(attachImageControllerProvider.notifier).pick,
+                attaching: attaching.isLoading,
+                onTap: ref.read(attachImageControllerProvider.notifier).pick,
               ),
             const SizedBox(height: 16),
             _PlaceCard(controller: _placeController),
@@ -341,8 +351,8 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
               ),
             const SizedBox(height: 24),
             FilledButton.icon(
-              // What is being recorded isn't in the draft yet.
-              onPressed: recording ? null : _review,
+              // What is being recorded or attached isn't in the draft yet.
+              onPressed: recording || attaching.isLoading ? null : _review,
               // A cream disc so the red sewn button shows on the red one.
               icon: DecoratedBox(
                 decoration: BoxDecoration(
@@ -524,31 +534,43 @@ class _OpenWhenCard extends ConsumerWidget {
 }
 
 /// A stitched card, like the delivery one, that picks an image for the
-/// letter. Disabled while [onTap] is null.
+/// letter. While [attaching] it shows a spinner and ignores taps.
 class _AddImageCard extends StatelessWidget {
-  const _AddImageCard({required this.onTap});
+  const _AddImageCard({required this.attaching, required this.onTap});
 
-  final VoidCallback? onTap;
+  final bool attaching;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTap,
+        onTap: attaching ? null : onTap,
         child: Padding(
           padding: const EdgeInsets.all(18),
           child: Row(
             children: [
-              Icon(
-                Icons.add_photo_alternate_outlined,
-                color: theme.colorScheme.secondary,
-              ),
+              if (attaching)
+                // Icon-sized, so the card keeps its height.
+                const SizedBox.square(
+                  dimension: 24,
+                  child: Padding(
+                    padding: EdgeInsets.all(2),
+                    child: CircularProgressIndicator(strokeWidth: 2.5),
+                  ),
+                )
+              else
+                Icon(
+                  Icons.add_photo_alternate_outlined,
+                  color: theme.colorScheme.secondary,
+                ),
               const SizedBox(width: 12),
               Text(
-                AppLocalizations.of(context).composeAddImage,
+                attaching ? l10n.composeAddingImage : l10n.composeAddImage,
                 style: theme.textTheme.bodyLarge,
               ),
             ],
