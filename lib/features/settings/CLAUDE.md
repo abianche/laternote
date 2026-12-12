@@ -1,12 +1,12 @@
 # Settings
 
-The Settings screen, the app's appearance, the privacy notice and the open-source licenses. Settings groups its rows under four headers, in this order: Writing (notifications and writing prompts), Appearance, Your letters (Export, Import and Open a letter file) and About (the tutorial replay, privacy, the installed version, which opens the licenses, and a "Made by Althenos" line). The notifications, Writing prompts, Export, Import and Open a letter file rows come from their features; the rest live here.
+The Settings screen, the app's appearance, the privacy notice and the open-source licenses. Settings groups its rows under four headers, in this order: Writing (notifications and writing prompts), Appearance, Your letters (Export, Import and Open a letter file) and About (the tutorial replay, privacy, the installed version, which opens the licenses, and the Althenos logo above a "Made by Althenos" line). The notifications, Writing prompts, Export, Import and Open a letter file rows come from their features; the rest live here.
 
 ## Flows
 
 - **Appearance:** tap → choose System, Light or Dark → the whole app changes at once → the choice is saved in secure storage.
 - **Version:** the row shows the version and build → tap → Flutter's license page, with the app's icon, name and version. It still opens when the version can't be read.
-- **Made by Althenos:** tap → open https://althenos.com in the external browser → if it can't be opened, say so.
+- **Made by Althenos:** tap the logo or the line (one tap target) → open https://althenos.com in the external browser → if it can't be opened, say so.
 
 ## Rules and edge cases
 
@@ -14,6 +14,7 @@ The Settings screen, the app's appearance, the privacy notice and the open-sourc
 - Appearance is System until the user chooses, and when the saved choice can't be read or isn't recognised. If a choice can't be saved, an error is shown and it lasts until the app closes.
 - Flutter lists every package's license by itself. The fonts aren't packages, so their license files are bundled and registered at startup; a new font needs the same.
 - The license page shows the production icon in both flavors. The license texts stay in English.
+- The logo follows the app's theme, so also the Appearance choice: the dark mark on a light theme, the light mark on a dark one. It is a bundled PNG in `assets/althenos/` (1x–3x), and screen readers skip it and announce only the line.
 - `ExternalLinkRepository` is the only code that opens web links, and only on a tap.
 - The privacy notice is a short version of the published policy, which `PRIVACY.md` links to. The policy isn't in this repo, so a change to what the app stores or shares means checking both.
 
