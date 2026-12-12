@@ -26,12 +26,16 @@ void main() {
     WidgetTester tester,
     ExternalLinkRepository links, {
     Locale locale = const Locale('en'),
+    ThemeMode themeMode = ThemeMode.light,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [externalLinkRepositoryProvider.overrideWithValue(links)],
         child: MaterialApp(
           locale: locale,
+          theme: ThemeData(brightness: Brightness.light),
+          darkTheme: ThemeData(brightness: Brightness.dark),
+          themeMode: themeMode,
           supportedLocales: const [Locale('en'), Locale('it')],
           localizationsDelegates: appLocalizationsDelegates,
           home: const Scaffold(body: MadeByTile()),
@@ -52,6 +56,31 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
   });
 
+  testWidgets('tapping the logo opens althenos.com', (tester) async {
+    final links = _FakeLinks();
+    await pump(tester, links);
+
+    await tester.tap(find.byType(Image));
+    await tester.pumpAndSettle();
+
+    expect(links.opened, [Uri.parse('https://althenos.com')]);
+  });
+
+  String logoAsset(WidgetTester tester) =>
+      (tester.widget<Image>(find.byType(Image)).image as AssetImage).assetName;
+
+  testWidgets('shows the dark logo in a light theme', (tester) async {
+    await pump(tester, _FakeLinks());
+
+    expect(logoAsset(tester), althenosLogoLight);
+  });
+
+  testWidgets('shows the light logo in a dark theme', (tester) async {
+    await pump(tester, _FakeLinks(), themeMode: ThemeMode.dark);
+
+    expect(logoAsset(tester), althenosLogoDark);
+  });
+
   testWidgets('says when the link cannot be opened', (tester) async {
     await pump(tester, _FakeLinks(fail: true));
 
@@ -61,6 +90,7 @@ void main() {
     expect(find.text("Couldn't open the link."), findsOneWidget);
   });
 
+  // The logo is excluded, so the tile is announced only as the line.
   testWidgets('is a link for screen readers', (tester) async {
     final semantics = tester.ensureSemantics();
     await pump(tester, _FakeLinks());
