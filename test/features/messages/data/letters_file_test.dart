@@ -52,6 +52,55 @@ void main() {
     expect(decodeLetters(encodeLetters(letters, exportedAt)), letters);
   });
 
+  test('carries letters that open when chosen, sealed and opened', () {
+    final whenChosen = [
+      letters.first.copyWith(
+        scheduledFor: const Value(null),
+        openWhen: const Value('Open when you feel sad'),
+      ),
+      letters.last.copyWith(openWhen: const Value('Open when it snows')),
+    ];
+
+    expect(decodeLetters(encodeLetters(whenChosen, exportedAt)), whenChosen);
+  });
+
+  test('trims an "open when…" note and accepts the longest', () {
+    final note = 'x' * maxOpenWhenLength;
+    final decoded = decodeLetters(
+      file((j) {
+        first(j)['scheduledFor'] = null;
+        first(j)['openWhen'] = ' $note ';
+      }),
+    );
+
+    expect(decoded.first.openWhen, note);
+    expect(decoded.first.scheduledFor, isNull);
+  });
+
+  test('reads a version 5 file as letters that all have a date', () {
+    final decoded = decodeLetters(
+      file((j) {
+        j['version'] = 5;
+        for (final l in j['letters'] as List) {
+          (l as Map).remove('openWhen');
+        }
+      }),
+    );
+
+    expect(decoded, letters);
+  });
+
+  test('ignores notes in a version 5 file', () {
+    final decoded = decodeLetters(
+      file((j) {
+        j['version'] = 5;
+        first(j)['openWhen'] = 'Open when you feel sad';
+      }),
+    );
+
+    expect(decoded.first.openWhen, isNull);
+  });
+
   test('writes images in base64', () {
     final json = utf8.decode(encodeLetters(letters, exportedAt));
 
@@ -222,7 +271,7 @@ void main() {
   });
 
   test('writes times in UTC', () {
-    final local = [letters.first.copyWith(scheduledFor: DateTime(2030))];
+    final local = [letters.first.copyWith(scheduledFor: Value(DateTime(2030)))];
     final json = utf8.decode(encodeLetters(local, exportedAt));
 
     expect(
@@ -243,7 +292,23 @@ void main() {
     'not JSON': utf8.encode('{"letters": ['),
     'not UTF-8': [0xff, 0xfe, 0x00],
     'another format': file((j) => j['format'] = 'other'),
-    'another version': file((j) => j['version'] = 6),
+    'another version': file((j) => j['version'] = 7),
+    'a missing openWhen': file((j) => first(j).remove('openWhen')),
+    'an openWhen of the wrong type': file((j) => first(j)['openWhen'] = 3),
+    'a blank openWhen': file((j) => first(j)['openWhen'] = '  '),
+    'an openWhen too long': file(
+      (j) => first(j)['openWhen'] = 'x' * (maxOpenWhenLength + 1),
+    ),
+    'no time and no openWhen': file((j) => first(j)['scheduledFor'] = null),
+    'no time on an opened letter': file((j) {
+      (j['letters'] as List)[1]['scheduledFor'] = null;
+      (j['letters'] as List)[1]['openWhen'] = 'Open when you feel sad';
+    }),
+    'no time in a version 5 file': file((j) {
+      j['version'] = 5;
+      first(j)['scheduledFor'] = null;
+      first(j)['openWhen'] = 'Open when you feel sad';
+    }),
     'a missing sender': file((j) => first(j).remove('sender')),
     'a sender of the wrong type': file((j) => first(j)['sender'] = 3),
     'a blank sender': file((j) => first(j)['sender'] = '  '),

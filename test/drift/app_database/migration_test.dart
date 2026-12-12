@@ -12,6 +12,7 @@ import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
+import 'generated/schema_v6.dart' as v6;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -337,4 +338,114 @@ void main() {
       );
     },
   );
+
+  final v5All = <v5.LettersData>[
+    ...v5Letters(v4All.length),
+    const v5.LettersData(
+      id: 'given',
+      body: 'For you',
+      scheduledFor: 1924992000,
+      timezone: 'UTC',
+      createdAt: 1861920000,
+      sender: 'Alessio',
+    ),
+  ];
+
+  /// The first [count] of [v5All] as v6 rows: all with a date, so with no
+  /// "open when…" note.
+  List<v6.LettersData> v6Letters(int count) => [
+    for (final l in v5All.take(count))
+      v6.LettersData(
+        id: l.id,
+        body: l.body,
+        scheduledFor: l.scheduledFor,
+        timezone: l.timezone,
+        createdAt: l.createdAt,
+        openedAt: l.openedAt,
+        image: l.image,
+        place: l.place,
+        audio: l.audio,
+        sender: l.sender,
+      ),
+  ];
+
+  /// Checks that the first [count] rows survive from [version] to v6,
+  /// inserted in a database made by [create] with [insert].
+  void survivesToV6<DB extends GeneratedDatabase>(
+    int version,
+    DB Function(QueryExecutor) create,
+    void Function(Batch batch, DB db) insert,
+    int count,
+  ) {
+    test(
+      'letters survive the migration from v$version to v6 with their dates',
+      () async {
+        await verifier.testWithDataIntegrity(
+          oldVersion: version,
+          newVersion: 6,
+          createOld: create,
+          createNew: v6.DatabaseAtV6.new,
+          openTestedDatabase: AppDatabase.new,
+          createItems: insert,
+          validateItems: (newDb) async => expect(
+            await newDb.select(newDb.letters).get(),
+            v6Letters(count),
+          ),
+        );
+      },
+    );
+  }
+
+  survivesToV6(
+    1,
+    v1.DatabaseAtV1.new,
+    (b, db) => b.insertAll(db.letters, v1Letters),
+    v1Letters.length,
+  );
+  survivesToV6(
+    2,
+    v2.DatabaseAtV2.new,
+    (b, db) => b.insertAll(db.letters, v2Letters),
+    v2Letters.length,
+  );
+  survivesToV6(
+    3,
+    v3.DatabaseAtV3.new,
+    (b, db) => b.insertAll(db.letters, v3Letters),
+    v3Letters.length,
+  );
+  survivesToV6(
+    4,
+    v4.DatabaseAtV4.new,
+    (b, db) => b.insertAll(db.letters, v4All),
+    v4All.length,
+  );
+  survivesToV6(
+    5,
+    v5.DatabaseAtV5.new,
+    (b, db) => b.insertAll(db.letters, v5All),
+    v5All.length,
+  );
+
+  test('a letter can be sealed with no date after the migration', () async {
+    final schema = await verifier.schemaAt(5);
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 6);
+    await db
+        .into(db.letters)
+        .insert(
+          LettersCompanion.insert(
+            id: 'chosen',
+            body: 'For a sad day',
+            openWhen: const Value('Open when you feel sad'),
+            timezone: 'UTC',
+            createdAt: DateTime.utc(2029),
+          ),
+        );
+
+    final row = await db.select(db.letters).getSingle();
+    expect(row.scheduledFor, equals(null));
+    expect(row.openWhen, 'Open when you feel sad');
+    await db.close();
+  });
 }

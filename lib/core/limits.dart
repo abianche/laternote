@@ -21,3 +21,7 @@ const maxPlaceLength = 80;
 /// Longest name a letter is given from, in characters; the drift `sender`
 /// check enforces it.
 const maxSenderLength = 40;
+
+/// Longest "open when…" note of a letter sealed to open when the user
+/// chooses, in characters; the drift `open_when` check enforces it.
+const maxOpenWhenLength = 80;

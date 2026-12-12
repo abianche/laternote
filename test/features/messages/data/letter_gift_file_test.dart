@@ -69,6 +69,40 @@ void main() {
     );
   });
 
+  test('carries a letter that opens when chosen, with its note', () {
+    final whenChosen = letter.copyWith(
+      scheduledFor: const Value(null),
+      openWhen: const Value('Open when you feel sad'),
+    );
+
+    expect(
+      decodeGift(encodeGift(whenChosen, 'Alessio')),
+      whenChosen.copyWith(sender: const Value('Alessio')),
+    );
+  });
+
+  test('reads a version 1 file, whose letter has a date', () {
+    final v1 = file((j) {
+      j['version'] = 1;
+      item(j).remove('openWhen');
+    });
+
+    expect(
+      decodeGift(v1),
+      letter.copyWith(sender: const Value('Alessio')),
+    );
+  });
+
+  test('rejects a version 1 file without a time', () {
+    final v1 = file((j) {
+      j['version'] = 1;
+      item(j)['scheduledFor'] = null;
+      item(j)['openWhen'] = 'Open when you feel sad';
+    });
+
+    expect(() => decodeGift(v1), throwsA(isA<InvalidLetterFileError>()));
+  });
+
   test('rejects a file that unpacks past the limit', () {
     final bomb = Uint8List.fromList(gzip.encode(Uint8List(maxGiftBytes + 1)));
 
@@ -85,7 +119,18 @@ void main() {
       encodeLetters([letter], DateTime.utc(2030)),
     ),
     'another format': file((j) => j['format'] = 'laternote-letters'),
-    'another version': file((j) => j['version'] = 2),
+    'another version': file((j) => j['version'] = 3),
+    'version 0': file((j) => j['version'] = 0),
+    'a missing openWhen': file((j) => item(j).remove('openWhen')),
+    'no time and no openWhen': file((j) => item(j)['scheduledFor'] = null),
+    'a blank openWhen': file((j) {
+      item(j)['scheduledFor'] = null;
+      item(j)['openWhen'] = ' ';
+    }),
+    'an openWhen too long': file((j) {
+      item(j)['scheduledFor'] = null;
+      item(j)['openWhen'] = 'x' * (maxOpenWhenLength + 1);
+    }),
     'a missing letter': file((j) => j.remove('letter')),
     'a letter that is not an object': file((j) => j['letter'] = 1),
     'no sender': file((j) => item(j)['sender'] = null),

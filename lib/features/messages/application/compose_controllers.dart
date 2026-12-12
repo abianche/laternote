@@ -52,6 +52,8 @@ class ComposeDraft extends _$ComposeDraft {
     return _latest = MessageDraft(
       body: stored?.body ?? '',
       deliverAt: stored?.deliverAt,
+      opensWhenChosen: stored?.opensWhenChosen ?? false,
+      openWhen: stored?.openWhen ?? '',
       image: await _repository.loadImage(),
       place: stored?.place ?? '',
       audio: await _repository.loadAudio(),
@@ -68,6 +70,19 @@ class ComposeDraft extends _$ComposeDraft {
     _set(_latest.copyWith(place: place));
     _pendingSave?.cancel();
     _pendingSave = Timer(draftSaveDelay, _saveText);
+  }
+
+  void setOpenWhen(String openWhen) {
+    _set(_latest.copyWith(openWhen: openWhen));
+    _pendingSave?.cancel();
+    _pendingSave = Timer(draftSaveDelay, _saveText);
+  }
+
+  /// Whether the letter opens when the user chooses rather than at a time.
+  void setOpensWhenChosen(bool opensWhenChosen) {
+    _set(_latest.copyWith(opensWhenChosen: opensWhenChosen));
+    _pendingSave?.cancel();
+    _saveText();
   }
 
   void setDeliverAt(DateTime deliverAt) {
@@ -111,7 +126,7 @@ class ComposeDraft extends _$ComposeDraft {
 
   Future<void> _saveText() => _save(text: true);
 
-  /// Saves the [text] (with the place and time) the [image] or the [audio],
+  /// Saves the [text] (with the place and opening) the [image] or the [audio],
   /// plus whichever failed last time, and records whether anything is still unsaved. A failed
   /// save leaves the in-memory draft editable and sealable; the screen says it
   /// isn't saved and the next edit retries.
@@ -125,6 +140,8 @@ class ComposeDraft extends _$ComposeDraft {
         () => _repository.save((
           body: _latest.body,
           deliverAt: _latest.deliverAt,
+          opensWhenChosen: _latest.opensWhenChosen,
+          openWhen: _latest.openWhen,
           place: _latest.sealedPlace,
         )),
       );
@@ -172,11 +189,11 @@ class AttachImageController extends _$AttachImageController {
 }
 
 /// Seals the draft: saves it as a sealed letter, schedules its notification,
-/// then deletes the draft. Holds the delivery time once sealed.
+/// then deletes the draft. Holds the draft as it was sealed.
 @riverpod
 class SealMessageController extends _$SealMessageController {
   @override
-  FutureOr<DateTime?> build() => null;
+  FutureOr<MessageDraft?> build() => null;
 
   Future<void> seal(MessageDraft draft) async {
     // Sealed already or in progress: sealing again would duplicate it.
@@ -190,20 +207,21 @@ class SealMessageController extends _$SealMessageController {
       final invalid =
           validateBody(draft.body) ??
           validatePlace(draft.place) ??
-          validateDeliverAt(draft.deliverAt, ref.read(clockProvider)());
+          validateOpening(draft, ref.read(clockProvider)());
       if (invalid != null) throw ValidationError(invalid);
 
       await ref
           .read(messagesRepositoryProvider)
           .createScheduledMessage(
             body: draft.body,
-            scheduledFor: draft.deliverAt!,
+            scheduledFor: draft.sealedDeliverAt,
+            openWhen: draft.sealedOpenWhen,
             timezone: await ref.read(deviceTimezoneProvider.future),
             image: draft.image,
             place: draft.sealedPlace,
             audio: draft.audio,
           );
-      return draft.deliverAt;
+      return draft;
     });
     if (result.hasValue) {
       if (ref.mounted) {

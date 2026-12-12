@@ -55,6 +55,19 @@ void main() {
       expect(picked.last.id, 'l64');
     });
 
+    test('skips letters that open when the user chooses', () {
+      final whenChosen = ScheduledMessage(
+        id: 'chosen',
+        scheduledFor: null,
+        openWhen: 'Open when you feel sad',
+        timezone: 'Europe/Rome',
+        createdAt: DateTime(2029),
+      );
+      final picked = lettersToNotify([whenChosen, letter(1)], now);
+
+      expect(picked.map((m) => m.id), ['l1']);
+    });
+
     test('skips letters already past due', () {
       final picked = lettersToNotify([letter(-1), letter(0), letter(1)], now);
 

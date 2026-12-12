@@ -10,7 +10,11 @@ import '../../../core/letter_id.dart';
 import '../../../core/limits.dart';
 
 const _format = 'laternote-letters';
-const _version = 5;
+const _version = 6;
+
+/// Files from before letters that open when the user chooses; all their
+/// letters have a date.
+const _versionWithoutOpenWhen = 5;
 
 /// Files from before received letters; their letters are the user's own.
 const _versionWithoutSender = 4;
@@ -41,7 +45,8 @@ Uint8List encodeLetters(List<LetterRow> letters, DateTime exportedAt) =>
 Map<String, Object?> _letterJson(LetterRow l) => {
   'id': l.id,
   'body': l.body,
-  'scheduledFor': _time(l.scheduledFor),
+  'scheduledFor': l.scheduledFor == null ? null : _time(l.scheduledFor!),
+  'openWhen': l.openWhen,
   'timezone': l.timezone,
   'createdAt': _time(l.createdAt),
   'openedAt': l.openedAt == null ? null : _time(l.openedAt!),
@@ -51,8 +56,8 @@ Map<String, Object?> _letterJson(LetterRow l) => {
   'sender': l.sender,
 };
 
-/// Reads an export file of this version, of version 4, whose letters are all
-/// the user's own, of version 3, whose letters have no audio either, of
+/// Reads an export file of this version, of version 5, whose letters all
+/// have a date, of version 4, whose letters are all the user's own, of version 3, whose letters have no audio either, of
 /// version 2, whose letters have no place either, or of version 1, whose
 /// letters have no image either. Anything else, including one invalid letter
 /// or a repeated ID, rejects the whole file with an [InvalidFileError].
@@ -78,6 +83,7 @@ List<LetterRow> decodeLetters(Uint8List bytes) {
           withPlace: version > _versionWithoutPlaces,
           withAudio: version > _versionWithoutAudio,
           withSender: version > _versionWithoutSender,
+          withOpenWhen: version > _versionWithoutOpenWhen,
         ),
     ];
     if ({for (final l in letters) l.id}.length != letters.length) {
@@ -94,11 +100,12 @@ LetterRow _letter(
   required bool withPlace,
   required bool withAudio,
   required bool withSender,
+  required bool withOpenWhen,
 }) => switch (item) {
   {
     'id': final String id,
     'body': final String body,
-    'scheduledFor': final String scheduledFor,
+    'scheduledFor': final String? scheduledFor,
     'timezone': final String timezone,
     'createdAt': final String createdAt,
     'openedAt': final String? openedAt,
@@ -108,20 +115,34 @@ LetterRow _letter(
           body.trim().isNotEmpty &&
           // Code points, as when sealing and in the database.
           body.runes.length <= maxMessageLength =>
-    LetterRow(
-      id: id,
-      body: body,
-      scheduledFor: _parse(scheduledFor),
-      timezone: timezone,
-      createdAt: _parse(createdAt),
-      openedAt: openedAt == null ? null : _parse(openedAt),
-      image: withImage ? _bytes(item, 'image', maxImageBytes) : null,
-      place: withPlace ? _place(item) : null,
-      audio: withAudio ? _bytes(item, 'audio', maxAudioBytes) : null,
-      sender: withSender ? _sender(item) : null,
+    _opening(
+      LetterRow(
+        id: id,
+        body: body,
+        scheduledFor: scheduledFor == null ? null : _parse(scheduledFor),
+        openWhen: withOpenWhen ? _openWhen(item) : null,
+        timezone: timezone,
+        createdAt: _parse(createdAt),
+        openedAt: openedAt == null ? null : _parse(openedAt),
+        image: withImage ? _bytes(item, 'image', maxImageBytes) : null,
+        place: withPlace ? _place(item) : null,
+        audio: withAudio ? _bytes(item, 'audio', maxAudioBytes) : null,
+        sender: withSender ? _sender(item) : null,
+      ),
     ),
   _ => throw const InvalidFileError(),
 };
+
+/// [letter] if it opens at a time, or if it opens when the user chooses, has
+/// an "open when…" note and is still sealed. One the user already opened
+/// has the time they did.
+LetterRow _opening(LetterRow letter) {
+  if (letter.scheduledFor == null &&
+      (letter.openWhen == null || letter.openedAt != null)) {
+    throw const InvalidFileError();
+  }
+  return letter;
+}
 
 /// A letter's [field]: null, or base64 of at most [maxBytes].
 Uint8List? _bytes(Object? item, String field, int maxBytes) {
@@ -150,6 +171,10 @@ Uint8List? _bytes(Object? item, String field, int maxBytes) {
 /// A letter's `place`, trimmed: null, or text that isn't blank, of at most
 /// [maxPlaceLength] characters.
 String? _place(Object? item) => _text(item, 'place', maxPlaceLength);
+
+/// A letter's `openWhen`, trimmed: null, or text that isn't blank, of at
+/// most [maxOpenWhenLength] characters.
+String? _openWhen(Object? item) => _text(item, 'openWhen', maxOpenWhenLength);
 
 /// A letter's `sender`, trimmed: null, or text that isn't blank, of at most
 /// [maxSenderLength] characters.
@@ -186,7 +211,11 @@ DateTime _parse(String value) {
 }
 
 const _giftFormat = 'laternote-letter';
-const _giftVersion = 1;
+const _giftVersion = 2;
+
+/// Letter files from before letters that open when the user chooses; their
+/// letter has a date.
+const _giftVersionWithoutOpenWhen = 1;
 
 /// Largest letter file, compressed or not. Room for a letter of the longest
 /// text with the largest image and voice message in base64; it also keeps a
@@ -222,8 +251,8 @@ Uint8List encodeGift(LetterRow letter, String sender) => Uint8List.fromList(
   ),
 );
 
-/// Reads a letter file as a received letter: one that has a sender and was
-/// never opened. Anything else, or a file over [maxGiftBytes] compressed or
+/// Reads a letter file of this version, or of version 1, whose letter has a
+/// date, as a received letter: one that has a sender and was never opened. Anything else, or a file over [maxGiftBytes] compressed or
 /// not, throws an [InvalidLetterFileError].
 LetterRow decodeGift(Uint8List bytes) {
   if (bytes.length > maxGiftBytes) throw const InvalidLetterFileError();
@@ -233,11 +262,13 @@ LetterRow decodeGift(Uint8List bytes) {
   } on FormatException {
     throw const InvalidLetterFileError();
   }
-  if (json case {
-    'format': _giftFormat,
-    'version': _giftVersion,
-    'letter': final Object? item,
-  }) {
+  if (json
+      case {
+        'format': _giftFormat,
+        'version': final int version,
+        'letter': final Object? item,
+      }
+      when version >= _giftVersionWithoutOpenWhen && version <= _giftVersion) {
     final LetterRow letter;
     try {
       letter = _letter(
@@ -246,6 +277,7 @@ LetterRow decodeGift(Uint8List bytes) {
         withPlace: true,
         withAudio: true,
         withSender: true,
+        withOpenWhen: version > _giftVersionWithoutOpenWhen,
       );
     } on InvalidFileError {
       throw const InvalidLetterFileError();

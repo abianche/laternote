@@ -12,13 +12,14 @@ import 'notification_permission.dart';
 part 'ready_notifications.g.dart';
 
 /// The letters that should have a pending notification: the
-/// [maxPendingNotifications] nearest ones still in the future.
+/// [maxPendingNotifications] nearest ones still in the future. Letters that
+/// open when the user chooses never have one.
 List<ScheduledMessage> lettersToNotify(
   Iterable<ScheduledMessage> upcoming,
   DateTime now,
 ) =>
-    (upcoming.where((m) => m.scheduledFor.isAfter(now)).toList()
-          ..sort((a, b) => a.scheduledFor.compareTo(b.scheduledFor)))
+    (upcoming.where((m) => m.scheduledFor?.isAfter(now) ?? false).toList()
+          ..sort((a, b) => a.scheduledFor!.compareTo(b.scheduledFor!)))
         .take(maxPendingNotifications)
         .toList();
 
@@ -79,7 +80,7 @@ class ReadyNotifications extends _$ReadyNotifications {
       for (final m in wanted) {
         await notifications.schedule(
           m.id,
-          m.scheduledFor,
+          m.scheduledFor!,
           switch (m.sender) {
             null => text,
             final sender => (

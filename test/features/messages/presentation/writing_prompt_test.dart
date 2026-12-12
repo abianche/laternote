@@ -145,7 +145,13 @@ void main() {
   testWidgets('a letter that already has text shows no prompt', (
     tester,
   ) async {
-    drafts.stored = (body: 'Hi', deliverAt: null, place: null);
+    drafts.stored = (
+      body: 'Hi',
+      deliverAt: null,
+      opensWhenChosen: false,
+      openWhen: '',
+      place: null,
+    );
     await pump(tester, const ComposeScreen());
 
     expect(find.byType(WritingPromptCard), findsNothing);

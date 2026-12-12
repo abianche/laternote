@@ -203,12 +203,8 @@ class _Letter extends ConsumerWidget {
                       ),
                       style: dates,
                     ),
-                    Text(
-                      l10n.messageSetToOpen(
-                        formatDelivery(context, message.scheduledFor, zone),
-                      ),
-                      style: dates,
-                    ),
+                    for (final line in openingLines(context, message, zone))
+                      Text(line, style: dates),
                   ],
                 ),
               ),

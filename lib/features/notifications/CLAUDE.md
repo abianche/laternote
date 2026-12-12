@@ -4,9 +4,9 @@ Tells the user a letter is ready with one local notification at its opening time
 
 ## Flows
 
-- **Sync:** on app start, after every seal and import, and when permission is granted → take the 64 nearest letters still to open → cancel notifications for any other letter → schedule one for each of the 64, replacing what is pending. Syncs run one at a time.
+- **Sync:** on app start, after every seal and import, and when permission is granted → take the 64 nearest letters still to open, leaving out those that open when the user chooses → cancel notifications for any other letter → schedule one for each of the 64, replacing what is pending. Syncs run one at a time.
 - **Delete:** cancel the deleted letter's notification → sync, so the next letter takes its slot.
-- **Ask:** after a seal, while the user hasn't decided → explain notifications first → "Turn on" shows the system prompt → if granted, sync. "Not now" asks again after the next seal.
+- **Ask:** after sealing a letter with a date, while the user hasn't decided → explain notifications first → "Turn on" shows the system prompt → if granted, sync. "Not now" asks again after the next seal.
 - **Settings row:** shows on, off or undecided → a tap asks while undecided, or opens the app's notification settings on the device once denied → the status is read again when the app resumes, and if it was turned on there, sync.
 - **Tap:** the notification carries the letter ID; [app](../../app/CLAUDE.md) opens it.
 

@@ -101,7 +101,7 @@ final class ComposeDraftProvider
   ComposeDraft create() => ComposeDraft();
 }
 
-String _$composeDraftHash() => r'db72f1f966b445ca16e1d453878ad3a669f65858';
+String _$composeDraftHash() => r'20fc85b57c4a53c3e361e6e478d32a1f0ccde03d';
 
 /// The unsealed message being composed, shared by the compose and review
 /// screens. Restored from and autosaved to the device.
@@ -180,17 +180,17 @@ abstract class _$AttachImageController extends $AsyncNotifier<void> {
 }
 
 /// Seals the draft: saves it as a sealed letter, schedules its notification,
-/// then deletes the draft. Holds the delivery time once sealed.
+/// then deletes the draft. Holds the draft as it was sealed.
 
 @ProviderFor(SealMessageController)
 final sealMessageControllerProvider = SealMessageControllerProvider._();
 
 /// Seals the draft: saves it as a sealed letter, schedules its notification,
-/// then deletes the draft. Holds the delivery time once sealed.
+/// then deletes the draft. Holds the draft as it was sealed.
 final class SealMessageControllerProvider
-    extends $AsyncNotifierProvider<SealMessageController, DateTime?> {
+    extends $AsyncNotifierProvider<SealMessageController, MessageDraft?> {
   /// Seals the draft: saves it as a sealed letter, schedules its notification,
-  /// then deletes the draft. Holds the delivery time once sealed.
+  /// then deletes the draft. Holds the draft as it was sealed.
   SealMessageControllerProvider._()
     : super(
         from: null,
@@ -211,22 +211,22 @@ final class SealMessageControllerProvider
 }
 
 String _$sealMessageControllerHash() =>
-    r'9d70100a28e10dd15de52ac6dc24920988f6aa3c';
+    r'bd4ea5674de699c1e43c85583a6047da4a2f54ce';
 
 /// Seals the draft: saves it as a sealed letter, schedules its notification,
-/// then deletes the draft. Holds the delivery time once sealed.
+/// then deletes the draft. Holds the draft as it was sealed.
 
-abstract class _$SealMessageController extends $AsyncNotifier<DateTime?> {
-  FutureOr<DateTime?> build();
+abstract class _$SealMessageController extends $AsyncNotifier<MessageDraft?> {
+  FutureOr<MessageDraft?> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<DateTime?>, DateTime?>;
+    final ref = this.ref as $Ref<AsyncValue<MessageDraft?>, MessageDraft?>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<AsyncValue<DateTime?>, DateTime?>,
-              AsyncValue<DateTime?>,
+              AnyNotifier<AsyncValue<MessageDraft?>, MessageDraft?>,
+              AsyncValue<MessageDraft?>,
               Object?,
               Object?
             >;

@@ -45,7 +45,7 @@ final class ReceiveLetterProvider
   ReceiveLetter create() => ReceiveLetter();
 }
 
-String _$receiveLetterHash() => r'e1209d9331a663615af259c86051295e6b51e69d';
+String _$receiveLetterHash() => r'a1c7f9c0ed919ced2584971402674197e61b97d2';
 
 /// Adds letters given by someone else, from a file opened with the app or
 /// picked in it. Holds the outcome of the last one, or null when there is

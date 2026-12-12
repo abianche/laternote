@@ -14,8 +14,9 @@ import 'upcoming_messages.dart';
 
 part 'receive_letter.g.dart';
 
-/// A letter file that was read: who gave it, when it opens (device-local)
-/// and whether it was added, or was already on the device.
+/// A letter file that was read: who gave it, when it opens (device-local,
+/// or null when the user chooses) and whether it was added, or was already
+/// on the device.
 final class LetterReceived {
   const LetterReceived({
     required this.sender,
@@ -25,7 +26,7 @@ final class LetterReceived {
   });
 
   final String sender;
-  final DateTime scheduledFor;
+  final DateTime? scheduledFor;
 
   /// Already past its time, so it is in the Inbox rather than Sealed.
   final bool ready;
@@ -83,8 +84,11 @@ class ReceiveLetter extends _$ReceiveLetter {
       }
       return LetterReceived(
         sender: letter.sender!,
-        scheduledFor: letter.scheduledFor.toLocal(),
-        ready: !letter.scheduledFor.isAfter(ref.read(clockProvider)()),
+        scheduledFor: letter.scheduledFor?.toLocal(),
+        ready: switch (letter.scheduledFor) {
+          null => false,
+          final at => !at.isAfter(ref.read(clockProvider)()),
+        },
         added: added,
       );
     });

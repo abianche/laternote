@@ -3,13 +3,17 @@ import 'dart:typed_data';
 import '../../../core/app_error.dart';
 import '../../../core/limits.dart';
 
-/// A message being composed. [deliverAt] is a device-local time, null until
-/// picked; [image] is the attached image and [audio] the voice message,
-/// each null when there is none; [place] is where it is written.
+/// A message being composed. It opens at [deliverAt], a device-local time
+/// that is null until picked, or, when [opensWhenChosen], whenever the user
+/// chooses, as [openWhen] says; [image] is the attached image and [audio]
+/// the voice message, each null when there is none; [place] is where it is
+/// written.
 class MessageDraft {
   const MessageDraft({
     this.body = '',
     this.deliverAt,
+    this.opensWhenChosen = false,
+    this.openWhen = '',
     this.image,
     this.place = '',
     this.audio,
@@ -17,6 +21,11 @@ class MessageDraft {
 
   final String body;
   final DateTime? deliverAt;
+  final bool opensWhenChosen;
+
+  /// The "open when…" note as typed; see [sealedOpenWhen] for what is sealed.
+  /// Kept while the date is chosen instead, in case the user switches back.
+  final String openWhen;
   final Uint8List? image;
   final Uint8List? audio;
 
@@ -26,19 +35,35 @@ class MessageDraft {
   /// [place] as it is sealed: trimmed, and null when blank.
   String? get sealedPlace => normalizePlace(place);
 
-  MessageDraft copyWith({String? body, DateTime? deliverAt, String? place}) =>
-      MessageDraft(
-        body: body ?? this.body,
-        deliverAt: deliverAt ?? this.deliverAt,
-        image: image,
-        place: place ?? this.place,
-        audio: audio,
-      );
+  /// [openWhen] as it is sealed: trimmed, and null when the letter opens at
+  /// [deliverAt] instead.
+  String? get sealedOpenWhen => opensWhenChosen ? openWhen.trim() : null;
+
+  /// [deliverAt] as it is sealed: null when the user chooses when it opens.
+  DateTime? get sealedDeliverAt => opensWhenChosen ? null : deliverAt;
+
+  MessageDraft copyWith({
+    String? body,
+    DateTime? deliverAt,
+    bool? opensWhenChosen,
+    String? openWhen,
+    String? place,
+  }) => MessageDraft(
+    body: body ?? this.body,
+    deliverAt: deliverAt ?? this.deliverAt,
+    opensWhenChosen: opensWhenChosen ?? this.opensWhenChosen,
+    openWhen: openWhen ?? this.openWhen,
+    image: image,
+    place: place ?? this.place,
+    audio: audio,
+  );
 
   /// This draft with [image] attached, or with none when null.
   MessageDraft withImage(Uint8List? image) => MessageDraft(
     body: body,
     deliverAt: deliverAt,
+    opensWhenChosen: opensWhenChosen,
+    openWhen: openWhen,
     image: image,
     place: place,
     audio: audio,
@@ -48,6 +73,8 @@ class MessageDraft {
   MessageDraft withAudio(Uint8List? audio) => MessageDraft(
     body: body,
     deliverAt: deliverAt,
+    opensWhenChosen: opensWhenChosen,
+    openWhen: openWhen,
     image: image,
     place: place,
     audio: audio,
@@ -74,6 +101,22 @@ ValidationProblem? validatePlace(String? place) {
   }
   return null;
 }
+
+ValidationProblem? validateOpenWhen(String? openWhen) {
+  final text = openWhen?.trim() ?? '';
+  if (text.isEmpty) return ValidationProblem.openWhenEmpty;
+  if (text.characters > maxOpenWhenLength) {
+    return ValidationProblem.openWhenTooLong;
+  }
+  return null;
+}
+
+/// Why [draft] can't be sealed as to when it opens: a time in the future, or
+/// an "open when…" note when the user chooses.
+ValidationProblem? validateOpening(MessageDraft draft, DateTime now) =>
+    draft.opensWhenChosen
+    ? validateOpenWhen(draft.openWhen)
+    : validateDeliverAt(draft.deliverAt, now);
 
 ValidationProblem? validateDeliverAt(DateTime? deliverAt, DateTime now) {
   if (deliverAt == null) return ValidationProblem.deliveryMissing;

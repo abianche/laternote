@@ -101,18 +101,22 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen>
     final l10n = AppLocalizations.of(context);
 
     ref.listen(sealMessageControllerProvider, (_, next) async {
-      if (next case AsyncData(value: final sealedFor?)) {
+      if (next case AsyncData(value: final sealed?)) {
         await _sewButton();
         if (!context.mounted) return;
-        await offerNotifications(context, ref);
-        if (!context.mounted) return;
+        // A letter that opens when chosen never notifies.
+        if (sealed.sealedDeliverAt != null) {
+          await offerNotifications(context, ref);
+          if (!context.mounted) return;
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              l10n.reviewSealedUntil(
-                formatDelivery(context, sealedFor, timezone),
+            content: Text(switch (sealed.sealedDeliverAt) {
+              null => l10n.reviewSealedWhenChosen,
+              final at => l10n.reviewSealedUntil(
+                formatDelivery(context, at, timezone),
               ),
-            ),
+            }),
           ),
         );
         context.go(Routes.sealed);
@@ -152,7 +156,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen>
       );
     }
 
-    final deliverAt = draft.deliverAt;
+    final deliverAt = draft.sealedDeliverAt;
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.reviewTitle)),
@@ -187,13 +191,21 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        deliverAt == null
-                            ? l10n.reviewNoDeliveryTime
-                            : formatDelivery(context, deliverAt, timezone),
+                        switch ((draft.sealedOpenWhen, deliverAt)) {
+                          (final note?, _) => note,
+                          (null, null) => l10n.reviewNoDeliveryTime,
+                          (null, final at?) => formatDelivery(
+                            context,
+                            at,
+                            timezone,
+                          ),
+                        },
                         style: theme.textTheme.titleMedium,
                       ),
                       Text(
-                        l10n.reviewSealedHint,
+                        draft.opensWhenChosen
+                            ? l10n.reviewSealedWhenChosenHint
+                            : l10n.reviewSealedHint,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),

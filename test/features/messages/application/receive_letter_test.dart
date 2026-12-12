@@ -48,6 +48,31 @@ void main() {
     expect(letter.openedAt, isNull);
   });
 
+  test('a letter that opens when chosen arrives sealed with its note, and '
+      'never notifies', () async {
+    const other = '5c9d8e7f-1a2b-4c3d-8e4f-5a6b7c8d9e0f';
+    await sender.seal(other, openWhen: 'Open when you feel sad');
+    await sender.giveAs(other, 'Alessio');
+    recipient.files.letterToPick = sender.files.shared.last.bytes;
+
+    await recipient.receive.pick();
+    await pumpEventQueue();
+
+    expect(
+      recipient.receiveState.value,
+      const LetterReceived(
+        sender: 'Alessio',
+        scheduledFor: null,
+        ready: false,
+        added: true,
+      ),
+    );
+    final letter = (await recipient.letters()).single;
+    expect(letter.openWhen, 'Open when you feel sad');
+    expect(letter.scheduledFor, isNull);
+    expect(recipient.notifications.pending, isEmpty);
+  });
+
   test('schedules a notification naming the sender', () async {
     recipient.files.letterToPick = file;
 

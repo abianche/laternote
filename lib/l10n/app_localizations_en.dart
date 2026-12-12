@@ -57,6 +57,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get validationOpenWhenEmpty => 'Write when to open it.';
+
+  @override
+  String validationOpenWhenTooLong(int max) {
+    return 'Keep it under $max characters.';
+  }
+
+  @override
   String get validationDeliveryMissing => 'Pick a delivery date and time.';
 
   @override
@@ -155,6 +163,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String sealedOpens(String delivery) {
     return 'Opens $delivery';
   }
+
+  @override
+  String get sealedTapToOpen => 'tap to open';
+
+  @override
+  String get sealedOpenTitle => 'Open this letter now?';
+
+  @override
+  String get sealedOpenContent =>
+      'It moves to your Inbox and can\'t be sealed again.';
+
+  @override
+  String get sealedOpen => 'Open';
 
   @override
   String messagePlace(String place) {
@@ -276,6 +297,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String messageOpenedWhenChosen(String delivery) {
+    return 'Opened $delivery';
+  }
+
+  @override
   String deliveryDateTime(String date, String time) {
     return '$date at $time';
   }
@@ -303,6 +329,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get composeDeliverOn => 'Deliver on';
+
+  @override
+  String get composeOpensOnDate => 'On a date';
+
+  @override
+  String get composeOpensWhenChosen => 'When I choose';
+
+  @override
+  String get composeOpenWhenLabel => 'Open when…';
+
+  @override
+  String get composeOpenWhenHint => 'Open when you feel sad';
 
   @override
   String get composePickDateTime => 'Pick a date and time';
@@ -384,6 +422,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewSealedHint => 'Once sealed, you can\'t read it until then.';
 
   @override
+  String get reviewSealedWhenChosenHint =>
+      'Once sealed, you can\'t read it until you choose to open it.';
+
+  @override
   String get reviewSealButton => 'Seal message';
 
   @override
@@ -393,6 +435,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String reviewSealedUntil(String delivery) {
     return 'Sealed until $delivery.';
   }
+
+  @override
+  String get reviewSealedWhenChosen => 'Sealed. Open it when you choose.';
 
   @override
   String get settingsTitle => 'Settings';
@@ -519,7 +564,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tutorialWriteBody =>
-      'Write a message, then choose the day and time it should open.';
+      'Write a message, then choose the day and time it should open, or keep it to open whenever you choose.';
 
   @override
   String get tutorialSealTitle => 'Seal it';
@@ -557,7 +602,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacySealedBody =>
-      'Laternote has no accounts and no servers. Sealed messages are stored on this device with their opening time and time zone, and never leave it except in backups of your device, exports you make or letters you give to someone as a file. A given letter\'s file isn\'t encrypted, and anyone it reaches can add it.';
+      'Laternote has no accounts and no servers. Sealed messages are stored on this device with their opening time and time zone, or their \"open when…\" note, and never leave it except in backups of your device, exports you make or letters you give to someone as a file. A given letter\'s file isn\'t encrypted, and anyone it reaches can add it.';
 
   @override
   String get privacyNotificationsTitle => 'Notifications';
@@ -673,6 +718,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'They get a file to open in Laternote, where it stays sealed until its date. The file isn\'t encrypted.';
 
   @override
+  String get giveBodyWhenChosen =>
+      'They get a file to open in Laternote, where it stays sealed until they choose to open it. The file isn\'t encrypted.';
+
+  @override
   String get giveFromLabel => 'From';
 
   @override
@@ -697,6 +746,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String giveShareTextWhenChosen(
+    String sender,
+    String appStore,
+    String googlePlay,
+  ) {
+    return 'A letter from $sender, to open when you choose. Open it with Laternote:\nApp Store: $appStore\nGoogle Play: $googlePlay';
+  }
+
+  @override
   String get giveKeepTitle => 'Keep your copy?';
 
   @override
@@ -718,6 +776,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String receiveAdded(String sender, String delivery) {
     return 'A letter from $sender arrived. It opens $delivery.';
+  }
+
+  @override
+  String receiveAddedWhenChosen(String sender) {
+    return 'A letter from $sender arrived. Open it when you choose.';
   }
 
   @override

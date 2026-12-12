@@ -18,6 +18,9 @@
   "@validationPlaceTooLong": {
     "placeholders": { "max": { "type": "int", "format": "decimalPattern" } }
   },
+  "validationOpenWhenEmpty": "Write when to open it.",
+  "validationOpenWhenTooLong": "Keep it under {max} characters.",
+  "@validationOpenWhenTooLong": { "placeholders": { "max": { "type": "int" } } },
   "validationDeliveryMissing": "Pick a delivery date and time.",
   "validationDeliveryInPast": "Pick a time in the future.",
   "validationAlreadyOpening": "This message is already opening, so it can't be deleted.",
@@ -61,6 +64,10 @@
   "@sealedOpens": {
     "placeholders": { "delivery": { "type": "String" } }
   },
+  "sealedTapToOpen": "tap to open",
+  "sealedOpenTitle": "Open this letter now?",
+  "sealedOpenContent": "It moves to your Inbox and can't be sealed again.",
+  "sealedOpen": "Open",
   "messagePlace": "Written from {place}",
   "@messagePlace": {
     "description": "Read by screen readers for the place a letter was written, which is shown on its own.",
@@ -103,6 +110,8 @@
   "@messageSetToOpen": {
     "placeholders": { "delivery": { "type": "String" } }
   },
+  "messageOpenedWhenChosen": "Opened {delivery}",
+  "@messageOpenedWhenChosen": { "placeholders": { "delivery": { "type": "String" } } },
 
   "deliveryDateTime": "{date} at {time}",
   "@deliveryDateTime": {
@@ -121,6 +130,10 @@
   "composeDiscard": "Discard",
   "composeBodyHint": "Dear future me,",
   "composeDeliverOn": "Deliver on",
+  "composeOpensOnDate": "On a date",
+  "composeOpensWhenChosen": "When I choose",
+  "composeOpenWhenLabel": "Open when…",
+  "composeOpenWhenHint": "Open when you feel sad",
   "composePickDateTime": "Pick a date and time",
   "composeSeal": "Seal…",
   "composePlaceHint": "Where are you writing from?",
@@ -154,12 +167,14 @@
   "reviewSealing": "Sealing your message",
   "reviewNoDeliveryTime": "No delivery time",
   "reviewSealedHint": "Once sealed, you can't read it until then.",
+  "reviewSealedWhenChosenHint": "Once sealed, you can't read it until you choose to open it.",
   "reviewSealButton": "Seal message",
   "reviewEdit": "Edit",
   "reviewSealedUntil": "Sealed until {delivery}.",
   "@reviewSealedUntil": {
     "placeholders": { "delivery": { "type": "String" } }
   },
+  "reviewSealedWhenChosen": "Sealed. Open it when you choose.",
 
   "settingsTitle": "Settings",
   "settingsSectionWriting": "Writing",
@@ -207,7 +222,7 @@
     "placeholders": { "step": { "type": "int" }, "total": { "type": "int" } }
   },
   "tutorialWriteTitle": "Write to your future self",
-  "tutorialWriteBody": "Write a message, then choose the day and time it should open.",
+  "tutorialWriteBody": "Write a message, then choose the day and time it should open, or keep it to open whenever you choose.",
   "tutorialSealTitle": "Seal it",
   "tutorialSealBody": "Once sealed, you can't read or edit a message until it opens. You can only delete it.",
   "tutorialOpenTitle": "Open it when it's ready",
@@ -219,7 +234,7 @@
   "privacyDraftsTitle": "Drafts stay on this device",
   "privacyDraftsBody": "While you write, your draft's text is saved encrypted on this device only, and an image or voice message you add is kept with it in the app's own folder. They are all deleted when you seal or discard the draft, and they are never included in backups.",
   "privacySealedTitle": "Sealed messages stay on this device",
-  "privacySealedBody": "Laternote has no accounts and no servers. Sealed messages are stored on this device with their opening time and time zone, and never leave it except in backups of your device, exports you make or letters you give to someone as a file. A given letter's file isn't encrypted, and anyone it reaches can add it.",
+  "privacySealedBody": "Laternote has no accounts and no servers. Sealed messages are stored on this device with their opening time and time zone, or their \"open when…\" note, and never leave it except in backups of your device, exports you make or letters you give to someone as a file. A given letter's file isn't encrypted, and anyone it reaches can add it.",
   "privacyNotificationsTitle": "Notifications",
   "privacyNotificationsBody": "A notification only says \"A message is ready\", and who it's from when someone gave it to you. It never contains what was written, so nothing private shows on your lock screen. Your phone schedules it itself when you seal a message, so nothing is sent anywhere.",
   "privacyTrackingTitle": "No tracking",
@@ -256,12 +271,15 @@
   "sealedGive": "Give to someone",
   "giveTitle": "Give this letter to someone",
   "giveBody": "They get a file to open in Laternote, where it stays sealed until its date. The file isn't encrypted.",
+  "giveBodyWhenChosen": "They get a file to open in Laternote, where it stays sealed until they choose to open it. The file isn't encrypted.",
   "giveFromLabel": "From",
   "giveFromHint": "Your name",
   "giveShare": "Share",
   "giveFileName": "Letter from {sender}",
   "@giveFileName": {"description": "File name of a given letter, without extension. Never the letter's content.", "placeholders": {"sender": {"type": "String"}}},
   "giveShareText": "A letter from {sender}, sealed until {date}. Open it with Laternote:\nApp Store: {appStore}\nGoogle Play: {googlePlay}",
+  "giveShareTextWhenChosen": "A letter from {sender}, to open when you choose. Open it with Laternote:\nApp Store: {appStore}\nGoogle Play: {googlePlay}",
+  "@giveShareTextWhenChosen": { "placeholders": { "sender": { "type": "String" }, "appStore": { "type": "String" }, "googlePlay": { "type": "String" } } },
   "@giveShareText": {"description": "Sent with the letter file. Never the letter's content or place.", "placeholders": {"sender": {"type": "String"}, "date": {"type": "String"}, "appStore": {"type": "String"}, "googlePlay": {"type": "String"}}},
   "giveKeepTitle": "Keep your copy?",
   "giveKeepBody": "Keep it in Sealed to have it open for you too, or remove it from this device. The letter you shared stays as it is.",
@@ -270,6 +288,8 @@
   "settingsOpenLetter": "Open a letter file",
   "settingsOpenLetterSubtitle": "Add a letter someone gave you",
   "receiveAdded": "A letter from {sender} arrived. It opens {delivery}.",
+  "receiveAddedWhenChosen": "A letter from {sender} arrived. Open it when you choose.",
+  "@receiveAddedWhenChosen": { "placeholders": { "sender": { "type": "String" } } },
   "@receiveAdded": {"placeholders": {"sender": {"type": "String"}, "delivery": {"type": "String"}}},
   "receiveAddedReady": "A letter from {sender} arrived, ready to open.",
   "@receiveAddedReady": {"placeholders": {"sender": {"type": "String"}}},

@@ -56,10 +56,8 @@ class LetterPdfButton extends ConsumerWidget {
     );
     final dates = [
       l10n.messageWrittenOn(material.formatFullDate(letter.createdAt)),
-      l10n.messageSetToOpen(
-        // No zone: on paper it's only noise.
-        formatDelivery(context, letter.scheduledFor, null),
-      ),
+      // No zone: on paper it's only noise.
+      ...openingLines(context, letter, null),
     ];
     final target = await showModalBottomSheet<PdfTarget>(
       context: context,

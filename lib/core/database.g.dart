@@ -35,9 +35,9 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
   late final GeneratedColumn<DateTime> scheduledFor = GeneratedColumn<DateTime>(
     'scheduled_for',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _timezoneMeta = const VerificationMeta(
     'timezone',
@@ -112,6 +112,19 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _openWhenMeta = const VerificationMeta(
+    'openWhen',
+  );
+  @override
+  late final GeneratedColumn<String> openWhen = GeneratedColumn<String>(
+    'open_when',
+    aliasedName,
+    true,
+    check: () =>
+        ComparableExpr(openWhen.length).isBetweenValues(1, maxOpenWhenLength),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -124,6 +137,7 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
     place,
     audio,
     sender,
+    openWhen,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -158,8 +172,6 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
           _scheduledForMeta,
         ),
       );
-    } else if (isInserting) {
-      context.missing(_scheduledForMeta);
     }
     if (data.containsKey('timezone')) {
       context.handle(
@@ -207,6 +219,12 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
         sender.isAcceptableOrUnknown(data['sender']!, _senderMeta),
       );
     }
+    if (data.containsKey('open_when')) {
+      context.handle(
+        _openWhenMeta,
+        openWhen.isAcceptableOrUnknown(data['open_when']!, _openWhenMeta),
+      );
+    }
     return context;
   }
 
@@ -227,7 +245,7 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
       scheduledFor: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}scheduled_for'],
-      )!,
+      ),
       timezone: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}timezone'],
@@ -256,6 +274,10 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
         DriftSqlType.string,
         data['${effectivePrefix}sender'],
       ),
+      openWhen: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}open_when'],
+      ),
     );
   }
 
@@ -270,7 +292,8 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
   final String body;
 
   /// Opening instant. drift stores it as a Unix timestamp, so it is UTC.
-  final DateTime scheduledFor;
+  /// Null while a letter with an [openWhen] note is still sealed.
+  final DateTime? scheduledFor;
 
   /// IANA zone on the device when the letter was written.
   final String timezone;
@@ -294,10 +317,15 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
   /// Who gave the letter, in their words, for a letter received from someone
   /// else; null for the user's own letters. Never blank.
   final String? sender;
+
+  /// When to open it, in the writer's words (e.g. "Open when you feel sad"),
+  /// for a letter sealed to open when the user chooses; null for one sealed
+  /// until a date. Never blank.
+  final String? openWhen;
   const LetterRow({
     required this.id,
     required this.body,
-    required this.scheduledFor,
+    this.scheduledFor,
     required this.timezone,
     required this.createdAt,
     this.openedAt,
@@ -305,13 +333,16 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     this.place,
     this.audio,
     this.sender,
+    this.openWhen,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['body'] = Variable<String>(body);
-    map['scheduled_for'] = Variable<DateTime>(scheduledFor);
+    if (!nullToAbsent || scheduledFor != null) {
+      map['scheduled_for'] = Variable<DateTime>(scheduledFor);
+    }
     map['timezone'] = Variable<String>(timezone);
     map['created_at'] = Variable<DateTime>(createdAt);
     if (!nullToAbsent || openedAt != null) {
@@ -329,6 +360,9 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     if (!nullToAbsent || sender != null) {
       map['sender'] = Variable<String>(sender);
     }
+    if (!nullToAbsent || openWhen != null) {
+      map['open_when'] = Variable<String>(openWhen);
+    }
     return map;
   }
 
@@ -336,7 +370,9 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     return LettersCompanion(
       id: Value(id),
       body: Value(body),
-      scheduledFor: Value(scheduledFor),
+      scheduledFor: scheduledFor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scheduledFor),
       timezone: Value(timezone),
       createdAt: Value(createdAt),
       openedAt: openedAt == null && nullToAbsent
@@ -354,6 +390,9 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
       sender: sender == null && nullToAbsent
           ? const Value.absent()
           : Value(sender),
+      openWhen: openWhen == null && nullToAbsent
+          ? const Value.absent()
+          : Value(openWhen),
     );
   }
 
@@ -365,7 +404,7 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     return LetterRow(
       id: serializer.fromJson<String>(json['id']),
       body: serializer.fromJson<String>(json['body']),
-      scheduledFor: serializer.fromJson<DateTime>(json['scheduledFor']),
+      scheduledFor: serializer.fromJson<DateTime?>(json['scheduledFor']),
       timezone: serializer.fromJson<String>(json['timezone']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       openedAt: serializer.fromJson<DateTime?>(json['openedAt']),
@@ -373,6 +412,7 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
       place: serializer.fromJson<String?>(json['place']),
       audio: serializer.fromJson<Uint8List?>(json['audio']),
       sender: serializer.fromJson<String?>(json['sender']),
+      openWhen: serializer.fromJson<String?>(json['openWhen']),
     );
   }
   @override
@@ -381,7 +421,7 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'body': serializer.toJson<String>(body),
-      'scheduledFor': serializer.toJson<DateTime>(scheduledFor),
+      'scheduledFor': serializer.toJson<DateTime?>(scheduledFor),
       'timezone': serializer.toJson<String>(timezone),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'openedAt': serializer.toJson<DateTime?>(openedAt),
@@ -389,13 +429,14 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
       'place': serializer.toJson<String?>(place),
       'audio': serializer.toJson<Uint8List?>(audio),
       'sender': serializer.toJson<String?>(sender),
+      'openWhen': serializer.toJson<String?>(openWhen),
     };
   }
 
   LetterRow copyWith({
     String? id,
     String? body,
-    DateTime? scheduledFor,
+    Value<DateTime?> scheduledFor = const Value.absent(),
     String? timezone,
     DateTime? createdAt,
     Value<DateTime?> openedAt = const Value.absent(),
@@ -403,10 +444,11 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     Value<String?> place = const Value.absent(),
     Value<Uint8List?> audio = const Value.absent(),
     Value<String?> sender = const Value.absent(),
+    Value<String?> openWhen = const Value.absent(),
   }) => LetterRow(
     id: id ?? this.id,
     body: body ?? this.body,
-    scheduledFor: scheduledFor ?? this.scheduledFor,
+    scheduledFor: scheduledFor.present ? scheduledFor.value : this.scheduledFor,
     timezone: timezone ?? this.timezone,
     createdAt: createdAt ?? this.createdAt,
     openedAt: openedAt.present ? openedAt.value : this.openedAt,
@@ -414,6 +456,7 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     place: place.present ? place.value : this.place,
     audio: audio.present ? audio.value : this.audio,
     sender: sender.present ? sender.value : this.sender,
+    openWhen: openWhen.present ? openWhen.value : this.openWhen,
   );
   LetterRow copyWithCompanion(LettersCompanion data) {
     return LetterRow(
@@ -429,6 +472,7 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
       place: data.place.present ? data.place.value : this.place,
       audio: data.audio.present ? data.audio.value : this.audio,
       sender: data.sender.present ? data.sender.value : this.sender,
+      openWhen: data.openWhen.present ? data.openWhen.value : this.openWhen,
     );
   }
 
@@ -444,7 +488,8 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
           ..write('image: $image, ')
           ..write('place: $place, ')
           ..write('audio: $audio, ')
-          ..write('sender: $sender')
+          ..write('sender: $sender, ')
+          ..write('openWhen: $openWhen')
           ..write(')'))
         .toString();
   }
@@ -461,6 +506,7 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     place,
     $driftBlobEquality.hash(audio),
     sender,
+    openWhen,
   );
   @override
   bool operator ==(Object other) =>
@@ -475,13 +521,14 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
           $driftBlobEquality.equals(other.image, this.image) &&
           other.place == this.place &&
           $driftBlobEquality.equals(other.audio, this.audio) &&
-          other.sender == this.sender);
+          other.sender == this.sender &&
+          other.openWhen == this.openWhen);
 }
 
 class LettersCompanion extends UpdateCompanion<LetterRow> {
   final Value<String> id;
   final Value<String> body;
-  final Value<DateTime> scheduledFor;
+  final Value<DateTime?> scheduledFor;
   final Value<String> timezone;
   final Value<DateTime> createdAt;
   final Value<DateTime?> openedAt;
@@ -489,6 +536,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
   final Value<String?> place;
   final Value<Uint8List?> audio;
   final Value<String?> sender;
+  final Value<String?> openWhen;
   final Value<int> rowid;
   const LettersCompanion({
     this.id = const Value.absent(),
@@ -501,12 +549,13 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     this.place = const Value.absent(),
     this.audio = const Value.absent(),
     this.sender = const Value.absent(),
+    this.openWhen = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LettersCompanion.insert({
     required String id,
     required String body,
-    required DateTime scheduledFor,
+    this.scheduledFor = const Value.absent(),
     required String timezone,
     required DateTime createdAt,
     this.openedAt = const Value.absent(),
@@ -514,10 +563,10 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     this.place = const Value.absent(),
     this.audio = const Value.absent(),
     this.sender = const Value.absent(),
+    this.openWhen = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        body = Value(body),
-       scheduledFor = Value(scheduledFor),
        timezone = Value(timezone),
        createdAt = Value(createdAt);
   static Insertable<LetterRow> custom({
@@ -531,6 +580,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     Expression<String>? place,
     Expression<Uint8List>? audio,
     Expression<String>? sender,
+    Expression<String>? openWhen,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -544,6 +594,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
       if (place != null) 'place': place,
       if (audio != null) 'audio': audio,
       if (sender != null) 'sender': sender,
+      if (openWhen != null) 'open_when': openWhen,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -551,7 +602,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
   LettersCompanion copyWith({
     Value<String>? id,
     Value<String>? body,
-    Value<DateTime>? scheduledFor,
+    Value<DateTime?>? scheduledFor,
     Value<String>? timezone,
     Value<DateTime>? createdAt,
     Value<DateTime?>? openedAt,
@@ -559,6 +610,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     Value<String?>? place,
     Value<Uint8List?>? audio,
     Value<String?>? sender,
+    Value<String?>? openWhen,
     Value<int>? rowid,
   }) {
     return LettersCompanion(
@@ -572,6 +624,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
       place: place ?? this.place,
       audio: audio ?? this.audio,
       sender: sender ?? this.sender,
+      openWhen: openWhen ?? this.openWhen,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -609,6 +662,9 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     if (sender.present) {
       map['sender'] = Variable<String>(sender.value);
     }
+    if (openWhen.present) {
+      map['open_when'] = Variable<String>(openWhen.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -628,6 +684,7 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
           ..write('place: $place, ')
           ..write('audio: $audio, ')
           ..write('sender: $sender, ')
+          ..write('openWhen: $openWhen, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -648,7 +705,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
 typedef $$LettersTableCreateCompanionBuilder = LettersCompanion Function({
   required String id,
   required String body,
-  required DateTime scheduledFor,
+  Value<DateTime?> scheduledFor,
   required String timezone,
   required DateTime createdAt,
   Value<DateTime?> openedAt,
@@ -656,12 +713,13 @@ typedef $$LettersTableCreateCompanionBuilder = LettersCompanion Function({
   Value<String?> place,
   Value<Uint8List?> audio,
   Value<String?> sender,
+  Value<String?> openWhen,
   Value<int> rowid,
 });
 typedef $$LettersTableUpdateCompanionBuilder = LettersCompanion Function({
   Value<String> id,
   Value<String> body,
-  Value<DateTime> scheduledFor,
+  Value<DateTime?> scheduledFor,
   Value<String> timezone,
   Value<DateTime> createdAt,
   Value<DateTime?> openedAt,
@@ -669,6 +727,7 @@ typedef $$LettersTableUpdateCompanionBuilder = LettersCompanion Function({
   Value<String?> place,
   Value<Uint8List?> audio,
   Value<String?> sender,
+  Value<String?> openWhen,
   Value<int> rowid,
 });
 
@@ -728,6 +787,11 @@ class $$LettersTableFilterComposer
 
   ColumnFilters<String> get sender => $composableBuilder(
     column: $table.sender,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get openWhen => $composableBuilder(
+    column: $table.openWhen,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -790,6 +854,11 @@ class $$LettersTableOrderingComposer
     column: $table.sender,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get openWhen => $composableBuilder(
+    column: $table.openWhen,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LettersTableAnnotationComposer
@@ -832,6 +901,9 @@ class $$LettersTableAnnotationComposer
 
   GeneratedColumn<String> get sender =>
       $composableBuilder(column: $table.sender, builder: (column) => column);
+
+  GeneratedColumn<String> get openWhen =>
+      $composableBuilder(column: $table.openWhen, builder: (column) => column);
 }
 
 class $$LettersTableTableManager
@@ -864,7 +936,7 @@ class $$LettersTableTableManager
               ({
                 Value<String> id = const Value.absent(),
                 Value<String> body = const Value.absent(),
-                Value<DateTime> scheduledFor = const Value.absent(),
+                Value<DateTime?> scheduledFor = const Value.absent(),
                 Value<String> timezone = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> openedAt = const Value.absent(),
@@ -872,6 +944,7 @@ class $$LettersTableTableManager
                 Value<String?> place = const Value.absent(),
                 Value<Uint8List?> audio = const Value.absent(),
                 Value<String?> sender = const Value.absent(),
+                Value<String?> openWhen = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LettersCompanion(
                 id: id,
@@ -884,13 +957,14 @@ class $$LettersTableTableManager
                 place: place,
                 audio: audio,
                 sender: sender,
+                openWhen: openWhen,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
                 required String body,
-                required DateTime scheduledFor,
+                Value<DateTime?> scheduledFor = const Value.absent(),
                 required String timezone,
                 required DateTime createdAt,
                 Value<DateTime?> openedAt = const Value.absent(),
@@ -898,6 +972,7 @@ class $$LettersTableTableManager
                 Value<String?> place = const Value.absent(),
                 Value<Uint8List?> audio = const Value.absent(),
                 Value<String?> sender = const Value.absent(),
+                Value<String?> openWhen = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LettersCompanion.insert(
                 id: id,
@@ -910,6 +985,7 @@ class $$LettersTableTableManager
                 place: place,
                 audio: audio,
                 sender: sender,
+                openWhen: openWhen,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

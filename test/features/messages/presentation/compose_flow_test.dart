@@ -171,7 +171,13 @@ void main() {
       tester,
     ) async {
       drafts
-        ..stored = (body: 'Look', deliverAt: deliverAt, place: null)
+        ..stored = (
+          body: 'Look',
+          deliverAt: deliverAt,
+          opensWhenChosen: false,
+          openWhen: '',
+          place: null,
+        )
         ..image = png;
       await pumpApp(tester);
       expect(preview, findsOneWidget);
@@ -284,7 +290,13 @@ void main() {
     });
 
     testWidgets('sealing waits for the recording to end', (tester) async {
-      drafts.stored = (body: 'Hi', deliverAt: deliverAt, place: null);
+      drafts.stored = (
+        body: 'Hi',
+        deliverAt: deliverAt,
+        opensWhenChosen: false,
+        openWhen: '',
+        place: null,
+      );
       await pumpApp(tester);
       await record(tester);
 
@@ -445,7 +457,13 @@ void main() {
     });
 
     testWidgets('a saved place is restored', (tester) async {
-      drafts.stored = (body: 'Hi', deliverAt: null, place: 'Turin');
+      drafts.stored = (
+        body: 'Hi',
+        deliverAt: null,
+        opensWhenChosen: false,
+        openWhen: '',
+        place: 'Turin',
+      );
       await pumpApp(tester);
 
       expect(
@@ -457,7 +475,13 @@ void main() {
     testWidgets('a blank place is sealed as none and not reviewed', (
       tester,
     ) async {
-      drafts.stored = (body: 'Hi', deliverAt: deliverAt, place: null);
+      drafts.stored = (
+        body: 'Hi',
+        deliverAt: deliverAt,
+        opensWhenChosen: false,
+        openWhen: '',
+        place: null,
+      );
       await pumpApp(tester);
       await tester.enterText(placeField, '   ');
       await tapButton(tester, 'Seal…');
@@ -468,7 +492,13 @@ void main() {
     });
 
     testWidgets('a place over the limit blocks sealing', (tester) async {
-      drafts.stored = (body: 'Hi', deliverAt: deliverAt, place: null);
+      drafts.stored = (
+        body: 'Hi',
+        deliverAt: deliverAt,
+        opensWhenChosen: false,
+        openWhen: '',
+        place: null,
+      );
       await pumpApp(tester);
       // Flags are one character each but two code points, which is what
       // the database counts.
@@ -595,8 +625,91 @@ void main() {
     expect(find.byType(UpcomingMessagesList), findsOneWidget);
   });
 
+  group('opening when chosen', () {
+    Future<void> chooseWhenChosen(WidgetTester tester) async {
+      await tester.enterText(find.byType(TextFormField).first, 'Dear me');
+      await tapButton(tester, 'When I choose');
+    }
+
+    Finder noteField() => find.widgetWithText(TextFormField, 'Open when…');
+
+    testWidgets('needs a note instead of a date', (tester) async {
+      await pumpApp(tester);
+      await chooseWhenChosen(tester);
+
+      expect(find.text('Deliver on'), findsNothing);
+      await tapButton(tester, 'Seal…');
+
+      expect(find.byType(ReviewScreen), findsNothing);
+      expect(find.text('Write when to open it.'), findsOneWidget);
+      expect(find.text('Pick a delivery date and time.'), findsNothing);
+    });
+
+    testWidgets('is reviewed, sealed with its note and listed', (
+      tester,
+    ) async {
+      notifications.status = NotificationAccess.notDetermined;
+      await pumpApp(tester);
+      await chooseWhenChosen(tester);
+      await tester.enterText(noteField(), ' Open when you feel sad ');
+      await tapButton(tester, 'Seal…');
+
+      expect(find.byType(ReviewScreen), findsOneWidget);
+      expect(find.text('Open when you feel sad'), findsOneWidget);
+      expect(find.textContaining('until you choose to open it'), findsOne);
+
+      await tapButton(tester, 'Seal message');
+
+      expect(repository.calls.single, (
+        body: 'Dear me',
+        scheduledFor: null,
+        timezone: 'Europe/Rome',
+      ));
+      expect(repository.openWhens.single, 'Open when you feel sad');
+      // Nothing to be notified about.
+      expect(find.text('Know when it opens'), findsNothing);
+      expect(find.byType(UpcomingMessagesList), findsOneWidget);
+      expect(find.text('Sealed. Open it when you choose.'), findsOneWidget);
+      expect(find.text('Open when you feel sad'), findsOneWidget);
+      expect(drafts.stored, isNull);
+    });
+
+    testWidgets('a picked date is kept and sealed when switching back', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
+      await chooseWhenChosen(tester);
+      await tester.enterText(noteField(), 'Open when it snows');
+      await tapButton(tester, 'On a date');
+      await tapButton(tester, 'Seal…');
+      await tapButton(tester, 'Seal message');
+
+      expect(repository.calls.single.scheduledFor, deliverAt);
+      expect(repository.openWhens.single, isNull);
+    });
+
+    testWidgets('the choice and note are saved and restored', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await chooseWhenChosen(tester);
+      await tester.enterText(noteField(), 'Open when you feel sad');
+      await tester.pump(draftSaveDelay * 2);
+
+      expect(drafts.stored?.opensWhenChosen, isTrue);
+      expect(drafts.stored?.openWhen, 'Open when you feel sad');
+    });
+  });
+
   testWidgets('reopening compose restores the saved draft', (tester) async {
-    drafts.stored = (body: 'Half written', deliverAt: deliverAt, place: null);
+    drafts.stored = (
+      body: 'Half written',
+      deliverAt: deliverAt,
+      opensWhenChosen: false,
+      openWhen: '',
+      place: null,
+    );
     await pumpApp(tester);
 
     expect(find.text('Half written'), findsOneWidget);
@@ -613,7 +726,13 @@ void main() {
   });
 
   testWidgets('discarding deletes the draft and goes home', (tester) async {
-    drafts.stored = (body: 'Never mind', deliverAt: null, place: null);
+    drafts.stored = (
+      body: 'Never mind',
+      deliverAt: null,
+      opensWhenChosen: false,
+      openWhen: '',
+      place: null,
+    );
     await pumpApp(tester);
 
     await tester.tap(find.byTooltip('Discard draft'));
@@ -626,7 +745,13 @@ void main() {
   });
 
   testWidgets('cancelling discard keeps the draft', (tester) async {
-    drafts.stored = (body: 'Keep me', deliverAt: null, place: null);
+    drafts.stored = (
+      body: 'Keep me',
+      deliverAt: null,
+      opensWhenChosen: false,
+      openWhen: '',
+      place: null,
+    );
     await pumpApp(tester);
 
     await tester.tap(find.byTooltip('Discard draft'));

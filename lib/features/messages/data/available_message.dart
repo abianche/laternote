@@ -54,6 +54,7 @@ class AvailableMessage {
     required this.id,
     required this.body,
     required this.scheduledFor,
+    this.openWhen,
     required this.timezone,
     required this.createdAt,
     required this.openedAt,
@@ -68,6 +69,10 @@ class AvailableMessage {
 
   /// When it became ready to open, in device-local time.
   final DateTime scheduledFor;
+
+  /// When to open it, in the writer's words, for a letter sealed to open
+  /// when the user chose; [scheduledFor] is then when they did.
+  final String? openWhen;
 
   /// IANA zone chosen when composing.
   final String timezone;
@@ -97,6 +102,7 @@ class AvailableMessage {
       other.id == id &&
       other.body == body &&
       other.scheduledFor == scheduledFor &&
+      other.openWhen == openWhen &&
       other.timezone == timezone &&
       other.createdAt == createdAt &&
       other.openedAt == openedAt &&
@@ -110,6 +116,7 @@ class AvailableMessage {
     id,
     body,
     scheduledFor,
+    openWhen,
     timezone,
     createdAt,
     openedAt,

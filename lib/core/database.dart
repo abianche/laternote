@@ -9,7 +9,9 @@ import 'database.steps.dart';
 part 'database.g.dart';
 
 /// Sealed letters. A letter is ready once [scheduledFor] has passed on the
-/// device clock; there is no stored status.
+/// device clock; there is no stored status. A letter sealed to open when the
+/// user chooses has an [openWhen] note and no [scheduledFor] until it is
+/// opened, which sets it to that moment.
 @DataClassName('LetterRow')
 class Letters extends Table {
   TextColumn get id => text()();
@@ -18,7 +20,8 @@ class Letters extends Table {
   )();
 
   /// Opening instant. drift stores it as a Unix timestamp, so it is UTC.
-  DateTimeColumn get scheduledFor => dateTime()();
+  /// Null while a letter with an [openWhen] note is still sealed.
+  DateTimeColumn get scheduledFor => dateTime().nullable()();
 
   /// IANA zone on the device when the letter was written.
   TextColumn get timezone => text()();
@@ -47,6 +50,13 @@ class Letters extends Table {
       .check(sender.length.isBetweenValues(1, maxSenderLength))
       .nullable()();
 
+  /// When to open it, in the writer's words (e.g. "Open when you feel sad"),
+  /// for a letter sealed to open when the user chooses; null for one sealed
+  /// until a date. Never blank.
+  TextColumn get openWhen => text()
+      .check(openWhen.length.isBetweenValues(1, maxOpenWhenLength))
+      .nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -56,7 +66,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -72,6 +82,15 @@ class AppDatabase extends _$AppDatabase {
       },
       from4To5: (m, schema) async {
         await m.addColumn(schema.letters, schema.letters.sender);
+      },
+      from5To6: (m, schema) async {
+        // SQLite can't drop NOT NULL in place, so the table is rebuilt.
+        await m.alterTable(
+          TableMigration(
+            schema.letters,
+            newColumns: [schema.letters.openWhen],
+          ),
+        );
       },
     ),
   );

@@ -43,6 +43,10 @@ String validationText(AppLocalizations l10n, ValidationProblem problem) =>
       ValidationProblem.placeTooLong => l10n.validationPlaceTooLong(
         maxPlaceLength,
       ),
+      ValidationProblem.openWhenEmpty => l10n.validationOpenWhenEmpty,
+      ValidationProblem.openWhenTooLong => l10n.validationOpenWhenTooLong(
+        maxOpenWhenLength,
+      ),
       ValidationProblem.senderEmpty => l10n.validationSenderEmpty,
       ValidationProblem.senderTooLong => l10n.validationSenderTooLong(
         maxSenderLength,
