@@ -44,7 +44,7 @@ Do the steps in order. Fix this file in a PR whenever a release shows it is wron
 
 ### 4. Submission
 
-- [ ] Upload the AAB and its release notes to closed testing, still on a clean `main` at the commit from step 2 ([setup](environments.md#upload-with-fastlane)):
+- [ ] Build the AAB again and upload it and its release notes to closed testing, still on a clean `main` at the commit from step 2 ([setup](environments.md#upload-with-fastlane)):
 
   ```sh
   cd android && fastlane alpha
