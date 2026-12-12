@@ -14,6 +14,7 @@ Starts the app and wires it together: routes, opening letters from notifications
 - Routes nest under home, so each screen's back button leads to its parent.
 - Home can open on either tab; after sealing it opens on Sealed.
 - Only home is behind the tutorial gate; a letter opened from a notification isn't.
+- Reaching compose by any route dismisses home's New message arrow ([tutorial](../features/tutorial/CLAUDE.md)).
 - *Seal a letter* while compose or its review screen is open does nothing, so a letter being written or sealed isn't lost.
 - Quick actions are best effort: if the OS refuses them, the app starts as usual.
 - The received-letter snack bar goes to the app's messenger, since a file can arrive on any screen.

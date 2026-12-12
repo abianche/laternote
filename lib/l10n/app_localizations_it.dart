@@ -128,6 +128,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get homeNewMessage => 'Nuovo messaggio';
 
   @override
+  String get homeStartHere => 'Inizia qui';
+
+  @override
   String get inboxLoading => 'Caricamento dei messaggi in arrivo…';
 
   @override

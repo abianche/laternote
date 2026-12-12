@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Fills the viewport while staying scrollable, so pull-to-refresh works
-/// without a list.
+/// without a list. Scrolls when [child] doesn't fit, as with large text.
 class FillScroll extends StatelessWidget {
   const FillScroll({super.key, required this.child});
 
@@ -12,7 +12,10 @@ class FillScroll extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        child: SizedBox(height: constraints.maxHeight, child: child),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: child,
+        ),
       ),
     );
   }

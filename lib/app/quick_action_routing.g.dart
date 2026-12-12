@@ -62,4 +62,4 @@ final class QuickActionRoutingProvider
 }
 
 String _$quickActionRoutingHash() =>
-    r'f56ce6650f063a7f50e96bfe2d64c69eabb6f87d';
+    r'11cfdcec9c98e0c42838c6b6ee9b712a219fbf90';

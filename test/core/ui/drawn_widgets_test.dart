@@ -3,6 +3,7 @@ import 'package:laternote/app/localization.dart';
 import 'package:laternote/app/theme.dart';
 import 'package:laternote/core/ui/app_icon.dart';
 import 'package:laternote/core/ui/envelope.dart';
+import 'package:laternote/core/ui/hint_arrow.dart';
 import 'package:laternote/core/ui/letter_paper.dart';
 import 'package:laternote/core/ui/stitches.dart';
 import 'package:laternote/core/ui/date_patch.dart';
@@ -24,6 +25,14 @@ void drawnWidgetTests(ThemeData theme) {
       home: Scaffold(body: Center(child: child)),
     ),
   );
+
+  testWidgets('a hint arrow paints at its size and settles', (tester) async {
+    await pump(tester, const HintArrow());
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(HintArrow)), HintArrow.size);
+  });
 
   testWidgets('a button paints sewn on, glowing and coming undone', (
     tester,

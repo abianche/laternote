@@ -126,6 +126,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNewMessage => 'New message';
 
   @override
+  String get homeStartHere => 'Start here';
+
+  @override
   String get inboxLoading => 'Loading your inbox…';
 
   @override
