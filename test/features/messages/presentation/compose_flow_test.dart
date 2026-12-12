@@ -124,14 +124,30 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('empty content and missing time block sealing', (tester) async {
+  testWidgets('empty content blocks review', (tester) async {
     await pumpApp(tester);
 
     await tapButton(tester, 'Seal…');
 
     expect(find.text('Write something to your future self.'), findsOneWidget);
-    expect(find.text('Pick a delivery date and time.'), findsOneWidget);
     expect(find.byType(ReviewScreen), findsNothing);
+  });
+
+  testWidgets('compose leaves when it opens to review', (tester) async {
+    await pumpApp(tester);
+
+    expect(find.text('On a date'), findsNothing);
+    expect(find.text('When I choose'), findsNothing);
+    expect(find.text('Pick a date and time'), findsNothing);
+    expect(find.text('Open when…'), findsNothing);
+
+    // Text alone is enough to go on.
+    await tester.enterText(find.byType(TextFormField).first, 'Dear me');
+    await tapButton(tester, 'Seal…');
+
+    expect(find.byType(ReviewScreen), findsOneWidget);
+    expect(find.text('On a date'), findsOneWidget);
+    expect(find.text('Pick a date and time'), findsOneWidget);
   });
 
   group('attachments row', () {
@@ -661,41 +677,95 @@ void main() {
     });
   });
 
-  testWidgets('picking the delivery leaves the letter unfocused', (
-    tester,
-  ) async {
-    await pumpApp(tester);
-    await tester.tap(find.byType(TextFormField).first);
-    await tester.pump();
-    expect(tester.testTextInput.isVisible, isTrue);
+  Future<void> toReview(WidgetTester tester) async {
+    await tester.enterText(find.byType(TextFormField).first, 'Dear me');
+    await tapButton(tester, 'Seal…');
+  }
 
-    await tapButton(tester, 'Pick a date and time');
-    await tapButton(tester, 'OK');
-    await tapButton(tester, 'OK');
+  group('opening on a date', () {
+    testWidgets('sealing without a date shows the error and seals nothing', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await toReview(tester);
+      expect(find.text('Pick a delivery date and time.'), findsNothing);
 
-    expect(
-      container.read(composeDraftProvider).requireValue.deliverAt,
-      isNotNull,
-    );
-    expect(
-      tester.widgetList<EditableText>(find.byType(EditableText)),
-      everyElement(
-        isA<EditableText>().having(
-          (e) => e.focusNode.hasFocus,
-          'focused',
-          isFalse,
+      await tapButton(tester, 'Seal message');
+
+      expect(find.text('Pick a delivery date and time.'), findsOneWidget);
+      expect(find.byType(ReviewScreen), findsOneWidget);
+      expect(repository.calls, isEmpty);
+    });
+
+    testWidgets('a past date shows the error and seals nothing', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await toReview(tester);
+      container
+          .read(composeDraftProvider.notifier)
+          .setDeliverAt(now.subtract(const Duration(hours: 1)));
+      await tapButton(tester, 'Seal message');
+
+      expect(find.text('Pick a time in the future.'), findsOneWidget);
+      expect(repository.calls, isEmpty);
+    });
+
+    testWidgets('picking it leaves the keyboard closed', (tester) async {
+      await pumpApp(tester);
+      await tester.tap(find.byType(TextFormField).first);
+      await tester.pump();
+      await toReview(tester);
+
+      await tapButton(tester, 'Pick a date and time');
+      await tapButton(tester, 'OK');
+      await tapButton(tester, 'OK');
+
+      expect(
+        container.read(composeDraftProvider).requireValue.deliverAt,
+        isNotNull,
+      );
+      expect(
+        tester.widgetList<EditableText>(
+          find.byType(EditableText, skipOffstage: false),
         ),
-      ),
-    );
-    expect(tester.testTextInput.isVisible, isFalse);
-  });
+        everyElement(
+          isA<EditableText>().having(
+            (e) => e.focusNode.hasFocus,
+            'focused',
+            isFalse,
+          ),
+        ),
+      );
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
 
-  testWidgets('shows the chosen time with its zone', (tester) async {
-    await pumpApp(tester);
-    container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
-    await tester.pump();
+    testWidgets('a picked date survives Edit and is saved', (tester) async {
+      await pumpApp(tester);
+      await toReview(tester);
+      container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
+      await tester.pump();
+      expect(find.textContaining('(Europe/Rome)'), findsOneWidget);
+      expect(drafts.stored?.deliverAt, deliverAt);
 
-    expect(find.textContaining('(Europe/Rome)'), findsOneWidget);
+      await tapButton(tester, 'Edit');
+      expect(find.byType(ComposeScreen), findsOneWidget);
+      await tapButton(tester, 'Seal…');
+
+      expect(find.textContaining('(Europe/Rome)'), findsOneWidget);
+    });
+
+    testWidgets('a failed draft save is shown on review', (tester) async {
+      await pumpApp(tester);
+      await toReview(tester);
+      expect(find.textContaining('Not saved on this device'), findsNothing);
+
+      drafts.saveError = Exception('disk full');
+      container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Not saved on this device'), findsOneWidget);
+    });
   });
 
   testWidgets('review then seal saves and lists it at home', (tester) async {
@@ -775,7 +845,7 @@ void main() {
 
   group('opening when chosen', () {
     Future<void> chooseWhenChosen(WidgetTester tester) async {
-      await tester.enterText(find.byType(TextFormField).first, 'Dear me');
+      await toReview(tester);
       await tapButton(tester, 'When I choose');
     }
 
@@ -786,11 +856,13 @@ void main() {
       await chooseWhenChosen(tester);
 
       expect(find.text('Deliver on'), findsNothing);
-      await tapButton(tester, 'Seal…');
+      await tester.enterText(noteField(), '   ');
+      await tapButton(tester, 'Seal message');
 
-      expect(find.byType(ReviewScreen), findsNothing);
+      expect(find.byType(ReviewScreen), findsOneWidget);
       expect(find.text('Write when to open it.'), findsOneWidget);
       expect(find.text('Pick a delivery date and time.'), findsNothing);
+      expect(repository.calls, isEmpty);
     });
 
     testWidgets('is reviewed, sealed with its note and listed', (
@@ -800,10 +872,6 @@ void main() {
       await pumpApp(tester);
       await chooseWhenChosen(tester);
       await tester.enterText(noteField(), ' Open when you feel sad ');
-      await tapButton(tester, 'Seal…');
-
-      expect(find.byType(ReviewScreen), findsOneWidget);
-      expect(find.text('Open when you feel sad'), findsOneWidget);
       expect(find.textContaining('until you choose to open it'), findsOne);
 
       await tapButton(tester, 'Seal message');
@@ -830,7 +898,10 @@ void main() {
       await chooseWhenChosen(tester);
       await tester.enterText(noteField(), 'Open when it snows');
       await tapButton(tester, 'On a date');
-      await tapButton(tester, 'Seal…');
+      expect(find.textContaining('(Europe/Rome)'), findsOneWidget);
+      await tapButton(tester, 'When I choose');
+      expect(find.text('Open when it snows'), findsOneWidget);
+      await tapButton(tester, 'On a date');
       await tapButton(tester, 'Seal message');
 
       expect(repository.calls.single.scheduledFor, deliverAt);
@@ -847,6 +918,36 @@ void main() {
 
       expect(drafts.stored?.opensWhenChosen, isTrue);
       expect(drafts.stored?.openWhen, 'Open when you feel sad');
+
+      await tapButton(tester, 'Edit');
+      await tapButton(tester, 'Seal…');
+      expect(noteField(), findsOneWidget);
+      expect(find.text('Open when you feel sad'), findsOneWidget);
+    });
+
+    testWidgets('backgrounding the app saves a pending note', (tester) async {
+      await pumpApp(tester);
+      await chooseWhenChosen(tester);
+      await tester.enterText(noteField(), 'Open when it rains');
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await tester.pump();
+
+      expect(drafts.stored?.openWhen, 'Open when it rains');
+    });
+
+    testWidgets('a failed seal returns to review with the note', (
+      tester,
+    ) async {
+      repository.error = const UnexpectedError();
+      await pumpApp(tester);
+      await chooseWhenChosen(tester);
+      await tester.enterText(noteField(), 'Open when it rains');
+      await tapButton(tester, 'Seal message');
+
+      expect(find.text(AppLocalizationsEn().errorUnexpected), findsOneWidget);
+      expect(find.text('Open when it rains'), findsOneWidget);
     });
   });
 
@@ -861,6 +962,7 @@ void main() {
     await pumpApp(tester);
 
     expect(find.text('Half written'), findsOneWidget);
+    await tapButton(tester, 'Seal…');
     expect(find.textContaining('(Europe/Rome)'), findsOneWidget);
   });
 

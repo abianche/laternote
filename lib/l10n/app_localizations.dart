@@ -764,12 +764,6 @@ abstract class AppLocalizations {
   /// **'Sealing your message'**
   String get reviewSealing;
 
-  /// No description provided for @reviewNoDeliveryTime.
-  ///
-  /// In en, this message translates to:
-  /// **'No delivery time'**
-  String get reviewNoDeliveryTime;
-
   /// No description provided for @reviewSealedHint.
   ///
   /// In en, this message translates to:

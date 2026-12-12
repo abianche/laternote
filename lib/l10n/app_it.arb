@@ -121,7 +121,6 @@
 
   "reviewTitle": "Rivedi",
   "reviewSealing": "Sigillatura del messaggio",
-  "reviewNoDeliveryTime": "Nessun orario di consegna",
   "reviewSealedHint": "Una volta sigillato, non potrai leggerlo fino ad allora.",
   "reviewSealedWhenChosenHint": "Una volta sigillato, non potrai leggerlo finché non sceglierai di aprirlo.",
   "reviewSealButton": "Sigilla messaggio",

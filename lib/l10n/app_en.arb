@@ -177,7 +177,6 @@
 
   "reviewTitle": "Review",
   "reviewSealing": "Sealing your message",
-  "reviewNoDeliveryTime": "No delivery time",
   "reviewSealedHint": "Once sealed, you can't read it until then.",
   "reviewSealedWhenChosenHint": "Once sealed, you can't read it until you choose to open it.",
   "reviewSealButton": "Seal message",
