@@ -65,7 +65,7 @@ final class ReadyNotificationTextProvider
 }
 
 String _$readyNotificationTextHash() =>
-    r'8f75e5974ff37a9b22d60875c954a9734ae2f9da';
+    r'a4e37c2e026de39eeda3b318ddb69bfc0dc09725';
 
 /// The ready notification's title for a letter received from [sender], in
 /// the app's language. Like [readyNotificationText], it never holds the
@@ -127,4 +127,4 @@ final class ReadyFromNotificationTitleProvider
 }
 
 String _$readyFromNotificationTitleHash() =>
-    r'69c3cf20b5d65de0a4745f984aa9a49a5047c2fa';
+    r'78ba372722030d3d644a42195369631feb5bfec1';

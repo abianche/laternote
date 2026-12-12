@@ -26,6 +26,8 @@
   "homeSettingsTooltip": "Impostazioni",
   "homeInboxTab": "In arrivo",
   "homeSealedTab": "Sigillati",
+  "quickActionSealLetter": "Sigilla una lettera",
+  "quickActionSealedLetters": "Lettere sigillate",
   "homeNewMessage": "Nuovo messaggio",
 
   "inboxLoading": "Caricamento dei messaggi in arrivo…",

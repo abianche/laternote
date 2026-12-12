@@ -97,6 +97,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSealedTab => 'Sealed';
 
   @override
+  String get quickActionSealLetter => 'Seal a letter';
+
+  @override
+  String get quickActionSealedLetters => 'Sealed letters';
+
+  @override
   String get homeNewMessage => 'New message';
 
   @override

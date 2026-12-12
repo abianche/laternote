@@ -8,6 +8,7 @@ import '../features/settings/application/appearance.dart';
 import 'letter_file_routing.dart';
 import 'localization.dart';
 import 'notification_routing.dart';
+import 'quick_action_routing.dart';
 import 'router.dart';
 import 'theme.dart';
 
@@ -29,6 +30,7 @@ class _LaternoteAppState extends ConsumerState<LaternoteApp> {
       ..watch(readyNotificationsProvider)
       ..watch(notificationRoutingProvider)
       ..watch(letterFileRoutingProvider)
+      ..watch(quickActionRoutingProvider)
       ..listen(receiveLetterProvider, (previous, next) {
         final messenger = _messenger.currentState;
         if (!(previous?.isLoading ?? false) || messenger == null) return;

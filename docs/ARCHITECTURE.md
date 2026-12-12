@@ -13,6 +13,7 @@ Laternote is local-only: letters live on the device, with no accounts, server or
 - **Notifications:** `flutter_local_notifications` with `timezone`
 - **Voice messages:** `record` for the microphone, `audioplayers` for playback, `app_settings` to open the device settings when the microphone is off
 - **Printing:** `pdf` and `image` to build a letter's PDF on the device, `printing` for the system print dialog
+- **App icon quick actions:** `quick_actions` (iOS home-screen quick actions, Android app shortcuts)
 - **Native code:** `pigeon` (dev dependency) generates the typed channel that hands letter files opened from other apps to Dart; the Kotlin and Swift sides live in the app
 - **Models:** plain Dart classes, `sealed` classes for states/results, records where handy
 
