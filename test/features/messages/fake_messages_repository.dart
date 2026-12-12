@@ -108,6 +108,14 @@ class FakeMessagesRepository implements MessagesRepository {
   }
 
   @override
+  Future<bool> hasAttachment(String id) async {
+    if (error case final error?) throw error;
+    return letters.any(
+      (l) => l.id == id && (l.image != null || l.audio != null),
+    );
+  }
+
+  @override
   Future<void> deleteScheduledMessage(String id) async {
     deleted.add(id);
     await deleteGate?.future;

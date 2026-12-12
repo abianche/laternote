@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -70,6 +72,8 @@ class GiftDevice {
     String id, {
     Duration after = const Duration(days: 1),
     String? openWhen,
+    Uint8List? image,
+    Uint8List? audio,
   }) => db
       .into(db.letters)
       .insert(
@@ -81,6 +85,8 @@ class GiftDevice {
           timezone: 'Europe/Rome',
           createdAt: DateTime.utc(2029, 6, 1),
           place: 'Turin',
+          image: image,
+          audio: audio,
         ),
       );
 

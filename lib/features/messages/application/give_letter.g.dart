@@ -49,18 +49,112 @@ final class GiverNameProvider
 
 String _$giverNameHash() => r'3042071ad4152d336e1e10090852c125d15f28c0';
 
-/// Gives one of the user's own sealed letters to someone as a letter file
-/// through the share sheet. Holds the last letter given, or null.
+/// Why sealed letter [id] can't be given as QR codes, or null if it can. When
+/// it can't be looked up this is null, and giving it says why.
+
+@ProviderFor(codeProblem)
+final codeProblemProvider = CodeProblemFamily._();
+
+/// Why sealed letter [id] can't be given as QR codes, or null if it can. When
+/// it can't be looked up this is null, and giving it says why.
+
+final class CodeProblemProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ValidationProblem?>,
+          ValidationProblem?,
+          FutureOr<ValidationProblem?>
+        >
+    with
+        $FutureModifier<ValidationProblem?>,
+        $FutureProvider<ValidationProblem?> {
+  /// Why sealed letter [id] can't be given as QR codes, or null if it can. When
+  /// it can't be looked up this is null, and giving it says why.
+  CodeProblemProvider._({
+    required CodeProblemFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'codeProblemProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$codeProblemHash();
+
+  @override
+  String toString() {
+    return r'codeProblemProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<ValidationProblem?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ValidationProblem?> create(Ref ref) {
+    final argument = this.argument as String;
+    return codeProblem(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is CodeProblemProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$codeProblemHash() => r'9997ea8df12bc68524c43428f4f1464344cbd35a';
+
+/// Why sealed letter [id] can't be given as QR codes, or null if it can. When
+/// it can't be looked up this is null, and giving it says why.
+
+final class CodeProblemFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<ValidationProblem?>, String> {
+  CodeProblemFamily._()
+    : super(
+        retry: null,
+        name: r'codeProblemProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Why sealed letter [id] can't be given as QR codes, or null if it can. When
+  /// it can't be looked up this is null, and giving it says why.
+
+  CodeProblemProvider call(String id) =>
+      CodeProblemProvider._(argument: id, from: this);
+
+  @override
+  String toString() => r'codeProblemProvider';
+}
+
+/// Gives one of the user's own sealed letters to someone, as a letter file
+/// through the share sheet or as QR codes to scan from the screen. Holds the
+/// last letter given, or null.
 
 @ProviderFor(GiveLetter)
 final giveLetterProvider = GiveLetterProvider._();
 
-/// Gives one of the user's own sealed letters to someone as a letter file
-/// through the share sheet. Holds the last letter given, or null.
+/// Gives one of the user's own sealed letters to someone, as a letter file
+/// through the share sheet or as QR codes to scan from the screen. Holds the
+/// last letter given, or null.
 final class GiveLetterProvider
     extends $AsyncNotifierProvider<GiveLetter, LetterGiven?> {
-  /// Gives one of the user's own sealed letters to someone as a letter file
-  /// through the share sheet. Holds the last letter given, or null.
+  /// Gives one of the user's own sealed letters to someone, as a letter file
+  /// through the share sheet or as QR codes to scan from the screen. Holds the
+  /// last letter given, or null.
   GiveLetterProvider._()
     : super(
         from: null,
@@ -80,10 +174,11 @@ final class GiveLetterProvider
   GiveLetter create() => GiveLetter();
 }
 
-String _$giveLetterHash() => r'03d892b5f5deb1797f9f499a03d347ea444d188a';
+String _$giveLetterHash() => r'd20c6d5ba1fa8ee766417f2581e025db30095c16';
 
-/// Gives one of the user's own sealed letters to someone as a letter file
-/// through the share sheet. Holds the last letter given, or null.
+/// Gives one of the user's own sealed letters to someone, as a letter file
+/// through the share sheet or as QR codes to scan from the screen. Holds the
+/// last letter given, or null.
 
 abstract class _$GiveLetter extends $AsyncNotifier<LetterGiven?> {
   FutureOr<LetterGiven?> build();

@@ -744,7 +744,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get privacySealedBody =>
-      'Laternote non ha account né server. I messaggi sigillati sono conservati su questo dispositivo insieme all\'orario di apertura e al fuso orario, o alla nota \"apri quando…\", e non lo lasciano mai, se non nei backup del dispositivo, nella cartella di backup che scegli, nelle esportazioni che fai tu o nelle lettere che mandi a qualcuno come file. Il file di una lettera mandata non è criptato, e chiunque lo riceva può aggiungerla.';
+      'Laternote non ha account né server. I messaggi sigillati sono conservati su questo dispositivo insieme all\'orario di apertura e al fuso orario, o alla nota \"apri quando…\", e non lo lasciano mai, se non nei backup del dispositivo, nella cartella di backup che scegli, nelle esportazioni che fai tu o nelle lettere che mandi a qualcuno come file o codice QR. Una lettera mandata non è criptata, e chiunque ne riceva il file o ne scansioni il codice può aggiungerla. La fotocamera serve solo a scansionare una lettera che qualcuno ti mostra, e nulla di ciò che vede viene salvato.';
 
   @override
   String get privacyNotificationsTitle => 'Notifiche';
@@ -858,11 +858,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get giveBody =>
-      'Riceverà un file da aprire in Laternote, dove resta sigillato fino alla sua data. Il file non è criptato.';
+      'Condividila come file, o mostra un codice QR se siete insieme. Nel suo Laternote resta sigillata fino alla sua data. In entrambi i casi non è criptata.';
 
   @override
   String get giveBodyWhenChosen =>
-      'Riceverà un file da aprire in Laternote, dove resta sigillato finché non sceglierà di aprirlo. Il file non è criptato.';
+      'Condividila come file, o mostra un codice QR se siete insieme. Nel suo Laternote resta sigillata finché non sceglierà di aprirla. In entrambi i casi non è criptata.';
 
   @override
   String get giveFromLabel => 'Da';
@@ -871,7 +871,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get giveFromHint => 'Il tuo nome';
 
   @override
-  String get giveShare => 'Condividi';
+  String get giveShare => 'Condividi file';
+
+  @override
+  String get giveShowCode => 'Mostra codice QR';
 
   @override
   String giveFileName(String sender) {
@@ -902,7 +905,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get giveKeepBody =>
-      'Tienila tra i sigillati per vederla aprirsi anche per te, oppure rimuovila da questo dispositivo. La lettera che hai condiviso resta com\'è.';
+      'Tienila tra i sigillati per vederla aprirsi anche per te, oppure rimuovila da questo dispositivo. La lettera che hai mandato resta com\'è.';
 
   @override
   String get giveKeep => 'Tieni';
@@ -916,6 +919,75 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settingsOpenLetterSubtitle =>
       'Aggiungi una lettera che ti hanno mandato';
+
+  @override
+  String get settingsScanLetter => 'Scansiona una lettera';
+
+  @override
+  String get settingsScanLetterSubtitle =>
+      'Aggiungi una lettera mostrata come codice QR';
+
+  @override
+  String get codesTitle => 'Mostra questa lettera';
+
+  @override
+  String get codesLabel => 'Codice QR della tua lettera';
+
+  @override
+  String get codesBody =>
+      'Sull\'altro telefono apri Laternote, vai in Impostazioni, tocca Scansiona una lettera e inquadra qui.';
+
+  @override
+  String codesMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Questa lettera richiede $countString codici, mostrati uno dopo l\'altro. Tenete fermi i telefoni finché l\'altro non li ha letti tutti.';
+  }
+
+  @override
+  String get codesDone => 'L\'ha ricevuta';
+
+  @override
+  String get scanTitle => 'Scansiona una lettera';
+
+  @override
+  String get scanCameraLabel => 'Vista della fotocamera';
+
+  @override
+  String get scanHint => 'Inquadra il codice QR sull\'altro telefono.';
+
+  @override
+  String scanProgress(int found, int total) {
+    final intl.NumberFormat foundNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String foundString = foundNumberFormat.format(found);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$foundString codici letti su $totalString. Continua a inquadrarli.';
+  }
+
+  @override
+  String get scanUnknownCode =>
+      'Questo codice QR non è una lettera di Laternote.';
+
+  @override
+  String get scanOpenSettings => 'Apri impostazioni';
+
+  @override
+  String get errorCameraDenied =>
+      'Per scansionare una lettera, consenti la fotocamera a Laternote nelle impostazioni del dispositivo.';
+
+  @override
+  String get errorCamera =>
+      'La fotocamera non si può usare in questo momento. Riprova.';
+
+  @override
+  String get validationAttachmentInCode =>
+      'Un codice QR non può contenere un\'immagine o un messaggio vocale, quindi manda questa lettera come file.';
 
   @override
   String receiveAdded(String sender, String delivery) {

@@ -10,6 +10,9 @@ abstract final class Routes {
   static const settings = '/settings';
   static const privacy = '/settings/privacy';
 
+  /// Scanning a letter someone shows as QR codes.
+  static const scanLetter = '/settings/scan';
+
   /// The tutorial replayed from Settings.
   static const tutorial = '/settings/tutorial';
 

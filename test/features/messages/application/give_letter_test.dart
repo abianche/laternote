@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +7,7 @@ import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/database.dart';
 import 'package:laternote/core/limits.dart';
 import 'package:laternote/features/messages/application/give_letter.dart';
+import 'package:laternote/features/messages/data/letter_codes.dart';
 import 'package:laternote/features/messages/data/letter_file_repository.dart';
 import 'package:laternote/features/messages/data/letters_file.dart';
 
@@ -110,5 +113,70 @@ void main() {
 
     expect(await phone.giveAs(id, 'Alessio'), isFalse);
     expect(phone.giveState.error, isA<UnexpectedError>());
+  });
+
+  group('as QR codes', () {
+    const other = '5c9d8e7f-1a2b-4c3d-8e4f-5a6b7c8d9e0f';
+
+    test('holds the same letter a file does', () async {
+      final codes = await phone.give.codes(id, '  Alessio ');
+
+      final parts = LetterCodeParts();
+      codes!.forEach(parts.add);
+      final letter = decodeGift(parts.gift!);
+      expect(letter.sender, 'Alessio');
+      expect(letter.body, 'Body of $id');
+      expect(letter.place, 'Turin');
+      expect(phone.files.shared, isEmpty);
+      expect(phone.giveState.value?.id, id);
+      expect(await phone.container.read(giverNameProvider.future), 'Alessio');
+    });
+
+    test('refuses a blank name and a ready letter', () async {
+      expect(await phone.give.codes(id, ' '), isNull);
+      expect(phone.giveState.error, isA<ValidationError>());
+
+      phone.now = phone.now.add(const Duration(days: 2));
+      expect(await phone.give.codes(id, 'Alessio'), isNull);
+      expect(
+        phone.giveState.error,
+        isA<ValidationError>().having(
+          (e) => e.problem,
+          'problem',
+          ValidationProblem.alreadyOpening,
+        ),
+      );
+    });
+
+    for (final (name, image, audio) in [
+      ('an image', Uint8List(3), null),
+      ('a voice message', null, Uint8List(3)),
+    ]) {
+      test('refuses a letter with $name', () async {
+        await phone.seal(other, image: image, audio: audio);
+
+        expect(
+          await phone.container.read(codeProblemProvider(other).future),
+          ValidationProblem.attachmentInCode,
+        );
+        expect(await phone.give.codes(other, 'Alessio'), isNull);
+        expect(
+          phone.giveState.error,
+          isA<ValidationError>().having(
+            (e) => e.problem,
+            'problem',
+            ValidationProblem.attachmentInCode,
+          ),
+        );
+        expect(await phone.giveAs(other, 'Alessio'), isTrue);
+      });
+    }
+
+    test('a text-only letter has no problem', () async {
+      expect(
+        await phone.container.read(codeProblemProvider(id).future),
+        isNull,
+      );
+    });
   });
 }

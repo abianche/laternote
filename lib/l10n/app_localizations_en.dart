@@ -738,7 +738,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacySealedBody =>
-      'Laternote has no accounts and no servers. Sealed messages are stored on this device with their opening time and time zone, or their \"open when…\" note, and never leave it except in backups of your device, the backup folder you choose, exports you make or letters you give to someone as a file. A given letter\'s file isn\'t encrypted, and anyone it reaches can add it.';
+      'Laternote has no accounts and no servers. Sealed messages are stored on this device with their opening time and time zone, or their \"open when…\" note, and never leave it except in backups of your device, the backup folder you choose, exports you make or letters you give to someone as a file or a QR code. A given letter isn\'t encrypted, and anyone its file reaches, or who scans its code, can add it. The camera is used only to scan a letter someone shows you, and nothing it sees is saved.';
 
   @override
   String get privacyNotificationsTitle => 'Notifications';
@@ -851,11 +851,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get giveBody =>
-      'They get a file to open in Laternote, where it stays sealed until its date. The file isn\'t encrypted.';
+      'Share it as a file, or show a QR code if they\'re with you. In their Laternote it stays sealed until its date. Neither is encrypted.';
 
   @override
   String get giveBodyWhenChosen =>
-      'They get a file to open in Laternote, where it stays sealed until they choose to open it. The file isn\'t encrypted.';
+      'Share it as a file, or show a QR code if they\'re with you. In their Laternote it stays sealed until they choose to open it. Neither is encrypted.';
 
   @override
   String get giveFromLabel => 'From';
@@ -864,7 +864,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get giveFromHint => 'Your name';
 
   @override
-  String get giveShare => 'Share';
+  String get giveShare => 'Share file';
+
+  @override
+  String get giveShowCode => 'Show QR code';
 
   @override
   String giveFileName(String sender) {
@@ -895,7 +898,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get giveKeepBody =>
-      'Keep it in Sealed to have it open for you too, or remove it from this device. The letter you shared stays as it is.';
+      'Keep it in Sealed to have it open for you too, or remove it from this device. The letter you gave stays as it is.';
 
   @override
   String get giveKeep => 'Keep';
@@ -908,6 +911,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsOpenLetterSubtitle => 'Add a letter someone gave you';
+
+  @override
+  String get settingsScanLetter => 'Scan a letter';
+
+  @override
+  String get settingsScanLetterSubtitle => 'Add a letter shown as a QR code';
+
+  @override
+  String get codesTitle => 'Show this letter';
+
+  @override
+  String get codesLabel => 'QR code of your letter';
+
+  @override
+  String get codesBody =>
+      'On their phone, open Laternote, go to Settings, tap Scan a letter and point the camera here.';
+
+  @override
+  String codesMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'This letter takes $countString codes, shown one after another. Keep both phones steady until theirs has them all.';
+  }
+
+  @override
+  String get codesDone => 'They have it';
+
+  @override
+  String get scanTitle => 'Scan a letter';
+
+  @override
+  String get scanCameraLabel => 'Camera view';
+
+  @override
+  String get scanHint => 'Point the camera at the QR code on the other phone.';
+
+  @override
+  String scanProgress(int found, int total) {
+    final intl.NumberFormat foundNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String foundString = foundNumberFormat.format(found);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$foundString of $totalString codes read. Keep the camera on them.';
+  }
+
+  @override
+  String get scanUnknownCode => 'This QR code isn\'t a Laternote letter.';
+
+  @override
+  String get scanOpenSettings => 'Open settings';
+
+  @override
+  String get errorCameraDenied =>
+      'To scan a letter, allow the camera for Laternote in your device\'s settings.';
+
+  @override
+  String get errorCamera => 'The camera can\'t be used right now. Try again.';
+
+  @override
+  String get validationAttachmentInCode =>
+      'A QR code can\'t hold an image or voice message, so give this letter as a file.';
 
   @override
   String receiveAdded(String sender, String delivery) {

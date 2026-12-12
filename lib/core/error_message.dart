@@ -27,6 +27,8 @@ String appErrorText(AppLocalizations l10n, AppError error) => switch (error) {
   InvalidLetterFileError() => l10n.errorInvalidLetterFile,
   ImageError() => l10n.errorImage,
   MicrophoneDeniedError() => l10n.errorMicrophoneDenied,
+  CameraDeniedError() => l10n.errorCameraDenied,
+  CameraError() => l10n.errorCamera,
   RecordingError() => l10n.errorRecording,
   PlaybackError() => l10n.errorPlayback,
   BackupError(:final problem) => switch (problem) {
@@ -62,4 +64,5 @@ String validationText(AppLocalizations l10n, ValidationProblem problem) =>
       ValidationProblem.deliveryInPast => l10n.validationDeliveryInPast,
       ValidationProblem.alreadyOpening => l10n.validationAlreadyOpening,
       ValidationProblem.notOpenedYet => l10n.validationNotOpenedYet,
+      ValidationProblem.attachmentInCode => l10n.validationAttachmentInCode,
     };

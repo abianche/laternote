@@ -46,7 +46,7 @@ final class LetterReceived {
 }
 
 /// Adds letters given by someone else, from a file opened with the app or
-/// picked in it. Holds the outcome of the last one, or null when there is
+/// picked in it, or from scanned QR codes. Holds the outcome of the last one, or null when there is
 /// nothing to report (no file, or the pick was cancelled). Files are read
 /// one at a time.
 @Riverpod(keepAlive: true)
@@ -63,6 +63,9 @@ class ReceiveLetter extends _$ReceiveLetter {
   /// Lets the user pick a letter file and receives it.
   Future<void> pick() =>
       _enqueue(() => ref.read(letterFileRepositoryProvider).pickLetter());
+
+  /// Receives letter file [gift], read from QR codes.
+  Future<void> receiveScanned(Uint8List gift) => _enqueue(() async => gift);
 
   Future<void> _enqueue(Future<Uint8List?> Function() read) =>
       _queue = _queue.then((_) => _receive(read));

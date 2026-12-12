@@ -1,15 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/app_error.dart';
 import '../../../core/error_message.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/delete_message_controller.dart';
 import '../application/give_letter.dart';
 import '../data/scheduled_message.dart';
+import 'letter_codes_screen.dart';
 import 'store_links.dart';
 
-/// Gives [message] to someone: asks who it is from, opens the share sheet
-/// with the letter file, then asks whether to keep the user's own copy.
+/// Gives [message] to someone: asks who it is from and how to give it, opens
+/// the share sheet with the letter file or shows its QR codes, then asks whether to keep the user's own copy.
 /// [context] is the row the share sheet points at on iPad. Failures are
 /// shown by whoever listens to [giveLetterProvider].
 Future<void> giveLetter(
@@ -25,38 +27,38 @@ Future<void> giveLetter(
   final box = context.findRenderObject() as RenderBox?;
   final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
   final suggested = await ref.read(giverNameProvider.future);
+  final codeProblem = await ref.read(codeProblemProvider(message.id).future);
   if (!context.mounted) return;
 
-  final sender = await showDialog<String>(
+  final choice = await showDialog<_Choice>(
     context: context,
     builder: (_) => _GiveDialog(
       initialName: suggested ?? '',
       body: message.opensWhenChosen ? l10n.giveBodyWhenChosen : l10n.giveBody,
+      codeProblem: codeProblem,
     ),
   );
-  if (sender == null) return;
-
-  // The share text never carries the "open when…" note, like the text.
-  final opens = message.scheduledFor;
-  final shared = await give.give(
-    message.id,
-    sender,
-    fileLabel: l10n.giveFileName,
-    text: (from) => opens == null
-        ? l10n.giveShareTextWhenChosen(
-            from,
-            StoreLinks.appStore,
-            StoreLinks.googlePlay,
-          )
-        : l10n.giveShareText(
-            from,
-            material.formatShortDate(opens),
-            StoreLinks.appStore,
-            StoreLinks.googlePlay,
-          ),
-    origin: origin,
-  );
-  if (!shared || !context.mounted) return;
+  if (choice == null) return;
+  final given = switch (choice.way) {
+    _Way.file => await _share(
+      give,
+      message,
+      choice.sender,
+      l10n,
+      material,
+      origin,
+    ),
+    _Way.codes => switch (await give.codes(message.id, choice.sender)) {
+      final codes? when context.mounted =>
+        await Navigator.push(
+              context,
+              MaterialPageRoute<bool>(builder: (_) => LetterCodesScreen(codes)),
+            ) ??
+            false,
+      _ => false,
+    },
+  };
+  if (!given || !context.mounted) return;
   final remove = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
@@ -77,15 +79,60 @@ Future<void> giveLetter(
   if (remove ?? false) await delete.delete(message.id);
 }
 
-/// Explains what giving means and asks who the letter is from. Pops the
-/// name, or null when cancelled.
+/// Opens the share sheet with [message]'s letter file. Returns whether it was
+/// opened.
+Future<bool> _share(
+  GiveLetter give,
+  ScheduledMessage message,
+  String sender,
+  AppLocalizations l10n,
+  MaterialLocalizations material,
+  Rect? origin,
+) {
+  // The share text never carries the "open when…" note, like the text.
+  final opens = message.scheduledFor;
+  return give.give(
+    message.id,
+    sender,
+    fileLabel: l10n.giveFileName,
+    text: (from) => opens == null
+        ? l10n.giveShareTextWhenChosen(
+            from,
+            StoreLinks.appStore,
+            StoreLinks.googlePlay,
+          )
+        : l10n.giveShareText(
+            from,
+            material.formatShortDate(opens),
+            StoreLinks.appStore,
+            StoreLinks.googlePlay,
+          ),
+    origin: origin,
+  );
+}
+
+/// How to give a letter.
+enum _Way { file, codes }
+
+/// Who a letter is from, and how to give it.
+typedef _Choice = ({String sender, _Way way});
+
+/// Explains what giving means and asks who the letter is from and how to give
+/// it. Pops the choice, or null when cancelled.
 class _GiveDialog extends StatefulWidget {
-  const _GiveDialog({required this.initialName, required this.body});
+  const _GiveDialog({
+    required this.initialName,
+    required this.body,
+    required this.codeProblem,
+  });
 
   final String initialName;
 
   /// What giving means for this letter.
   final String body;
+
+  /// Why it can't be given as QR codes, or null if it can.
+  final ValidationProblem? codeProblem;
 
   @override
   State<_GiveDialog> createState() => _GiveDialogState();
@@ -101,8 +148,9 @@ class _GiveDialogState extends State<_GiveDialog> {
     super.dispose();
   }
 
-  void _submit() {
-    if (_form.currentState!.validate()) Navigator.pop(context, _name.text);
+  void _submit(_Way way) {
+    if (!_form.currentState!.validate()) return;
+    Navigator.pop<_Choice>(context, (sender: _name.text, way: way));
   }
 
   @override
@@ -131,8 +179,11 @@ class _GiveDialogState extends State<_GiveDialog> {
                 null => null,
                 final problem => validationText(l10n, problem),
               },
-              onFieldSubmitted: (_) => _submit(),
             ),
+            if (widget.codeProblem case final problem?) ...[
+              const SizedBox(height: 16),
+              Text(validationText(l10n, problem)),
+            ],
           ],
         ),
       ),
@@ -142,7 +193,16 @@ class _GiveDialogState extends State<_GiveDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(l10n.commonCancel),
         ),
-        TextButton(onPressed: _submit, child: Text(l10n.giveShare)),
+        TextButton(
+          onPressed: widget.codeProblem == null
+              ? () => _submit(_Way.codes)
+              : null,
+          child: Text(l10n.giveShowCode),
+        ),
+        TextButton(
+          onPressed: () => _submit(_Way.file),
+          child: Text(l10n.giveShare),
+        ),
       ],
     );
   }

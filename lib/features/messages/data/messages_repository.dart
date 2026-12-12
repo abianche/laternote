@@ -195,6 +195,18 @@ class MessagesRepository {
             .getSingleOrNull(),
   );
 
+  /// Whether letter [id] has an image or a voice message, without reading
+  /// them.
+  Future<bool> hasAttachment(String id) => _guard(() async {
+    final query = _db.selectOnly(_letters)
+      ..addColumns([_letters.id])
+      ..where(
+        _letters.id.equals(id) &
+            (_letters.image.isNotNull() | _letters.audio.isNotNull()),
+      );
+    return await query.getSingleOrNull() != null;
+  });
+
   /// Records the first time ready letter [id] was opened. Repeats and
   /// letters that aren't ready are ignored.
   Future<void> markOpened(String id) => _guard(() async {
