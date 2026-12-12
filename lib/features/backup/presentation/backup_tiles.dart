@@ -9,6 +9,7 @@ import '../../../l10n/app_localizations.dart';
 import '../application/automatic_backup.dart';
 import '../application/backup.dart';
 import '../data/backup_folder_repository.dart';
+import 'backup_outcome.dart';
 
 /// Settings rows to choose, change or turn off the backup folder, and to
 /// back up to it. Reports a finished backup and failures.
@@ -23,22 +24,7 @@ class BackupTiles extends ConsumerWidget {
     final status = ref.watch(automaticBackupProvider).value;
     ref.listen(backupProvider, (previous, next) {
       if (!(previous?.isLoading ?? false) || next.isLoading) return;
-      if (next case AsyncData(value: final BackupFound found)) {
-        unawaited(_askAboutFound(context, ref, found));
-        return;
-      }
-      final text = switch (next) {
-        AsyncData(value: BackedUp()) => l10n.backupDone,
-        AsyncData(value: BackupLettersAdded(:final added)) => l10n.importAdded(
-          added,
-        ),
-        AsyncData() => null,
-        _ => errorMessage(context, next),
-      };
-      if (text == null) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(text)));
+      unawaited(showBackupOutcome(context, ref, next));
     });
 
     final chosen = folder.value;
@@ -98,49 +84,6 @@ class BackupTiles extends ConsumerWidget {
       ),
     );
     if (ok ?? false) await backup.chooseFolder();
-  }
-
-  /// Asks what to do with a backup that using the picked folder would
-  /// replace.
-  Future<void> _askAboutFound(
-    BuildContext context,
-    WidgetRef ref,
-    BackupFound found,
-  ) async {
-    final backup = ref.read(backupProvider.notifier);
-    final l10n = AppLocalizations.of(context);
-    final letters = found.letters;
-    final addLetters = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.backupFoundTitle),
-        content: Text(
-          letters == null
-              ? l10n.backupFoundUnreadable(found.folder.name)
-              : l10n.backupFoundBody(letters.length, found.folder.name),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.commonCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.backupFoundReplace),
-          ),
-          if (letters != null)
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(l10n.backupFoundAdd),
-            ),
-        ],
-      ),
-    );
-    if (addLetters == null) {
-      await backup.giveUp(found);
-    } else {
-      await backup.useFolder(found, addLetters: addLetters);
-    }
   }
 
   Future<void> _manage(
