@@ -28,5 +28,5 @@ The Settings screen, the app's appearance, the privacy notice and the open-sourc
 - [Drawn UI](../../core/ui/CLAUDE.md): the app icon on the license page.
 - [Install](../install/CLAUDE.md): a fresh install goes back to System and turns writing prompts back on.
 - [Notifications](../notifications/CLAUDE.md) and [messages](../messages/CLAUDE.md) (Writing prompts, Export, Import and Open a letter file): their rows.
-- [Backup](../backup/CLAUDE.md): the Backup folder and Back up now rows.
+- [Backup](../backup/CLAUDE.md): the Backup folder row, which shows the last backup or why it failed, and Back up now.
 - [Tutorial](../tutorial/CLAUDE.md): replayed from here.
