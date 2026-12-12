@@ -96,14 +96,17 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
   late final _bodyController = TextEditingController(
     text: ref.read(composeDraftProvider).requireValue.body,
   );
-  late final _placeController = TextEditingController(
-    text: ref.read(composeDraftProvider).requireValue.place,
-  );
-  // Built up front: the field isn't shown while a date is chosen, but
-  // dispose still needs it.
+  // Built up front: their fields aren't always shown, but dispose still
+  // needs them.
+  late final TextEditingController _placeController;
   late final TextEditingController _openWhenController;
   late final AppLifecycleListener _lifecycle;
   bool _showDeliveryError = false;
+
+  /// Whether the place card is shown: opened from its button or restored
+  /// with the draft. Only leaving it blank closes it, so clearing it while
+  /// typing doesn't.
+  late bool _placeOpen;
 
   /// A prompt is offered only on a letter that was empty when compose
   /// opened, until the first keystroke.
@@ -112,6 +115,9 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
   @override
   void initState() {
     super.initState();
+    final draft = ref.read(composeDraftProvider).requireValue;
+    _placeController = TextEditingController(text: draft.place);
+    _placeOpen = draft.sealedPlace != null;
     _openWhenController = TextEditingController(
       text: ref.read(composeDraftProvider).requireValue.openWhen,
     );
@@ -131,6 +137,15 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
     _placeController.dispose();
     _openWhenController.dispose();
     super.dispose();
+  }
+
+  /// Turns a place card left blank back into its button.
+  void _closePlace() {
+    if (_placeController.text.isNotEmpty) {
+      _placeController.clear();
+      ref.read(composeDraftProvider.notifier).setPlace('');
+    }
+    setState(() => _placeOpen = false);
   }
 
   Future<void> _pickDelivery() async {
@@ -186,6 +201,14 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
       voiceRecorderProvider.select((r) => r.phase != RecorderPhase.idle),
     );
     final attaching = ref.watch(attachImageControllerProvider);
+    final hasVoice =
+        ref.watch(
+          voiceRecorderProvider.select(
+            (r) => r.phase == RecorderPhase.recording,
+          ),
+        ) ||
+        draft.audio != null;
+    final placeShown = _placeOpen;
     final showPrompt =
         _untouched &&
         ref.watch(writingPromptsEnabledProvider).value == true &&
@@ -261,22 +284,56 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
               ),
             ),
             const SizedBox(height: 16),
+            // Each card shows once its item is added; until then its button
+            // is in the row below.
             const VoiceRecorderCard(),
-            const SizedBox(height: 16),
-            if (draft.image case final image?)
+            if (hasVoice) const SizedBox(height: 16),
+            if (draft.image case final image?) ...[
               LetterImage(
                 image,
                 onRemove: () =>
                     ref.read(composeDraftProvider.notifier).setImage(null),
-              )
-            else
-              _AddImageCard(
-                attaching: attaching.isLoading,
-                onTap: ref.read(attachImageControllerProvider.notifier).pick,
               ),
-            const SizedBox(height: 16),
-            _PlaceCard(controller: _placeController),
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
+            ] else if (attaching.isLoading) ...[
+              const _AddingImageCard(),
+              const SizedBox(height: 16),
+            ],
+            if (placeShown) ...[
+              _PlaceCard(
+                controller: _placeController,
+                // Shown blank only when opened from its button.
+                autofocus: draft.sealedPlace == null,
+                onLeftBlank: _closePlace,
+              ),
+              const SizedBox(height: 16),
+            ],
+            if (!hasVoice ||
+                draft.image == null && !attaching.isLoading ||
+                !placeShown) ...[
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (!hasVoice) const VoiceRecordButton(),
+                  if (draft.image == null && !attaching.isLoading)
+                    IconButton.outlined(
+                      tooltip: l10n.composeAddImage,
+                      icon: const Icon(Icons.add_photo_alternate_outlined),
+                      onPressed: ref
+                          .read(attachImageControllerProvider.notifier)
+                          .pick,
+                    ),
+                  if (!placeShown)
+                    IconButton.outlined(
+                      tooltip: l10n.composeAddPlace,
+                      icon: const Icon(Icons.place_outlined),
+                      onPressed: () => setState(() => _placeOpen = true),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+            ],
             SegmentedButton<bool>(
               segments: [
                 ButtonSegment(
@@ -383,12 +440,18 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
   }
 }
 
-/// A one-line stitched card, styled like the image one, for where the
-/// letter is written; a tap anywhere on the card edits it. Optional; a blank place is sealed as none.
+/// A one-line stitched card for where the letter is written; a tap anywhere
+/// on the card edits it. Optional; leaving it blank calls [onLeftBlank].
 class _PlaceCard extends ConsumerStatefulWidget {
-  const _PlaceCard({required this.controller});
+  const _PlaceCard({
+    required this.controller,
+    required this.autofocus,
+    required this.onLeftBlank,
+  });
 
   final TextEditingController controller;
+  final bool autofocus;
+  final VoidCallback onLeftBlank;
 
   @override
   ConsumerState<_PlaceCard> createState() => _PlaceCardState();
@@ -398,7 +461,20 @@ class _PlaceCardState extends ConsumerState<_PlaceCard> {
   final _focus = FocusNode();
 
   @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_onFocusChange);
+  }
+
+  void _onFocusChange() {
+    if (!_focus.hasFocus && widget.controller.text.trim().isEmpty) {
+      widget.onLeftBlank();
+    }
+  }
+
+  @override
   void dispose() {
+    _focus.removeListener(_onFocusChange);
     _focus.dispose();
     super.dispose();
   }
@@ -424,6 +500,7 @@ class _PlaceCardState extends ConsumerState<_PlaceCard> {
                 child: TextFormField(
                   controller: widget.controller,
                   focusNode: _focus,
+                  autofocus: widget.autofocus,
                   style: text,
                   decoration: InputDecoration(
                     hintText: l10n.composePlaceHint,
@@ -533,48 +610,35 @@ class _OpenWhenCard extends ConsumerWidget {
   }
 }
 
-/// A stitched card, like the delivery one, that picks an image for the
-/// letter. While [attaching] it shows a spinner and ignores taps.
-class _AddImageCard extends StatelessWidget {
-  const _AddImageCard({required this.attaching, required this.onTap});
-
-  final bool attaching;
-  final VoidCallback onTap;
+/// A stitched card with a spinner while the picked image is being added.
+class _AddingImageCard extends StatelessWidget {
+  const _AddingImageCard();
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
     return Card(
       margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: attaching ? null : onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Row(
-            children: [
-              if (attaching)
-                // Icon-sized, so the card keeps its height.
-                const SizedBox.square(
-                  dimension: 24,
-                  child: Padding(
-                    padding: EdgeInsets.all(2),
-                    child: CircularProgressIndicator(strokeWidth: 2.5),
-                  ),
-                )
-              else
-                Icon(
-                  Icons.add_photo_alternate_outlined,
-                  color: theme.colorScheme.secondary,
-                ),
-              const SizedBox(width: 12),
-              Text(
-                attaching ? l10n.composeAddingImage : l10n.composeAddImage,
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Row(
+          children: [
+            // Icon-sized, like the other cards' icons.
+            const SizedBox.square(
+              dimension: 24,
+              child: Padding(
+                padding: EdgeInsets.all(2),
+                child: CircularProgressIndicator(strokeWidth: 2.5),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                AppLocalizations.of(context).composeAddingImage,
                 style: theme.textTheme.bodyLarge,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

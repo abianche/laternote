@@ -22,6 +22,7 @@ import 'package:laternote/features/messages/presentation/letter_place.dart';
 import 'package:laternote/features/messages/presentation/review_screen.dart';
 import 'package:laternote/features/messages/presentation/upcoming_messages_list.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
+import 'package:laternote/l10n/app_localizations.dart';
 import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,7 +42,12 @@ void main() {
   late FakeLocalNotificationsRepository notifications;
   late ProviderContainer container;
 
-  Future<void> pumpApp(WidgetTester tester, {bool animations = true}) async {
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    bool animations = true,
+    Locale? locale,
+    double textScale = 1,
+  }) async {
     final router = GoRouter(
       initialLocation: Routes.compose,
       routes: [
@@ -69,11 +75,14 @@ void main() {
         container: container,
         child: MaterialApp.router(
           localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: locale,
           routerConfig: router,
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(disableAnimations: !animations),
+            data: MediaQuery.of(context).copyWith(
+              disableAnimations: !animations,
+              textScaler: TextScaler.linear(textScale),
+            ),
             child: child!,
           ),
         ),
@@ -109,6 +118,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> tapTooltip(WidgetTester tester, String tooltip) async {
+    await tester.ensureVisible(find.byTooltip(tooltip));
+    await tester.tap(find.byTooltip(tooltip));
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('empty content and missing time block sealing', (tester) async {
     await pumpApp(tester);
 
@@ -117,6 +132,64 @@ void main() {
     expect(find.text('Write something to your future self.'), findsOneWidget);
     expect(find.text('Pick a delivery date and time.'), findsOneWidget);
     expect(find.byType(ReviewScreen), findsNothing);
+  });
+
+  group('attachments row', () {
+    const buttons = ['Record a voice message', 'Add an image', 'Add a place'];
+
+    testWidgets('an empty draft shows only the row', (tester) async {
+      await pumpApp(tester);
+
+      for (final tooltip in buttons) {
+        expect(find.byTooltip(tooltip), findsOneWidget);
+      }
+      expect(find.byType(LetterImage), findsNothing);
+      expect(find.byTooltip('Play voice message'), findsNothing);
+      expect(find.text('Where are you writing from?'), findsNothing);
+    });
+
+    testWidgets('a restored draft shows its cards and no row', (tester) async {
+      drafts
+        ..stored = (
+          body: 'Hi',
+          deliverAt: null,
+          opensWhenChosen: false,
+          openWhen: '',
+          place: 'Turin',
+        )
+        ..image = base64Decode(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+        )
+        ..audio = Uint8List.fromList([1]);
+      await pumpApp(tester);
+
+      expect(find.byType(LetterImage), findsOneWidget);
+      expect(find.byTooltip('Play voice message'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, 'Turin'), findsOneWidget);
+      for (final tooltip in buttons) {
+        expect(find.byTooltip(tooltip), findsNothing);
+      }
+    });
+
+    testWidgets('fits a narrow screen at large text in Italian', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(320, 640)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpApp(tester, locale: const Locale('it'), textScale: 2);
+
+      expect(tester.takeException(), isNull);
+      final rects = [
+        'Registra un messaggio vocale',
+        "Aggiungi un'immagine",
+        'Aggiungi un luogo',
+      ].map((tooltip) => tester.getRect(find.byTooltip(tooltip))).toList();
+      // One row, inside the screen.
+      expect(rects.map((r) => r.top).toSet(), hasLength(1));
+      expect(rects.last.right, lessThanOrEqualTo(320));
+    });
   });
 
   group('image', () {
@@ -133,16 +206,16 @@ void main() {
       await pumpApp(tester);
       images.picked = png;
 
-      await tapButton(tester, 'Add an image');
+      await tapTooltip(tester, 'Add an image');
 
       expect(preview, findsOneWidget);
-      expect(find.text('Add an image'), findsNothing);
+      expect(find.byTooltip('Add an image'), findsNothing);
       expect(drafts.image, png);
 
       await tapButton(tester, 'Remove image');
 
       expect(preview, findsNothing);
-      expect(find.text('Add an image'), findsOneWidget);
+      expect(find.byTooltip('Add an image'), findsOneWidget);
       expect(drafts.image, isNull);
     });
 
@@ -150,7 +223,7 @@ void main() {
       await pumpApp(tester);
       images.error = const ImageError();
 
-      await tapButton(tester, 'Add an image');
+      await tapTooltip(tester, 'Add an image');
 
       expect(
         find.text("Couldn't use this image. Try another one."),
@@ -175,8 +248,8 @@ void main() {
         ),
       );
 
-      await tester.ensureVisible(find.text('Add an image'));
-      await tester.tap(find.text('Add an image'));
+      await tester.ensureVisible(find.byTooltip('Add an image'));
+      await tester.tap(find.byTooltip('Add an image'));
       await tester.pump();
 
       expect(find.text('Adding the image…'), findsOneWidget);
@@ -201,8 +274,8 @@ void main() {
       await pumpApp(tester);
       images.error = const UnexpectedError();
 
-      await tapButton(tester, 'Add an image');
-      expect(find.text('Add an image'), findsOneWidget);
+      await tapTooltip(tester, 'Add an image');
+      expect(find.byTooltip('Add an image'), findsOneWidget);
 
       images
         ..error = null
@@ -218,7 +291,7 @@ void main() {
     testWidgets('a cancelled pick shows nothing', (tester) async {
       await pumpApp(tester);
 
-      await tapButton(tester, 'Add an image');
+      await tapTooltip(tester, 'Add an image');
 
       expect(find.byType(SnackBar), findsNothing);
       expect(find.byType(LetterImage), findsNothing);
@@ -258,9 +331,7 @@ void main() {
     final stop = find.byTooltip('Stop recording');
 
     Future<void> record(WidgetTester tester) async {
-      await tester.ensureVisible(find.text('Record a voice message'));
-      await tester.tap(find.text('Record a voice message'));
-      await tester.pumpAndSettle();
+      await tapTooltip(tester, 'Record a voice message');
     }
 
     testWidgets('is recorded, played back and removed', (tester) async {
@@ -283,7 +354,7 @@ void main() {
       await tapButton(tester, 'Remove recording');
       expect(drafts.audio, isNull);
       expect(voice.playback!.closed, isTrue);
-      expect(find.text('Record a voice message'), findsOneWidget);
+      expect(find.byTooltip('Record a voice message'), findsOneWidget);
     });
 
     testWidgets('recording again keeps the old one until it ends', (
@@ -331,7 +402,7 @@ void main() {
       await tapButton(tester, 'Open settings');
       expect(voice.settingsOpened, 1);
       expect(voice.recording, isFalse);
-      expect(find.text('Record a voice message'), findsOneWidget);
+      expect(find.byTooltip('Record a voice message'), findsOneWidget);
     });
 
     testWidgets('a failed recording says so', (tester) async {
@@ -433,6 +504,7 @@ void main() {
         find.widgetWithText(TextFormField, 'Dear future me,'),
         'Dear me',
       );
+      await tapTooltip(tester, 'Add a place');
       await tester.enterText(placeField, ' On the balcony, Turin ');
       await tester.pump(draftSaveDelay * 2);
       expect(drafts.stored?.place, 'On the balcony, Turin');
@@ -450,50 +522,45 @@ void main() {
       expect(drafts.stored, isNull);
     });
 
-    testWidgets('is one line, as tall as the image button', (tester) async {
-      await pumpApp(tester);
-      Size card(Finder inside) => tester.getSize(
-        find.ancestor(of: inside, matching: find.byType(Card)).first,
-      );
+    bool placeFocused(WidgetTester tester) => tester
+        .widget<EditableText>(
+          find.descendant(of: placeField, matching: find.byType(EditableText)),
+        )
+        .focusNode
+        .hasFocus;
 
+    testWidgets('add place opens the field focused; left blank it goes back '
+        'to a button', (tester) async {
+      await pumpApp(tester);
+      expect(find.text('Where are you writing from?'), findsNothing);
+
+      await tapTooltip(tester, 'Add a place');
       expect(find.text('Where are you writing from?'), findsOneWidget);
-      expect(card(placeField), card(find.text('Add an image')));
-    });
+      expect(find.byTooltip('Add a place'), findsNothing);
+      expect(placeFocused(tester), isTrue);
 
-    testWidgets('icon and text line up with the image button', (
-      tester,
-    ) async {
-      await pumpApp(tester);
-      final placeIcon = tester.getRect(find.byIcon(Icons.place_outlined));
-      final imageIcon = tester.getRect(
-        find.byIcon(Icons.add_photo_alternate_outlined),
-      );
+      await tester.enterText(placeField, '  ');
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pumpAndSettle();
 
-      expect(placeIcon.left, imageIcon.left);
-      expect(
-        tester.getTopLeft(find.text('Where are you writing from?')).dx,
-        tester.getTopLeft(find.text('Add an image')).dx,
-      );
+      expect(find.text('Where are you writing from?'), findsNothing);
+      expect(find.byTooltip('Add a place'), findsOneWidget);
+      await tester.pump(draftSaveDelay);
+      expect(drafts.stored?.place, isNull);
     });
 
     testWidgets('a tap on the card edits the place', (tester) async {
       await pumpApp(tester);
-      await tester.ensureVisible(find.byIcon(Icons.place_outlined));
-      await tester.tap(find.byIcon(Icons.place_outlined));
-      await tester.pump();
+      await tapTooltip(tester, 'Add a place');
+      await tester.enterText(placeField, 'Turin');
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pumpAndSettle();
+      expect(placeFocused(tester), isFalse);
 
-      expect(
-        tester
-            .widget<EditableText>(
-              find.descendant(
-                of: placeField,
-                matching: find.byType(EditableText),
-              ),
-            )
-            .focusNode
-            .hasFocus,
-        isTrue,
-      );
+      await tester.tap(find.byIcon(Icons.place_outlined));
+      await tester.pump(draftSaveDelay);
+
+      expect(placeFocused(tester), isTrue);
       // Typed straight onto the card: no field fill, no ink on the card.
       expect(
         tester
@@ -529,6 +596,28 @@ void main() {
       );
     });
 
+    testWidgets('a restored place stays open while it is cleared', (
+      tester,
+    ) async {
+      drafts.stored = (
+        body: 'Hi',
+        deliverAt: null,
+        opensWhenChosen: false,
+        openWhen: '',
+        place: 'Turin',
+      );
+      await pumpApp(tester);
+
+      await tester.enterText(placeField, '');
+      await tester.pump(draftSaveDelay);
+      expect(placeFocused(tester), isTrue);
+      expect(find.byTooltip('Add a place'), findsNothing);
+
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Add a place'), findsOneWidget);
+    });
+
     testWidgets('a blank place is sealed as none and not reviewed', (
       tester,
     ) async {
@@ -540,6 +629,7 @@ void main() {
         place: null,
       );
       await pumpApp(tester);
+      await tapTooltip(tester, 'Add a place');
       await tester.enterText(placeField, '   ');
       await tapButton(tester, 'Seal…');
 
@@ -557,6 +647,7 @@ void main() {
         place: null,
       );
       await pumpApp(tester);
+      await tapTooltip(tester, 'Add a place');
       // Flags are one character each but two code points, which is what
       // the database counts.
       await tester.enterText(placeField, '🇮🇹' * maxPlaceLength);

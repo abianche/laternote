@@ -9,15 +9,16 @@ import '../application/compose_controllers.dart';
 import '../application/voice_controllers.dart';
 import 'voice_message.dart';
 
-/// Records the draft's voice message, then plays it back with buttons to
-/// record it again or remove it.
+/// The draft's voice message while it is recorded, then played back with
+/// buttons to record it again or remove it. Shows nothing while there is
+/// none; [VoiceRecordButton] starts one. Reports recording failures, so it
+/// stays in the tree while compose is shown.
 class VoiceRecorderCard extends ConsumerWidget {
   const VoiceRecorderCard({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final recorder = ref.watch(voiceRecorderProvider);
     final audio = ref.watch(composeDraftProvider).requireValue.audio;
     ref.listen(voiceRecorderProvider, (previous, next) {
@@ -32,12 +33,6 @@ class VoiceRecorderCard extends ConsumerWidget {
       }
     });
     final notifier = ref.read(voiceRecorderProvider.notifier);
-    void record() {
-      // The keyboard would cover the card.
-      FocusManager.instance.primaryFocus?.unfocus();
-      notifier.start(explain: () => _explain(context));
-    }
-
     final idle = recorder.phase == RecorderPhase.idle;
     if (recorder.phase == RecorderPhase.recording) {
       return VoiceCard(
@@ -57,7 +52,7 @@ class VoiceRecorderCard extends ConsumerWidget {
         audio,
         actions: [
           TextButton.icon(
-            onPressed: record,
+            onPressed: () => _record(context, ref),
             icon: const Icon(Icons.mic_none),
             label: Text(l10n.voiceRecordAgain),
           ),
@@ -70,69 +65,77 @@ class VoiceRecorderCard extends ConsumerWidget {
         ],
       );
     }
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: idle ? record : null,
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Row(
-            children: [
-              Icon(Icons.mic_none, color: theme.colorScheme.secondary),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(l10n.voiceRecord, style: theme.textTheme.bodyLarge),
-              ),
-            ],
-          ),
+    return const SizedBox.shrink();
+  }
+}
+
+/// Starts recording the draft's voice message. Off while the recorder is
+/// busy.
+class VoiceRecordButton extends ConsumerWidget {
+  const VoiceRecordButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final idle = ref.watch(
+      voiceRecorderProvider.select((r) => r.phase == RecorderPhase.idle),
+    );
+    return IconButton.outlined(
+      tooltip: AppLocalizations.of(context).voiceRecord,
+      icon: const Icon(Icons.mic_none),
+      onPressed: idle ? () => _record(context, ref) : null,
+    );
+  }
+}
+
+void _record(BuildContext context, WidgetRef ref) {
+  // The keyboard would cover the card.
+  FocusManager.instance.primaryFocus?.unfocus();
+  ref
+      .read(voiceRecorderProvider.notifier)
+      .start(explain: () => _explain(context));
+}
+
+/// Says why the microphone is needed, before the system prompt. There is
+/// only one button because the prompt itself asks.
+Future<bool> _explain(BuildContext context) async {
+  if (!context.mounted) return false;
+  final l10n = AppLocalizations.of(context);
+  final goOn = await showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.microphoneExplainTitle),
+      content: Text(l10n.microphoneExplainBody),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l10n.microphoneExplainContinue),
         ),
-      ),
-    );
-  }
+      ],
+    ),
+  );
+  return goOn ?? false;
+}
 
-  /// Says why the microphone is needed, before the system prompt. There is
-  /// only one button because the prompt itself asks.
-  Future<bool> _explain(BuildContext context) async {
-    if (!context.mounted) return false;
-    final l10n = AppLocalizations.of(context);
-    final goOn = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.microphoneExplainTitle),
-        content: Text(l10n.microphoneExplainBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.microphoneExplainContinue),
-          ),
-        ],
-      ),
-    );
-    return goOn ?? false;
-  }
-
-  Future<void> _showDenied(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final open = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.microphoneDeniedTitle),
-        content: Text(l10n.errorMicrophoneDenied),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.commonCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.microphoneOpenSettings),
-          ),
-        ],
-      ),
-    );
-    if (open != true || !context.mounted) return;
-    await ref.read(voiceRecorderProvider.notifier).openSettings();
-  }
+Future<void> _showDenied(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  final open = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.microphoneDeniedTitle),
+      content: Text(l10n.errorMicrophoneDenied),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l10n.commonCancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l10n.microphoneOpenSettings),
+        ),
+      ],
+    ),
+  );
+  if (open != true || !context.mounted) return;
+  await ref.read(voiceRecorderProvider.notifier).openSettings();
 }

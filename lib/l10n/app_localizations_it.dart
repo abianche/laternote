@@ -389,6 +389,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get composeAddingImage => 'Aggiunta dell\'immagine…';
 
   @override
+  String get composeAddPlace => 'Aggiungi un luogo';
+
+  @override
   String get composeRemoveImage => 'Rimuovi immagine';
 
   @override
