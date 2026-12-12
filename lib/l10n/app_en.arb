@@ -33,6 +33,8 @@
   "homeSettingsTooltip": "Settings",
   "homeInboxTab": "Inbox",
   "homeSealedTab": "Sealed",
+  "quickActionSealLetter": "Seal a letter",
+  "quickActionSealedLetters": "Sealed letters",
   "homeNewMessage": "New message",
 
   "inboxLoading": "Loading your inbox…",

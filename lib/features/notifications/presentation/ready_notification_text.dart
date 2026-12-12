@@ -1,7 +1,6 @@
-import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../../l10n/app_localizations.dart';
+import '../../../app/localization.dart';
 import '../data/local_notifications_repository.dart';
 
 part 'ready_notification_text.g.dart';
@@ -11,7 +10,7 @@ part 'ready_notification_text.g.dart';
 /// so it follows a change of device language.
 @riverpod
 ReadyNotificationText readyNotificationText(Ref ref) {
-  final l10n = _deviceLocalizations();
+  final l10n = deviceLocalizations();
   return (
     title: l10n.notificationReadyTitle,
     body: l10n.notificationReadyBody,
@@ -24,11 +23,4 @@ ReadyNotificationText readyNotificationText(Ref ref) {
 /// letter's content or place.
 @riverpod
 String Function(String sender) readyFromNotificationTitle(Ref ref) =>
-    _deviceLocalizations().notificationReadyFromTitle;
-
-AppLocalizations _deviceLocalizations() => lookupAppLocalizations(
-  basicLocaleListResolution(
-    WidgetsBinding.instance.platformDispatcher.locales,
-    AppLocalizations.supportedLocales,
-  ),
-);
+    deviceLocalizations().notificationReadyFromTitle;

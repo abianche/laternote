@@ -230,6 +230,18 @@ abstract class AppLocalizations {
   /// **'Sealed'**
   String get homeSealedTab;
 
+  /// No description provided for @quickActionSealLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Seal a letter'**
+  String get quickActionSealLetter;
+
+  /// No description provided for @quickActionSealedLetters.
+  ///
+  /// In en, this message translates to:
+  /// **'Sealed letters'**
+  String get quickActionSealedLetters;
+
   /// No description provided for @homeNewMessage.
   ///
   /// In en, this message translates to:
