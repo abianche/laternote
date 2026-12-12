@@ -18,7 +18,7 @@ Keeps a copy of every letter in a folder the user picks, such as one in iCloud D
 - On Android the old backup is renamed aside before the new file takes its name, and renamed back if that fails. A copy left aside by a replace that never finished is put back before the next backup.
 - Automatic backups never slow down or fail what changed the letters: they run afterwards, the file is built off the main isolate, and their errors are only recorded. Backups and folder changes run one at a time.
 - A failure is told once, also across restarts, until a backup succeeds or the folder changes. Back up now reports its own.
-- The time of the last success, why the last backup failed and whether changes are still waiting are kept in secure storage, and start over with a new folder. Changes left waiting, by a failure or a killed app, are backed up on the next start. Every backup holds all letters, so any success catches up.
+- The time of the last success, why the last backup failed and whether changes are still waiting are kept in secure storage, and start over with a new folder. Changes left waiting, by a failure or a killed app, are backed up on the next start, and so is everything when the status can't be read. Every backup holds all letters, so any success catches up.
 - Deleting a letter removes it from the backup too. Reading a letter again writes nothing.
 - Failures say why: the folder is gone, the app may no longer write there, there is no space, or the folder can't hold backups. The first two ask the user to choose the folder again.
 - Access survives restarts and reboots with no new prompt: iOS keeps a bookmark to the folder, refreshed when the system marks it stale, and Android keeps a persistable permission to it.

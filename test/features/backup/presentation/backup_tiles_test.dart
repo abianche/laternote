@@ -140,12 +140,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  void chosen({String status = ''}) =>
-      FlutterSecureStorage.setMockInitialValues({
-        'backup_folder_access': 'a',
-        'backup_folder_name': 'Laternote',
-        'backup_status': status,
-      });
+  void chosen({String? status}) => FlutterSecureStorage.setMockInitialValues({
+    'backup_folder_access': 'a',
+    'backup_folder_name': 'Laternote',
+    'backup_status': ?status,
+  });
 
   testWidgets('shows when the last backup succeeded', (tester) async {
     await pump(tester);

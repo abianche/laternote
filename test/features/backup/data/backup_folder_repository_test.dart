@@ -191,6 +191,17 @@ void main() {
     expect(status.pending, isTrue);
   });
 
+  test('a status that can\'t be read is an error', () async {
+    for (final stored in ['', '{}', '{"problem":"unknown","pending":false}']) {
+      FlutterSecureStorage.setMockInitialValues({'backup_status': stored});
+
+      await expectLater(
+        repository.loadStatus(),
+        throwsA(isA<UnexpectedError>()),
+      );
+    }
+  });
+
   for (final (code, problem) in [
     ('folder_missing', BackupProblem.folderMissing),
     ('permission_lost', BackupProblem.permissionLost),

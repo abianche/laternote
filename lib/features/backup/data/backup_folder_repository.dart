@@ -26,17 +26,14 @@ final class BackupStatus {
   const BackupStatus({this.lastSuccess, this.problem, this.pending = false});
 
   factory BackupStatus._parse(String stored) {
-    try {
-      final json = jsonDecode(stored) as Map<String, Object?>;
-      final lastSuccess = json['lastSuccess'] as String?;
-      return BackupStatus(
-        lastSuccess: lastSuccess == null ? null : DateTime.parse(lastSuccess),
-        problem: BackupProblem.values.asNameMap()[json['problem']],
-        pending: json['pending'] == true,
-      );
-    } on Object {
-      return const BackupStatus();
-    }
+    final json = jsonDecode(stored) as Map<String, Object?>;
+    final lastSuccess = json['lastSuccess'] as String?;
+    final problem = json['problem'] as String?;
+    return BackupStatus(
+      lastSuccess: lastSuccess == null ? null : DateTime.parse(lastSuccess),
+      problem: problem == null ? null : BackupProblem.values.byName(problem),
+      pending: json['pending']! as bool,
+    );
   }
 
   /// When a backup last succeeded (UTC), or null when none has.
@@ -116,8 +113,8 @@ class BackupFolderRepository {
     if (folder != null) await _release(folder.access);
   }
 
-  /// How the last backups to the folder went; one that can't be parsed
-  /// counts as none yet.
+  /// How the last backups to the folder went. A stored status that can't be
+  /// read throws an [UnexpectedError].
   Future<BackupStatus> loadStatus() => _stored(() async {
     final stored = await _storage.read(key: _statusKey);
     return stored == null ? const BackupStatus() : BackupStatus._parse(stored);

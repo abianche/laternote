@@ -190,8 +190,7 @@ class AttachImageController extends _$AttachImageController {
 }
 
 /// Seals the draft: saves it as a sealed letter, schedules its notification,
-/// backs it up,
-/// then deletes the draft. Holds the draft as it was sealed.
+/// backs it up, then deletes the draft. Holds the draft as it was sealed.
 @riverpod
 class SealMessageController extends _$SealMessageController {
   @override

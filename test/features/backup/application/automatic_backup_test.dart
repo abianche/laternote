@@ -342,4 +342,20 @@ void main() {
     await tester.pump(backupDelay * 2);
     expect(host.writes, 1);
   });
+
+  backupTest('a status that can\'t be read leads to a backup on start', (
+    tester,
+  ) async {
+    container.dispose();
+    await const FlutterSecureStorage().write(
+      key: 'backup_status',
+      value: 'damaged',
+    );
+    container = start();
+    await settle(tester);
+
+    expect(host.writes, 1);
+    expect(status().lastSuccess, now);
+    expect(status().pending, isFalse);
+  });
 }

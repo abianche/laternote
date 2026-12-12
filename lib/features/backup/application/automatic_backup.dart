@@ -66,11 +66,12 @@ class AutomaticBackup extends _$AutomaticBackup {
   @override
   Future<BackupStatus> build() async {
     ref.onDispose(() => _timer?.cancel());
-    final BackupStatus status;
+    BackupStatus status;
     try {
       status = await _repository.loadStatus();
     } on AppError {
-      return const BackupStatus();
+      // Changes may be waiting, so back up; that also replaces the status.
+      status = const BackupStatus(pending: true);
     }
     if (status.pending && ref.mounted) _schedule();
     return status;

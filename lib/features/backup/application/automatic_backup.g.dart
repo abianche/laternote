@@ -200,7 +200,7 @@ final class AutomaticBackupProvider
   AutomaticBackup create() => AutomaticBackup();
 }
 
-String _$automaticBackupHash() => r'091e38e5f1e7986756bf116779fe352db47262e3';
+String _$automaticBackupHash() => r'f71ff0000fd522a88750b828d0f408a52571aa8a';
 
 /// Writes the backup, by itself after letters change and when the user asks,
 /// and holds how the last one went. Automatic backups are best effort: their
