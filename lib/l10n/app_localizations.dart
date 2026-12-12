@@ -560,16 +560,10 @@ abstract class AppLocalizations {
   /// **'When I choose'**
   String get composeOpensWhenChosen;
 
-  /// No description provided for @composeOpenWhenLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Open when…'**
-  String get composeOpenWhenLabel;
-
   /// No description provided for @composeOpenWhenHint.
   ///
   /// In en, this message translates to:
-  /// **'Open when you feel sad'**
+  /// **'Open when…'**
   String get composeOpenWhenHint;
 
   /// No description provided for @composePickDateTime.

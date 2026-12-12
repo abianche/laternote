@@ -340,10 +340,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get composeOpensWhenChosen => 'Quando voglio';
 
   @override
-  String get composeOpenWhenLabel => 'Apri quando…';
-
-  @override
-  String get composeOpenWhenHint => 'Aprila quando ti senti triste';
+  String get composeOpenWhenHint => 'Apri quando…';
 
   @override
   String get composePickDateTime => 'Scegli data e ora';

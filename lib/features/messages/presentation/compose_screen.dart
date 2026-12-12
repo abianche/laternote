@@ -470,40 +470,53 @@ class _OpenWhenCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final knit = Knit.of(context);
+    final text = theme.textTheme.bodyLarge;
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
-        child: TextFormField(
-          controller: controller,
-          style: theme.textTheme.bodyLarge,
-          decoration: InputDecoration(
-            labelText: l10n.composeOpenWhenLabel,
-            labelStyle: knit.label.copyWith(
-              color: theme.colorScheme.secondary,
+        padding: const EdgeInsets.all(18),
+        child: Row(
+          children: [
+            Icon(Icons.favorite_border, color: theme.colorScheme.secondary),
+            const SizedBox(width: 12),
+            Expanded(
+              child: TextFormField(
+                controller: controller,
+                style: text,
+                decoration: InputDecoration(
+                  hintText: l10n.composeOpenWhenHint,
+                  hintStyle: text?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  isDense: true,
+                  // Typed straight onto the card, like the place.
+                  filled: false,
+                  contentPadding: EdgeInsets.zero,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  errorBorder: InputBorder.none,
+                  focusedErrorBorder: InputBorder.none,
+                ),
+                maxLength: maxOpenWhenLength,
+                // Enforced without a counter to keep the card one line.
+                buildCounter: (
+                  _, {
+                  required currentLength,
+                  required isFocused,
+                  maxLength,
+                }) => null,
+                keyboardType: TextInputType.text,
+                textInputAction: TextInputAction.done,
+                textCapitalization: TextCapitalization.sentences,
+                validator: (value) {
+                  final problem = validateOpenWhen(value);
+                  return problem == null ? null : validationText(l10n, problem);
+                },
+                onChanged: ref.read(composeDraftProvider.notifier).setOpenWhen,
+              ),
             ),
-            hintText: l10n.composeOpenWhenHint,
-            prefixIcon: Icon(
-              Icons.favorite_border,
-              color: theme.colorScheme.secondary,
-            ),
-            filled: false,
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-            errorBorder: InputBorder.none,
-            focusedErrorBorder: InputBorder.none,
-          ),
-          maxLength: maxOpenWhenLength,
-          keyboardType: TextInputType.text,
-          textInputAction: TextInputAction.done,
-          textCapitalization: TextCapitalization.sentences,
-          validator: (value) {
-            final problem = validateOpenWhen(value);
-            return problem == null ? null : validationText(l10n, problem);
-          },
-          onChanged: ref.read(composeDraftProvider.notifier).setOpenWhen,
+          ],
         ),
       ),
     );
