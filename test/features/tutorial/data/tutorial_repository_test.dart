@@ -19,8 +19,26 @@ void main() {
     expect(await repository().isSeen(), isTrue);
   });
 
+  test('the New message arrow stays dismissed once dismissed', () async {
+    expect(await repository().isNewMessageHintDismissed(), isFalse);
+
+    await repository().dismissNewMessageHint();
+
+    expect(await repository().isNewMessageHintDismissed(), isTrue);
+    expect(await repository().isSeen(), isFalse);
+  });
+
   test('storage failures become app errors', () async {
     final broken = TutorialRepository(_BrokenStorage());
+
+    await expectLater(
+      broken.isNewMessageHintDismissed(),
+      throwsA(isA<UnexpectedError>()),
+    );
+    await expectLater(
+      broken.dismissNewMessageHint(),
+      throwsA(isA<UnexpectedError>()),
+    );
 
     await expectLater(broken.isSeen(), throwsA(isA<UnexpectedError>()));
     await expectLater(broken.markSeen(), throwsA(isA<UnexpectedError>()));

@@ -11,6 +11,7 @@ class TutorialRepository {
   TutorialRepository(this._storage);
 
   static const _key = 'tutorial_seen';
+  static const _hintKey = 'new_message_hint_dismissed';
 
   final FlutterSecureStorage _storage;
 
@@ -25,6 +26,23 @@ class TutorialRepository {
   Future<void> markSeen() async {
     try {
       await _storage.write(key: _key, value: 'true');
+    } on Object {
+      throw const UnexpectedError();
+    }
+  }
+
+  /// Whether the arrow pointing at the New message button is gone for good.
+  Future<bool> isNewMessageHintDismissed() async {
+    try {
+      return await _storage.read(key: _hintKey) != null;
+    } on Object {
+      throw const UnexpectedError();
+    }
+  }
+
+  Future<void> dismissNewMessageHint() async {
+    try {
+      await _storage.write(key: _hintKey, value: 'true');
     } on Object {
       throw const UnexpectedError();
     }
