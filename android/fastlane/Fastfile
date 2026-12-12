@@ -28,6 +28,11 @@ platform :android do
       UI.user_error!("Missing release notes: android/fastlane/#{notes}") unless File.exist?(notes)
     end
 
+    # The clean makes sure there is no old bundle to upload.
+    sh("flutter", "clean")
+    sh("flutter", "pub", "get")
+    sh("flutter", "build", "appbundle", "--flavor", "production")
+
     upload_to_play_store(
       track: "alpha",
       aab: "../build/app/outputs/bundle/productionRelease/app-production-release.aab",
