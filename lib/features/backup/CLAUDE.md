@@ -5,6 +5,7 @@ Keeps a copy of every letter in a folder the user picks, such as one in iCloud D
 ## Flows
 
 - **Choose the first folder:** Backup folder row → warn that the file isn't encrypted and sealed letters in it can be read → system folder picker (Files on iOS, any document provider on Android) → check it for a backup, as below → keep access to it → remember it in secure storage → back up straight away.
+- **Offer:** the first letter is sealed with no folder chosen → after the notifications question, if any, ask whether to choose one → Choose folder goes on as from Settings, without the encryption warning; "Ask me later" asks once more after the fifth letter, where the answer is "Not now" and the last one.
 - **The folder already has a backup:** if it holds letters that aren't on this device, ask → Add letters adds them here as Import does, then uses the folder → Replace backup uses the folder and loses them → Cancel gives up access and keeps the earlier folder, if any. A file that can't be read offers only Replace and Cancel. With nothing new in it, the folder is used without asking.
 - **Automatic backup:** a letter is sealed, imported, received, deleted or opened for the first time → wait until letters haven't changed for 3 seconds, or until the app goes to the background → write the backup as Back up now does → the Backup folder row shows when it succeeded.
 - **Automatic backup fails:** the row says why, and tapping it offers to choose the folder again → a snack bar on any screen says so, each time → the next change or app start tries again.
@@ -17,6 +18,7 @@ Keeps a copy of every letter in a folder the user picks, such as one in iCloud D
 - The new backup goes to a temporary file first and replaces the old one only once it is complete, so a failed or partial write leaves the previous backup as it was. A partial file is deleted when the folder still allows it; a complete one that couldn't replace the old backup is kept.
 - On Android the old backup is renamed aside before the new file takes its name, and renamed back if that fails. A copy left aside by a replace that never finished is put back before the next backup.
 - Automatic backups never slow down or fail what changed the letters: they run afterwards, the file is built off the main isolate, and their errors are recorded and told but never passed on. Backups and folder changes run one at a time.
+- The offer counts letters the user seals, not received or imported ones, nor those sealed before the app had the offer. Choosing a folder ends it for good, also if backup is turned off later; cancelling the folder picker doesn't. The offer never fails a seal.
 - Every failed automatic backup is told, also the retry at start, because a single notice is easy to miss. Back up now reports its own.
 - The time of the last success, why the last backup failed and whether changes are still waiting are kept in secure storage, and start over with a new folder. Changes left waiting, by a failure or a killed app, are backed up on the next start, and so is everything when the status can't be read. Every backup holds all letters, so any success catches up.
 - Deleting a letter removes it from the backup too. Reading a letter again writes nothing.
@@ -31,6 +33,7 @@ Keeps a copy of every letter in a folder the user picks, such as one in iCloud D
 ## Why
 
 - A folder the cloud app syncs gives an off-device copy with no network code, account or cloud API in the app, and it isn't limited by Android Auto Backup's 25 MB cap (decisions log, 2026-12-12).
+- Backup is off until a folder is picked, and Android Auto Backup stops at its cap, so it is offered once there is a letter to lose. Two offers, not one per seal, to avoid nagging. The offer leaves out encryption to stay short; the privacy notice covers it.
 - Android has no atomic replace for document providers, hence the temporary file and rename, and the check at pick time instead of a backup that can never finish.
 
 - Picking a folder checks it first because someone who reinstalls picks their old one, and the first automatic backup would replace their only copy.
@@ -39,6 +42,6 @@ Keeps a copy of every letter in a folder the user picks, such as one in iCloud D
 ## Related
 
 - [App](../../app/CLAUDE.md): keeps automatic backups running, writes a waiting one when the app goes to the background and shows the failure notice.
-- [Messages](../messages/CLAUDE.md): the export format and the letters backed up; says when letters change; Import reads the backup file.
+- [Messages](../messages/CLAUDE.md): the review screen offers the folder after a seal; the export format and the letters backed up; says when letters change; Import reads the backup file.
 - [Settings](../settings/CLAUDE.md): hosts the rows, under Your letters.
 - [Install](../install/CLAUDE.md): a fresh install forgets the backup folder with the rest of secure storage.

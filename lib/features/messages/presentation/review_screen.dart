@@ -15,6 +15,7 @@ import '../../../core/ui/knit.dart';
 import '../../../core/ui/button_seal.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/ui/form_widgets.dart';
+import '../../backup/presentation/backup_prompt.dart';
 import '../../notifications/presentation/notification_prompt.dart';
 import '../application/compose_controllers.dart';
 import '../application/message_draft.dart';
@@ -137,6 +138,8 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen>
           await offerNotifications(context, ref);
           if (!context.mounted) return;
         }
+        await offerBackup(context, ref);
+        if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(switch (sealed.sealedDeliverAt) {

@@ -42,7 +42,7 @@ final class BackupProvider
   Backup create() => Backup();
 }
 
-String _$backupHash() => r'ae70fbf5f989bddf7bc5acdea3036af4e68bf7b7';
+String _$backupHash() => r'a4a54ba83308432978222e6986eed01a6fc4f7e2';
 
 /// Chooses, changes or turns off the backup folder and backs up to it.
 /// Holds the outcome of the last run, or null when there is nothing to
