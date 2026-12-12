@@ -162,6 +162,10 @@
   },
 
   "settingsTitle": "Settings",
+  "settingsSectionWriting": "Writing",
+  "settingsSectionAppearance": "Appearance",
+  "settingsSectionLetters": "Your letters",
+  "settingsSectionAbout": "About",
   "settingsAppearance": "Appearance",
   "appearanceSystem": "System",
   "appearanceLight": "Light",

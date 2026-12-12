@@ -398,6 +398,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
+  String get settingsSectionWriting => 'Writing';
+
+  @override
+  String get settingsSectionAppearance => 'Appearance';
+
+  @override
+  String get settingsSectionLetters => 'Your letters';
+
+  @override
+  String get settingsSectionAbout => 'About';
+
+  @override
   String get settingsAppearance => 'Appearance';
 
   @override

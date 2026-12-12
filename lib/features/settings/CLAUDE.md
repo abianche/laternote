@@ -1,6 +1,6 @@
 # Settings
 
-The Settings screen, the app's appearance, the privacy notice and the open-source licenses. Settings gathers notifications, appearance, writing prompts, Export, Import and Open a letter file, the tutorial replay, privacy, the installed version (which opens the licenses) and a "Made by Althenos" line. The notifications, Writing prompts, Export, Import and Open a letter file rows come from their features; the rest live here.
+The Settings screen, the app's appearance, the privacy notice and the open-source licenses. Settings groups its rows under four headers, in this order: Writing (notifications and writing prompts), Appearance, Your letters (Export, Import and Open a letter file) and About (the tutorial replay, privacy, the installed version, which opens the licenses, and a "Made by Althenos" line). The notifications, Writing prompts, Export, Import and Open a letter file rows come from their features; the rest live here.
 
 ## Flows
 
@@ -10,6 +10,7 @@ The Settings screen, the app's appearance, the privacy notice and the open-sourc
 
 ## Rules and edge cases
 
+- The headers are plain text, no dividers, styled from the theme and announced by screen readers as headings. A new row goes under the header it belongs to.
 - Appearance is System until the user chooses, and when the saved choice can't be read or isn't recognised. If a choice can't be saved, an error is shown and it lasts until the app closes.
 - Flutter lists every package's license by itself. The fonts aren't packages, so their license files are bundled and registered at startup; a new font needs the same.
 - The license page shows the production icon in both flavors. The license texts stay in English.

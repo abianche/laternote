@@ -69,6 +69,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Tall enough that Settings builds every row.
+  void tallScreen(WidgetTester tester) {
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+
   Future<void> tap(WidgetTester tester, Finder finder) async {
     await tester.tap(finder);
     await tester.pumpAndSettle();
@@ -177,6 +184,7 @@ void main() {
     testWidgets('a replay closed with $name returns to Settings', (
       tester,
     ) async {
+      tallScreen(tester);
       await launch(tester);
       await replay(tester);
       await tap(tester, find.text('Next'));
@@ -246,12 +254,12 @@ void main() {
 
       await launch(tester, appearance: appearance);
       await tap(tester, find.byTooltip('Settings'));
-      await tap(tester, find.text('Appearance'));
+      await tap(tester, find.widgetWithText(ListTile, 'Appearance'));
       await tap(
         tester,
         find.widgetWithText(RadioListTile<ThemeMode>, label),
       );
-      expectShown(find.text('Appearance'));
+      expectShown(find.widgetWithText(ListTile, 'Appearance'));
 
       await launch(tester, appearance: appearance);
       expectShown(find.text('Inbox'));
@@ -277,6 +285,7 @@ void main() {
     (
       tester,
     ) async {
+      tallScreen(tester);
       await launch(tester);
 
       await tester.tap(find.byTooltip('Settings'));
@@ -284,7 +293,7 @@ void main() {
 
       expect(find.text('Settings'), findsOneWidget);
       expect(find.text('Notifications'), findsOneWidget);
-      expect(find.text('Appearance'), findsOneWidget);
+      expect(find.text('Appearance'), findsNWidgets(2)); // header and row
       expect(find.text('Writing prompts'), findsOneWidget);
       expect(find.text('Export letters'), findsOneWidget);
       expect(find.text('Import letters'), findsOneWidget);

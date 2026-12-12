@@ -108,6 +108,10 @@
   "reviewSealedUntil": "Sigillato fino a {delivery}.",
 
   "settingsTitle": "Impostazioni",
+  "settingsSectionWriting": "Scrittura",
+  "settingsSectionAppearance": "Aspetto",
+  "settingsSectionLetters": "Le tue lettere",
+  "settingsSectionAbout": "Informazioni",
   "settingsAppearance": "Aspetto",
   "appearanceSystem": "Sistema",
   "appearanceLight": "Chiaro",

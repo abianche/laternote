@@ -680,6 +680,30 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settingsTitle;
 
+  /// No description provided for @settingsSectionWriting.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing'**
+  String get settingsSectionWriting;
+
+  /// No description provided for @settingsSectionAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsSectionAppearance;
+
+  /// No description provided for @settingsSectionLetters.
+  ///
+  /// In en, this message translates to:
+  /// **'Your letters'**
+  String get settingsSectionLetters;
+
+  /// No description provided for @settingsSectionAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsSectionAbout;
+
   /// No description provided for @settingsAppearance.
   ///
   /// In en, this message translates to:
