@@ -1,0 +1,13 @@
+New
+• Seal a letter with an "open when…" note instead of a date.
+• Get a writing prompt on an empty letter.
+• Give a sealed letter in person with its QR code.
+• Back up your letters to a folder you choose, such as Google Drive.
+• Long-press the app icon to seal a letter.
+• The app icon matches your phone's theme.
+
+Changed
+• Choosing when a letter opens is now on the review screen.
+
+Fixed
+• Adding an image shows a loading indicator, and failures can be retried.

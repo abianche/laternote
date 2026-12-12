@@ -1,0 +1,13 @@
+Novità
+• Sigilla una lettera con una nota "apri quando…" invece della data.
+• Ricevi spunti per scrivere su una lettera vuota.
+• Consegna una lettera sigillata di persona con il QR code.
+• Backup delle lettere in una cartella, come Google Drive.
+• Tieni premuta l'icona dell'app per sigillare una lettera.
+• L'icona segue il tema del telefono.
+
+Modifiche
+• Quando si apre una lettera si sceglie nella revisione.
+
+Correzioni
+• Un'immagine mostra il caricamento e si può riprovare se fallisce.
