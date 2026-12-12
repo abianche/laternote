@@ -35,20 +35,27 @@ class BackupEncoder {
 @Riverpod(keepAlive: true)
 BackupEncoder backupEncoder(Ref ref) => const BackupEncoder();
 
-/// Why an automatic backup failed, for the app to tell the user: set by the
-/// first failure only, and cleared once a backup succeeds or the folder
-/// changes.
+/// An automatic backup that failed. Each is a new object, so one that fails
+/// like the last is told again.
+final class BackupFailure {
+  BackupFailure(this.problem);
+
+  final BackupProblem problem;
+}
+
+/// The last automatic backup that failed while the app runs, for the app to
+/// tell the user each time.
 @Riverpod(keepAlive: true)
 class BackupFailureNotice extends _$BackupFailureNotice {
   @override
-  BackupProblem? build() => null;
+  BackupFailure? build() => null;
 
-  void set(BackupProblem? problem) => state = problem;
+  void failed(BackupProblem problem) => state = BackupFailure(problem);
 }
 
 /// Writes the backup, by itself after letters change and when the user asks,
 /// and holds how the last one went. Automatic backups are best effort: their
-/// failures are only recorded, so they never get in the way of what changed
+/// failures are recorded and told, but never get in the way of what changed
 /// the letters. Changes not backed up yet are remembered and written with
 /// the next backup, also after a restart.
 @Riverpod(keepAlive: true)
@@ -132,7 +139,6 @@ class AutomaticBackup extends _$AutomaticBackup {
     await future;
     if (!ref.mounted) return;
     ref.invalidate(backupFolderProvider);
-    ref.read(backupFailureNoticeProvider.notifier).set(null);
     await _set(status);
   }
 
@@ -146,14 +152,13 @@ class AutomaticBackup extends _$AutomaticBackup {
     try {
       await _enqueue(() async {
         if (!ref.mounted) return;
-        final told = (await future).problem != null;
         try {
           await _write();
         } on Object {
+          if (!ref.mounted) return;
           final problem = state.value?.problem;
-          if (!told && ref.mounted) {
-            ref.read(backupFailureNoticeProvider.notifier).set(problem);
-          }
+          if (problem == null) return;
+          ref.read(backupFailureNoticeProvider.notifier).failed(problem);
         }
       });
     } on Object {
@@ -182,7 +187,6 @@ class AutomaticBackup extends _$AutomaticBackup {
       );
       rethrow;
     }
-    ref.read(backupFailureNoticeProvider.notifier).set(null);
     await _set(BackupStatus(lastSuccess: now, pending: _changes != changes));
     return true;
   }

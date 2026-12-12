@@ -111,7 +111,7 @@ void main() {
 
   AutomaticBackup backup() => container.read(automaticBackupProvider.notifier);
   BackupStatus status() => container.read(automaticBackupProvider).requireValue;
-  BackupProblem? notice() => container.read(backupFailureNoticeProvider);
+  BackupFailure? notice() => container.read(backupFailureNoticeProvider);
   Map<String, LetterRow> backedUp() => {
     for (final l in decodeLetters(
       host.folder('a')[BackupFolderRepository.fileName]!,
@@ -271,37 +271,35 @@ void main() {
     expect(status().pending, isFalse);
   });
 
-  backupTest('a failure is told once, until a backup succeeds', (
-    tester,
-  ) async {
-    final told = <BackupProblem>[];
-    container.listen(backupFailureNoticeProvider, (_, next) {
-      if (next != null) told.add(next);
-    });
+  backupTest('every failure is told until a backup succeeds', (tester) async {
+    final told = <BackupProblem?>[];
+    container.listen(
+      backupFailureNoticeProvider,
+      (_, next) => told.add(next?.problem),
+    );
     host.failEveryWrite = 'folder_missing';
     for (var i = 0; i < 2; i++) {
       backup().lettersChanged();
       await settle(tester);
     }
-    expect(host.writes, 2);
-    expect(told, [BackupProblem.folderMissing]);
+    expect(told, [BackupProblem.folderMissing, BackupProblem.folderMissing]);
 
     host.failEveryWrite = null;
     backup().lettersChanged();
     await settle(tester);
+    expect(told, hasLength(2));
     expect(status().problem, isNull);
     expect(status().lastSuccess, now);
-    expect(notice(), isNull);
 
     host.failEveryWrite = 'folder_missing';
     backup().lettersChanged();
     await settle(tester);
-    expect(told, hasLength(2));
+    expect(told, hasLength(3));
     // The row still says when a backup last worked.
     expect(status().lastSuccess, now);
   });
 
-  backupTest('a failed backup is retried after a restart, told no more', (
+  backupTest('a failed backup is retried after a restart, and told again', (
     tester,
   ) async {
     host.failEveryWrite = 'no_space';
@@ -312,12 +310,13 @@ void main() {
     container = start();
     await settle(tester);
     expect(host.writes, 2);
-    expect(notice(), isNull);
+    expect(notice()?.problem, BackupProblem.noSpace);
 
     container.dispose();
     container = start();
     host.failEveryWrite = null;
     await settle(tester);
+    expect(notice(), isNull);
     expect(backedUp().values.map((l) => l.body), contains('Brand new'));
     expect(status().pending, isFalse);
   });

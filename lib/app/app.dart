@@ -71,7 +71,9 @@ class _LaternoteAppState extends ConsumerState<LaternoteApp> {
         final l10n = AppLocalizations.of(messenger.context);
         _show(
           messenger,
-          l10n.backupFailedNotice(appErrorText(l10n, BackupError(next))),
+          l10n.backupFailedNotice(
+            appErrorText(l10n, BackupError(next.problem)),
+          ),
         );
       });
     return MaterialApp.router(
