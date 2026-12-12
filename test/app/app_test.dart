@@ -272,8 +272,8 @@ void main() {
   });
 
   testWidgets(
-    'settings has notifications, appearance, export, import, opening a '
-    'letter, tutorial, privacy and version',
+    'settings has notifications, appearance, writing prompts, export, '
+    'import, opening a letter, tutorial, privacy and version',
     (
       tester,
     ) async {
@@ -283,12 +283,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Settings'), findsOneWidget);
-      expect(find.byType(ListTile), findsNWidgets(8));
       expect(find.text('Notifications'), findsOneWidget);
       expect(find.text('Appearance'), findsOneWidget);
+      expect(find.text('Writing prompts'), findsOneWidget);
       expect(find.text('Export letters'), findsOneWidget);
       expect(find.text('Import letters'), findsOneWidget);
       expect(find.text('Open a letter file'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Version'), 100);
       expect(find.text('Version'), findsOneWidget);
       expect(find.text('Open-source licenses'), findsNothing);
       expect(
