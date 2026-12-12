@@ -78,12 +78,22 @@ class BackupFolder(private val activity: Activity) : BackupFolderHostApi {
 
     override fun replaceFile(access: String, from: String, to: String) = guarded {
         val tree = folder(access)
+        val aside = "$to.old"
+        // A copy set aside by a replace that never finished is the latest
+        // complete one: put it back before anything else.
+        if (find(tree, to) == null) find(tree, aside)?.let { rename(it, to) }
         val source = find(tree, from) ?: throw BackupFolderError("write_failed", "$from is gone", null)
-        // Providers add a suffix instead of replacing, so the old file goes
-        // first. Only now is there no file named [to] until the rename.
-        find(tree, to)?.let { DocumentsContract.deleteDocument(resolver, it) }
-        DocumentsContract.renameDocument(resolver, source, to)
-            ?: throw BackupFolderError("unsupported_folder", null, null)
+        find(tree, aside)?.let { DocumentsContract.deleteDocument(resolver, it) }
+        // Providers add a suffix instead of replacing, so the old file is
+        // renamed aside first, and back if the new one can't take its name.
+        val old = find(tree, to)?.let { rename(it, aside) }
+        try {
+            rename(source, to)
+        } catch (e: Exception) {
+            old?.let { runCatching { rename(it, to) } }
+            throw e
+        }
+        old?.let { runCatching { DocumentsContract.deleteDocument(resolver, it) } }
         Unit
     }
 
@@ -92,6 +102,10 @@ class BackupFolder(private val activity: Activity) : BackupFolderHostApi {
         find(tree, name)?.let { DocumentsContract.deleteDocument(resolver, it) }
         Unit
     }
+
+    private fun rename(file: Uri, name: String): Uri =
+        DocumentsContract.renameDocument(resolver, file, name)
+            ?: throw BackupFolderError("unsupported_folder", null, null)
 
     /** Creates, renames and deletes a file, so a folder that can't hold backups is refused now. */
     private fun probe(tree: Uri) {

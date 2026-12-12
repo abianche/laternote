@@ -97,7 +97,7 @@ void main() {
     expect(host.folder('a'), {name: first});
   });
 
-  test('a failed rename keeps the earlier backup', () async {
+  test('a failed rename keeps both the earlier and the new backup', () async {
     final folder = (await repository.pick())!;
     await repository.write(folder, first);
     host.failReplace = 'unsupported_folder';
@@ -113,7 +113,10 @@ void main() {
       ),
     );
 
-    expect(host.folder('a'), {name: first});
+    expect(host.folder('a'), {
+      name: first,
+      BackupFolderRepository.partName: second,
+    });
   });
 
   test('a stale handle is replaced by the fresh one', () async {

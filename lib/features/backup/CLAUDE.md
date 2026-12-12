@@ -11,7 +11,8 @@ Keeps a copy of every letter in a folder the user picks, such as one in iCloud D
 ## Rules and edge cases
 
 - The file is the current export file ([Messages](../messages/CLAUDE.md)) with a fixed name, so Import reads it as is and each backup replaces the last one.
-- The new backup goes to a temporary file first and replaces the old one only once it is complete, so a failed or partial write leaves the previous backup as it was. The temporary file is then deleted when the folder still allows it.
+- The new backup goes to a temporary file first and replaces the old one only once it is complete, so a failed or partial write leaves the previous backup as it was. A partial file is deleted when the folder still allows it; a complete one that couldn't replace the old backup is kept.
+- On Android the old backup is renamed aside before the new file takes its name, and renamed back if that fails. A copy left aside by a replace that never finished is put back before the next backup.
 - Failures say why: the folder is gone, the app may no longer write there, there is no space, or the folder can't hold backups. The first two ask the user to choose the folder again.
 - Access survives restarts and reboots with no new prompt: iOS keeps a bookmark to the folder, refreshed when the system marks it stale, and Android keeps a persistable permission to it.
 - On Android a provider that can't create, rename or delete files is refused when the folder is picked: the picker's folder is tested with a throwaway file, and access is given up again if it fails. iOS replaces the old file with the new one in one step.

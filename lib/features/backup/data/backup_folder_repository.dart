@@ -73,25 +73,26 @@ class BackupFolderRepository {
   /// [partName] first and only replaces the earlier backup once it is all
   /// written, so a failed write leaves that backup as it was.
   Future<void> write(BackupFolder folder, Uint8List bytes) async {
-    var access = folder.access;
+    final String? fresh;
     try {
-      final fresh = await _native(
-        () => _host.writeFile(access, partName, bytes),
+      fresh = await _native(
+        () => _host.writeFile(folder.access, partName, bytes),
       );
-      if (fresh != null) {
-        access = fresh;
-        await _save(BackupFolder(access: fresh, name: folder.name));
-      }
-      await _native(() => _host.replaceFile(access, partName, fileName));
     } on AppError {
       try {
-        await _host.deleteFile(access, partName);
+        await _host.deleteFile(folder.access, partName);
       } on Exception {
         // The folder is unusable already; the partial file is harmless and
         // the next backup overwrites it.
       }
       rethrow;
     }
+    final access = fresh ?? folder.access;
+    if (fresh != null) {
+      await _save(BackupFolder(access: fresh, name: folder.name));
+    }
+    // A failed replace keeps the complete new file: it may be the only copy.
+    await _native(() => _host.replaceFile(access, partName, fileName));
   }
 
   Future<void> _save(BackupFolder folder) => _stored(() async {
