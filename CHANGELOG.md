@@ -4,6 +4,18 @@ All notable changes to Laternote are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 Each version is tagged per platform (`<version>+<build>-android`, `<version>+<build>-ios`); its link and date are those of the newer of the two tags.
 
+## Unreleased
+
+### Added
+
+- Seal a letter with an "open when…" note instead of a date, and open it whenever you choose.
+- Compose suggests a question to write about on an empty letter. You can ask for another, hide it, or turn prompts off in Settings.
+- The app icon has dark and tinted versions on iOS, and a themed icon on Android.
+
+### Changed
+
+- Settings tiles are grouped under Writing, Appearance, Your letters and About.
+
 ## [1.3.0] - 2026-12-10
 
 ### Added
