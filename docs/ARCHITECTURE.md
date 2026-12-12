@@ -14,7 +14,7 @@ Laternote is local-only: letters live on the device, with no accounts, server or
 - **Voice messages:** `record` for the microphone, `audioplayers` for playback, `app_settings` to open the device settings when the microphone is off
 - **Printing:** `pdf` and `image` to build a letter's PDF on the device, `printing` for the system print dialog
 - **App icon quick actions:** `quick_actions` (iOS home-screen quick actions, Android app shortcuts)
-- **Native code:** `pigeon` (dev dependency) generates the typed channel that hands letter files opened from other apps to Dart; the Kotlin and Swift sides live in the app
+- **Native code:** `pigeon` (dev dependency) generates the typed channels that hand letter files opened from other apps to Dart and write backups to the folder the user picks; the Kotlin and Swift sides live in the app
 - **Models:** plain Dart classes, `sealed` classes for states/results, records where handy
 
 ## Folder structure (feature-first)
@@ -43,6 +43,7 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 - [Notifications](../lib/features/notifications/CLAUDE.md): one local notification per letter, and notification permission.
 - [Install](../lib/features/install/CLAUDE.md): a fresh install clears secure storage left by an earlier one.
 - [Tutorial](../lib/features/tutorial/CLAUDE.md): the first-launch tutorial and its replay.
+- [Backup](../lib/features/backup/CLAUDE.md): the backup folder the user picks and Back up now.
 - [Settings](../lib/features/settings/CLAUDE.md): the Settings screen, appearance, privacy notice, open-source licenses and "Made by Althenos" link.
 - [Tools](../tool/CLAUDE.md): paint the icons and store art, and take the store screenshots.
 
@@ -79,11 +80,12 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 - The schema is defined only in drift tables.
 - **Schema changes are migrations.** The database is the only copy of a user's letters, so every change to a drift table bumps `schemaVersion` by one and adds a step to the database's `MigrationStrategy`; a version is never edited after it is merged. Use `dart run drift_dev make-migrations` (it runs `schema dump` and `schema generate`): configured in `build.yaml`, it saves each version's snapshot in `drift_schemas/app_database/` and generates the step-by-step helpers and migration tests in `test/drift/`. Each migration has a test that migrates from every older snapshot to the new version, checks the resulting schema, and checks that existing rows survive. This and reading older export files ([Messages](../lib/features/messages/CLAUDE.md)) are the only exceptions to the no-fallbacks rule.
 - The database is included in the OS backup: iCloud/Finder device backup on iOS, Auto Backup and device transfer on Android (`allowBackup` on; the backup rules include only the database, so secure storage, whose Keystore key does not survive a restore, is left out). Restoring a backup brings the letters back.
+- The user can also pick a backup folder (for example in iCloud Drive or Google Drive) and write every letter there as one export file that each backup replaces; the folder's own app syncs it ([Backup](../lib/features/backup/CLAUDE.md)). The file isn't encrypted, like an export.
 - **A seal is a promise, not a guarantee.** Release follows the device clock and the files are readable by the device owner, so someone who changes the clock or reads the database can open a letter early. That is accepted. The same holds for a letter given as a file: it is compressed, not encrypted, so it can be read early with some effort, and anyone the file reaches, also by forwarding, can add it.
 
 ## Privacy
 
-Nothing leaves the device unless the user exports, shares, gives or prints it, or the OS backs it up. A given letter is a file the user hands to the share sheet; the app itself sends nothing. The app has no analytics and no network calls.
+Nothing leaves the device unless the user exports, shares, gives or prints it, backs it up to a folder they picked, or the OS backs it up. A cloud app that syncs that folder sends it on; the app itself doesn't. A given letter is a file the user hands to the share sheet; the app itself sends nothing. The app has no analytics and no network calls.
 
 The only way out to the web is a low-key "Made by Althenos" line at the bottom of Settings, which opens https://althenos.com in the external browser only when tapped ([Settings](../lib/features/settings/CLAUDE.md)).
 
