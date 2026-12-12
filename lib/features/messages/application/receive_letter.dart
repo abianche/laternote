@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/clock.dart';
+import '../../backup/application/automatic_backup.dart';
 import '../../notifications/application/ready_notifications.dart';
 import '../data/letter_file_repository.dart';
 import '../data/letters_file.dart';
@@ -80,6 +81,7 @@ class ReceiveLetter extends _$ReceiveLetter {
         ref
           ..invalidate(upcomingMessagesProvider)
           ..invalidate(availableMessagesProvider);
+        ref.read(automaticBackupProvider.notifier).lettersChanged();
         unawaited(ref.read(readyNotificationsProvider.notifier).sync());
       }
       return LetterReceived(

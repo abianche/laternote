@@ -570,6 +570,16 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String settingsBackupLast(String when) {
+    return 'Ultimo backup: $when';
+  }
+
+  @override
+  String settingsBackupFailed(String folder, String reason) {
+    return 'Il backup in $folder non funziona. $reason';
+  }
+
+  @override
   String get settingsBackUpNow => 'Esegui backup ora';
 
   @override
@@ -582,21 +592,56 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get backupWarningBody =>
-      'Il file di backup non è cifrato. Contiene il testo di tutte le lettere, anche di quelle sigillate, e chiunque possa aprire la cartella può leggerle.';
+      'Il file di backup non è cifrato. Contiene il testo di tutte le lettere, anche di quelle sigillate, e chiunque possa aprire la cartella può leggerle. Laternote lo aggiorna ogni volta che le lettere cambiano.';
 
   @override
   String get backupChooseFolder => 'Scegli cartella';
 
   @override
   String backupFolderBody(String file, String folder) {
-    return 'Esegui backup ora sostituisce $file in $folder. Laternote non va mai online: è l\'app a cui appartiene la cartella, come iCloud Drive, a sincronizzarla.';
+    return 'Laternote sostituisce $file in $folder ogni volta che le lettere cambiano. Non va mai online: è l\'app a cui appartiene la cartella, come iCloud Drive, a sincronizzarla.';
   }
 
   @override
   String get backupChangeFolder => 'Cambia cartella';
 
   @override
+  String get backupChooseAgain => 'Scegli di nuovo la cartella';
+
+  @override
   String get backupTurnOff => 'Disattiva';
+
+  @override
+  String get backupFoundTitle => 'Questa cartella contiene già un backup';
+
+  @override
+  String backupFoundBody(int count, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Il backup in $folder contiene $count lettere che non sono su questo dispositivo. Aggiungile qui, oppure sostituisci il backup e perdile.',
+      one:
+          'Il backup in $folder contiene 1 lettera che non è su questo dispositivo. Aggiungila qui, oppure sostituisci il backup e perdila.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupFoundUnreadable(String folder) {
+    return 'Laternote non riesce a leggere il backup in $folder. Se usi questa cartella, verrà sostituito.';
+  }
+
+  @override
+  String get backupFoundAdd => 'Aggiungi lettere';
+
+  @override
+  String get backupFoundReplace => 'Sostituisci backup';
+
+  @override
+  String backupFailedNotice(String reason) {
+    return 'Backup automatico non riuscito. $reason';
+  }
 
   @override
   String get backupDone => 'Backup delle lettere eseguito';
@@ -714,7 +759,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get privacyBackupsBody =>
-      'I messaggi sigillati sono inclusi nel backup del dispositivo, quindi ripristinarlo li riporta indietro. Se scegli una cartella di backup, Esegui backup ora vi scrive tutte le lettere in un unico file non cifrato, e l\'app a cui appartiene la cartella, come iCloud Drive o Google Drive, può sincronizzarlo. Il sigillo segue l\'orologio di questo dispositivo: chi cambia l\'orologio o legge i file dell\'app può aprire un messaggio in anticipo.';
+      'I messaggi sigillati sono inclusi nel backup del dispositivo, quindi ripristinarlo li riporta indietro. Se scegli una cartella di backup, tutte le lettere vi vengono scritte ogni volta che cambiano, in un unico file non cifrato, e l\'app a cui appartiene la cartella, come iCloud Drive o Google Drive, può sincronizzarlo. Il sigillo segue l\'orologio di questo dispositivo: chi cambia l\'orologio o legge i file dell\'app può aprire un messaggio in anticipo.';
 
   @override
   String get notificationsTitle => 'Notifiche';

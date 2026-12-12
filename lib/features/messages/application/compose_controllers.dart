@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/app_error.dart';
 import '../../../core/clock.dart';
+import '../../backup/application/automatic_backup.dart';
 import '../../notifications/application/ready_notifications.dart';
 import '../data/device_timezone.dart';
 import '../data/draft_repository.dart';
@@ -189,6 +190,7 @@ class AttachImageController extends _$AttachImageController {
 }
 
 /// Seals the draft: saves it as a sealed letter, schedules its notification,
+/// backs it up,
 /// then deletes the draft. Holds the draft as it was sealed.
 @riverpod
 class SealMessageController extends _$SealMessageController {
@@ -202,6 +204,7 @@ class SealMessageController extends _$SealMessageController {
     // Read before any await, so the draft is cleared even if the user leaves
     // the review screen while sealing.
     final localDraft = ref.read(composeDraftProvider.notifier);
+    final backup = ref.read(automaticBackupProvider.notifier);
     final result = await AsyncValue.guard(() async {
       // Re-check: time may have passed while the user was reviewing.
       final invalid =
@@ -224,6 +227,7 @@ class SealMessageController extends _$SealMessageController {
       return draft;
     });
     if (result.hasValue) {
+      backup.lettersChanged();
       if (ref.mounted) {
         ref.invalidate(upcomingMessagesProvider);
         unawaited(ref.read(readyNotificationsProvider.notifier).sync());

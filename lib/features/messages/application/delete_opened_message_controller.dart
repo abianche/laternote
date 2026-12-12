@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../backup/application/automatic_backup.dart';
 import '../../notifications/application/ready_notifications.dart';
 import '../data/messages_repository.dart';
 import 'inbox.dart';
@@ -20,9 +21,11 @@ class DeleteOpenedMessageController extends _$DeleteOpenedMessageController {
   Future<AsyncValue<void>> delete(String id) async {
     if (state.isLoading) return state;
     state = const AsyncLoading();
+    final backup = ref.read(automaticBackupProvider.notifier);
     final result = await AsyncValue.guard(
       () => ref.read(messagesRepositoryProvider).deleteOpenedMessage(id),
     );
+    if (result.hasValue) backup.lettersChanged();
     if (!ref.mounted) return result;
     // Refresh on failure too, so the inbox shows what is really stored.
     ref.invalidate(availableMessagesProvider);

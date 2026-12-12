@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/clock.dart';
 import 'package:laternote/core/database.dart';
+import 'package:laternote/features/backup/application/automatic_backup.dart';
 import 'package:laternote/features/backup/application/backup.dart';
 import 'package:laternote/features/backup/data/backup_folder_api.g.dart';
 import 'package:laternote/features/backup/data/backup_folder_repository.dart';
@@ -22,7 +23,7 @@ void main() {
   late ProviderContainer container;
 
   Backup backup() => container.read(backupProvider.notifier);
-  AsyncValue<BackedUp?> state() => container.read(backupProvider);
+  AsyncValue<BackupOutcome?> state() => container.read(backupProvider);
   Future<List<LetterRow>> letters(AppDatabase db) =>
       (db.select(db.letters)..orderBy([(l) => OrderingTerm.asc(l.id)])).get();
 
@@ -94,7 +95,7 @@ void main() {
 
   test('a failed backup reports why', () async {
     await backup().chooseFolder();
-    host.failWrite = 'permission_lost';
+    host.failEveryWrite = 'permission_lost';
 
     await backup().backUpNow();
 
@@ -114,5 +115,44 @@ void main() {
     await backup().turnOff();
 
     expect(await container.read(backupFolderProvider.future), isNull);
+  });
+
+  test('choosing a folder backs up to it straight away', () async {
+    await backup().chooseFolder();
+    // Waits for the first backup, which runs on its own.
+    await container.read(automaticBackupProvider.notifier).backUpNow();
+
+    expect(
+      decodeLetters(
+        host.folder('a')[BackupFolderRepository.fileName]!,
+      ).map((l) => l.body),
+      ['Body of 0b7e2c1a-4f3d-4c2b-9a8e-1d2c3b4a5f6e'],
+    );
+  });
+
+  test(
+    'a folder whose backup has nothing new is used without asking',
+    () async {
+      host.folder('a')[BackupFolderRepository.fileName] = encodeLetters(
+        await letters(db),
+        now,
+      );
+
+      await backup().chooseFolder();
+
+      expect(state().value, isNull);
+      expect((await container.read(backupFolderProvider.future))?.access, 'a');
+    },
+  );
+
+  test('a folder whose backup can\'t be checked is not used', () async {
+    host.failRead = 'write_failed';
+
+    await backup().chooseFolder();
+
+    expect(state().error, isA<BackupError>());
+    expect(await container.read(backupFolderProvider.future), isNull);
+    expect(host.released, ['a']);
+    expect(host.writes, 0);
   });
 }

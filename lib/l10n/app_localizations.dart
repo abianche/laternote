@@ -974,6 +974,18 @@ abstract class AppLocalizations {
   /// **'Backing up to {folder}'**
   String settingsBackupFolderOn(String folder);
 
+  /// No description provided for @settingsBackupLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {when}'**
+  String settingsBackupLast(String when);
+
+  /// No description provided for @settingsBackupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup to {folder} isn\'t working. {reason}'**
+  String settingsBackupFailed(String folder, String reason);
+
   /// No description provided for @settingsBackUpNow.
   ///
   /// In en, this message translates to:
@@ -995,7 +1007,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupWarningBody.
   ///
   /// In en, this message translates to:
-  /// **'The backup file isn\'t encrypted. It holds the text of all your letters, including sealed ones, and anyone who can open the folder can read them.'**
+  /// **'The backup file isn\'t encrypted. It holds the text of all your letters, including sealed ones, and anyone who can open the folder can read them. Laternote updates it whenever your letters change.'**
   String get backupWarningBody;
 
   /// No description provided for @backupChooseFolder.
@@ -1007,7 +1019,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupFolderBody.
   ///
   /// In en, this message translates to:
-  /// **'Back up now replaces {file} in {folder}. Laternote never goes online: the app that owns the folder, like iCloud Drive, syncs it.'**
+  /// **'Laternote replaces {file} in {folder} whenever your letters change. It never goes online: the app that owns the folder, like iCloud Drive, syncs it.'**
   String backupFolderBody(String file, String folder);
 
   /// No description provided for @backupChangeFolder.
@@ -1016,11 +1028,53 @@ abstract class AppLocalizations {
   /// **'Change folder'**
   String get backupChangeFolder;
 
+  /// No description provided for @backupChooseAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder again'**
+  String get backupChooseAgain;
+
   /// No description provided for @backupTurnOff.
   ///
   /// In en, this message translates to:
   /// **'Turn off'**
   String get backupTurnOff;
+
+  /// No description provided for @backupFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder already has a backup'**
+  String get backupFoundTitle;
+
+  /// No description provided for @backupFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The backup in {folder} has 1 letter that isn\'t on this device. Add it here, or replace the backup and lose it.} other{The backup in {folder} has {count} letters that aren\'t on this device. Add them here, or replace the backup and lose them.}}'**
+  String backupFoundBody(int count, String folder);
+
+  /// No description provided for @backupFoundUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Laternote can\'t read the backup in {folder}. If you use this folder, it will be replaced.'**
+  String backupFoundUnreadable(String folder);
+
+  /// No description provided for @backupFoundAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add letters'**
+  String get backupFoundAdd;
+
+  /// No description provided for @backupFoundReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace backup'**
+  String get backupFoundReplace;
+
+  /// No description provided for @backupFailedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backup failed. {reason}'**
+  String backupFailedNotice(String reason);
 
   /// No description provided for @backupDone.
   ///
@@ -1211,7 +1265,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyBackupsBody.
   ///
   /// In en, this message translates to:
-  /// **'Your sealed messages are included in your device\'s backup, so restoring it brings them back. If you choose a backup folder, Back up now writes all your letters there as one file that isn\'t encrypted, and the app that owns the folder, like iCloud Drive or Google Drive, may sync it. The seal follows this device\'s clock: anyone who changes the clock or reads the app\'s files can open a message early.'**
+  /// **'Your sealed messages are included in your device\'s backup, so restoring it brings them back. If you choose a backup folder, all your letters are written there whenever they change, as one file that isn\'t encrypted, and the app that owns the folder, like iCloud Drive or Google Drive, may sync it. The seal follows this device\'s clock: anyone who changes the clock or reads the app\'s files can open a message early.'**
   String get privacyBackupsBody;
 
   /// No description provided for @notificationsTitle.

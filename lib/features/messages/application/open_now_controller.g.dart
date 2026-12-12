@@ -42,7 +42,7 @@ final class OpenNowControllerProvider
   OpenNowController create() => OpenNowController();
 }
 
-String _$openNowControllerHash() => r'95e25afe2f7e806d15a346869bbe9f42229ff2d3';
+String _$openNowControllerHash() => r'505a4d4af61730bece85858522eb37156fa566cc';
 
 /// Opens a sealed letter that opens when the user chooses: makes it ready
 /// now and refreshes both lists. Holds the ID of the last letter opened, for

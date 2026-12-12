@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../backup/application/automatic_backup.dart';
 import '../data/messages_repository.dart';
 import 'inbox.dart';
 import 'upcoming_messages.dart';
@@ -17,10 +18,12 @@ class OpenNowController extends _$OpenNowController {
   Future<void> open(String id) async {
     if (state.isLoading) return;
     state = const AsyncLoading();
+    final backup = ref.read(automaticBackupProvider.notifier);
     final result = await AsyncValue.guard(() async {
       await ref.read(messagesRepositoryProvider).openNow(id);
       return id;
     });
+    if (result.hasValue) backup.lettersChanged();
     if (!ref.mounted) return;
     ref
       ..invalidate(upcomingMessagesProvider)

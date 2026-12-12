@@ -40,7 +40,7 @@ final class DeleteMessageControllerProvider
 }
 
 String _$deleteMessageControllerHash() =>
-    r'6d7ee3d14962cd45fc304a12c2141e83ce68a644';
+    r'5304e8b1fd3c17607681c9c074ef5ef8e511c8c4';
 
 /// Deletes a sealed message before it opens, cancels its notification and
 /// refreshes the upcoming list. Holds the outcome of the last deletion.

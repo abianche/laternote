@@ -1,12 +1,15 @@
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/app/app.dart';
 import 'package:laternote/app/theme.dart';
 import 'package:laternote/core/database.dart';
 import 'package:laternote/core/ui/hint_arrow.dart';
 import 'package:laternote/core/ui/knit.dart';
+import 'package:laternote/features/backup/application/automatic_backup.dart';
+import 'package:laternote/features/backup/data/backup_folder_repository.dart';
 import 'package:laternote/features/home/presentation/home_shell.dart';
 import 'package:laternote/features/messages/data/draft_repository.dart';
 import 'package:laternote/features/messages/data/letter_image_repository.dart';
@@ -24,6 +27,8 @@ import 'package:laternote/features/tutorial/data/tutorial_repository.dart';
 import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/backup/fake_backup_encoder.dart';
+import '../features/backup/fake_backup_folder_host.dart';
 import '../features/messages/fake_draft_repository.dart';
 import '../features/messages/fake_inbox_grouping_repository.dart';
 import '../features/messages/fake_letter_image_repository.dart';
@@ -36,6 +41,8 @@ import '../features/settings/fake_appearance_repository.dart';
 import '../features/tutorial/fake_tutorial_repository.dart';
 
 void main() {
+  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+
   /// Starts the app afresh; passing the same [tutorial] or [appearance] again
   /// is a restart on the same device.
   Future<void> launch(
@@ -45,6 +52,7 @@ void main() {
     FakeLocalNotificationsRepository? notifications,
     FakeOpenedFilesRepository? opened,
     FakeQuickActionsRepository? quickActions,
+    FakeBackupFolderHost? backupHost,
   }) async {
     notifications ??= FakeLocalNotificationsRepository();
     addTearDown(notifications.close);
@@ -76,6 +84,13 @@ void main() {
           quickActionsRepositoryProvider.overrideWithValue(
             quickActions ?? FakeQuickActionsRepository(),
           ),
+          backupFolderRepositoryProvider.overrideWithValue(
+            BackupFolderRepository(
+              backupHost ?? FakeBackupFolderHost(),
+              const FlutterSecureStorage(),
+            ),
+          ),
+          backupEncoderProvider.overrideWithValue(const FakeBackupEncoder()),
           draftRepositoryProvider.overrideWithValue(FakeDraftRepository()),
           letterImageRepositoryProvider.overrideWithValue(
             FakeLetterImageRepository(),
@@ -461,5 +476,40 @@ void main() {
         findsOneWidget,
       );
     });
+  });
+
+  testWidgets('a failed automatic backup is told on any screen, and leaving '
+      'the app backs up at once', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({
+      'backup_folder_access': 'a',
+      'backup_folder_name': 'Laternote',
+    });
+    final host = FakeBackupFolderHost()..failEveryWrite = 'no_space';
+    await launch(tester, backupHost: host);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(HomeShell)),
+    );
+
+    container.read(automaticBackupProvider.notifier).lettersChanged();
+    await tester.pump();
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pump();
+    await tester.pump();
+
+    expect(host.writes, 1);
+    expect(
+      find.text(
+        "Automatic backup failed. There isn't enough space for the backup. "
+        'The previous backup is unchanged.',
+      ),
+      findsOneWidget,
+    );
   });
 }
