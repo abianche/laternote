@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/routes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../messages/presentation/letter_transfer_tiles.dart';
+import '../../messages/presentation/writing_prompts_tile.dart';
 import '../../notifications/presentation/notifications_tile.dart';
 import 'appearance_tile.dart';
 import 'made_by_tile.dart';
@@ -21,6 +22,7 @@ class SettingsScreen extends StatelessWidget {
         children: [
           _SectionHeader(l10n.settingsSectionWriting),
           const NotificationsTile(),
+          const WritingPromptsTile(),
           _SectionHeader(l10n.settingsSectionAppearance),
           const AppearanceTile(),
           _SectionHeader(l10n.settingsSectionLetters),

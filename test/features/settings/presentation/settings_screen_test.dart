@@ -88,7 +88,7 @@ void main() {
     await pump(tester);
 
     expectSections(tester, [
-      ('Writing', ['Notifications']),
+      ('Writing', ['Notifications', 'Writing prompts']),
       ('Appearance', ['Appearance']),
       (
         'Your letters',
@@ -112,7 +112,7 @@ void main() {
     await pump(tester, locale: const Locale('it'), mode: ThemeMode.dark);
 
     expectSections(tester, [
-      ('Scrittura', ['Notifiche']),
+      ('Scrittura', ['Notifiche', 'Spunti di scrittura']),
       ('Aspetto', ['Aspetto']),
       (
         'Le tue lettere',
