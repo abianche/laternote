@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/core/app_error.dart';
+import 'package:laternote/features/messages/application/inbox.dart';
+import 'package:laternote/features/messages/application/upcoming_messages.dart';
 import 'package:laternote/features/messages/data/available_message.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/data/scheduled_message.dart';
@@ -83,6 +85,41 @@ void main() {
       await shows(container(FakeTutorialRepository())),
       isFalse,
     );
+  });
+
+  test('a reload keeps it, and a failed one hides it', () async {
+    final c = container(FakeTutorialRepository());
+    expect(await shows(c), isTrue);
+
+    c.invalidate(availableMessagesProvider);
+    expect(c.read(availableMessagesProvider).isLoading, isTrue);
+    expect(c.read(showNewMessageHintProvider), isTrue);
+    await pumpEventQueue();
+    expect(c.read(showNewMessageHintProvider), isTrue);
+
+    messages.error = const UnexpectedError();
+    c.invalidate(availableMessagesProvider);
+    await pumpEventQueue();
+    expect(c.read(showNewMessageHintProvider), isFalse);
+  });
+
+  test('shows once all letters are deleted, if compose never opened', () async {
+    messages.upcoming.add(
+      ScheduledMessage(
+        id: 'restored',
+        scheduledFor: DateTime(2030),
+        timezone: 'Europe/Rome',
+        createdAt: DateTime(2029),
+      ),
+    );
+    final c = container(FakeTutorialRepository());
+    expect(await shows(c), isFalse);
+
+    messages.upcoming.clear();
+    c.invalidate(upcomingMessagesProvider);
+    await pumpEventQueue();
+
+    expect(c.read(showNewMessageHintProvider), isTrue);
   });
 
   test('dismissing hides it at once and saves', () async {

@@ -13,7 +13,7 @@ A short tutorial on first launch: a few pages on writing, sealing, opening, and 
 - Closed midway, it shows again on the next launch.
 - If the flag can't be read, the app shows home. Marking it seen moves on at once; if saving fails, it shows again next launch.
 - It doesn't ask for notification permission.
-- The arrow shows only once both lists have loaded empty, so a device with letters (e.g. restored from a backup) never sees it, and one that gets a letter hides it. If its flag can't be read it doesn't show; if dismissing can't be saved it still goes away, and shows again next launch.
+- The arrow shows only once both lists have loaded empty, so a device with letters (e.g. restored from a backup) never sees it, and one that gets a letter hides it. If all letters are deleted before compose was ever opened, it shows: the user still hasn't written one. Reloading the lists leaves it as it was; a list that fails to load hides it. If its flag can't be read it doesn't show; if dismissing can't be saved it still goes away, and shows again next launch.
 - While the arrow shows, home's lists end above it and the button, so neither covers the empty-state text; empty states scroll when large text doesn't fit. It nudges a few times then rests, is still with OS animations off and takes no taps. Screen readers skip the arrow and its words, since the button says what it does; large words shrink to the arrow's height.
 - Replaying the tutorial doesn't bring the arrow back.
 

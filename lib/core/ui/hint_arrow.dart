@@ -11,6 +11,9 @@ class HintArrow extends StatefulWidget {
 
   static const size = Size(72, 64);
 
+  /// Times it moves down and back before it rests.
+  static const _nudges = 4;
+
   @override
   State<HintArrow> createState() => _HintArrowState();
 }
@@ -28,9 +31,9 @@ class _HintArrowState extends State<HintArrow>
     if (MediaQuery.disableAnimationsOf(context)) {
       _nudge.value = 0;
     } else if (!_nudge.isAnimating && _nudge.value == 0) {
-      // A few nudges, then rest. A cancelled ticker (on dispose) never
-      // completes this future.
-      _nudge.repeat(reverse: true, count: 8).then((_) {
+      // Down and back count separately. A cancelled ticker (on dispose)
+      // never completes this future.
+      _nudge.repeat(reverse: true, count: 2 * HintArrow._nudges).then((_) {
         if (mounted) _nudge.value = 0;
       });
     }

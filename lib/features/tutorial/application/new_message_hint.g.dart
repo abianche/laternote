@@ -64,22 +64,25 @@ abstract class _$NewMessageHintDismissed extends $AsyncNotifier<bool> {
 }
 
 /// Whether home points at the New message button: until compose is first
-/// opened, and only once both lists have loaded empty. Not while anything
-/// is loading or failed to load.
+/// opened, and only while both lists are known to be empty. Not before they
+/// first load or after one fails; a reload keeps the arrow as it was, so home
+/// doesn't jump.
 
 @ProviderFor(showNewMessageHint)
 final showNewMessageHintProvider = ShowNewMessageHintProvider._();
 
 /// Whether home points at the New message button: until compose is first
-/// opened, and only once both lists have loaded empty. Not while anything
-/// is loading or failed to load.
+/// opened, and only while both lists are known to be empty. Not before they
+/// first load or after one fails; a reload keeps the arrow as it was, so home
+/// doesn't jump.
 
 final class ShowNewMessageHintProvider
     extends $FunctionalProvider<bool, bool, bool>
     with $Provider<bool> {
   /// Whether home points at the New message button: until compose is first
-  /// opened, and only once both lists have loaded empty. Not while anything
-  /// is loading or failed to load.
+  /// opened, and only while both lists are known to be empty. Not before they
+  /// first load or after one fails; a reload keeps the arrow as it was, so home
+  /// doesn't jump.
   ShowNewMessageHintProvider._()
     : super(
         from: null,
@@ -114,4 +117,4 @@ final class ShowNewMessageHintProvider
 }
 
 String _$showNewMessageHintHash() =>
-    r'c5dddf9cab6755f8ab155611d4d10728d0a82222';
+    r'2d0e1fb2cedbe28054241100774217eb14944516';

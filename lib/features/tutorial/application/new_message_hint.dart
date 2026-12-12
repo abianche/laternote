@@ -36,10 +36,15 @@ class NewMessageHintDismissed extends _$NewMessageHintDismissed {
 }
 
 /// Whether home points at the New message button: until compose is first
-/// opened, and only once both lists have loaded empty. Not while anything
-/// is loading or failed to load.
+/// opened, and only while both lists are known to be empty. Not before they
+/// first load or after one fails; a reload keeps the arrow as it was, so home
+/// doesn't jump.
 @riverpod
-bool showNewMessageHint(Ref ref) =>
-    ref.watch(newMessageHintDismissedProvider).value == false &&
-    (ref.watch(availableMessagesProvider).value?.isEmpty ?? false) &&
-    (ref.watch(upcomingMessagesProvider).value?.isEmpty ?? false);
+bool showNewMessageHint(Ref ref) {
+  bool isEmpty(AsyncValue<List<Object>> letters) =>
+      !letters.hasError && (letters.value?.isEmpty ?? false);
+
+  return ref.watch(newMessageHintDismissedProvider).value == false &&
+      isEmpty(ref.watch(availableMessagesProvider)) &&
+      isEmpty(ref.watch(upcomingMessagesProvider));
+}
