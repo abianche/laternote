@@ -644,6 +644,12 @@ abstract class AppLocalizations {
   /// **'Adding the image…'**
   String get composeAddingImage;
 
+  /// No description provided for @composeAddPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a place'**
+  String get composeAddPlace;
+
   /// No description provided for @composeRemoveImage.
   ///
   /// In en, this message translates to:

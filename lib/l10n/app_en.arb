@@ -149,6 +149,7 @@
   "composePlaceHint": "Where are you writing from?",
   "composeAddImage": "Add an image",
   "composeAddingImage": "Adding the image…",
+  "composeAddPlace": "Add a place",
   "composeRemoveImage": "Remove image",
   "voiceTitle": "Voice message",
   "voicePlay": "Play voice message",
