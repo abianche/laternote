@@ -21,6 +21,10 @@ final class BackupFolder {
   final String name;
 }
 
+/// When sealing a letter leads to offering a backup folder: after the first
+/// letter, and one last time after the fifth.
+enum BackupOffer { first, last }
+
 /// How backups to the chosen folder are going.
 final class BackupStatus {
   const BackupStatus({this.lastSuccess, this.problem, this.pending = false});
@@ -68,6 +72,10 @@ class BackupFolderRepository {
   static const _nameKey = 'backup_folder_name';
   static const _statusKey = 'backup_status';
 
+  /// How many letters were sealed while a folder may still be offered.
+  static const _offerSealsKey = 'backup_offer_seals';
+  static const _lastOfferSeals = 5;
+
   final BackupFolderHostApi _host;
   final FlutterSecureStorage _storage;
 
@@ -90,6 +98,9 @@ class BackupFolderRepository {
   /// Makes [folder] the backup folder, giving up access to the previous one.
   Future<void> use(BackupFolder folder) async {
     final previous = await load();
+    // Someone who finds backup by themselves, or turns it off later, isn't
+    // asked again.
+    await _saveOfferSeals(_lastOfferSeals);
     await _save(folder);
     // Picking the same folder again gives the same handle on Android.
     if (previous != null && previous.access != folder.access) {
@@ -111,6 +122,23 @@ class BackupFolderRepository {
       await _storage.delete(key: _nameKey);
     });
     if (folder != null) await _release(folder.access);
+  }
+
+  /// Counts a sealed letter, and returns whether to offer a backup folder
+  /// now. Null when one is chosen or it isn't time to ask.
+  Future<BackupOffer?> letterSealed() async {
+    if (await load() != null) return null;
+    final earlier = await _stored(
+      () async => int.parse(await _storage.read(key: _offerSealsKey) ?? '0'),
+    );
+    if (earlier >= _lastOfferSeals) return null;
+    final seals = earlier + 1;
+    await _saveOfferSeals(seals);
+    return switch (seals) {
+      1 => BackupOffer.first,
+      _lastOfferSeals => BackupOffer.last,
+      _ => null,
+    };
   }
 
   /// How the last backups to the folder went. A stored status that can't be
@@ -159,6 +187,9 @@ class BackupFolderRepository {
     await _storage.write(key: _accessKey, value: folder.access);
     await _storage.write(key: _nameKey, value: folder.name);
   });
+
+  Future<void> _saveOfferSeals(int seals) =>
+      _stored(() => _storage.write(key: _offerSealsKey, value: '$seals'));
 
   Future<void> _release(String access) async {
     try {

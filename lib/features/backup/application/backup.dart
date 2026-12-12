@@ -51,6 +51,17 @@ class Backup extends _$Backup {
   @override
   FutureOr<BackupOutcome?> build() => null;
 
+  /// Counts a letter the user sealed, and returns whether to offer a backup
+  /// folder now. Best effort: never fails, so it can't get in the way of
+  /// sealing.
+  Future<BackupOffer?> letterSealed() async {
+    try {
+      return await ref.read(backupFolderRepositoryProvider).letterSealed();
+    } on AppError {
+      return null;
+    }
+  }
+
   /// Lets the user pick the backup folder, replacing any earlier one. If it
   /// holds a backup with letters that aren't on this device, nothing changes
   /// yet and the outcome is a [BackupFound].

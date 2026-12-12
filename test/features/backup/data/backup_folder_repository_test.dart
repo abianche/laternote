@@ -75,6 +75,17 @@ void main() {
     expect(host.released, ['a']);
   });
 
+  test('offers nothing while a folder is chosen or once it was', () async {
+    await pickAndUse();
+    expect(await repository.letterSealed(), isNull);
+
+    await repository.turnOff();
+
+    for (var letter = 1; letter <= 6; letter++) {
+      expect(await repository.letterSealed(), isNull);
+    }
+  });
+
   test('backing up twice leaves one file with the latest backup', () async {
     final folder = await pickAndUse();
 

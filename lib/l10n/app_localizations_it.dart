@@ -644,6 +644,19 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get backupPromptTitle => 'Vuoi tenere una copia delle lettere?';
+
+  @override
+  String get backupPromptBody =>
+      'Le tue lettere sono su questo dispositivo: se lo perdi, potresti perdere anche loro. Scegli una cartella, per esempio in iCloud Drive o Google Drive, e Laternote vi terrà una copia aggiornata. Puoi farlo anche più tardi dalle Impostazioni.';
+
+  @override
+  String get backupPromptLater => 'Chiedimelo più tardi';
+
+  @override
+  String get backupPromptNotNow => 'Non ora';
+
+  @override
   String get backupDone => 'Backup delle lettere eseguito';
 
   @override
@@ -759,7 +772,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get privacyBackupsBody =>
-      'I messaggi sigillati sono inclusi nel backup del dispositivo, quindi ripristinarlo li riporta indietro. Se scegli una cartella di backup, tutte le lettere vi vengono scritte ogni volta che cambiano, in un unico file non cifrato, e l\'app a cui appartiene la cartella, come iCloud Drive o Google Drive, può sincronizzarlo. Il sigillo segue l\'orologio di questo dispositivo: chi cambia l\'orologio o legge i file dell\'app può aprire un messaggio in anticipo.';
+      'I messaggi sigillati sono inclusi nel backup del dispositivo, quindi ripristinarlo li riporta indietro. Android può smettere di salvare una raccolta grande, per esempio con molte immagini o messaggi vocali; una cartella di backup non ha questo limite. Se scegli una cartella di backup, tutte le lettere vi vengono scritte ogni volta che cambiano, in un unico file non cifrato, e l\'app a cui appartiene la cartella, come iCloud Drive o Google Drive, può sincronizzarlo. Il sigillo segue l\'orologio di questo dispositivo: chi cambia l\'orologio o legge i file dell\'app può aprire un messaggio in anticipo.';
 
   @override
   String get notificationsTitle => 'Notifiche';

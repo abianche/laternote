@@ -1076,6 +1076,30 @@ abstract class AppLocalizations {
   /// **'Automatic backup failed. {reason}'**
   String backupFailedNotice(String reason);
 
+  /// No description provided for @backupPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a copy of your letters?'**
+  String get backupPromptTitle;
+
+  /// No description provided for @backupPromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your letters are on this device, so losing it could mean losing them. Choose a folder, like one in iCloud Drive or Google Drive, and Laternote keeps a copy there up to date. You can also do this later in Settings.'**
+  String get backupPromptBody;
+
+  /// No description provided for @backupPromptLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask me later'**
+  String get backupPromptLater;
+
+  /// No description provided for @backupPromptNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get backupPromptNotNow;
+
   /// No description provided for @backupDone.
   ///
   /// In en, this message translates to:
@@ -1265,7 +1289,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyBackupsBody.
   ///
   /// In en, this message translates to:
-  /// **'Your sealed messages are included in your device\'s backup, so restoring it brings them back. If you choose a backup folder, all your letters are written there whenever they change, as one file that isn\'t encrypted, and the app that owns the folder, like iCloud Drive or Google Drive, may sync it. The seal follows this device\'s clock: anyone who changes the clock or reads the app\'s files can open a message early.'**
+  /// **'Your sealed messages are included in your device\'s backup, so restoring it brings them back. Android may stop backing up a large collection, such as one with many images or voice messages; a backup folder doesn\'t have that limit. If you choose a backup folder, all your letters are written there whenever they change, as one file that isn\'t encrypted, and the app that owns the folder, like iCloud Drive or Google Drive, may sync it. The seal follows this device\'s clock: anyone who changes the clock or reads the app\'s files can open a message early.'**
   String get privacyBackupsBody;
 
   /// No description provided for @notificationsTitle.

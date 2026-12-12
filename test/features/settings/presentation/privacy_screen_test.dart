@@ -36,5 +36,9 @@ void main() {
     );
     await tester.scrollUntilVisible(backupFolder, 100);
     expect(backupFolder, findsOneWidget);
+    expect(
+      find.textContaining('Android may stop backing up a large collection'),
+      findsOneWidget,
+    );
   });
 }

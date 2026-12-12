@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:laternote/app/localization.dart';
@@ -92,6 +93,8 @@ void main() {
   }
 
   setUp(() {
+    // The backup folder was already offered for the last time.
+    FlutterSecureStorage.setMockInitialValues({'backup_offer_seals': '5'});
     repository = FakeMessagesRepository();
     drafts = FakeDraftRepository();
     images = FakeLetterImageRepository();
@@ -790,6 +793,29 @@ void main() {
     expect(find.textContaining('Opens '), findsOneWidget);
     expect(find.text('Dear me'), findsNothing);
     expect(drafts.stored, isNull);
+  });
+
+  testWidgets('offers a backup folder after the notifications question', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    notifications.status = NotificationAccess.notDetermined;
+    await pumpApp(tester);
+    await tester.enterText(find.byType(TextFormField).first, 'Dear me');
+    container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
+    await tapButton(tester, 'Seal…');
+    await tapButton(tester, 'Seal message');
+
+    final backup = find.text('Keep a copy of your letters?');
+    expect(find.text('Know when it opens'), findsOneWidget);
+    expect(backup, findsNothing);
+    await tapButton(tester, 'Not now');
+    expect(backup, findsOneWidget);
+    await tapButton(tester, 'Ask me later');
+
+    expect(repository.calls, hasLength(1));
+    expect(find.byType(UpcomingMessagesList), findsOneWidget);
+    expect(find.textContaining('Sealed until'), findsOneWidget);
   });
 
   testWidgets('sealing tucks the letter into its envelope first', (
