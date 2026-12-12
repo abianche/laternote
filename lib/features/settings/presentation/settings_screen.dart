@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../backup/presentation/backup_tiles.dart';
 import '../../messages/presentation/letter_transfer_tiles.dart';
 import '../../messages/presentation/writing_prompts_tile.dart';
 import '../../notifications/presentation/notifications_tile.dart';
@@ -27,6 +28,7 @@ class SettingsScreen extends StatelessWidget {
           const AppearanceTile(),
           _SectionHeader(l10n.settingsSectionLetters),
           const LetterTransferTiles(),
+          const BackupTiles(),
           _SectionHeader(l10n.settingsSectionAbout),
           ListTile(
             leading: const Icon(Icons.help_outline),

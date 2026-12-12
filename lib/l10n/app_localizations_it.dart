@@ -35,6 +35,26 @@ class AppLocalizationsIt extends AppLocalizations {
   String get errorPlayback => 'Impossibile riprodurre il messaggio vocale.';
 
   @override
+  String get errorBackupFolderMissing =>
+      'La cartella di backup non si trova. Sceglila di nuovo.';
+
+  @override
+  String get errorBackupPermissionLost =>
+      'Laternote non può più scrivere nella cartella di backup. Sceglila di nuovo.';
+
+  @override
+  String get errorBackupNoSpace =>
+      'Non c\'è abbastanza spazio per il backup. Il backup precedente non è cambiato.';
+
+  @override
+  String get errorBackupUnsupportedFolder =>
+      'Questa cartella non può contenere backup. Scegline un\'altra.';
+
+  @override
+  String get errorBackupFailed =>
+      'Impossibile scrivere il backup. Il backup precedente non è cambiato.';
+
+  @override
   String get validationBodyEmpty => 'Scrivi qualcosa al te del futuro.';
 
   @override
@@ -535,6 +555,50 @@ class AppLocalizationsIt extends AppLocalizations {
   String get exportSaved => 'Lettere salvate';
 
   @override
+  String get settingsBackupFolder => 'Cartella di backup';
+
+  @override
+  String get settingsBackupFolderOff =>
+      'Disattivata. Tieni una copia delle lettere in una cartella come iCloud Drive o Google Drive';
+
+  @override
+  String settingsBackupFolderOn(String folder) {
+    return 'Backup in $folder';
+  }
+
+  @override
+  String get settingsBackUpNow => 'Esegui backup ora';
+
+  @override
+  String settingsBackUpNowSubtitle(String file, String folder) {
+    return 'Sostituisci $file in $folder con tutte le lettere';
+  }
+
+  @override
+  String get backupWarningTitle => 'Fare il backup in una cartella?';
+
+  @override
+  String get backupWarningBody =>
+      'Il file di backup non è cifrato. Contiene il testo di tutte le lettere, anche di quelle sigillate, e chiunque possa aprire la cartella può leggerle.';
+
+  @override
+  String get backupChooseFolder => 'Scegli cartella';
+
+  @override
+  String backupFolderBody(String file, String folder) {
+    return 'Esegui backup ora sostituisce $file in $folder. Laternote non va mai online: è l\'app a cui appartiene la cartella, come iCloud Drive, a sincronizzarla.';
+  }
+
+  @override
+  String get backupChangeFolder => 'Cambia cartella';
+
+  @override
+  String get backupTurnOff => 'Disattiva';
+
+  @override
+  String get backupDone => 'Backup delle lettere eseguito';
+
+  @override
   String get pdfAction => 'Stampa o salva come PDF';
 
   @override
@@ -619,7 +683,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get privacySealedBody =>
-      'Laternote non ha account né server. I messaggi sigillati sono conservati su questo dispositivo insieme all\'orario di apertura e al fuso orario, o alla nota \"apri quando…\", e non lo lasciano mai, se non nei backup del dispositivo, nelle esportazioni che fai tu o nelle lettere che mandi a qualcuno come file. Il file di una lettera mandata non è criptato, e chiunque lo riceva può aggiungerla.';
+      'Laternote non ha account né server. I messaggi sigillati sono conservati su questo dispositivo insieme all\'orario di apertura e al fuso orario, o alla nota \"apri quando…\", e non lo lasciano mai, se non nei backup del dispositivo, nella cartella di backup che scegli, nelle esportazioni che fai tu o nelle lettere che mandi a qualcuno come file. Il file di una lettera mandata non è criptato, e chiunque lo riceva può aggiungerla.';
 
   @override
   String get privacyNotificationsTitle => 'Notifiche';
@@ -647,7 +711,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get privacyBackupsBody =>
-      'I messaggi sigillati sono inclusi nel backup del dispositivo, quindi ripristinarlo li riporta indietro. Il sigillo segue l\'orologio di questo dispositivo: chi cambia l\'orologio o legge i file dell\'app può aprire un messaggio in anticipo.';
+      'I messaggi sigillati sono inclusi nel backup del dispositivo, quindi ripristinarlo li riporta indietro. Se scegli una cartella di backup, Esegui backup ora vi scrive tutte le lettere in un unico file non cifrato, e l\'app a cui appartiene la cartella, come iCloud Drive o Google Drive, può sincronizzarlo. Il sigillo segue l\'orologio di questo dispositivo: chi cambia l\'orologio o legge i file dell\'app può aprire un messaggio in anticipo.';
 
   @override
   String get notificationsTitle => 'Notifiche';

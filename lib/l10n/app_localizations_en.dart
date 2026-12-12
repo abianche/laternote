@@ -34,6 +34,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorPlayback => 'Couldn\'t play the voice message.';
 
   @override
+  String get errorBackupFolderMissing =>
+      'The backup folder can\'t be found. Choose it again.';
+
+  @override
+  String get errorBackupPermissionLost =>
+      'Laternote can no longer write to the backup folder. Choose it again.';
+
+  @override
+  String get errorBackupNoSpace =>
+      'There isn\'t enough space for the backup. The previous backup is unchanged.';
+
+  @override
+  String get errorBackupUnsupportedFolder =>
+      'This folder can\'t hold backups. Choose another one.';
+
+  @override
+  String get errorBackupFailed =>
+      'Couldn\'t write the backup. The previous backup is unchanged.';
+
+  @override
   String get validationBodyEmpty => 'Write something to your future self.';
 
   @override
@@ -530,6 +550,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportSaved => 'Letters saved';
 
   @override
+  String get settingsBackupFolder => 'Backup folder';
+
+  @override
+  String get settingsBackupFolderOff =>
+      'Off. Keep a copy of your letters in a folder like iCloud Drive or Google Drive';
+
+  @override
+  String settingsBackupFolderOn(String folder) {
+    return 'Backing up to $folder';
+  }
+
+  @override
+  String get settingsBackUpNow => 'Back up now';
+
+  @override
+  String settingsBackUpNowSubtitle(String file, String folder) {
+    return 'Replace $file in $folder with all your letters';
+  }
+
+  @override
+  String get backupWarningTitle => 'Back up to a folder?';
+
+  @override
+  String get backupWarningBody =>
+      'The backup file isn\'t encrypted. It holds the text of all your letters, including sealed ones, and anyone who can open the folder can read them.';
+
+  @override
+  String get backupChooseFolder => 'Choose folder';
+
+  @override
+  String backupFolderBody(String file, String folder) {
+    return 'Back up now replaces $file in $folder. Laternote never goes online: the app that owns the folder, like iCloud Drive, syncs it.';
+  }
+
+  @override
+  String get backupChangeFolder => 'Change folder';
+
+  @override
+  String get backupTurnOff => 'Turn off';
+
+  @override
+  String get backupDone => 'Letters backed up';
+
+  @override
   String get pdfAction => 'Print or save as PDF';
 
   @override
@@ -613,7 +677,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacySealedBody =>
-      'Laternote has no accounts and no servers. Sealed messages are stored on this device with their opening time and time zone, or their \"open when…\" note, and never leave it except in backups of your device, exports you make or letters you give to someone as a file. A given letter\'s file isn\'t encrypted, and anyone it reaches can add it.';
+      'Laternote has no accounts and no servers. Sealed messages are stored on this device with their opening time and time zone, or their \"open when…\" note, and never leave it except in backups of your device, the backup folder you choose, exports you make or letters you give to someone as a file. A given letter\'s file isn\'t encrypted, and anyone it reaches can add it.';
 
   @override
   String get privacyNotificationsTitle => 'Notifications';
@@ -641,7 +705,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyBackupsBody =>
-      'Your sealed messages are included in your device\'s backup, so restoring it brings them back. The seal follows this device\'s clock: anyone who changes the clock or reads the app\'s files can open a message early.';
+      'Your sealed messages are included in your device\'s backup, so restoring it brings them back. If you choose a backup folder, Back up now writes all your letters there as one file that isn\'t encrypted, and the app that owns the folder, like iCloud Drive or Google Drive, may sync it. The seal follows this device\'s clock: anyone who changes the clock or reads the app\'s files can open a message early.';
 
   @override
   String get notificationsTitle => 'Notifications';

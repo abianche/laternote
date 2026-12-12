@@ -29,6 +29,13 @@ String appErrorText(AppLocalizations l10n, AppError error) => switch (error) {
   MicrophoneDeniedError() => l10n.errorMicrophoneDenied,
   RecordingError() => l10n.errorRecording,
   PlaybackError() => l10n.errorPlayback,
+  BackupError(:final problem) => switch (problem) {
+    BackupProblem.folderMissing => l10n.errorBackupFolderMissing,
+    BackupProblem.permissionLost => l10n.errorBackupPermissionLost,
+    BackupProblem.noSpace => l10n.errorBackupNoSpace,
+    BackupProblem.unsupportedFolder => l10n.errorBackupUnsupportedFolder,
+    BackupProblem.failed => l10n.errorBackupFailed,
+  },
   LinkOpenError() => l10n.errorLinkOpen,
   UnexpectedError() => l10n.errorUnexpected,
 };
