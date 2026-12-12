@@ -29,7 +29,7 @@ Do the steps in order. Fix this file in a PR whenever a release shows it is wron
 - [ ] If the listing changed since the last upload, upload it ([setup](environments.md#play-store-listing)) and check both languages in Play Console. On the first release, do this after the closed testing upload in step 4:
 
   ```sh
-  cd android && fastlane listing
+  cd android && bundle exec fastlane listing
   ```
 
 - [ ] Contact email, category and privacy policy URL are set, and the URL loads.
@@ -47,7 +47,7 @@ Do the steps in order. Fix this file in a PR whenever a release shows it is wron
 - [ ] Upload the AAB and its release notes to closed testing, still on a clean `main` at the commit from step 2. The lane rebuilds the AAB from a clean tree ([setup](environments.md#upload-with-fastlane)):
 
   ```sh
-  cd android && fastlane alpha
+  cd android && bundle exec fastlane alpha
   ```
 
 - [ ] Install it from Play on a device and check: compose, seal, the notification (also after a reboot), opening a message, export and import, and the app in Italian. For an update, install over the previous release and check that its messages are still there.

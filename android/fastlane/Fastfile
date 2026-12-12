@@ -21,7 +21,7 @@ platform :android do
     ensure_git_branch(branch: "^main$")
     ensure_git_status_clean
 
-    # supply sends blank notes for a language that has none.
+    # supply leaves out a language that has no notes.
     build = File.read("../../pubspec.yaml")[/^version: .*\+(\d+)$/, 1]
     Dir["metadata/android/*/"].each do |language|
       notes = "#{language}changelogs/#{build}.txt"

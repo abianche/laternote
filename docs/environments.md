@@ -47,7 +47,7 @@ must match the one from `keytool -list -v -keystore <keystore> -alias upload`, a
 
 The `alpha` lane in `android/fastlane/` builds the production bundle, then uploads it and its release notes to Play closed testing. It runs locally only. Setup on a new machine:
 
-- `brew install fastlane`.
+- `bundle install` in `android/`.
 - The Play service-account JSON key lives outside the repo, with a backup in the maintainer's password manager. To create one, follow fastlane's [supply setup](https://docs.fastlane.tools/actions/supply/#setup) and let the account release to testing tracks and manage the store presence, on Laternote only.
 - `android/fastlane/.env` (gitignored, never committed) points fastlane at it:
 
@@ -60,8 +60,8 @@ The release notes are in `android/fastlane/metadata/android/<language>/changelog
 The lane stops unless the repo is on `main` with no uncommitted changes. Run in `android/`:
 
 ```sh
-SUPPLY_VALIDATE_ONLY=true fastlane alpha  # checks the upload with Play, publishes nothing
-fastlane alpha                            # releases to the closed testers
+SUPPLY_VALIDATE_ONLY=true bundle exec fastlane alpha  # checks the upload with Play, publishes nothing
+bundle exec fastlane alpha                            # releases to the closed testers
 ```
 
 ### Play store listing
@@ -71,8 +71,8 @@ fastlane alpha                            # releases to the closed testers
 The `listing` lane uploads them without a bundle. It needs the same setup as above and a release in closed testing, which fastlane looks up first. Run in `android/`:
 
 ```sh
-SUPPLY_VALIDATE_ONLY=true fastlane listing  # checks the listing with Play, publishes nothing
-fastlane listing                            # updates the listing in both languages
+SUPPLY_VALIDATE_ONLY=true bundle exec fastlane listing  # checks the listing with Play, publishes nothing
+bundle exec fastlane listing                            # updates the listing in both languages
 ```
 
 ## Versioning
@@ -114,7 +114,7 @@ bundle exec fastlane beta
 
 `ios/fastlane/metadata/` and `ios/fastlane/screenshots/` are the only source of the App Store name, subtitle, promotional text, keywords, URLs, copyright and screenshots, in `en-US` and `it` (`default` is for both). The description is Play's `full_description.txt`. Change them there, not in App Store Connect: the next upload overwrites it.
 
-The `listing` lane uploads them without a build and never submits for review. It needs the same setup as above, except signing. It writes to the version in `pubspec.yaml`: the version being prepared in App Store Connect is renamed to it, or a new one is created, so it must not be released yet. It also turns off phased release and removes any App Review attachment. "What's New" and the [header and search results art](store/listing.md#app-store-header-and-search-results) are added by hand.
+The `listing` lane uploads them without a build and never submits for review. It needs the same setup as above, except signing. It writes to the version in `pubspec.yaml`: the version being prepared in App Store Connect is renamed to it, or a new one is created, so it must not be released yet. It also turns off phased release. "What's New" and the [header and search results art](store/listing.md#app-store-header-and-search-results) are added by hand.
 
 Run in `ios/`; it opens a preview and uploads only after you confirm:
 
