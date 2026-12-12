@@ -363,6 +363,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composeAddImage => 'Add an image';
 
   @override
+  String get composeAddingImage => 'Adding the image…';
+
+  @override
   String get composeRemoveImage => 'Remove image';
 
   @override
