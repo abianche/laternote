@@ -4,11 +4,12 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 
 ## Flows
 
-- **Compose:** the draft is restored → edits are autosaved on the device, and a pending edit is saved when the app goes to the background → choose "On a date" and pick the time, or "When I choose" and write an "open when…" note → "Seal…" checks the text, place and time or note and opens the review screen.
+- **Compose:** the draft is restored, with a card for each of its voice message, image and place, and a row of buttons for those it lacks → edits are autosaved on the device, and a pending edit is saved when the app goes to the background → choose "On a date" and pick the time, or "When I choose" and write an "open when…" note → "Seal…" checks the text, place and time or note and opens the review screen.
 - **Writing prompt:** compose opens on an empty letter with prompts on → a card above the paper shows a question picked at random → "Another" picks a different one, the close button hides it → the first keystroke hides it until compose opens again.
 - **Seal:** review → check text, place and time or note again → insert the letter with the device's time zone → refresh the Sealed list and sync notifications → delete the draft → sew the button on, offer notifications while the user hasn't decided (only for a letter with a date), and go to the Sealed tab.
 - **Discard:** confirm → delete the draft, its image and its voice message from the device → home.
-- **Attach an image:** pick a photo → it comes back scaled down → reject it if too large or unreadable, with Retry → save it with the draft. Until it is attached the card shows a spinner, and taps on it, "Seal…" and Discard are off.
+- **Add a place:** the place button → the place field, focused → leaving it blank turns it back into the button.
+- **Attach an image:** pick a photo → it comes back scaled down → reject it if too large or unreadable, with Retry → save it with the draft. Until it is attached a card with a spinner takes its button's place, and "Seal…" and Discard are off.
 - **Record a voice message:** tap record → if the microphone isn't allowed yet, explain why, then show the system prompt; if denied, say how to turn it on and offer the device settings → record → stop → save it with the draft → play it back, record again or remove it.
 - **Delete a sealed letter:** Sealed list → confirm → delete only if the letter isn't ready → refresh the list, also on failure → cancel its notification.
 - **Delete an opened letter:** letter screen or a Read row in the Inbox → confirm, saying it can't be undone and that exports and backups keep their copies → delete only if the letter is ready and opened → refresh the Inbox, also on failure → clear its notification → from the letter screen, go home.
@@ -23,6 +24,7 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 
 ## Rules and edge cases
 
+- Compose shows the voice message, image and place as icon buttons in one row under the letter (tooltips give their names), and a card only once one is added, being recorded or being attached. Removing it brings its button back; with all three added there is no row. The row wraps, so it fits narrow screens and has room for more buttons.
 - A letter's text can't be blank and holds at most 20,000 characters; a place holds at most 80 and is trimmed, with blank meaning none. Lengths count code points, as the database checks do.
 - The delivery time must still be in the future when sealing, not only when reviewing. It is stored in UTC with the zone at writing time, and shown in the device's current zone.
 - A letter that opens when chosen has a required "open when…" note (trimmed, never blank, at most 80 characters) and no time; it never notifies. Sealed shows the note instead of a date and countdown; the note can't be changed. Opening it sets its time to that moment, so from then on it is an ordinary ready letter; the Inbox row says "Opened" instead of "Arrived", and the letter screen and PDF show the note and when it was opened instead of "Set to open". Switching compose between the two keeps both the picked time and the note, and seals only the chosen one.
