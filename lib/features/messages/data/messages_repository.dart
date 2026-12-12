@@ -211,6 +211,12 @@ class MessagesRepository {
     )..orderBy([(l) => OrderingTerm.asc(l.createdAt)])).get(),
   );
 
+  /// The ID of every letter.
+  Future<Set<String>> letterIds() => _guard(() async {
+    final query = _db.selectOnly(_letters)..addColumns([_letters.id]);
+    return {for (final row in await query.get()) row.read(_letters.id)!};
+  });
+
   /// Adds [letters] whose ID isn't stored yet and returns how many were
   /// added. All or nothing: a failure adds none.
   Future<int> importLetters(List<LetterRow> letters) => _guard(

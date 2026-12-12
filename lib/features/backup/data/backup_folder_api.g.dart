@@ -180,7 +180,8 @@ class _PigeonCodec extends StandardMessageCodec {
 /// Called from Dart. Failures use the codes `folder_missing` (the folder
 /// is gone or can't be resolved), `permission_lost` (the app may no longer
 /// write there), `no_space`, `unsupported_folder` (the folder's provider
-/// can't create or rename files) and `write_failed`.
+/// can't create or rename files), `too_large` (a file to read is over its
+/// cap) and `write_failed` (any other).
 class BackupFolderHostApi {
   /// Constructor for [BackupFolderHostApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
@@ -237,6 +238,29 @@ class BackupFolderHostApi {
       pigeonVar_channelName,
       isNullValid: true,
     );
+  }
+
+  /// The content of the file [name] in the folder, downloaded first if its
+  /// provider keeps it online, or null when it isn't there. A file over
+  /// [maxBytes] is refused.
+  Future<Uint8List?> readFile(String access, String name, int maxBytes) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.laternote.BackupFolderHostApi.readFile$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[access, name, maxBytes],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as Uint8List?;
   }
 
   /// Writes [bytes] to the file [name] in the folder, replacing it. The

@@ -8,6 +8,7 @@ import android.provider.DocumentsContract.Document
 import android.system.ErrnoException
 import android.system.OsConstants
 import io.flutter.embedding.engine.FlutterEngine
+import java.io.ByteArrayOutputStream
 import java.io.FileNotFoundException
 import java.io.IOException
 import kotlin.coroutines.Continuation
@@ -67,6 +68,25 @@ class BackupFolder(private val activity: Activity) : BackupFolderHostApi {
         guarded { release(Uri.parse(access)) }
     }
 
+    override fun readFile(access: String, name: String, maxBytes: Long): ByteArray? = guarded {
+        val tree = folder(access)
+        // A replace that never finished leaves the latest copy set aside.
+        val file = find(tree, name) ?: find(tree, aside(name)) ?: return null
+        val stream = resolver.openInputStream(file)
+            ?: throw BackupFolderError("write_failed", null, null)
+        stream.use { input ->
+            val out = ByteArrayOutputStream()
+            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (out.size() + count > maxBytes) throw BackupFolderError("too_large", null, null)
+                out.write(buffer, 0, count)
+            }
+            out.toByteArray()
+        }
+    }
+
     override fun writeFile(access: String, name: String, bytes: ByteArray): String? = guarded {
         val tree = folder(access)
         val file = find(tree, name) ?: create(tree, name)
@@ -78,7 +98,7 @@ class BackupFolder(private val activity: Activity) : BackupFolderHostApi {
 
     override fun replaceFile(access: String, from: String, to: String) = guarded {
         val tree = folder(access)
-        val aside = "$to.old"
+        val aside = aside(to)
         // A copy set aside by a replace that never finished is the latest
         // complete one: put it back before anything else.
         if (find(tree, to) == null) find(tree, aside)?.let { rename(it, to) }
@@ -102,6 +122,9 @@ class BackupFolder(private val activity: Activity) : BackupFolderHostApi {
         find(tree, name)?.let { DocumentsContract.deleteDocument(resolver, it) }
         Unit
     }
+
+    /** The name [name] is kept under while a new file takes its place. */
+    private fun aside(name: String): String = "$name.old"
 
     private fun rename(file: Uri, name: String): Uri =
         DocumentsContract.renameDocument(resolver, file, name)

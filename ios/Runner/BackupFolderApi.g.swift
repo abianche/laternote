@@ -268,7 +268,8 @@ class BackupFolderApiPigeonCodec: FlutterStandardMessageCodec, @unchecked Sendab
 /// Called from Dart. Failures use the codes `folder_missing` (the folder
 /// is gone or can't be resolved), `permission_lost` (the app may no longer
 /// write there), `no_space`, `unsupported_folder` (the folder's provider
-/// can't create or rename files) and `write_failed`.
+/// can't create or rename files), `too_large` (a file to read is over its
+/// cap) and `write_failed` (any other).
 ///
 /// Generated protocol from Pigeon that represents a handler of messages from Flutter.
 protocol BackupFolderHostApi {
@@ -278,6 +279,10 @@ protocol BackupFolderHostApi {
   func pickFolder() async throws -> PickedFolder?
   /// Gives up access to the folder behind [access].
   func releaseFolder(access: String) throws
+  /// The content of the file [name] in the folder, downloaded first if its
+  /// provider keeps it online, or null when it isn't there. A file over
+  /// [maxBytes] is refused.
+  func readFile(access: String, name: String, maxBytes: Int64) throws -> FlutterStandardTypedData?
   /// Writes [bytes] to the file [name] in the folder, replacing it. The
   /// write itself is not atomic. Returns a fresh handle when the old one
   /// went stale, otherwise null.
@@ -332,6 +337,28 @@ class BackupFolderHostApiSetup {
       }
     } else {
       releaseFolderChannel.setMessageHandler(nil)
+    }
+    /// The content of the file [name] in the folder, downloaded first if its
+    /// provider keeps it online, or null when it isn't there. A file over
+    /// [maxBytes] is refused.
+    let readFileChannel = taskQueue == nil
+      ? FlutterBasicMessageChannel(name: "dev.flutter.pigeon.laternote.BackupFolderHostApi.readFile\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+      : FlutterBasicMessageChannel(name: "dev.flutter.pigeon.laternote.BackupFolderHostApi.readFile\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec, taskQueue: taskQueue)
+    if let api = api {
+      readFileChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let accessArg = args[0] as! String
+        let nameArg = args[1] as! String
+        let maxBytesArg = args[2] as! Int64
+        do {
+          let result = try api.readFile(access: accessArg, name: nameArg, maxBytes: maxBytesArg)
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      readFileChannel.setMessageHandler(nil)
     }
     /// Writes [bytes] to the file [name] in the folder, replacing it. The
     /// write itself is not atomic. Returns a fresh handle when the old one

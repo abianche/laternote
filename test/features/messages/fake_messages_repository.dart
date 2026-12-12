@@ -79,6 +79,12 @@ class FakeMessagesRepository implements MessagesRepository {
   }
 
   @override
+  Future<Set<String>> letterIds() async {
+    if (error case final error?) throw error;
+    return {for (final l in letters) l.id};
+  }
+
+  @override
   Future<int> importLetters(List<LetterRow> rows) async {
     if (error case final error?) throw error;
     final ids = {for (final l in letters) l.id};

@@ -271,7 +271,8 @@ private open class BackupFolderApiPigeonCodec : StandardMessageCodec() {
  * Called from Dart. Failures use the codes `folder_missing` (the folder
  * is gone or can't be resolved), `permission_lost` (the app may no longer
  * write there), `no_space`, `unsupported_folder` (the folder's provider
- * can't create or rename files) and `write_failed`.
+ * can't create or rename files), `too_large` (a file to read is over its
+ * cap) and `write_failed` (any other).
  *
  * Generated interface from Pigeon that represents a handler of messages from Flutter.
  */
@@ -284,6 +285,12 @@ interface BackupFolderHostApi {
   suspend fun pickFolder(): PickedFolder?
   /** Gives up access to the folder behind [access]. */
   fun releaseFolder(access: String)
+  /**
+   * The content of the file [name] in the folder, downloaded first if its
+   * provider keeps it online, or null when it isn't there. A file over
+   * [maxBytes] is refused.
+   */
+  fun readFile(access: String, name: String, maxBytes: Long): ByteArray?
   /**
    * Writes [bytes] to the file [name] in the folder, replacing it. The
    * write itself is not atomic. Returns a fresh handle when the old one
@@ -331,6 +338,25 @@ interface BackupFolderHostApi {
             val wrapped: List<Any?> = try {
               api.releaseFolder(accessArg)
               listOf(null)
+            } catch (exception: Throwable) {
+              BackupFolderApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.laternote.BackupFolderHostApi.readFile$separatedMessageChannelSuffix", codec, taskQueue)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val accessArg = args[0] as String
+            val nameArg = args[1] as String
+            val maxBytesArg = args[2] as Long
+            val wrapped: List<Any?> = try {
+              listOf(api.readFile(accessArg, nameArg, maxBytesArg))
             } catch (exception: Throwable) {
               BackupFolderApiPigeonUtils.wrapError(exception)
             }
