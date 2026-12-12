@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/features/home/data/quick_actions_repository.dart';
 import 'package:quick_actions/quick_actions.dart';
@@ -31,14 +33,35 @@ void main() {
     );
   });
 
-  test('offers every action with its title', () {
+  test('offers every action with its title and icon', () {
     expect(
-      [for (final i in plugin.items!) (i.type, i.localizedTitle)],
+      [for (final i in plugin.items!) (i.type, i.localizedTitle, i.icon)],
       [
-        ('seal_letter', 'Title of sealLetter'),
-        ('sealed_letters', 'Title of sealedLetters'),
+        ('seal_letter', 'Title of sealLetter', 'shortcut_seal_letter'),
+        ('sealed_letters', 'Title of sealedLetters', 'shortcut_sealed_letters'),
       ],
     );
+  });
+
+  test('every icon exists on both platforms and survives shrinking', () {
+    final keep = File('android/app/src/main/res/raw/keep.xml')
+        .readAsStringSync();
+    for (final action in QuickAction.values) {
+      final icon = action.icon;
+      expect(
+        File('android/app/src/main/res/drawable/$icon.xml').existsSync(),
+        isTrue,
+        reason: icon,
+      );
+      expect(keep, contains('@drawable/$icon'));
+      expect(
+        File(
+          'ios/Runner/Assets.xcassets/$icon.imageset/$icon.svg',
+        ).existsSync(),
+        isTrue,
+        reason: icon,
+      );
+    }
   });
 
   test('passes on the actions it knows and ignores others', () {

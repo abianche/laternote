@@ -6,15 +6,19 @@ part 'quick_actions_repository.g.dart';
 /// The actions offered when the app icon is long-pressed.
 enum QuickAction {
   /// Opens compose.
-  sealLetter('seal_letter'),
+  sealLetter('seal_letter', 'shortcut_seal_letter'),
 
   /// Opens home on the Sealed tab.
-  sealedLetters('sealed_letters');
+  sealedLetters('sealed_letters', 'shortcut_sealed_letters');
 
-  const QuickAction(this.type);
+  const QuickAction(this.type, this.icon);
 
   /// The ID the OS hands back when the action is used.
   final String type;
+
+  /// The native image of the same name: an asset catalog image on iOS, a
+  /// drawable on Android.
+  final String icon;
 }
 
 /// The only code that talks to the quick actions plugin: Home Screen quick
@@ -38,7 +42,11 @@ class QuickActionsRepository {
     });
     await _plugin.setShortcutItems([
       for (final action in QuickAction.values)
-        ShortcutItem(type: action.type, localizedTitle: titles(action)),
+        ShortcutItem(
+          type: action.type,
+          localizedTitle: titles(action),
+          icon: action.icon,
+        ),
     ]);
   }
 }

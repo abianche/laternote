@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ic_notification is referenced only by name from Dart, so resource
-     shrinking can't see it is used. -->
+<!-- These drawables are referenced only by name from Dart, so resource
+     shrinking can't see they are used. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/ic_notification" />
+    tools:keep="@drawable/ic_notification,@drawable/shortcut_seal_letter,@drawable/shortcut_sealed_letters" />
