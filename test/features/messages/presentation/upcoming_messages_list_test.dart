@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +19,7 @@ import 'package:laternote/features/messages/application/upcoming_messages.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/data/scheduled_message.dart';
 import 'package:laternote/features/messages/presentation/envelope_tile.dart';
+import 'package:laternote/features/messages/presentation/letter_codes_screen.dart';
 import 'package:laternote/features/messages/presentation/upcoming_messages_list.dart';
 import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
@@ -272,7 +274,7 @@ void main() {
       await tester.tap(find.byTooltip('Give to someone'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), name);
-      await tester.tap(find.text('Share'));
+      await tester.tap(find.text('Share file'));
       await tester.pumpAndSettle();
     }
 
@@ -284,17 +286,17 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Give this letter to someone'), findsOneWidget);
-      expect(find.textContaining("isn't encrypted"), findsOneWidget);
+      expect(find.textContaining('Neither is encrypted'), findsOneWidget);
 
       await tester.enterText(find.byType(TextFormField), '  ');
-      await tester.tap(find.text('Share'));
+      await tester.tap(find.text('Share file'));
       await tester.pumpAndSettle();
 
       expect(find.text('Write who the letter is from.'), findsOneWidget);
       expect(files.shared, isEmpty);
 
       await tester.enterText(find.byType(TextFormField), 'Alessio');
-      await tester.tap(find.text('Share'));
+      await tester.tap(find.text('Share file'));
       await tester.pumpAndSettle();
 
       final file = files.shared.single;
@@ -324,7 +326,7 @@ void main() {
       expect(find.textContaining('until they choose to open it'), findsOne);
 
       await tester.enterText(find.byType(TextFormField), 'Alessio');
-      await tester.tap(find.text('Share'));
+      await tester.tap(find.text('Share file'));
       await tester.pumpAndSettle();
 
       final file = files.shared.single;
@@ -366,6 +368,71 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.widgetWithText(TextFormField, 'Ale'), findsOneWidget);
+    });
+
+    Future<void> showCodeAs(WidgetTester tester, String name) async {
+      await tester.tap(find.byTooltip('Give to someone'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), name);
+      await tester.tap(find.text('Show QR code'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('shows a QR code, then asks about the copy', (tester) async {
+      await pumpGiving(tester);
+      await showCodeAs(tester, 'Alessio');
+
+      expect(find.byType(LetterCodesScreen), findsOneWidget);
+      expect(files.shared, isEmpty);
+      expect(find.text('Keep your copy?'), findsNothing);
+
+      await tester.ensureVisible(find.text('They have it'));
+      await tester.tap(find.text('They have it'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Remove'));
+      await tester.pumpAndSettle();
+
+      expect(repository.deleted, [repository.letters.single.id]);
+    });
+
+    testWidgets('leaving the QR code keeps the copy without asking', (
+      tester,
+    ) async {
+      await pumpGiving(tester);
+      await showCodeAs(tester, 'Alessio');
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Keep your copy?'), findsNothing);
+      expect(repository.deleted, isEmpty);
+    });
+
+    testWidgets('a letter with an image offers only the file and says why', (
+      tester,
+    ) async {
+      repository.letters[0] = repository.letters.single.copyWith(
+        image: Value(Uint8List(3)),
+      );
+      await pumpGiving(tester);
+
+      await tester.tap(find.byTooltip('Give to someone'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(AppLocalizationsEn().validationAttachmentInCode),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<TextButton>(find.widgetWithText(TextButton, 'Show QR code'))
+            .enabled,
+        isFalse,
+      );
+      await tester.enterText(find.byType(TextFormField), 'Alessio');
+      await tester.tap(find.text('Share file'));
+      await tester.pumpAndSettle();
+      expect(files.shared, hasLength(1));
     });
 
     testWidgets('a failed share says why and asks nothing more', (

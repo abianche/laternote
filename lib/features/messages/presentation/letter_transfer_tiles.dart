@@ -1,13 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/routes.dart';
 import '../../../core/error_message.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/letter_transfer.dart';
 import '../application/receive_letter.dart';
 
 /// Settings rows to export letters to a file, import them back and open a
-/// letter file someone gave. The app reports received letters.
+/// letter file or scan the QR code of a letter someone gave. The app reports received letters.
 class LetterTransferTiles extends ConsumerWidget {
   const LetterTransferTiles({super.key});
 
@@ -57,6 +59,12 @@ class LetterTransferTiles extends ConsumerWidget {
           subtitle: Text(l10n.settingsOpenLetterSubtitle),
           enabled: !ref.watch(receiveLetterProvider).isLoading,
           onTap: () => ref.read(receiveLetterProvider.notifier).pick(),
+        ),
+        ListTile(
+          leading: const Icon(Icons.qr_code_scanner_outlined),
+          title: Text(l10n.settingsScanLetter),
+          subtitle: Text(l10n.settingsScanLetterSubtitle),
+          onTap: () => context.push(Routes.scanLetter),
         ),
       ],
     );

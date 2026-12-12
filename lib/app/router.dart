@@ -6,6 +6,7 @@ import '../features/home/presentation/home_shell.dart';
 import '../features/messages/presentation/compose_screen.dart';
 import '../features/messages/presentation/message_screen.dart';
 import '../features/messages/presentation/review_screen.dart';
+import '../features/messages/presentation/scan_letter_screen.dart';
 import '../features/settings/presentation/privacy_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/tutorial/presentation/dismisses_new_message_hint.dart';
@@ -56,6 +57,10 @@ GoRouter router(Ref ref) {
               GoRoute(
                 path: 'privacy',
                 builder: (_, _) => const PrivacyScreen(),
+              ),
+              GoRoute(
+                path: 'scan',
+                builder: (_, _) => const ScanLetterScreen(),
               ),
               GoRoute(
                 path: 'tutorial',

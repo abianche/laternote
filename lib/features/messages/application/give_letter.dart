@@ -1,10 +1,13 @@
+import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/app_error.dart';
+import '../../../core/database.dart';
 import '../../../core/limits.dart';
 import '../data/giver_name_repository.dart';
+import '../data/letter_codes.dart';
 import '../data/letter_file_repository.dart';
 import '../data/letters_file.dart';
 import '../data/messages_repository.dart';
@@ -33,15 +36,29 @@ Future<String?> giverName(Ref ref) async {
   }
 }
 
-/// A letter that was handed to the share sheet.
+/// Why sealed letter [id] can't be given as QR codes, or null if it can. When
+/// it can't be looked up this is null, and giving it says why.
+@riverpod
+Future<ValidationProblem?> codeProblem(Ref ref, String id) async {
+  try {
+    return await ref.read(messagesRepositoryProvider).hasAttachment(id)
+        ? ValidationProblem.attachmentInCode
+        : null;
+  } on AppError {
+    return null;
+  }
+}
+
+/// A letter that was handed to the share sheet, or turned into QR codes.
 final class LetterGiven {
   const LetterGiven(this.id);
 
   final String id;
 }
 
-/// Gives one of the user's own sealed letters to someone as a letter file
-/// through the share sheet. Holds the last letter given, or null.
+/// Gives one of the user's own sealed letters to someone, as a letter file
+/// through the share sheet or as QR codes to scan from the screen. Holds the
+/// last letter given, or null.
 @riverpod
 class GiveLetter extends _$GiveLetter {
   @override
@@ -59,7 +76,41 @@ class GiveLetter extends _$GiveLetter {
     required String Function(String sender) text,
     Rect? origin,
   }) async {
-    if (state.isLoading) return false;
+    final shared = await _give(id, sender, (letter, from) async {
+      await ref
+          .read(letterFileRepositoryProvider)
+          .share(
+            encodeGift(letter, from),
+            giftFileName(fileLabel(from)),
+            LetterFileType.letter,
+            origin,
+            text: text(from),
+          );
+      return true;
+    });
+    return shared ?? false;
+  }
+
+  /// The QR codes that hold sealed letter [id] as given by [sender]. Refuses
+  /// what [give] does, and a letter with an image or voice message, which
+  /// would take thousands of codes. Returns null when it fails; the error is
+  /// in the state.
+  Future<List<Uint8List>?> codes(String id, String sender) =>
+      _give(id, sender, (letter, from) async {
+        if (letter.image != null || letter.audio != null) {
+          throw const ValidationError(ValidationProblem.attachmentInCode);
+        }
+        return splitIntoCodes(encodeGift(letter, from));
+      });
+
+  /// Checks [sender] and letter [id], remembers the name and hands both to
+  /// [action]. Returns its result, or null when busy or failed.
+  Future<T?> _give<T>(
+    String id,
+    String sender,
+    Future<T> Function(LetterRow letter, String from) action,
+  ) async {
+    if (state.isLoading) return null;
     state = const AsyncLoading();
     final result = await AsyncValue.guard(() async {
       if (validateSender(sender) case final problem?) {
@@ -75,18 +126,9 @@ class GiveLetter extends _$GiveLetter {
       } on AppError {
         // Only a suggestion for next time.
       }
-      await ref
-          .read(letterFileRepositoryProvider)
-          .share(
-            encodeGift(letter, from),
-            giftFileName(fileLabel(from)),
-            LetterFileType.letter,
-            origin,
-            text: text(from),
-          );
-      return LetterGiven(id);
+      return action(letter, from);
     });
-    if (ref.mounted) state = result;
-    return result.hasValue;
+    if (ref.mounted) state = result.whenData((_) => LetterGiven(id));
+    return result.value;
   }
 }

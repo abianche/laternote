@@ -39,6 +39,7 @@ dependencies:
   audioplayers: ^6.8.1
   app_settings: ^9.1.0
   quick_actions: ^1.1.1
+  flutter_zxing: ^4.2.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

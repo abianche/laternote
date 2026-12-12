@@ -18,6 +18,7 @@ enum ValidationProblem {
   deliveryInPast,
   alreadyOpening,
   notOpenedYet,
+  attachmentInCode,
 }
 
 final class ValidationError extends AppError {
@@ -45,6 +46,16 @@ final class ImageError extends AppError {
 /// The microphone is turned off for the app.
 final class MicrophoneDeniedError extends AppError {
   const MicrophoneDeniedError();
+}
+
+/// The camera is turned off for the app.
+final class CameraDeniedError extends AppError {
+  const CameraDeniedError();
+}
+
+/// The camera can't be used, e.g. there is none or another app has it.
+final class CameraError extends AppError {
+  const CameraError();
 }
 
 /// A voice message couldn't be recorded.

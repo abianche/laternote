@@ -1,6 +1,6 @@
 # Messages
 
-Writing, sealing, listing, opening and deleting letters, printing opened ones, moving them to and from a file, and giving them to someone else. Letters open at a date or, sealed with an "open when…" note, whenever the user chooses. Owns the one unsealed draft, the writing prompts and their on/off setting, the sealed letters (`MessagesRepository` is the only code that touches them), the attached image, voice message and place, the export and letter file formats, and the native code that receives letter files opened with the app. Home's Inbox (with its groups) and Sealed tabs, the compose, review and letter screens, and the Writing prompts, Export, Import and Open a letter file rows in Settings are built here.
+Writing, sealing, listing, opening and deleting letters, printing opened ones, moving them to and from a file, and giving them to someone else. Letters open at a date or, sealed with an "open when…" note, whenever the user chooses. Owns the one unsealed draft, the writing prompts and their on/off setting, the sealed letters (`MessagesRepository` is the only code that touches them), the attached image, voice message and place, the export and letter file formats, and the native code that receives letter files opened with the app. Home's Inbox (with its groups) and Sealed tabs, the compose, review and letter screens, the Writing prompts, Export, Import, Open a letter file and Scan a letter rows in Settings, and the screens that show and scan QR codes are built here.
 
 ## Flows
 
@@ -19,8 +19,9 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 - **Print or save as PDF:** opened letter → Print, Share or Save → check again that it is ready → draw its pages and build the PDF → system print dialog, share sheet or save dialog.
 - **Export:** warn that the file isn't encrypted → Share or Save → write every letter to one dated JSON file → system save dialog or share sheet.
 - **Import:** pick a file → read the whole file → add the letters whose ID isn't stored yet, in one transaction → refresh lists and sync notifications → say how many were added.
-- **Give:** an own Sealed row → Give to someone → a dialog says the file isn't encrypted and asks who it's from (the last name used is suggested) → check the name → read the letter, refusing it if it is ready or was received → write the letter file → share sheet with a file named after the sender and a line with the opening date and store links → "Keep your copy?": Keep leaves it sealed, Remove deletes it as a sealed letter.
-- **Receive:** a letter file opened with the app ([app](../../app/CLAUDE.md)) or picked with Open a letter file → read it → add it if its ID isn't stored yet → refresh lists and sync notifications → say who it's from and when it opens, or that it is already here → if added, go to Sealed, or the Inbox if it is already ready.
+- **Give:** an own Sealed row → Give to someone → a dialog says the letter won't be encrypted, asks who it's from (the last name used is suggested) and offers Share file or Show QR code → check the name → read the letter, refusing it if it is ready or was received → write the letter file → share sheet with a file named after the sender and a line with the opening date and store links, or the file as QR codes on screen until "They have it" → "Keep your copy?": Keep leaves it sealed, Remove deletes it as a sealed letter.
+- **Scan:** Scan a letter in Settings → the camera opens, with the system prompt the first time; if denied, say how to turn it on and offer the device settings → read the QR codes, showing how many of the letter's are read → once it has them all, close and receive the letter file they hold, as below.
+- **Receive:** a letter file opened with the app ([app](../../app/CLAUDE.md)), picked with Open a letter file or scanned → read it → add it if its ID isn't stored yet → refresh lists and sync notifications → say who it's from and when it opens, or that it is already here → if added, go to Sealed, or the Inbox if it is already ready.
 
 ## Rules and edge cases
 
@@ -52,6 +53,10 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 - A received letter has a sender; the user's own have none. Received letters show "From …" in Sealed, the Inbox and the letter screen, are sealed like the user's own (they can't be edited, can be deleted before they are ready) and can't be given on. The sender is a trimmed name of at most 40 characters, never blank.
 - A letter file holds one never-opened letter with its sender, image, voice message and "open when…" note, as gzip of versioned JSON; the format is defined next to the export's in `data/`. Version 1 files, whose letter has a date, are still read. Anything else, a file over 12 MB compressed or unpacked, or one invalid field rejects it and adds nothing. Receiving the same file twice, or the sender opening their own, adds nothing.
 - The share text and file name give only the sender and the opening date, or that it opens when the recipient chooses, never the text, place or note.
+- QR codes hold the letter file, split into numbered parts of 400 bytes that loop on screen, also with animations off; a short letter takes one code. They are shown as a stitched patch in the light colors, also in dark mode, because scanners need dark on light. The layout is defined in `data/letter_codes.dart`. Parts are read in any order; each carries a mark of its letter, so a code of another letter starts over with that one. Any other QR code is ignored and said so.
+- A letter with an image or voice message can't be given as QR codes; the dialog says why and still offers the file. Only whether it has one is looked up, when Give is tapped.
+- Leaving the QR codes without "They have it" counts as not given, so "Keep your copy?" isn't asked.
+- The camera is used only while scanning, and its frames are read on the device and never kept. `LetterCameraRepository` sets up the camera, and only the scan and QR code screens use `flutter_zxing`'s widgets.
 - Opened files are received one at a time, in order, also when one is picked meanwhile.
 - The file, image, voice, share and print plugins are each used by one repository, which turns their failures into app errors. `OpenedFilesRepository` is the only code that talks to the native side receiving opened files: the file is read off the main thread, refused over the cap before it is read, and on iOS the copy the system made is deleted.
 - Every change to the stored letters (a seal, import, received letter, delete or first open) tells [Backup](../backup/CLAUDE.md), which writes it later and never fails the change. New code that changes letters must do the same.
@@ -68,7 +73,8 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 - The import size cap keeps a wrong pick from loading a huge file into memory.
 - A letter file is compressed so previews (Quick Look, Files, Mail) don't show the text; a key inside the same file couldn't truly protect it, so the seal stays a promise, and forwarding is accepted (decisions log, 2026-12-10). The unpacked size is capped too, so a small file can't fill memory.
 - Open a letter file offers only letter files on iOS, which knows the type the app declares. Android doesn't know the extension, so its picker offers every file; that also covers files whose type a messaging app dropped. The content is checked either way.
-- The sender's copy isn't removed by itself: the share sheet can't reliably tell a send from a cancel, so the user decides.
+- QR codes carry the same file as sharing does, so a scanned letter goes through the same checks, and there is one format to keep. Images and voice messages are left out because they would take thousands of codes (decisions log, 2026-12-12).
+- The sender's copy isn't removed by itself: the share sheet can't reliably tell a send from a cancel, and a screen can't tell whether its codes were read, so the user decides.
 - A failed delete still refreshes the list: the letter has usually just started opening, and the list should say so.
 - A letter that opens when chosen gets its time when opened, rather than a status of its own, so the Inbox, deleting, PDFs and export treat it like any ready letter (decisions log, 2026-12-11). Opening asks first, because it can't be undone.
 - Opened letters are grouped automatically, with no folders or tags to manage, so a long Inbox stays easy to browse (decisions log, 2026-12-09).
@@ -79,6 +85,6 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 - [Notifications](../notifications/CLAUDE.md): synced after sealing, deleting and importing; offered after a seal.
 - [App](../../app/CLAUDE.md): routes, and opening a letter from a notification.
 - [Drawn UI](../../core/ui/CLAUDE.md): envelopes, letter paper, date patches and the sewn button.
-- [Settings](../settings/CLAUDE.md): hosts the Writing prompts, Export, Import and Open a letter file rows.
+- [Settings](../settings/CLAUDE.md): hosts the Writing prompts, Export, Import, Open a letter file and Scan a letter rows.
 - [Backup](../backup/CLAUDE.md): backs up every letter in the export format after each change, and adds the letters of a backup found in a picked folder.
 - [App](../../app/CLAUDE.md): receives letter files opened with the app, shows the outcome and goes to the letter's tab.

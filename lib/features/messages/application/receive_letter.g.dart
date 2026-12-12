@@ -9,7 +9,7 @@ part of 'receive_letter.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// Adds letters given by someone else, from a file opened with the app or
-/// picked in it. Holds the outcome of the last one, or null when there is
+/// picked in it, or from scanned QR codes. Holds the outcome of the last one, or null when there is
 /// nothing to report (no file, or the pick was cancelled). Files are read
 /// one at a time.
 
@@ -17,13 +17,13 @@ part of 'receive_letter.dart';
 final receiveLetterProvider = ReceiveLetterProvider._();
 
 /// Adds letters given by someone else, from a file opened with the app or
-/// picked in it. Holds the outcome of the last one, or null when there is
+/// picked in it, or from scanned QR codes. Holds the outcome of the last one, or null when there is
 /// nothing to report (no file, or the pick was cancelled). Files are read
 /// one at a time.
 final class ReceiveLetterProvider
     extends $AsyncNotifierProvider<ReceiveLetter, LetterReceived?> {
   /// Adds letters given by someone else, from a file opened with the app or
-  /// picked in it. Holds the outcome of the last one, or null when there is
+  /// picked in it, or from scanned QR codes. Holds the outcome of the last one, or null when there is
   /// nothing to report (no file, or the pick was cancelled). Files are read
   /// one at a time.
   ReceiveLetterProvider._()
@@ -45,10 +45,10 @@ final class ReceiveLetterProvider
   ReceiveLetter create() => ReceiveLetter();
 }
 
-String _$receiveLetterHash() => r'8c1e554a94aba999d27b8c9b56540a9f5f9d400c';
+String _$receiveLetterHash() => r'2f68f183652569a30ba6519311e824111cbaaf0e';
 
 /// Adds letters given by someone else, from a file opened with the app or
-/// picked in it. Holds the outcome of the last one, or null when there is
+/// picked in it, or from scanned QR codes. Holds the outcome of the last one, or null when there is
 /// nothing to report (no file, or the pick was cancelled). Files are read
 /// one at a time.
 

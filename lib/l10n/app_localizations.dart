@@ -1241,7 +1241,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacySealedBody.
   ///
   /// In en, this message translates to:
-  /// **'Laternote has no accounts and no servers. Sealed messages are stored on this device with their opening time and time zone, or their \"open when…\" note, and never leave it except in backups of your device, the backup folder you choose, exports you make or letters you give to someone as a file. A given letter\'s file isn\'t encrypted, and anyone it reaches can add it.'**
+  /// **'Laternote has no accounts and no servers. Sealed messages are stored on this device with their opening time and time zone, or their \"open when…\" note, and never leave it except in backups of your device, the backup folder you choose, exports you make or letters you give to someone as a file or a QR code. A given letter isn\'t encrypted, and anyone its file reaches, or who scans its code, can add it. The camera is used only to scan a letter someone shows you, and nothing it sees is saved.'**
   String get privacySealedBody;
 
   /// No description provided for @privacyNotificationsTitle.
@@ -1421,13 +1421,13 @@ abstract class AppLocalizations {
   /// No description provided for @giveBody.
   ///
   /// In en, this message translates to:
-  /// **'They get a file to open in Laternote, where it stays sealed until its date. The file isn\'t encrypted.'**
+  /// **'Share it as a file, or show a QR code if they\'re with you. In their Laternote it stays sealed until its date. Neither is encrypted.'**
   String get giveBody;
 
   /// No description provided for @giveBodyWhenChosen.
   ///
   /// In en, this message translates to:
-  /// **'They get a file to open in Laternote, where it stays sealed until they choose to open it. The file isn\'t encrypted.'**
+  /// **'Share it as a file, or show a QR code if they\'re with you. In their Laternote it stays sealed until they choose to open it. Neither is encrypted.'**
   String get giveBodyWhenChosen;
 
   /// No description provided for @giveFromLabel.
@@ -1445,8 +1445,14 @@ abstract class AppLocalizations {
   /// No description provided for @giveShare.
   ///
   /// In en, this message translates to:
-  /// **'Share'**
+  /// **'Share file'**
   String get giveShare;
+
+  /// No description provided for @giveShowCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Show QR code'**
+  String get giveShowCode;
 
   /// File name of a given letter, without extension. Never the letter's content.
   ///
@@ -1484,7 +1490,7 @@ abstract class AppLocalizations {
   /// No description provided for @giveKeepBody.
   ///
   /// In en, this message translates to:
-  /// **'Keep it in Sealed to have it open for you too, or remove it from this device. The letter you shared stays as it is.'**
+  /// **'Keep it in Sealed to have it open for you too, or remove it from this device. The letter you gave stays as it is.'**
   String get giveKeepBody;
 
   /// No description provided for @giveKeep.
@@ -1510,6 +1516,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a letter someone gave you'**
   String get settingsOpenLetterSubtitle;
+
+  /// No description provided for @settingsScanLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a letter'**
+  String get settingsScanLetter;
+
+  /// No description provided for @settingsScanLetterSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a letter shown as a QR code'**
+  String get settingsScanLetterSubtitle;
+
+  /// No description provided for @codesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this letter'**
+  String get codesTitle;
+
+  /// No description provided for @codesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code of your letter'**
+  String get codesLabel;
+
+  /// No description provided for @codesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'On their phone, open Laternote, go to Settings, tap Scan a letter and point the camera here.'**
+  String get codesBody;
+
+  /// No description provided for @codesMany.
+  ///
+  /// In en, this message translates to:
+  /// **'This letter takes {count} codes, shown one after another. Keep both phones steady until theirs has them all.'**
+  String codesMany(int count);
+
+  /// No description provided for @codesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'They have it'**
+  String get codesDone;
+
+  /// No description provided for @scanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a letter'**
+  String get scanTitle;
+
+  /// No description provided for @scanCameraLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera view'**
+  String get scanCameraLabel;
+
+  /// No description provided for @scanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the QR code on the other phone.'**
+  String get scanHint;
+
+  /// No description provided for @scanProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{found} of {total} codes read. Keep the camera on them.'**
+  String scanProgress(int found, int total);
+
+  /// No description provided for @scanUnknownCode.
+  ///
+  /// In en, this message translates to:
+  /// **'This QR code isn\'t a Laternote letter.'**
+  String get scanUnknownCode;
+
+  /// No description provided for @scanOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get scanOpenSettings;
+
+  /// No description provided for @errorCameraDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'To scan a letter, allow the camera for Laternote in your device\'s settings.'**
+  String get errorCameraDenied;
+
+  /// No description provided for @errorCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera can\'t be used right now. Try again.'**
+  String get errorCamera;
+
+  /// No description provided for @validationAttachmentInCode.
+  ///
+  /// In en, this message translates to:
+  /// **'A QR code can\'t hold an image or voice message, so give this letter as a file.'**
+  String get validationAttachmentInCode;
 
   /// No description provided for @receiveAdded.
   ///
