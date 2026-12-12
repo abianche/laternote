@@ -16,7 +16,7 @@
 default_platform(:android)
 
 platform :android do
-  desc "Upload the production bundle and its release notes to Play closed testing"
+  desc "Build and upload the production bundle and its release notes to Play closed testing"
   lane :alpha do
     ensure_git_branch(branch: "^main$")
     ensure_git_status_clean
