@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/app/app.dart';
 import 'package:laternote/app/theme.dart';
 import 'package:laternote/core/database.dart';
+import 'package:laternote/core/ui/hint_arrow.dart';
 import 'package:laternote/core/ui/knit.dart';
 import 'package:laternote/features/home/presentation/home_shell.dart';
 import 'package:laternote/features/messages/data/draft_repository.dart';
@@ -52,7 +53,7 @@ void main() {
         key: UniqueKey(),
         overrides: [
           tutorialRepositoryProvider.overrideWithValue(
-            tutorial ?? FakeTutorialRepository(seen: true),
+            tutorial ?? FakeTutorialRepository(seen: true, hintDismissed: true),
           ),
           appearanceRepositoryProvider.overrideWithValue(
             appearance ?? FakeAppearanceRepository(),
@@ -162,6 +163,36 @@ void main() {
     await tap(tester, find.text('Finish'));
 
     expect(notifications.calls, isNot(contains('requestPermission')));
+  });
+
+  testWidgets('the New message arrow goes away for good once compose opens', (
+    tester,
+  ) async {
+    final tutorial = FakeTutorialRepository();
+    await launch(tester, tutorial: tutorial);
+    await tap(tester, find.text('Skip'));
+    expect(find.byType(HintArrow), findsOneWidget);
+
+    await tap(tester, find.text('New message'));
+    await tap(tester, find.byType(BackButton));
+    expect(find.text('Inbox'), findsOneWidget);
+    expect(find.byType(HintArrow), findsNothing);
+
+    await launch(tester, tutorial: tutorial);
+    expect(find.byType(HintArrow), findsNothing);
+  });
+
+  testWidgets('a New message arrow that cannot be saved still goes away', (
+    tester,
+  ) async {
+    await launch(tester, tutorial: FakeTutorialRepository(failSave: true));
+    await tap(tester, find.text('Skip'));
+
+    await tap(tester, find.text('New message'));
+    await tap(tester, find.byType(BackButton));
+
+    expect(find.byType(HintArrow), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('an unreadable seen flag opens home', (tester) async {

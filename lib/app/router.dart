@@ -8,6 +8,7 @@ import '../features/messages/presentation/message_screen.dart';
 import '../features/messages/presentation/review_screen.dart';
 import '../features/settings/presentation/privacy_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import '../features/tutorial/presentation/dismisses_new_message_hint.dart';
 import '../features/tutorial/presentation/first_launch_gate.dart';
 import '../features/tutorial/presentation/tutorial_screen.dart';
 import 'routes.dart';
@@ -33,7 +34,9 @@ GoRouter router(Ref ref) {
         routes: [
           GoRoute(
             path: 'compose',
-            builder: (_, _) => const ComposeScreen(),
+            // However compose is reached, home's arrow to it is done.
+            builder: (_, _) =>
+                const DismissesNewMessageHint(child: ComposeScreen()),
             routes: [
               GoRoute(
                 path: 'review',
