@@ -4,17 +4,29 @@ All notable changes to Laternote are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 Each version is tagged per platform (`<version>+<build>-android`, `<version>+<build>-ios`); its link and date are those of the newer of the two tags.
 
-## Unreleased
+## [1.4.0] - 2026-12-12
 
 ### Added
 
 - Seal a letter with an "open when…" note instead of a date, and open it whenever you choose.
 - Compose suggests a question to write about on an empty letter. You can ask for another, hide it, or turn prompts off in Settings.
 - The app icon has dark and tinted versions on iOS, and a themed icon on Android.
+- Give a sealed letter in person by showing its QR code. The other person scans it with Laternote.
+- Back up all your letters to a folder you choose, such as in iCloud Drive or Google Drive, by tapping "Back up now" or automatically after changes.
+- After you seal a letter, Laternote offers to choose a backup folder if you haven't.
+- Long-press the app icon to seal a letter or go straight to your sealed letters.
+- New users see an arrow pointing to the New message button until they open it.
+- Settings ends with the Althenos logo.
 
 ### Changed
 
 - Settings tiles are grouped under Writing, Appearance, Your letters and About.
+- Compose shows voice message, image and place as one compact row of buttons.
+- Choosing "On a date" or "When I choose" moved from compose to the review screen, just before sealing.
+
+### Fixed
+
+- Adding an image to a letter shows a loading indicator, and a failure can be retried instead of failing silently.
 
 ## [1.3.0] - 2026-12-10
 
@@ -85,6 +97,7 @@ First release.
 - Export letters to a file, save or share it, and import it back.
 - English and Italian.
 
+[1.4.0]: https://github.com/abianche/laternote/releases/tag/1.4.0%2B9-ios
 [1.3.0]: https://github.com/abianche/laternote/releases/tag/1.3.0%2B8-ios
 [1.2.2]: https://github.com/abianche/laternote/releases/tag/1.2.2%2B7-ios
 [1.2.1]: https://github.com/abianche/laternote/releases/tag/1.2.1%2B6-ios
