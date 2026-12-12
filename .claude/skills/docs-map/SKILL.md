@@ -8,7 +8,7 @@ argument-hint: "[check] [<area path>]"
 
 Knowledge about the code lives in two layers:
 
-- `docs/ARCHITECTURE.md`: app-wide only. Stack, folder structure, app rules, cross-cutting topics (localization, look and feel, storage and migrations, privacy, environments), the decisions log, and an **Areas** index linking every area doc.
+- `docs/ARCHITECTURE.md`: app-wide only. Stack, folder structure, app rules, cross-cutting topics (localization, look and feel, storage and migrations, privacy, environments), a link to the decisions log (`docs/DECISIONS.md`), and an **Areas** index linking every area doc.
 - `<area>/CLAUDE.md`: one per area with real logic. Claude Code loads it when working in that folder; humans read it on GitHub.
 
 Area docs describe how the code works today and why. They are not requirements: an issue may change anything in them, and the PR updates the doc to match. The hard rules live in `CLAUDE.md` and `ARCHITECTURE.md`.
@@ -31,7 +31,7 @@ Title `# <Area name>`, then a one-paragraph summary of what the area does for th
 
 - `## Flows`: the main paths through the code, as short steps in plain words, naming a screen or class only where it's the place to look. E.g. seal: validate time → insert letter → schedule notification → delete draft.
 - `## Rules and edge cases`: invariants, failure handling, non-obvious behaviour. E.g. "Once the insert succeeds the letter counts as sealed, even if deleting the draft fails."
-- `## Why`: reasons behind choices that aren't app-wide decisions; link to the `ARCHITECTURE.md` decisions log for those.
+- `## Why`: reasons behind choices that aren't app-wide decisions; link to the `docs/DECISIONS.md` decisions log for those.
 - `## Related`: links to area docs this one depends on or is used by.
 
 Short and factual, same tone as `ARCHITECTURE.md`. Reference: `lib/features/messages/CLAUDE.md`; match its tone and level of detail.

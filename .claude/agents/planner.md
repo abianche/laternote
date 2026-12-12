@@ -21,7 +21,7 @@ Laternote is local-only: letters live in a drift (SQLite) database on the device
 5. Label every issue: one type (`feature` / `bug` / `chore`) plus any of:
    - `db`: changes a drift table (needs a `schemaVersion` bump and a tested migration)
    - `security`: permissions, notifications content, backups, export/import, secure storage, anything that could expose letters
-   - `decision`: changes `docs/ARCHITECTURE.md` (add a row to its decisions log)
+   - `decision`: changes `docs/ARCHITECTURE.md` or adds a row to the decisions log in `docs/DECISIONS.md`
 6. Reply with a one-line list: `#N title — labels`. Nothing else.
 
 ## Good acceptance criteria

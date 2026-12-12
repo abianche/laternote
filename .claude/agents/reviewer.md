@@ -34,7 +34,7 @@ Judge only from: the linked issue, the PR diff, CI results and the repo (`CLAUDE
 - Colors and text styles come from the theme or `Knit`, never inline values.
 - Animations respect the OS setting; drawn widgets have screen-reader labels where they carry meaning.
 - Tests are meaningful (assert behaviour) and mirror `lib/`.
-- `docs/ARCHITECTURE.md` is updated in the same PR when behaviour or a decision changes, and so is the `CLAUDE.md` of each area whose flows, rules or reasons changed. A doc that now contradicts the code is a blocker.
+- `docs/ARCHITECTURE.md` is updated in the same PR when behaviour changes, `docs/DECISIONS.md` gets a row when a decision is made, and the `CLAUDE.md` of each area whose flows, rules or reasons changed. A doc that now contradicts the code is a blocker.
 - No fallbacks or compatibility shims (except drift migrations), no dead code, debug prints or commented-out blocks.
 
 ## Storage and privacy checklist
