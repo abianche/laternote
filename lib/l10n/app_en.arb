@@ -41,6 +41,7 @@
   "quickActionSealLetter": "Seal a letter",
   "quickActionSealedLetters": "Sealed letters",
   "homeNewMessage": "New message",
+  "homeStartHere": "Start here",
 
   "inboxLoading": "Loading your inbox…",
   "inboxEmpty": "Nothing has opened yet. Your messages arrive here when their time comes.",

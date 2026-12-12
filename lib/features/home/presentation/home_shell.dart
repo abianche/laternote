@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
 import '../../../core/ui/hint_arrow.dart';
+import '../../../core/ui/knit.dart';
 import '../../../core/ui/stitches.dart';
 import '../../../core/ui/wordmark.dart';
 import '../../../l10n/app_localizations.dart';
@@ -15,8 +16,8 @@ import '../../tutorial/application/new_message_hint.dart';
 enum HomeTab { inbox, sealed }
 
 /// Landing page: the inbox of released messages and the list of
-/// sealed ones, in two tabs. Until compose is first opened, an arrow points
-/// a new user at the New message button.
+/// sealed ones, in two tabs. Until compose is first opened, a "Start here"
+/// arrow points a new user at the New message button.
 class HomeShell extends ConsumerWidget {
   const HomeShell({super.key, this.initialTab = HomeTab.inbox});
 
@@ -67,13 +68,54 @@ class HomeShell extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            if (hint) const HintArrow(),
+            if (hint) const _StartHere(),
             FloatingActionButton.extended(
               onPressed: () => context.go(Routes.compose),
               icon: const Icon(Icons.history_edu),
               label: Text(l10n.homeNewMessage),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Start here", handwritten beside the arrow to the New message button.
+/// Screen readers skip it: the button says what it does. The words shrink to
+/// the arrow's height and the screen's width, so large text covers nothing.
+class _StartHere extends StatelessWidget {
+  const _StartHere();
+
+  @override
+  Widget build(BuildContext context) {
+    final width =
+        MediaQuery.sizeOf(context).width -
+        MediaQuery.paddingOf(context).horizontal -
+        2 * kFloatingActionButtonMargin;
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: width,
+            maxHeight: HintArrow.size.height,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    AppLocalizations.of(context).homeStartHere,
+                    style: Knit.of(context).letter,
+                  ),
+                ),
+              ),
+              const HintArrow(),
+            ],
+          ),
         ),
       ),
     );

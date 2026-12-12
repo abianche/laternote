@@ -79,8 +79,8 @@ class _ArrowPainter extends CustomPainter {
     canvas.translate(0, nudge * 6);
     final tip = Offset(w * 0.62, h * 0.86);
     final thread = Path()
-      ..moveTo(w * 0.08, h * 0.1)
-      ..cubicTo(w * 0.55, h * 0.0, w * 0.7, h * 0.35, tip.dx, tip.dy);
+      ..moveTo(w * 0.08, h * 0.24)
+      ..cubicTo(w * 0.45, h * 0.16, w * 0.66, h * 0.4, tip.dx, tip.dy);
     final paint = stitchPaint(color, width: 3);
     drawStitches(canvas, thread, paint, dash: 6, gap: 5);
     final head = Path()

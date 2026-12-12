@@ -9,6 +9,7 @@ import 'package:laternote/features/messages/data/inbox_grouping_repository.dart'
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/data/scheduled_message.dart';
 import 'package:laternote/features/tutorial/data/tutorial_repository.dart';
+import 'package:laternote/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../messages/fake_inbox_grouping_repository.dart';
@@ -22,6 +23,7 @@ void main() {
     ThemeData? theme,
     FakeMessagesRepository? messages,
     FakeTutorialRepository? tutorial,
+    Locale? locale,
   }) => tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -40,6 +42,8 @@ void main() {
       ],
       child: MaterialApp(
         theme: theme,
+        locale: locale,
+        supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: appLocalizationsDelegates,
         home: shell,
       ),
@@ -85,10 +89,24 @@ void main() {
       await pump(tester, const HomeShell(), tutorial: FakeTutorialRepository());
       await tester.pumpAndSettle();
       expect(arrow, findsOneWidget);
+      expect(find.text('Start here'), findsOneWidget);
 
       await tester.tap(find.text('Sealed'));
       await tester.pumpAndSettle();
       expect(arrow, findsOneWidget);
+      expect(find.text('Start here'), findsOneWidget);
+    });
+
+    testWidgets('says where to start in Italian', (tester) async {
+      await pump(
+        tester,
+        const HomeShell(),
+        tutorial: FakeTutorialRepository(),
+        locale: const Locale('it'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Inizia qui'), findsOneWidget);
     });
 
     testWidgets('does not show with a stored letter', (tester) async {
@@ -110,6 +128,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(arrow, findsNothing);
+      expect(find.text('Start here'), findsNothing);
     });
 
     testWidgets('does not show once dismissed', (tester) async {
@@ -148,12 +167,8 @@ void main() {
       await pump(tester, const HomeShell(), tutorial: FakeTutorialRepository());
       await tester.pumpAndSettle();
 
-      final node = tester.getSemantics(arrow);
-      expect(node.label, isEmpty);
-      expect(
-        find.descendant(of: arrow, matching: find.byType(Text)),
-        findsNothing,
-      );
+      expect(find.text('Start here'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Start here')), findsNothing);
       semantics.dispose();
     });
 
@@ -179,6 +194,16 @@ void main() {
           final lists = tester.getRect(find.byType(TabBarView));
           // Rounding leaves a hair of overlap at most.
           expect(lists.bottom, lessThan(tester.getRect(arrow).top + 0.01));
+          final words = tester.getRect(find.text('Start here'));
+          expect(lists.bottom, lessThan(words.top + 0.01));
+          expect(words.left, greaterThanOrEqualTo(0));
+          expect(words.right, lessThan(tester.getRect(arrow).left + 0.01));
+          expect(
+            words.bottom,
+            lessThanOrEqualTo(
+              tester.getRect(find.byType(FloatingActionButton)).top,
+            ),
+          );
           expect(
             find.byType(FloatingActionButton).hitTestable(),
             findsOneWidget,

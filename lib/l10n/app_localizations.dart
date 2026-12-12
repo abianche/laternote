@@ -278,6 +278,12 @@ abstract class AppLocalizations {
   /// **'New message'**
   String get homeNewMessage;
 
+  /// No description provided for @homeStartHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Start here'**
+  String get homeStartHere;
+
   /// No description provided for @inboxLoading.
   ///
   /// In en, this message translates to:
