@@ -6,11 +6,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
+import '../../../core/clock.dart';
 import '../../../core/error_message.dart';
 import '../../../core/ui/envelope.dart';
 import '../../../core/ui/letter_paper.dart';
 import '../../../core/ui/stitches.dart';
-import '../../../core/ui/date_patch.dart';
 import '../../../core/ui/knit.dart';
 import '../../../core/ui/button_seal.dart';
 import '../../../l10n/app_localizations.dart';
@@ -22,9 +22,12 @@ import '../data/device_timezone.dart';
 import 'delivery_format.dart';
 import 'letter_image.dart';
 import 'letter_place.dart';
+import 'opening_fields.dart';
 import 'voice_message.dart';
 
-/// The draft read back before sealing. "Seal message" tucks the letter into
+/// The draft read back before sealing, where the user chooses when it opens:
+/// at a date and time, or when they choose, with an "open when…" note.
+/// "Seal message" checks that choice, then tucks the letter into
 /// its envelope while the message is saved; the button is sewn on once the
 /// letter is saved, then the app moves on to the sealed list. A failed save
 /// takes the letter back out and shows why. Back is blocked while sealing.
@@ -49,8 +52,24 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen>
   /// The letter going into the envelope; null before sealing starts.
   Future<void>? _tuckingIn;
 
+  final _formKey = GlobalKey<FormState>();
+  late final AppLifecycleListener _lifecycle;
+
+  /// Whether "Seal message" was tapped, so a missing date shows its error.
+  bool _showErrors = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // The OS may kill a backgrounded app before a delayed note save runs.
+    _lifecycle = AppLifecycleListener(
+      onHide: () => ref.read(composeDraftProvider.notifier).flush(),
+    );
+  }
+
   @override
   void dispose() {
+    _lifecycle.dispose();
     _sealing.dispose();
     super.dispose();
   }
@@ -69,7 +88,16 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen>
     }
   }
 
-  void _seal(MessageDraft draft) {
+  void _seal() {
+    // Read now: the note's last keystroke may not be built yet.
+    final draft = ref.read(composeDraftProvider).requireValue;
+    // The note is a form field; the date is checked here.
+    final noteValid = _formKey.currentState!.validate();
+    final dateValid =
+        draft.opensWhenChosen ||
+        validateDeliverAt(draft.deliverAt, ref.read(clockProvider)()) == null;
+    setState(() => _showErrors = true);
+    if (!noteValid || !dateValid) return;
     final tuckingIn = _animateTo(_flapClosed);
     setState(() {
       _tuckingIn = tuckingIn;
@@ -156,78 +184,69 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen>
       );
     }
 
-    final deliverAt = draft.sealedDeliverAt;
     final theme = Theme.of(context);
+    final saveFailed = ref.watch(draftSaveFailedProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.reviewTitle)),
       body: Woven(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-          children: [
-            LetterPaper(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (draft.sealedPlace case final place?) LetterPlace(place),
-                  Text(draft.body, style: Knit.of(context).letter),
-                ],
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            children: [
+              LetterPaper(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (draft.sealedPlace case final place?) LetterPlace(place),
+                    Text(draft.body, style: Knit.of(context).letter),
+                  ],
+                ),
               ),
-            ),
-            if (draft.audio case final audio?) ...[
-              const SizedBox(height: 16),
-              VoiceMessage(audio),
-            ],
-            if (draft.image case final image?) ...[
-              const SizedBox(height: 16),
-              LetterImage(image),
-            ],
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                DatePatch(date: deliverAt, size: 64),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        switch ((draft.sealedOpenWhen, deliverAt)) {
-                          (final note?, _) => note,
-                          (null, null) => l10n.reviewNoDeliveryTime,
-                          (null, final at?) => formatDelivery(
-                            context,
-                            at,
-                            timezone,
-                          ),
-                        },
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      Text(
-                        draft.opensWhenChosen
-                            ? l10n.reviewSealedWhenChosenHint
-                            : l10n.reviewSealedHint,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+              if (draft.audio case final audio?) ...[
+                const SizedBox(height: 16),
+                VoiceMessage(audio),
+              ],
+              if (draft.image case final image?) ...[
+                const SizedBox(height: 16),
+                LetterImage(image),
+              ],
+              const SizedBox(height: 24),
+              OpeningFields(showErrors: _showErrors),
+              const SizedBox(height: 8),
+              Text(
+                draft.opensWhenChosen
+                    ? l10n.reviewSealedWhenChosenHint
+                    : l10n.reviewSealedHint,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              FormErrorText(errorMessage(context, state)),
+              const SizedBox(height: 24),
+              SubmitButton(
+                label: l10n.reviewSealButton,
+                isLoading: state.isLoading,
+                onPressed: _seal,
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: state.isLoading ? null : () => context.pop(),
+                child: Text(l10n.reviewEdit),
+              ),
+              // Picking a date or writing the note saves the draft here too.
+              if (saveFailed) ...[
+                const SizedBox(height: 8),
+                Text(
+                  l10n.composeSaveFailed,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.error,
                   ),
+                  textAlign: TextAlign.center,
                 ),
               ],
-            ),
-            FormErrorText(errorMessage(context, state)),
-            const SizedBox(height: 24),
-            SubmitButton(
-              label: l10n.reviewSealButton,
-              isLoading: state.isLoading,
-              onPressed: () => _seal(draft),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: state.isLoading ? null : () => context.pop(),
-              child: Text(l10n.reviewEdit),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

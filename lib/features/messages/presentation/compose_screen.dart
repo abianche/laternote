@@ -3,12 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
-import '../../../core/clock.dart';
 import '../../../core/error_message.dart';
 import '../../../core/limits.dart';
 import '../../../core/ui/letter_paper.dart';
 import '../../../core/ui/stitches.dart';
-import '../../../core/ui/date_patch.dart';
 import '../../../core/ui/knit.dart';
 import '../../../core/ui/button_seal.dart';
 import '../../../l10n/app_localizations.dart';
@@ -16,8 +14,6 @@ import '../application/compose_controllers.dart';
 import '../application/message_draft.dart';
 import '../application/voice_controllers.dart';
 import '../application/writing_prompts.dart';
-import '../data/device_timezone.dart';
-import 'delivery_format.dart';
 import 'letter_image.dart';
 import 'voice_recorder_card.dart';
 import 'writing_prompt_card.dart';
@@ -96,12 +92,10 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
   late final _bodyController = TextEditingController(
     text: ref.read(composeDraftProvider).requireValue.body,
   );
-  // Built up front: their fields aren't always shown, but dispose still
-  // needs them.
+  // Built up front: the place field isn't always shown, but dispose still
+  // needs it.
   late final TextEditingController _placeController;
-  late final TextEditingController _openWhenController;
   late final AppLifecycleListener _lifecycle;
-  bool _showDeliveryError = false;
 
   /// Whether the place card is shown: opened from its button or restored
   /// with the draft. Only leaving it blank closes it, so clearing it while
@@ -118,9 +112,6 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
     final draft = ref.read(composeDraftProvider).requireValue;
     _placeController = TextEditingController(text: draft.place);
     _placeOpen = draft.sealedPlace != null;
-    _openWhenController = TextEditingController(
-      text: ref.read(composeDraftProvider).requireValue.openWhen,
-    );
     // The OS may kill a backgrounded app before a delayed save runs.
     _lifecycle = AppLifecycleListener(
       onHide: () {
@@ -135,7 +126,6 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
     _lifecycle.dispose();
     _bodyController.dispose();
     _placeController.dispose();
-    _openWhenController.dispose();
     super.dispose();
   }
 
@@ -148,41 +138,9 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
     setState(() => _placeOpen = false);
   }
 
-  Future<void> _pickDelivery() async {
-    // Closing a dialog refocuses the field that had focus, reopening the
-    // keyboard over the screen.
-    FocusManager.instance.primaryFocus?.unfocus();
-    final now = ref.read(clockProvider)();
-    final current = ref.read(composeDraftProvider).requireValue.deliverAt;
-    final date = await showDatePicker(
-      context: context,
-      initialDate: current ?? now.add(const Duration(days: 1)),
-      firstDate: DateUtils.dateOnly(now),
-      lastDate: DateTime(now.year + 100),
-    );
-    if (date == null || !mounted) return;
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(current ?? now),
-    );
-    if (time == null) return;
-    ref
-        .read(composeDraftProvider.notifier)
-        .setDeliverAt(
-          DateTime(date.year, date.month, date.day, time.hour, time.minute),
-        );
-    setState(() => _showDeliveryError = true);
-  }
-
+  /// Checks the text and place; when the letter opens is chosen on review.
   void _review() {
-    final bodyValid = _formKey.currentState!.validate();
-    final draft = ref.read(composeDraftProvider).requireValue;
-    // The "open when…" note is a form field, checked with the text.
-    final deliveryValid =
-        draft.opensWhenChosen ||
-        validateDeliverAt(draft.deliverAt, ref.read(clockProvider)()) == null;
-    setState(() => _showDeliveryError = true);
-    if (bodyValid && deliveryValid) context.go(Routes.composeReview);
+    if (_formKey.currentState!.validate()) context.go(Routes.composeReview);
   }
 
   @override
@@ -192,11 +150,6 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
     final knit = Knit.of(context);
     final draft = ref.watch(composeDraftProvider).requireValue;
     final saveFailed = ref.watch(draftSaveFailedProvider);
-    final timezone = ref.watch(deviceTimezoneProvider).value;
-    final deliverAt = draft.deliverAt;
-    final deliveryError = _showDeliveryError && !draft.opensWhenChosen
-        ? validateDeliverAt(deliverAt, ref.read(clockProvider)())
-        : null;
     final recording = ref.watch(
       voiceRecorderProvider.select((r) => r.phase != RecorderPhase.idle),
     );
@@ -334,78 +287,6 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
               ),
               const SizedBox(height: 16),
             ],
-            SegmentedButton<bool>(
-              segments: [
-                ButtonSegment(
-                  value: false,
-                  icon: const Icon(Icons.event_outlined),
-                  label: Text(l10n.composeOpensOnDate),
-                ),
-                ButtonSegment(
-                  value: true,
-                  icon: const Icon(Icons.favorite_border),
-                  label: Text(l10n.composeOpensWhenChosen),
-                ),
-              ],
-              selected: {draft.opensWhenChosen},
-              onSelectionChanged: (selected) => ref
-                  .read(composeDraftProvider.notifier)
-                  .setOpensWhenChosen(selected.single),
-            ),
-            const SizedBox(height: 12),
-            if (draft.opensWhenChosen)
-              _OpenWhenCard(controller: _openWhenController)
-            else
-              Card(
-                margin: EdgeInsets.zero,
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: _pickDelivery,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-                    child: Row(
-                      children: [
-                        DatePatch(date: deliverAt, size: 64),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l10n.composeDeliverOn,
-                                style: knit.label.copyWith(
-                                  color: theme.colorScheme.secondary,
-                                ),
-                              ),
-                              Text(
-                                deliverAt == null
-                                    ? l10n.composePickDateTime
-                                    : formatDelivery(
-                                        context,
-                                        deliverAt,
-                                        timezone,
-                                      ),
-                                style: theme.textTheme.bodyLarge,
-                              ),
-                            ],
-                          ),
-                        ),
-                        Icon(
-                          Icons.edit_calendar_outlined,
-                          color: theme.hintColor,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            if (deliveryError != null)
-              Text(
-                validationText(l10n, deliveryError),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.error,
-                ),
-              ),
             const SizedBox(height: 24),
             FilledButton.icon(
               // What is being recorded or attached isn't in the draft yet.
@@ -540,70 +421,6 @@ class _PlaceCardState extends ConsumerState<_PlaceCard> {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A stitched card, styled like the place one, for the "open when…" note of
-/// a letter that opens when the user chooses. Required when it is shown.
-class _OpenWhenCard extends ConsumerWidget {
-  const _OpenWhenCard({required this.controller});
-
-  final TextEditingController controller;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final text = theme.textTheme.bodyLarge;
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Row(
-          children: [
-            Icon(Icons.favorite_border, color: theme.colorScheme.secondary),
-            const SizedBox(width: 12),
-            Expanded(
-              child: TextFormField(
-                controller: controller,
-                style: text,
-                decoration: InputDecoration(
-                  hintText: l10n.composeOpenWhenHint,
-                  hintStyle: text?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  isDense: true,
-                  // Typed straight onto the card, like the place.
-                  filled: false,
-                  contentPadding: EdgeInsets.zero,
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  errorBorder: InputBorder.none,
-                  focusedErrorBorder: InputBorder.none,
-                ),
-                maxLength: maxOpenWhenLength,
-                // Enforced without a counter to keep the card one line.
-                buildCounter: (
-                  _, {
-                  required currentLength,
-                  required isFocused,
-                  maxLength,
-                }) => null,
-                keyboardType: TextInputType.text,
-                textInputAction: TextInputAction.done,
-                textCapitalization: TextCapitalization.sentences,
-                validator: (value) {
-                  final problem = validateOpenWhen(value);
-                  return problem == null ? null : validationText(l10n, problem);
-                },
-                onChanged: ref.read(composeDraftProvider.notifier).setOpenWhen,
-              ),
-            ),
-          ],
         ),
       ),
     );

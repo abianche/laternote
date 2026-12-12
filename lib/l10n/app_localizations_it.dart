@@ -454,9 +454,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get reviewSealing => 'Sigillatura del messaggio';
 
   @override
-  String get reviewNoDeliveryTime => 'Nessun orario di consegna';
-
-  @override
   String get reviewSealedHint =>
       'Una volta sigillato, non potrai leggerlo fino ad allora.';
 

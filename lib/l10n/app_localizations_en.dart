@@ -450,9 +450,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewSealing => 'Sealing your message';
 
   @override
-  String get reviewNoDeliveryTime => 'No delivery time';
-
-  @override
   String get reviewSealedHint => 'Once sealed, you can\'t read it until then.';
 
   @override
