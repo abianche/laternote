@@ -59,11 +59,11 @@ If any build is rejected or needs a fix after upload, start again from step 1 wi
 
 ### 5. Tagging
 
-- [ ] Tag the commit from step 2 as `v` plus the `pubspec.yaml` version, and push the tag:
+- [ ] Tag the commit from step 2 as `<version>+<build>-android` (e.g. `1.0.0+2-android`) and push it, with the `tag-android` skill or by hand:
 
   ```sh
-  git tag -a v1.0.0+2 <commit> -m "Laternote 1.0.0+2"
-  git push origin v1.0.0+2
+  git tag -a 1.0.0+2-android <commit> -m "Laternote 1.0.0+2 Android"
+  git push origin 1.0.0+2-android
   ```
 
 ## iOS
@@ -113,4 +113,4 @@ If any build is rejected or needs a fix after upload, start again from step 1 wi
 
 ### 5. Tagging
 
-- [ ] Tag the commit from step 2 as `v` plus the `pubspec.yaml` version, and push the tag. If Android shipped the same version, the tag already exists.
+- [ ] Tag the commit from step 2 as `<version>+<build>-ios` (e.g. `1.3.0+8-ios`) and push it, with the `tag-ios` skill or by hand. Each platform has its own tag, so a version shipped on Android still needs its iOS tag.
