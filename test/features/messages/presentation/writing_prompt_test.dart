@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:laternote/app/localization.dart';
 import 'package:laternote/app/theme.dart';
 import 'package:laternote/core/clock.dart';
 import 'package:laternote/features/messages/application/writing_prompts.dart';
@@ -14,6 +13,7 @@ import 'package:laternote/features/messages/data/writing_prompts_repository.dart
 import 'package:laternote/features/messages/presentation/compose_screen.dart';
 import 'package:laternote/features/messages/presentation/writing_prompt_card.dart';
 import 'package:laternote/features/messages/presentation/writing_prompts_tile.dart';
+import 'package:laternote/l10n/app_localizations.dart';
 import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -64,7 +64,7 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: theme ?? appTheme,
-          localizationsDelegates: appLocalizationsDelegates,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(
               context,

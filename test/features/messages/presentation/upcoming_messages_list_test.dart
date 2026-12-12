@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:laternote/app/localization.dart';
 import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/clock.dart';
 import 'package:laternote/core/database.dart';
@@ -21,6 +20,7 @@ import 'package:laternote/features/messages/data/scheduled_message.dart';
 import 'package:laternote/features/messages/presentation/envelope_tile.dart';
 import 'package:laternote/features/messages/presentation/letter_codes_screen.dart';
 import 'package:laternote/features/messages/presentation/upcoming_messages_list.dart';
+import 'package:laternote/l10n/app_localizations.dart';
 import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,7 +43,7 @@ void main() {
         ...extra,
       ],
       child: const MaterialApp(
-        localizationsDelegates: appLocalizationsDelegates,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: Scaffold(body: UpcomingMessagesList()),
       ),
     ),
@@ -483,7 +483,7 @@ void main() {
             clockProvider.overrideWithValue(() => now),
           ],
           child: MaterialApp.router(
-            localizationsDelegates: appLocalizationsDelegates,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             routerConfig: router,
           ),
         ),

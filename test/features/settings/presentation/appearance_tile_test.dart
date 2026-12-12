@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:laternote/app/localization.dart';
 import 'package:laternote/features/settings/data/appearance_repository.dart';
 import 'package:laternote/features/settings/presentation/appearance_tile.dart';
+import 'package:laternote/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fake_appearance_repository.dart';
@@ -19,7 +19,7 @@ void main() {
         child: MaterialApp(
           locale: locale,
           supportedLocales: const [Locale('en'), Locale('it')],
-          localizationsDelegates: appLocalizationsDelegates,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: const Scaffold(body: AppearanceTile()),
         ),
       ),

@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:laternote/app/localization.dart';
 import 'package:laternote/app/theme.dart';
 import 'package:laternote/core/ui/app_icon.dart';
 import 'package:laternote/core/ui/envelope.dart';
@@ -9,6 +8,7 @@ import 'package:laternote/core/ui/stitches.dart';
 import 'package:laternote/core/ui/date_patch.dart';
 import 'package:laternote/core/ui/button_seal.dart';
 import 'package:laternote/core/ui/wordmark.dart';
+import 'package:laternote/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -21,7 +21,7 @@ void drawnWidgetTests(ThemeData theme) {
   Future<void> pump(WidgetTester tester, Widget child) => tester.pumpWidget(
     MaterialApp(
       theme: theme,
-      localizationsDelegates: appLocalizationsDelegates,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: Scaffold(body: Center(child: child)),
     ),
   );

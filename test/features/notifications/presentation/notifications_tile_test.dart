@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:laternote/app/localization.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
 import 'package:laternote/features/notifications/presentation/notifications_tile.dart';
+import 'package:laternote/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fake_local_notifications_repository.dart';
@@ -17,7 +17,7 @@ void main() {
           localNotificationsRepositoryProvider.overrideWithValue(notifications),
         ],
         child: const MaterialApp(
-          localizationsDelegates: appLocalizationsDelegates,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: Scaffold(body: NotificationsTile()),
         ),
       ),

@@ -61,7 +61,7 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 
 - Flutter `gen-l10n` with ARB files in `lib/l10n/` (`app_en.arb` is the template, `app_it.arb` the Italian translation); the generated `AppLocalizations` is committed. Every user-facing string is an ARB key, and both files have the same keys.
 - Supported locales: English and Italian. The app follows the device locale; any other locale gets English.
-- `MaterialApp` uses `appLocalizationsDelegates` (`lib/app/localization.dart`): `AppLocalizations` plus `material_ui`'s Material/Cupertino/Widgets delegates, not the generated list, which points at `flutter_localizations`' Material delegate.
+- `MaterialApp` uses the generated `AppLocalizations.localizationsDelegates`: `AppLocalizations` plus `material_ui`'s Material/Cupertino/Widgets delegates. Flutter older than 3.50.2 generates `flutter_localizations`' Material delegate instead, which `material_ui` widgets don't look up, so the minimum Dart version in `pubspec.yaml` rules it out.
 - Only presentation code produces text. Repositories and notifiers throw typed `AppError`s and validators return enums; widgets turn them into text (`core/error_message.dart`). Dates and times are formatted with `MaterialLocalizations`.
 - Notification text is built on the device in the app's language.
 
