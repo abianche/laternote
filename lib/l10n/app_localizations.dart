@@ -140,6 +140,36 @@ abstract class AppLocalizations {
   /// **'Couldn\'t play the voice message.'**
   String get errorPlayback;
 
+  /// No description provided for @errorBackupFolderMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup folder can\'t be found. Choose it again.'**
+  String get errorBackupFolderMissing;
+
+  /// No description provided for @errorBackupPermissionLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Laternote can no longer write to the backup folder. Choose it again.'**
+  String get errorBackupPermissionLost;
+
+  /// No description provided for @errorBackupNoSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'There isn\'t enough space for the backup. The previous backup is unchanged.'**
+  String get errorBackupNoSpace;
+
+  /// No description provided for @errorBackupUnsupportedFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder can\'t hold backups. Choose another one.'**
+  String get errorBackupUnsupportedFolder;
+
+  /// No description provided for @errorBackupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t write the backup. The previous backup is unchanged.'**
+  String get errorBackupFailed;
+
   /// No description provided for @validationBodyEmpty.
   ///
   /// In en, this message translates to:
@@ -920,6 +950,78 @@ abstract class AppLocalizations {
   /// **'Letters saved'**
   String get exportSaved;
 
+  /// No description provided for @settingsBackupFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup folder'**
+  String get settingsBackupFolder;
+
+  /// No description provided for @settingsBackupFolderOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off. Keep a copy of your letters in a folder like iCloud Drive or Google Drive'**
+  String get settingsBackupFolderOff;
+
+  /// No description provided for @settingsBackupFolderOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Backing up to {folder}'**
+  String settingsBackupFolderOn(String folder);
+
+  /// No description provided for @settingsBackUpNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get settingsBackUpNow;
+
+  /// No description provided for @settingsBackUpNowSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace {file} in {folder} with all your letters'**
+  String settingsBackUpNowSubtitle(String file, String folder);
+
+  /// No description provided for @backupWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up to a folder?'**
+  String get backupWarningTitle;
+
+  /// No description provided for @backupWarningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup file isn\'t encrypted. It holds the text of all your letters, including sealed ones, and anyone who can open the folder can read them.'**
+  String get backupWarningBody;
+
+  /// No description provided for @backupChooseFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder'**
+  String get backupChooseFolder;
+
+  /// No description provided for @backupFolderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now replaces {file} in {folder}. Laternote never goes online: the app that owns the folder, like iCloud Drive, syncs it.'**
+  String backupFolderBody(String file, String folder);
+
+  /// No description provided for @backupChangeFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Change folder'**
+  String get backupChangeFolder;
+
+  /// No description provided for @backupTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get backupTurnOff;
+
+  /// No description provided for @backupDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters backed up'**
+  String get backupDone;
+
   /// No description provided for @pdfAction.
   ///
   /// In en, this message translates to:
@@ -1055,7 +1157,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacySealedBody.
   ///
   /// In en, this message translates to:
-  /// **'Laternote has no accounts and no servers. Sealed messages are stored on this device with their opening time and time zone, or their \"open when…\" note, and never leave it except in backups of your device, exports you make or letters you give to someone as a file. A given letter\'s file isn\'t encrypted, and anyone it reaches can add it.'**
+  /// **'Laternote has no accounts and no servers. Sealed messages are stored on this device with their opening time and time zone, or their \"open when…\" note, and never leave it except in backups of your device, the backup folder you choose, exports you make or letters you give to someone as a file. A given letter\'s file isn\'t encrypted, and anyone it reaches can add it.'**
   String get privacySealedBody;
 
   /// No description provided for @privacyNotificationsTitle.
@@ -1103,7 +1205,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyBackupsBody.
   ///
   /// In en, this message translates to:
-  /// **'Your sealed messages are included in your device\'s backup, so restoring it brings them back. The seal follows this device\'s clock: anyone who changes the clock or reads the app\'s files can open a message early.'**
+  /// **'Your sealed messages are included in your device\'s backup, so restoring it brings them back. If you choose a backup folder, Back up now writes all your letters there as one file that isn\'t encrypted, and the app that owns the folder, like iCloud Drive or Google Drive, may sync it. The seal follows this device\'s clock: anyone who changes the clock or reads the app\'s files can open a message early.'**
   String get privacyBackupsBody;
 
   /// No description provided for @notificationsTitle.

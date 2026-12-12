@@ -58,7 +58,7 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 - Drafts stay on the device and sealing is a separate step, so people can take their time while sealed letters stay final (decisions log, 2026-11-18).
 - The image and voice message live in the letter's row, so they are sealed, backed up, exported and deleted with the letter; the draft's stay in the cache to keep them out of backups (decisions log, 2026-12-04 and 2026-12-08).
 - Import reads older versions because those files exist outside the app, and a letter without an image, place, voice message, sender or note is still valid. Older letter files are read for the same reason. An accepted exception to the no-fallbacks rule (decisions log, 2026-12-04).
-- Export offers Save as well as Share because Android's share sheet can't save to Files. It is how to move letters to another device or keep a copy outside the OS backup.
+- Export offers Save as well as Share because Android's share sheet can't save to Files. It is how to move letters to another device or keep a copy outside the OS backup. A backup to a folder writes the same file ([Backup](../backup/CLAUDE.md)), so Import reads it too.
 - PDF pages are drawn by Flutter so emoji and any script look as they do in the app (decisions log, 2026-12-08). Unlike export there is no encryption warning: it is one letter the user is already reading.
 - Import times must carry a zone; one without would depend on the reading device's zone.
 - Import checks that IDs are UUIDs because notification IDs are derived from them; one that isn't would stop the notification sync for other letters.
@@ -77,4 +77,5 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 - [App](../../app/CLAUDE.md): routes, and opening a letter from a notification.
 - [Drawn UI](../../core/ui/CLAUDE.md): envelopes, letter paper, date patches and the sewn button.
 - [Settings](../settings/CLAUDE.md): hosts the Writing prompts, Export, Import and Open a letter file rows.
+- [Backup](../backup/CLAUDE.md): backs up every letter in the export format.
 - [App](../../app/CLAUDE.md): receives letter files opened with the app, shows the outcome and goes to the letter's tab.

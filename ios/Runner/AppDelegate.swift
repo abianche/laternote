@@ -18,5 +18,8 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "OpenedFiles") {
       OpenedFiles.register(with: registrar)
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BackupFolder") {
+      BackupFolder.register(with: registrar)
+    }
   }
 }

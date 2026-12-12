@@ -57,6 +57,31 @@ final class PlaybackError extends AppError {
   const PlaybackError();
 }
 
+/// Why a backup, or choosing the backup folder, failed.
+enum BackupProblem {
+  /// The folder was deleted, moved or can't be found.
+  folderMissing,
+
+  /// The app may no longer write to the folder.
+  permissionLost,
+
+  /// The device or the folder's storage is full.
+  noSpace,
+
+  /// The folder's provider can't create or rename files.
+  unsupportedFolder,
+
+  /// Any other failure.
+  failed,
+}
+
+/// A backup or folder pick failed; an earlier backup file is left as it was.
+final class BackupError extends AppError {
+  const BackupError(this.problem);
+
+  final BackupProblem problem;
+}
+
 /// An external link (e.g. a website) could not be opened.
 final class LinkOpenError extends AppError {
   const LinkOpenError();

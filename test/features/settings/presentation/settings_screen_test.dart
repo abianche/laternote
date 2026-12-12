@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/app/localization.dart';
 import 'package:laternote/app/theme.dart';
@@ -21,6 +22,7 @@ void main() {
     tester.view.physicalSize = const Size(800, 3000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    FlutterSecureStorage.setMockInitialValues({});
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -92,7 +94,12 @@ void main() {
       ('Appearance', ['Appearance']),
       (
         'Your letters',
-        ['Export letters', 'Import letters', 'Open a letter file'],
+        [
+          'Export letters',
+          'Import letters',
+          'Open a letter file',
+          'Backup folder',
+        ],
       ),
       (
         'About',
@@ -116,7 +123,12 @@ void main() {
       ('Aspetto', ['Aspetto']),
       (
         'Le tue lettere',
-        ['Esporta lettere', 'Importa lettere', 'Apri il file di una lettera'],
+        [
+          'Esporta lettere',
+          'Importa lettere',
+          'Apri il file di una lettera',
+          'Cartella di backup',
+        ],
       ),
       (
         'Informazioni',

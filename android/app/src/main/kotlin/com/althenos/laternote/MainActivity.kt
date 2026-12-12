@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 
 class MainActivity : FlutterActivity() {
     private val openedFiles = OpenedFiles(this)
+    private val backupFolder = BackupFolder(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // A recreated activity has already handed its intent's file over.
@@ -22,6 +23,15 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         openedFiles.attach(flutterEngine)
+        backupFolder.attach(flutterEngine)
+    }
+
+    @Deprecated("FlutterActivity is not a ComponentActivity, so it has no result API")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (!backupFolder.onActivityResult(requestCode, resultCode, data)) {
+            @Suppress("DEPRECATION")
+            super.onActivityResult(requestCode, resultCode, data)
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
