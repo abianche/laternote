@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/scanner.dart';
 import 'package:go_router/go_router.dart';
-import 'package:laternote/app/localization.dart';
 import 'package:laternote/app/routes.dart';
 import 'package:laternote/app/theme.dart';
 import 'package:laternote/core/app_error.dart';
@@ -20,6 +19,7 @@ import 'package:laternote/features/messages/presentation/letter_transfer_tiles.d
 import 'package:laternote/features/messages/presentation/scan_letter_screen.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
 import 'package:laternote/features/notifications/presentation/ready_notification_text.dart';
+import 'package:laternote/l10n/app_localizations.dart';
 import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -74,7 +74,7 @@ void main() {
         ],
         child: MaterialApp.router(
           theme: appTheme,
-          localizationsDelegates: appLocalizationsDelegates,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           routerConfig: router,
         ),
       ),

@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:laternote/app/localization.dart';
 import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/error_message.dart';
+import 'package:laternote/l10n/app_localizations.dart';
 import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,7 +15,7 @@ void main() {
     late BuildContext context;
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: appLocalizationsDelegates,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: Builder(
           builder: (c) {
             context = c;

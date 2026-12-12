@@ -2,9 +2,9 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/rendering.dart';
-import 'package:laternote/app/localization.dart';
 import 'package:laternote/app/theme.dart';
 import 'package:laternote/features/messages/presentation/letter_codes_screen.dart';
+import 'package:laternote/l10n/app_localizations.dart';
 import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,7 +24,7 @@ void main() {
       data: MediaQueryData(disableAnimations: disableAnimations),
       child: MaterialApp(
         theme: theme ?? appTheme,
-        localizationsDelegates: appLocalizationsDelegates,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: LetterCodesScreen(codes),
       ),
     ),

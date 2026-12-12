@@ -82,7 +82,7 @@ class _LaternoteAppState extends ConsumerState<LaternoteApp> {
       theme: appTheme,
       darkTheme: appDarkTheme,
       themeMode: ref.watch(appearanceProvider).value ?? ThemeMode.system,
-      localizationsDelegates: appLocalizationsDelegates,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: appSupportedLocales,
       routerConfig: ref.watch(routerProvider),
     );

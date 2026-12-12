@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:laternote/app/localization.dart';
 import 'package:laternote/core/clock.dart';
 import 'package:laternote/core/database.dart';
 import 'package:laternote/features/messages/data/letter_file_repository.dart';
@@ -12,6 +11,7 @@ import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/presentation/letter_transfer_tiles.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
 import 'package:laternote/features/notifications/presentation/ready_notification_text.dart';
+import 'package:laternote/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../notifications/fake_local_notifications_repository.dart';
@@ -39,7 +39,7 @@ void main() {
           readyNotificationTextProvider.overrideWithValue(text),
         ],
         child: const MaterialApp(
-          localizationsDelegates: appLocalizationsDelegates,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: Scaffold(body: LetterTransferTiles()),
         ),
       ),

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/app/localization.dart';
 import 'package:laternote/app/theme.dart';
 import 'package:laternote/features/tutorial/presentation/tutorial_screen.dart';
+import 'package:laternote/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _titles = [
@@ -26,7 +27,7 @@ void main() {
       MaterialApp(
         theme: theme ?? appTheme,
         locale: locale,
-        localizationsDelegates: appLocalizationsDelegates,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: appSupportedLocales,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(

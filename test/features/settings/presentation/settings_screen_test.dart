@@ -7,6 +7,7 @@ import 'package:laternote/features/notifications/data/local_notifications_reposi
 import 'package:laternote/features/settings/data/app_version.dart';
 import 'package:laternote/features/settings/data/appearance_repository.dart';
 import 'package:laternote/features/settings/presentation/settings_screen.dart';
+import 'package:laternote/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../notifications/fake_local_notifications_repository.dart';
@@ -42,7 +43,7 @@ void main() {
           themeMode: mode,
           locale: locale,
           supportedLocales: appSupportedLocales,
-          localizationsDelegates: appLocalizationsDelegates,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: const SettingsScreen(),
         ),
       ),

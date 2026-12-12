@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:laternote/app/localization.dart';
 import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/ui/envelope.dart';
 import 'package:laternote/features/messages/data/device_timezone.dart';
@@ -22,6 +21,7 @@ import 'package:laternote/features/messages/presentation/message_screen.dart';
 import 'package:laternote/features/messages/presentation/voice_message.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
 import 'package:laternote/features/notifications/presentation/ready_notification_text.dart';
+import 'package:laternote/l10n/app_localizations.dart';
 import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -49,7 +49,7 @@ void main() {
         ...extra,
       ],
       child: MaterialApp(
-        localizationsDelegates: appLocalizationsDelegates,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(
             context,
@@ -497,7 +497,7 @@ void main() {
             ),
           ],
           child: MaterialApp.router(
-            localizationsDelegates: appLocalizationsDelegates,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             routerConfig: GoRouter(
               initialLocation: '/messages/m1',
               routes: [

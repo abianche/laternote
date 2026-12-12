@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:laternote/app/localization.dart';
 import 'package:laternote/core/app_error.dart';
 import 'package:laternote/features/settings/data/external_link_repository.dart';
 import 'package:laternote/features/settings/presentation/made_by_tile.dart';
+import 'package:laternote/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -37,7 +37,7 @@ void main() {
           darkTheme: ThemeData(brightness: Brightness.dark),
           themeMode: themeMode,
           supportedLocales: const [Locale('en'), Locale('it')],
-          localizationsDelegates: appLocalizationsDelegates,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: const Scaffold(body: MadeByTile()),
         ),
       ),

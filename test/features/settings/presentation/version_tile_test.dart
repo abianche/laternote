@@ -6,6 +6,7 @@ import 'package:laternote/app/theme.dart';
 import 'package:laternote/core/ui/app_icon.dart';
 import 'package:laternote/features/settings/data/app_version.dart';
 import 'package:laternote/features/settings/presentation/version_tile.dart';
+import 'package:laternote/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -32,7 +33,7 @@ void main() {
           themeMode: mode,
           locale: locale,
           supportedLocales: appSupportedLocales,
-          localizationsDelegates: appLocalizationsDelegates,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: const Scaffold(body: VersionTile()),
         ),
       ),

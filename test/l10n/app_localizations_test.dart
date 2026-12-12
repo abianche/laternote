@@ -15,7 +15,7 @@ Future<AppLocalizations> resolve(WidgetTester tester, Locale locale) async {
   late AppLocalizations l10n;
   await tester.pumpWidget(
     MaterialApp(
-      localizationsDelegates: appLocalizationsDelegates,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: appSupportedLocales,
       home: Builder(
         builder: (context) {
@@ -45,6 +45,13 @@ void main() {
       'Non si è ancora aperto nulla. I tuoi messaggi arrivano qui quando è '
       'il loro momento.',
     );
+  });
+
+  testWidgets('an Italian device gets Italian Material texts', (tester) async {
+    await resolve(tester, const Locale('it', 'IT'));
+
+    final context = tester.element(find.byType(SizedBox));
+    expect(MaterialLocalizations.of(context).cancelButtonLabel, 'Annulla');
   });
 
   testWidgets('an unsupported locale falls back to English', (tester) async {

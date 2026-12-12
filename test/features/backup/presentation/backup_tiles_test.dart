@@ -13,6 +13,7 @@ import 'package:laternote/features/backup/data/backup_folder_api.g.dart';
 import 'package:laternote/features/backup/data/backup_folder_repository.dart';
 import 'package:laternote/features/backup/presentation/backup_tiles.dart';
 import 'package:laternote/features/messages/data/letters_file.dart';
+import 'package:laternote/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fake_backup_encoder.dart';
@@ -39,7 +40,7 @@ void main() {
           theme: appTheme,
           locale: const Locale('en'),
           supportedLocales: appSupportedLocales,
-          localizationsDelegates: appLocalizationsDelegates,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: const Scaffold(body: BackupTiles()),
         ),
       ),
