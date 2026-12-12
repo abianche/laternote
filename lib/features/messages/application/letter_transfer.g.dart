@@ -39,7 +39,7 @@ final class LetterTransferProvider
   LetterTransfer create() => LetterTransfer();
 }
 
-String _$letterTransferHash() => r'43696780de9b2ab5f1eed84305fd7f8023410627';
+String _$letterTransferHash() => r'ee629fc0db2ce4b021f112721b68c15106aa0404';
 
 /// Exports letters to a file and imports them back. Holds the outcome of the
 /// last run, or null when there is nothing to report (shared, or cancelled).

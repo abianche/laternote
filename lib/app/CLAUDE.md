@@ -8,6 +8,7 @@ Starts the app and wires it together: routes, opening letters from notifications
 - **Letter file opened:** another app opens a `.laternote` file with Laternote, at launch or while it runs → [messages](../features/messages/CLAUDE.md) receives it → a snack bar on any screen says who it's from and when it opens, that it is already here, or why it was refused → an added letter is shown in Sealed, or in the Inbox if it is already ready. Letters picked in Settings are reported the same way.
 - **Quick action:** long-press the app icon → *Seal a letter* opens compose, *Sealed letters* opens home on Sealed → at launch or while the app runs → before the tutorial is done, it shows first and the action follows once it is finished or skipped. Titles follow the device language; icons are a pen and an envelope, an iOS asset catalog image and an Android drawable with the same name.
 - **Notification tap:** whether it launched the app or came while it runs → if the letter is ready, open it → if it is gone or not ready (e.g. the clock was moved back), go to the inbox → if it can't be looked up, open the letter screen, which explains the error.
+- **Automatic backup:** kept running here, so changes left from the last run are backed up after start → a waiting backup is written when the app goes to the background → each failure shows a snack bar on any screen ([backup](../features/backup/CLAUDE.md)).
 
 ## Rules and edge cases
 
@@ -17,10 +18,10 @@ Starts the app and wires it together: routes, opening letters from notifications
 - Reaching compose by any route dismisses home's New message arrow ([tutorial](../features/tutorial/CLAUDE.md)).
 - *Seal a letter* while compose or its review screen is open does nothing, so a letter being written or sealed isn't lost.
 - Quick actions are best effort: if the OS refuses them, the app starts as usual.
-- The received-letter snack bar goes to the app's messenger, since a file can arrive on any screen.
+- The received-letter and failed-backup snack bars go to the app's messenger, since both can happen on any screen.
 - Both platforms register the letter file type, so apps that keep it offer Laternote to open it. Opening the app again after Android recreates it doesn't hand the same file over twice.
 
 ## Related
 
-- [Messages](../features/messages/CLAUDE.md), [notifications](../features/notifications/CLAUDE.md), [settings](../features/settings/CLAUDE.md), [tutorial](../features/tutorial/CLAUDE.md), [install](../features/install/CLAUDE.md): the screens and providers wired here.
+- [Messages](../features/messages/CLAUDE.md), [notifications](../features/notifications/CLAUDE.md), [settings](../features/settings/CLAUDE.md), [tutorial](../features/tutorial/CLAUDE.md), [install](../features/install/CLAUDE.md), [backup](../features/backup/CLAUDE.md): the screens and providers wired here.
 - [Drawn UI](../core/ui/CLAUDE.md): the theme extension and stitched shapes the theme uses.

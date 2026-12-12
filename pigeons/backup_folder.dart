@@ -32,7 +32,8 @@ class PickedFolder {
 /// Called from Dart. Failures use the codes `folder_missing` (the folder
 /// is gone or can't be resolved), `permission_lost` (the app may no longer
 /// write there), `no_space`, `unsupported_folder` (the folder's provider
-/// can't create or rename files) and `write_failed`.
+/// can't create or rename files), `too_large` (a file to read is over its
+/// cap) and `write_failed` (any other).
 @HostApi()
 abstract class BackupFolderHostApi {
   /// Shows the system folder picker and keeps access to the chosen folder,
@@ -43,6 +44,12 @@ abstract class BackupFolderHostApi {
 
   /// Gives up access to the folder behind [access].
   void releaseFolder(String access);
+
+  /// The content of the file [name] in the folder, downloaded first if its
+  /// provider keeps it online, or null when it isn't there. A file over
+  /// [maxBytes] is refused.
+  @TaskQueue(type: TaskQueueType.serialBackgroundThread)
+  Uint8List? readFile(String access, String name, int maxBytes);
 
   /// Writes [bytes] to the file [name] in the folder, replacing it. The
   /// write itself is not atomic. Returns a fresh handle when the old one

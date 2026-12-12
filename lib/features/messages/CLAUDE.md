@@ -6,13 +6,13 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 
 - **Compose:** the draft is restored, with a card for each of its voice message, image and place, and a row of buttons for those it lacks → edits are autosaved on the device, and a pending edit is saved when the app goes to the background → "Seal…" checks the text and place and opens the review screen.
 - **Writing prompt:** compose opens on an empty letter with prompts on → a card above the paper shows a question picked at random → "Another" picks a different one, the close button hides it → the first keystroke hides it until compose opens again.
-- **Seal:** review → choose "On a date" and pick the time, or "When I choose" and write an "open when…" note (saved with the draft, so Edit and a restart keep them) → "Seal message" checks the time or note, showing the error on review → check text, place and time or note again → insert the letter with the device's time zone → refresh the Sealed list and sync notifications → delete the draft → sew the button on, offer notifications while the user hasn't decided (only for a letter with a date), and go to the Sealed tab.
+- **Seal:** review → choose "On a date" and pick the time, or "When I choose" and write an "open when…" note (saved with the draft, so Edit and a restart keep them) → "Seal message" checks the time or note, showing the error on review → check text, place and time or note again → insert the letter with the device's time zone → refresh the Sealed list, sync notifications and back up → delete the draft → sew the button on, offer notifications while the user hasn't decided (only for a letter with a date), and go to the Sealed tab.
 - **Discard:** confirm → delete the draft, its image and its voice message from the device → home.
 - **Add a place:** the place button → the place field, focused → leaving it blank turns it back into the button.
 - **Attach an image:** pick a photo → it comes back scaled down → reject it if too large or unreadable, with Retry → save it with the draft. Until it is attached a card with a spinner takes its button's place, and "Seal…" and Discard are off.
 - **Record a voice message:** tap record → if the microphone isn't allowed yet, explain why, then show the system prompt; if denied, say how to turn it on and offer the device settings → record → stop → save it with the draft → play it back, record again or remove it.
 - **Delete a sealed letter:** Sealed list → confirm → delete only if the letter isn't ready → refresh the list, also on failure → cancel its notification.
-- **Delete an opened letter:** letter screen or a Read row in the Inbox → confirm, saying it can't be undone and that exports and backups keep their copies → delete only if the letter is ready and opened → refresh the Inbox, also on failure → clear its notification → from the letter screen, go home.
+- **Delete an opened letter:** letter screen or a Read row in the Inbox → confirm, saying it can't be undone and that exports and device backups keep their copies → delete only if the letter is ready and opened → refresh the Inbox, also on failure → clear its notification → from the letter screen, go home.
 - **Browse the Inbox:** new letters at the top → read ones in groups by year written (the default), year opened or place, chosen from the Read header → tap a group's header to open or close it → the grouping and each opened or closed group are saved on the device.
 - **Open when chosen:** a Sealed row with an "open when…" note → tap → confirm → its opening time becomes now, so it is ready and new → refresh both lists → show it, as below.
 - **Open:** Inbox (new letters before read ones) → read the letter if it is ready → record the first open → show it, with the opening animation the first time only.
@@ -54,6 +54,7 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 - The share text and file name give only the sender and the opening date, or that it opens when the recipient chooses, never the text, place or note.
 - Opened files are received one at a time, in order, also when one is picked meanwhile.
 - The file, image, voice, share and print plugins are each used by one repository, which turns their failures into app errors. `OpenedFilesRepository` is the only code that talks to the native side receiving opened files: the file is read off the main thread, refused over the cap before it is read, and on iOS the copy the system made is deleted.
+- Every change to the stored letters (a seal, import, received letter, delete or first open) tells [Backup](../backup/CLAUDE.md), which writes it later and never fails the change. New code that changes letters must do the same.
 
 ## Why
 
@@ -79,5 +80,5 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 - [App](../../app/CLAUDE.md): routes, and opening a letter from a notification.
 - [Drawn UI](../../core/ui/CLAUDE.md): envelopes, letter paper, date patches and the sewn button.
 - [Settings](../settings/CLAUDE.md): hosts the Writing prompts, Export, Import and Open a letter file rows.
-- [Backup](../backup/CLAUDE.md): backs up every letter in the export format.
+- [Backup](../backup/CLAUDE.md): backs up every letter in the export format after each change, and adds the letters of a backup found in a picked folder.
 - [App](../../app/CLAUDE.md): receives letter files opened with the app, shows the outcome and goes to the letter's tab.

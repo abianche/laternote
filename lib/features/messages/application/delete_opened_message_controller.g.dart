@@ -41,7 +41,7 @@ final class DeleteOpenedMessageControllerProvider
 }
 
 String _$deleteOpenedMessageControllerHash() =>
-    r'87a011065168966b84a6c111c582a932eff997c7';
+    r'1a2c4f7c0327ca330a0a8a12ab8ed82c67f4f3ea';
 
 /// Deletes a letter the user has already opened and refreshes the inbox.
 /// Holds the outcome of the last deletion.

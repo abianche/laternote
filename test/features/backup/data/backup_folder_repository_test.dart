@@ -23,10 +23,16 @@ void main() {
     repository = BackupFolderRepository(host, const FlutterSecureStorage());
   });
 
+  Future<BackupFolder> pickAndUse() async {
+    final folder = (await repository.pick())!;
+    await repository.use(folder);
+    return folder;
+  }
+
   test('is off until a folder is picked, then remembers it', () async {
     expect(await repository.load(), isNull);
 
-    await repository.pick();
+    await pickAndUse();
 
     final loaded = await repository.load();
     expect(loaded?.access, 'a');
@@ -34,7 +40,7 @@ void main() {
   });
 
   test('a cancelled pick keeps the earlier folder', () async {
-    await repository.pick();
+    await pickAndUse();
     host.toPick = null;
 
     expect(await repository.pick(), isNull);
@@ -43,25 +49,25 @@ void main() {
   });
 
   test('changing the folder releases the earlier one', () async {
-    await repository.pick();
+    await pickAndUse();
     host.toPick = PickedFolder(access: 'b', name: 'Drive');
 
-    await repository.pick();
+    await pickAndUse();
 
     expect((await repository.load())?.access, 'b');
     expect(host.released, ['a']);
   });
 
   test('picking the same folder again keeps access to it', () async {
-    await repository.pick();
+    await pickAndUse();
 
-    await repository.pick();
+    await pickAndUse();
 
     expect(host.released, isEmpty);
   });
 
   test('turning off forgets and releases the folder', () async {
-    await repository.pick();
+    await pickAndUse();
 
     await repository.turnOff();
 
@@ -70,7 +76,7 @@ void main() {
   });
 
   test('backing up twice leaves one file with the latest backup', () async {
-    final folder = (await repository.pick())!;
+    final folder = await pickAndUse();
 
     await repository.write(folder, first);
     await repository.write(folder, second);
@@ -79,7 +85,7 @@ void main() {
   });
 
   test('a write that fails halfway keeps the earlier backup', () async {
-    final folder = (await repository.pick())!;
+    final folder = await pickAndUse();
     await repository.write(folder, first);
     host.failWrite = 'no_space';
 
@@ -98,7 +104,7 @@ void main() {
   });
 
   test('a failed rename keeps both the earlier and the new backup', () async {
-    final folder = (await repository.pick())!;
+    final folder = await pickAndUse();
     await repository.write(folder, first);
     host.failReplace = 'unsupported_folder';
 
@@ -120,13 +126,80 @@ void main() {
   });
 
   test('a stale handle is replaced by the fresh one', () async {
-    final folder = (await repository.pick())!;
+    final folder = await pickAndUse();
     host.freshAccess = 'a2';
 
     await repository.write(folder, first);
 
     expect((await repository.load())?.access, 'a2');
     expect(host.folder('a2'), {name: first});
+  });
+
+  test('a picked folder that is given up leaves the earlier one', () async {
+    await pickAndUse();
+    host.toPick = PickedFolder(access: 'b', name: 'Drive');
+
+    await repository.giveUp((await repository.pick())!);
+
+    expect((await repository.load())?.access, 'a');
+    expect(host.released, ['b']);
+  });
+
+  test('giving up the folder in use keeps access to it', () async {
+    final folder = await pickAndUse();
+
+    await repository.giveUp(folder);
+
+    expect(host.released, isEmpty);
+  });
+
+  test('reads the backup in a folder, or null without one', () async {
+    final folder = await pickAndUse();
+    expect(await repository.read(folder), isNull);
+
+    await repository.write(folder, first);
+
+    expect(await repository.read(folder), first);
+  });
+
+  test('a backup too large to read counts as invalid', () async {
+    final folder = await pickAndUse();
+    host.failRead = 'too_large';
+
+    await expectLater(
+      repository.read(folder),
+      throwsA(isA<InvalidFileError>()),
+    );
+  });
+
+  test('remembers how backups went', () async {
+    final none = await repository.loadStatus();
+    expect((none.lastSuccess, none.problem, none.pending), (null, null, false));
+
+    final at = DateTime.utc(2030, 1, 1, 12);
+    await repository.saveStatus(
+      BackupStatus(
+        lastSuccess: at,
+        problem: BackupProblem.noSpace,
+        pending: true,
+      ),
+    );
+
+    final status = await repository.loadStatus();
+    expect(status.lastSuccess, at);
+    expect(status.problem, BackupProblem.noSpace);
+    expect(status.pending, isTrue);
+  });
+
+  test('a status that can\'t be read is an error', () async {
+    for (final stored in ['', '{}', '{"problem":"unknown","pending":false}']) {
+      FlutterSecureStorage.setMockInitialValues({'backup_status': stored});
+
+      await expectLater(
+        repository.loadStatus(),
+        throwsA(isA<UnexpectedError>()),
+      );
+    }
   });
 
   for (final (code, problem) in [

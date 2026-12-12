@@ -33,6 +33,34 @@ final class BackupFolder: NSObject, FlutterPlugin, BackupFolderHostApi,
   /// A bookmark holds no lasting grant on iOS, so forgetting it is enough.
   func releaseFolder(access: String) throws {}
 
+  func readFile(access: String, name: String, maxBytes: Int64) throws -> FlutterStandardTypedData? {
+    var content: Data?
+    _ = try inFolder(access) { folder in
+      var coordinationError: NSError?
+      var readError: Error?
+      // Coordinating first makes iCloud Drive download a file it keeps online.
+      NSFileCoordinator().coordinate(
+        readingItemAt: folder.appendingPathComponent(name), options: [], error: &coordinationError
+      ) { file in
+        do {
+          let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+          guard Int64(size) <= maxBytes else { throw failure("too_large") }
+          content = try Data(contentsOf: file)
+        } catch {
+          readError = error
+        }
+      }
+      if let error = coordinationError ?? readError {
+        // The folder was just reached, so only the file isn't there.
+        if (error as? BackupFolderError) == nil, code(for: error as NSError) == "folder_missing" {
+          return
+        }
+        throw error
+      }
+    }
+    return content.map { FlutterStandardTypedData(bytes: $0) }
+  }
+
   func writeFile(access: String, name: String, bytes: FlutterStandardTypedData) throws -> String? {
     try inFolder(access) { folder in
       try coordinate(writing: folder.appendingPathComponent(name), options: .forReplacing) {

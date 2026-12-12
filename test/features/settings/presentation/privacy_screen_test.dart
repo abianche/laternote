@@ -31,8 +31,8 @@ void main() {
     await tester.scrollUntilVisible(localOnly, -100);
     expect(localOnly, findsOneWidget);
     final backupFolder = find.textContaining(
-      "Back up now writes all your letters there as one file that isn't "
-      'encrypted',
+      'all your letters are written there whenever they change, as one file '
+      "that isn't encrypted",
     );
     await tester.scrollUntilVisible(backupFolder, 100);
     expect(backupFolder, findsOneWidget);

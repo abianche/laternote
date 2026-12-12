@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/app_error.dart';
+import '../../backup/application/automatic_backup.dart';
 import '../data/available_message.dart';
 import '../data/messages_repository.dart';
 
@@ -19,10 +20,12 @@ Future<List<InboxItem>> availableMessages(Ref ref) =>
 @riverpod
 Future<AvailableMessage?> openedMessage(Ref ref, String id) async {
   final repository = ref.watch(messagesRepositoryProvider);
+  final backup = ref.read(automaticBackupProvider.notifier);
   final message = await repository.getAvailable(id);
   if (message == null || message.openedAt != null) return message;
   try {
     await repository.markOpened(id);
+    backup.lettersChanged();
     if (ref.mounted) ref.invalidate(availableMessagesProvider);
   } on AppError {
     // Stays new in the inbox; the next open records it.

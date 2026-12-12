@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/clock.dart';
+import '../../backup/application/automatic_backup.dart';
 import '../../notifications/application/ready_notifications.dart';
 import '../data/letter_file_repository.dart';
 import '../data/letters_file.dart';
@@ -67,12 +68,14 @@ class LetterTransfer extends _$LetterTransfer {
   /// Adds the letters of a picked file that aren't on the device yet and
   /// schedules their notifications. An invalid file adds nothing.
   Future<void> import() => _run(() async {
+    final backup = ref.read(automaticBackupProvider.notifier);
     final bytes = await ref.read(letterFileRepositoryProvider).pick();
     if (bytes == null) return null;
     final letters = decodeLetters(bytes);
     final added = await ref
         .read(messagesRepositoryProvider)
         .importLetters(letters);
+    if (added > 0) backup.lettersChanged();
     if (added > 0 && ref.mounted) {
       ref
         ..invalidate(upcomingMessagesProvider)

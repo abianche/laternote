@@ -180,17 +180,17 @@ abstract class _$AttachImageController extends $AsyncNotifier<void> {
 }
 
 /// Seals the draft: saves it as a sealed letter, schedules its notification,
-/// then deletes the draft. Holds the draft as it was sealed.
+/// backs it up, then deletes the draft. Holds the draft as it was sealed.
 
 @ProviderFor(SealMessageController)
 final sealMessageControllerProvider = SealMessageControllerProvider._();
 
 /// Seals the draft: saves it as a sealed letter, schedules its notification,
-/// then deletes the draft. Holds the draft as it was sealed.
+/// backs it up, then deletes the draft. Holds the draft as it was sealed.
 final class SealMessageControllerProvider
     extends $AsyncNotifierProvider<SealMessageController, MessageDraft?> {
   /// Seals the draft: saves it as a sealed letter, schedules its notification,
-  /// then deletes the draft. Holds the draft as it was sealed.
+  /// backs it up, then deletes the draft. Holds the draft as it was sealed.
   SealMessageControllerProvider._()
     : super(
         from: null,
@@ -211,10 +211,10 @@ final class SealMessageControllerProvider
 }
 
 String _$sealMessageControllerHash() =>
-    r'bd4ea5674de699c1e43c85583a6047da4a2f54ce';
+    r'c64dd9717625f6a0714e6e9fb4eb73dc13f16ad9';
 
 /// Seals the draft: saves it as a sealed letter, schedules its notification,
-/// then deletes the draft. Holds the draft as it was sealed.
+/// backs it up, then deletes the draft. Holds the draft as it was sealed.
 
 abstract class _$SealMessageController extends $AsyncNotifier<MessageDraft?> {
   FutureOr<MessageDraft?> build();

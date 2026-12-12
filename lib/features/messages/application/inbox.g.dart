@@ -126,7 +126,7 @@ final class OpenedMessageProvider
   }
 }
 
-String _$openedMessageHash() => r'7d0d92a080a316f62ccc8e1cb379db0b4e79ffe8';
+String _$openedMessageHash() => r'f1d4747a421a18d50e2da17280c62ca807fa348d';
 
 /// Ready letter [id] with its content, or null if it isn't available
 /// (unknown or still sealed). The first open is recorded

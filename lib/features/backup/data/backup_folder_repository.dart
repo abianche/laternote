@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/app_error.dart';
+import '../../messages/data/letter_file_repository.dart';
 import 'backup_folder_api.g.dart';
 
 part 'backup_folder_repository.g.dart';
@@ -16,6 +19,37 @@ final class BackupFolder {
 
   /// The folder's name, to show the user.
   final String name;
+}
+
+/// How backups to the chosen folder are going.
+final class BackupStatus {
+  const BackupStatus({this.lastSuccess, this.problem, this.pending = false});
+
+  factory BackupStatus._parse(String stored) {
+    final json = jsonDecode(stored) as Map<String, Object?>;
+    final lastSuccess = json['lastSuccess'] as String?;
+    final problem = json['problem'] as String?;
+    return BackupStatus(
+      lastSuccess: lastSuccess == null ? null : DateTime.parse(lastSuccess),
+      problem: problem == null ? null : BackupProblem.values.byName(problem),
+      pending: json['pending']! as bool,
+    );
+  }
+
+  /// When a backup last succeeded (UTC), or null when none has.
+  final DateTime? lastSuccess;
+
+  /// Why the last backup failed, or null when it succeeded.
+  final BackupProblem? problem;
+
+  /// Whether letters changed since the last successful backup.
+  final bool pending;
+
+  String _encode() => jsonEncode({
+    'lastSuccess': lastSuccess?.toUtc().toIso8601String(),
+    'problem': problem?.name,
+    'pending': pending,
+  });
 }
 
 /// The only code that talks to the native backup folder API
@@ -32,6 +66,7 @@ class BackupFolderRepository {
 
   static const _accessKey = 'backup_folder_access';
   static const _nameKey = 'backup_folder_name';
+  static const _statusKey = 'backup_status';
 
   final BackupFolderHostApi _host;
   final FlutterSecureStorage _storage;
@@ -44,19 +79,28 @@ class BackupFolderRepository {
     return BackupFolder(access: access, name: name);
   });
 
-  /// Lets the user pick a folder and makes it the backup folder, giving up
-  /// access to the previous one. Returns null when the user cancels.
+  /// Lets the user pick a folder, to [use] or [giveUp] next. Returns null
+  /// when they cancel.
   Future<BackupFolder?> pick() async {
-    final previous = await load();
     final picked = await _native(_host.pickFolder);
     if (picked == null) return null;
-    final folder = BackupFolder(access: picked.access, name: picked.name);
+    return BackupFolder(access: picked.access, name: picked.name);
+  }
+
+  /// Makes [folder] the backup folder, giving up access to the previous one.
+  Future<void> use(BackupFolder folder) async {
+    final previous = await load();
     await _save(folder);
     // Picking the same folder again gives the same handle on Android.
     if (previous != null && previous.access != folder.access) {
       await _release(previous.access);
     }
-    return folder;
+  }
+
+  /// Gives up access to a picked [folder] that won't be used, unless it is
+  /// the backup folder already.
+  Future<void> giveUp(BackupFolder folder) async {
+    if ((await load())?.access != folder.access) await _release(folder.access);
   }
 
   /// Forgets the backup folder. Files already in it stay.
@@ -68,6 +112,22 @@ class BackupFolderRepository {
     });
     if (folder != null) await _release(folder.access);
   }
+
+  /// How the last backups to the folder went. A stored status that can't be
+  /// read throws an [UnexpectedError].
+  Future<BackupStatus> loadStatus() => _stored(() async {
+    final stored = await _storage.read(key: _statusKey);
+    return stored == null ? const BackupStatus() : BackupStatus._parse(stored);
+  });
+
+  Future<void> saveStatus(BackupStatus status) => _stored(
+    () => _storage.write(key: _statusKey, value: status._encode()),
+  );
+
+  /// The backup already in [folder], or null when there is none. One too
+  /// large to import throws an [InvalidFileError].
+  Future<Uint8List?> read(BackupFolder folder) =>
+      _native(() => _host.readFile(folder.access, fileName, maxImportBytes));
 
   /// Writes [bytes] to [fileName] in [folder]. The new content goes to
   /// [partName] first and only replaces the earlier backup once it is all
@@ -112,6 +172,7 @@ class BackupFolderRepository {
     try {
       return await action();
     } on PlatformException catch (e) {
+      if (e.code == 'too_large') throw const InvalidFileError();
       throw BackupError(switch (e.code) {
         'folder_missing' => BackupProblem.folderMissing,
         'permission_lost' => BackupProblem.permissionLost,

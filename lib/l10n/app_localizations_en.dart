@@ -565,6 +565,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String settingsBackupLast(String when) {
+    return 'Last backup: $when';
+  }
+
+  @override
+  String settingsBackupFailed(String folder, String reason) {
+    return 'Backup to $folder isn\'t working. $reason';
+  }
+
+  @override
   String get settingsBackUpNow => 'Back up now';
 
   @override
@@ -577,21 +587,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupWarningBody =>
-      'The backup file isn\'t encrypted. It holds the text of all your letters, including sealed ones, and anyone who can open the folder can read them.';
+      'The backup file isn\'t encrypted. It holds the text of all your letters, including sealed ones, and anyone who can open the folder can read them. Laternote updates it whenever your letters change.';
 
   @override
   String get backupChooseFolder => 'Choose folder';
 
   @override
   String backupFolderBody(String file, String folder) {
-    return 'Back up now replaces $file in $folder. Laternote never goes online: the app that owns the folder, like iCloud Drive, syncs it.';
+    return 'Laternote replaces $file in $folder whenever your letters change. It never goes online: the app that owns the folder, like iCloud Drive, syncs it.';
   }
 
   @override
   String get backupChangeFolder => 'Change folder';
 
   @override
+  String get backupChooseAgain => 'Choose folder again';
+
+  @override
   String get backupTurnOff => 'Turn off';
+
+  @override
+  String get backupFoundTitle => 'This folder already has a backup';
+
+  @override
+  String backupFoundBody(int count, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'The backup in $folder has $count letters that aren\'t on this device. Add them here, or replace the backup and lose them.',
+      one:
+          'The backup in $folder has 1 letter that isn\'t on this device. Add it here, or replace the backup and lose it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupFoundUnreadable(String folder) {
+    return 'Laternote can\'t read the backup in $folder. If you use this folder, it will be replaced.';
+  }
+
+  @override
+  String get backupFoundAdd => 'Add letters';
+
+  @override
+  String get backupFoundReplace => 'Replace backup';
+
+  @override
+  String backupFailedNotice(String reason) {
+    return 'Automatic backup failed. $reason';
+  }
 
   @override
   String get backupDone => 'Letters backed up';
@@ -708,7 +753,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyBackupsBody =>
-      'Your sealed messages are included in your device\'s backup, so restoring it brings them back. If you choose a backup folder, Back up now writes all your letters there as one file that isn\'t encrypted, and the app that owns the folder, like iCloud Drive or Google Drive, may sync it. The seal follows this device\'s clock: anyone who changes the clock or reads the app\'s files can open a message early.';
+      'Your sealed messages are included in your device\'s backup, so restoring it brings them back. If you choose a backup folder, all your letters are written there whenever they change, as one file that isn\'t encrypted, and the app that owns the folder, like iCloud Drive or Google Drive, may sync it. The seal follows this device\'s clock: anyone who changes the clock or reads the app\'s files can open a message early.';
 
   @override
   String get notificationsTitle => 'Notifications';
