@@ -15,10 +15,12 @@ import '../../../l10n/app_localizations.dart';
 import '../application/compose_controllers.dart';
 import '../application/message_draft.dart';
 import '../application/voice_controllers.dart';
+import '../application/writing_prompts.dart';
 import '../data/device_timezone.dart';
 import 'delivery_format.dart';
 import 'letter_image.dart';
 import 'voice_recorder_card.dart';
+import 'writing_prompt_card.dart';
 
 /// Edits the device-local draft. "Seal…" leads to the review screen, where
 /// the user seals it.
@@ -98,6 +100,10 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
   late final AppLifecycleListener _lifecycle;
   bool _showDeliveryError = false;
 
+  /// A prompt is offered only on a letter that was empty when compose
+  /// opened, until the first keystroke.
+  late bool _untouched = _bodyController.text.isEmpty;
+
   @override
   void initState() {
     super.initState();
@@ -175,6 +181,10 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
       voiceRecorderProvider.select((r) => r.phase != RecorderPhase.idle),
     );
     final attaching = ref.watch(attachImageControllerProvider);
+    final showPrompt =
+        _untouched &&
+        ref.watch(writingPromptsEnabledProvider).value == true &&
+        ref.watch(writingPromptProvider) != null;
     ref.listen(attachImageControllerProvider, (_, next) {
       if (errorMessage(context, next) case final message?) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -191,6 +201,25 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            AnimatedSwitcher(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 250),
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: SizeTransition(
+                  sizeFactor: animation,
+                  alignment: Alignment.topCenter,
+                  child: child,
+                ),
+              ),
+              child: showPrompt
+                  ? const Padding(
+                      padding: EdgeInsets.only(bottom: 16),
+                      child: WritingPromptCard(),
+                    )
+                  : const SizedBox(width: double.infinity),
+            ),
             LetterPaper(
               child: TextFormField(
                 controller: _bodyController,
@@ -214,7 +243,10 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
                   final problem = validateBody(value);
                   return problem == null ? null : validationText(l10n, problem);
                 },
-                onChanged: ref.read(composeDraftProvider.notifier).setBody,
+                onChanged: (body) {
+                  if (_untouched) setState(() => _untouched = false);
+                  ref.read(composeDraftProvider.notifier).setBody(body);
+                },
               ),
             ),
             const SizedBox(height: 16),

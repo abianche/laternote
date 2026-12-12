@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/routes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../messages/presentation/letter_transfer_tiles.dart';
+import '../../messages/presentation/writing_prompts_tile.dart';
 import '../../notifications/presentation/notifications_tile.dart';
 import 'appearance_tile.dart';
 import 'made_by_tile.dart';
@@ -19,9 +20,14 @@ class SettingsScreen extends StatelessWidget {
       appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
         children: [
+          _SectionHeader(l10n.settingsSectionWriting),
           const NotificationsTile(),
+          const WritingPromptsTile(),
+          _SectionHeader(l10n.settingsSectionAppearance),
           const AppearanceTile(),
+          _SectionHeader(l10n.settingsSectionLetters),
           const LetterTransferTiles(),
+          _SectionHeader(l10n.settingsSectionAbout),
           ListTile(
             leading: const Icon(Icons.help_outline),
             title: Text(l10n.settingsTutorial),
@@ -35,6 +41,30 @@ class SettingsScreen extends StatelessWidget {
           const VersionTile(),
           const MadeByTile(),
         ],
+      ),
+    );
+  }
+}
+
+/// A section title, announced by screen readers as a heading.
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      header: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
+        child: Text(
+          title,
+          style: theme.textTheme.titleSmall?.copyWith(
+            color: theme.colorScheme.primary,
+          ),
+        ),
       ),
     );
   }

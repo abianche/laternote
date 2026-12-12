@@ -1,10 +1,11 @@
 # Messages
 
-Writing, sealing, listing, opening and deleting letters, printing opened ones, moving them to and from a file, and giving them to someone else. Letters open at a date or, sealed with an "open when…" note, whenever the user chooses. Owns the one unsealed draft, the sealed letters (`MessagesRepository` is the only code that touches them), the attached image, voice message and place, the export and letter file formats, and the native code that receives letter files opened with the app. Home's Inbox (with its groups) and Sealed tabs, the compose, review and letter screens, and the Export, Import and Open a letter file rows in Settings are built here.
+Writing, sealing, listing, opening and deleting letters, printing opened ones, moving them to and from a file, and giving them to someone else. Letters open at a date or, sealed with an "open when…" note, whenever the user chooses. Owns the one unsealed draft, the writing prompts and their on/off setting, the sealed letters (`MessagesRepository` is the only code that touches them), the attached image, voice message and place, the export and letter file formats, and the native code that receives letter files opened with the app. Home's Inbox (with its groups) and Sealed tabs, the compose, review and letter screens, and the Writing prompts, Export, Import and Open a letter file rows in Settings are built here.
 
 ## Flows
 
 - **Compose:** the draft is restored → edits are autosaved on the device, and a pending edit is saved when the app goes to the background → choose "On a date" and pick the time, or "When I choose" and write an "open when…" note → "Seal…" checks the text, place and time or note and opens the review screen.
+- **Writing prompt:** compose opens on an empty letter with prompts on → a card above the paper shows a question picked at random → "Another" picks a different one, the close button hides it → the first keystroke hides it until compose opens again.
 - **Seal:** review → check text, place and time or note again → insert the letter with the device's time zone → refresh the Sealed list and sync notifications → delete the draft → sew the button on, offer notifications while the user hasn't decided (only for a letter with a date), and go to the Sealed tab.
 - **Discard:** confirm → delete the draft, its image and its voice message from the device → home.
 - **Attach an image:** pick a photo → it comes back scaled down → reject it if too large or unreadable → save it with the draft.
@@ -26,6 +27,7 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 - The delivery time must still be in the future when sealing, not only when reviewing. It is stored in UTC with the zone at writing time, and shown in the device's current zone.
 - A letter that opens when chosen has a required "open when…" note (trimmed, never blank, at most 80 characters) and no time; it never notifies. Sealed shows the note instead of a date and countdown; the note can't be changed. Opening it sets its time to that moment, so from then on it is an ordinary ready letter; the letter screen and PDF show the note and when it was opened instead of "Set to open". Switching compose between the two keeps both the picked time and the note, and seals only the chosen one.
 - Before a letter is ready only export and giving read its text, image, voice message or place; lists show dates, and the Inbox shows opened letters' places only as group names. The lists never load images or voice messages, and notifications never mention them.
+- A prompt is only for inspiration and never goes into the letter. It shows only when compose opens on an empty letter, and once typing starts or it is dismissed it stays hidden, also if the text is cleared, until compose opens again with a new pick. The 30 prompts are ARB strings (`writingPrompt1` to `writingPrompt30`), so a new one needs `writingPromptCount` raised. Prompts are on until turned off in Settings; the setting is kept in secure storage, a setting that can't be read counts as on, and one that can't be saved still applies until the app closes.
 - A sealed letter can't be edited. It can be deleted only before it is ready; past its time the Sealed entry shows "opening soon" with no delete button until the next refresh moves it to the inbox. A ready letter can be deleted only once it has been opened, so New rows in the Inbox have no delete button; a letter whose first open failed to be recorded is refused until it is opened again.
 - Once the insert succeeds the letter counts as sealed even if deleting the draft fails, so it is never sealed twice. A failed notification never fails a seal.
 - Back is blocked while sealing; a failed seal takes the letter back out and shows why.
@@ -74,5 +76,5 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 - [Notifications](../notifications/CLAUDE.md): synced after sealing, deleting and importing; offered after a seal.
 - [App](../../app/CLAUDE.md): routes, and opening a letter from a notification.
 - [Drawn UI](../../core/ui/CLAUDE.md): envelopes, letter paper, date patches and the sewn button.
-- [Settings](../settings/CLAUDE.md): hosts the Export, Import and Open a letter file rows.
+- [Settings](../settings/CLAUDE.md): hosts the Writing prompts, Export, Import and Open a letter file rows.
 - [App](../../app/CLAUDE.md): receives letter files opened with the app, shows the outcome and goes to the letter's tab.

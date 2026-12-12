@@ -443,6 +443,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
+  String get settingsSectionWriting => 'Writing';
+
+  @override
+  String get settingsSectionAppearance => 'Appearance';
+
+  @override
+  String get settingsSectionLetters => 'Your letters';
+
+  @override
+  String get settingsSectionAbout => 'About';
+
+  @override
   String get settingsAppearance => 'Appearance';
 
   @override
@@ -778,4 +790,128 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receiveAlreadyHave => 'You already have this letter.';
+
+  @override
+  String get composePromptLabel => 'Need a start?';
+
+  @override
+  String get composePromptAnother => 'Another';
+
+  @override
+  String get composePromptDismiss => 'Hide the question';
+
+  @override
+  String get settingsWritingPrompts => 'Writing prompts';
+
+  @override
+  String get settingsWritingPromptsSubtitle =>
+      'Suggest a question when a letter is empty';
+
+  @override
+  String get writingPrompt1 => 'What made you smile today?';
+
+  @override
+  String get writingPrompt2 =>
+      'What are you hoping will have changed by the time you read this?';
+
+  @override
+  String get writingPrompt3 =>
+      'Who are you most grateful for right now, and why?';
+
+  @override
+  String get writingPrompt4 =>
+      'What is worrying you lately that you\'d like to see from a distance?';
+
+  @override
+  String get writingPrompt5 =>
+      'Describe an ordinary morning in your life right now.';
+
+  @override
+  String get writingPrompt6 =>
+      'What song keeps playing in your head these days?';
+
+  @override
+  String get writingPrompt7 =>
+      'What is something you\'re proud of that nobody else noticed?';
+
+  @override
+  String get writingPrompt8 =>
+      'What would you like to remember about this year?';
+
+  @override
+  String get writingPrompt9 =>
+      'What advice would you give yourself on a hard day?';
+
+  @override
+  String get writingPrompt10 => 'Which small habit do you hope you\'ve kept?';
+
+  @override
+  String get writingPrompt11 => 'What does home feel like at the moment?';
+
+  @override
+  String get writingPrompt12 =>
+      'Who did you talk to today, and what did they mean to you?';
+
+  @override
+  String get writingPrompt13 => 'What are you learning right now?';
+
+  @override
+  String get writingPrompt14 => 'What is a decision you\'re unsure about?';
+
+  @override
+  String get writingPrompt15 => 'What made you laugh until it hurt recently?';
+
+  @override
+  String get writingPrompt16 => 'What do you want to forgive yourself for?';
+
+  @override
+  String get writingPrompt17 =>
+      'Which place makes you feel most like yourself?';
+
+  @override
+  String get writingPrompt18 => 'What is a dream you haven\'t told anyone?';
+
+  @override
+  String get writingPrompt19 =>
+      'What does a perfect weekend look like for you now?';
+
+  @override
+  String get writingPrompt20 =>
+      'What are you reading, watching or listening to?';
+
+  @override
+  String get writingPrompt21 =>
+      'What is something kind someone did for you lately?';
+
+  @override
+  String get writingPrompt22 => 'What would you like to ask your future self?';
+
+  @override
+  String get writingPrompt23 =>
+      'What do you hope you\'ve stopped worrying about?';
+
+  @override
+  String get writingPrompt24 => 'Describe the view from where you\'re sitting.';
+
+  @override
+  String get writingPrompt25 =>
+      'What is a promise you want to keep to yourself?';
+
+  @override
+  String get writingPrompt26 =>
+      'Which smell or taste reminds you of this season of your life?';
+
+  @override
+  String get writingPrompt27 => 'What are you looking forward to?';
+
+  @override
+  String get writingPrompt28 => 'What is something you\'re still figuring out?';
+
+  @override
+  String get writingPrompt29 =>
+      'Who do you hope is still close to you when you read this?';
+
+  @override
+  String get writingPrompt30 =>
+      'What would you like your future self to know about today?';
 }

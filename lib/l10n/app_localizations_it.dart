@@ -448,6 +448,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsTitle => 'Impostazioni';
 
   @override
+  String get settingsSectionWriting => 'Scrittura';
+
+  @override
+  String get settingsSectionAppearance => 'Aspetto';
+
+  @override
+  String get settingsSectionLetters => 'Le tue lettere';
+
+  @override
+  String get settingsSectionAbout => 'Informazioni';
+
+  @override
   String get settingsAppearance => 'Aspetto';
 
   @override
@@ -786,4 +798,129 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get receiveAlreadyHave => 'Hai già questa lettera.';
+
+  @override
+  String get composePromptLabel => 'Serve uno spunto?';
+
+  @override
+  String get composePromptAnother => 'Un\'altra';
+
+  @override
+  String get composePromptDismiss => 'Nascondi la domanda';
+
+  @override
+  String get settingsWritingPrompts => 'Spunti di scrittura';
+
+  @override
+  String get settingsWritingPromptsSubtitle =>
+      'Suggerisci una domanda quando la lettera è vuota';
+
+  @override
+  String get writingPrompt1 => 'Cosa ti ha fatto sorridere oggi?';
+
+  @override
+  String get writingPrompt2 =>
+      'Cosa speri che sarà cambiato quando leggerai queste righe?';
+
+  @override
+  String get writingPrompt3 =>
+      'Per chi provi più gratitudine adesso, e perché?';
+
+  @override
+  String get writingPrompt4 =>
+      'Cosa ti preoccupa in questo periodo e vorresti rivedere da lontano?';
+
+  @override
+  String get writingPrompt5 =>
+      'Racconta una mattina qualunque della tua vita di adesso.';
+
+  @override
+  String get writingPrompt6 =>
+      'Quale canzone ti gira in testa in questi giorni?';
+
+  @override
+  String get writingPrompt7 =>
+      'Di cosa vai fiero o fiera senza che nessuno se ne sia accorto?';
+
+  @override
+  String get writingPrompt8 => 'Cosa vorresti ricordare di quest\'anno?';
+
+  @override
+  String get writingPrompt9 =>
+      'Che consiglio ti daresti in una giornata difficile?';
+
+  @override
+  String get writingPrompt10 =>
+      'Quale piccola abitudine speri di aver mantenuto?';
+
+  @override
+  String get writingPrompt11 => 'Che sensazione ti dà casa in questo momento?';
+
+  @override
+  String get writingPrompt12 =>
+      'Con chi hai parlato oggi, e cosa ha significato per te?';
+
+  @override
+  String get writingPrompt13 => 'Cosa stai imparando in questo periodo?';
+
+  @override
+  String get writingPrompt14 => 'Su quale decisione hai ancora dei dubbi?';
+
+  @override
+  String get writingPrompt15 =>
+      'Cosa ti ha fatto ridere fino alle lacrime di recente?';
+
+  @override
+  String get writingPrompt16 => 'Per cosa vorresti perdonarti?';
+
+  @override
+  String get writingPrompt17 =>
+      'In quale posto ti senti più te stesso o te stessa?';
+
+  @override
+  String get writingPrompt18 =>
+      'Qual è un sogno che non hai ancora raccontato a nessuno?';
+
+  @override
+  String get writingPrompt19 =>
+      'Com\'è per te, adesso, un fine settimana perfetto?';
+
+  @override
+  String get writingPrompt20 => 'Cosa stai leggendo, guardando o ascoltando?';
+
+  @override
+  String get writingPrompt21 =>
+      'Qual è una gentilezza che qualcuno ti ha fatto di recente?';
+
+  @override
+  String get writingPrompt22 => 'Cosa vorresti chiedere al te del futuro?';
+
+  @override
+  String get writingPrompt23 => 'Di cosa speri di aver smesso di preoccuparti?';
+
+  @override
+  String get writingPrompt24 =>
+      'Descrivi quello che vedi da dove sei seduto o seduta.';
+
+  @override
+  String get writingPrompt25 =>
+      'Quale promessa vuoi mantenere con te stesso o te stessa?';
+
+  @override
+  String get writingPrompt26 =>
+      'Quale profumo o sapore ti ricorda questo momento della tua vita?';
+
+  @override
+  String get writingPrompt27 => 'Cosa aspetti con impazienza?';
+
+  @override
+  String get writingPrompt28 => 'Cosa stai ancora cercando di capire?';
+
+  @override
+  String get writingPrompt29 =>
+      'Chi speri ti sia ancora vicino quando leggerai queste righe?';
+
+  @override
+  String get writingPrompt30 =>
+      'Cosa vorresti che il te del futuro sapesse di oggi?';
 }
