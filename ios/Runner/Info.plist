@@ -56,6 +56,8 @@
 	     image_picker links camera code (App Store ITMS-90683). -->
 	<key>NSCameraUsageDescription</key>
 	<string>Laternote uses the camera to scan a letter someone shows you as a QR code. Nothing it sees is saved.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Laternote uses Face ID to unlock the app when you turn on App lock.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Laternote uses the microphone to record a voice message for your letter. It stays on this device.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

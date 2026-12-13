@@ -1,12 +1,13 @@
 package com.althenos.laternote
 
-import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import android.system.ErrnoException
 import android.system.OsConstants
+import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import io.flutter.embedding.engine.FlutterEngine
 import java.io.ByteArrayOutputStream
 import java.io.FileNotFoundException
@@ -22,8 +23,15 @@ import kotlinx.coroutines.withContext
  * provider), kept with a persistable URI permission so access survives
  * restarts and reboots, and written through `DocumentsContract`.
  */
-class BackupFolder(private val activity: Activity) : BackupFolderHostApi {
+class BackupFolder(private val activity: ComponentActivity) : BackupFolderHostApi {
     private var pending: Continuation<Uri?>? = null
+
+    private val picker =
+        activity.registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+            val continuation = pending
+            pending = null
+            continuation?.resume(tree)
+        }
 
     private val resolver get() = activity.contentResolver
 
@@ -31,21 +39,12 @@ class BackupFolder(private val activity: Activity) : BackupFolderHostApi {
         BackupFolderHostApi.setUp(engine.dartExecutor.binaryMessenger, this)
     }
 
-    /** Takes the picker's result; returns whether it was ours. */
-    fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?): Boolean {
-        if (requestCode != REQUEST_PICK) return false
-        val continuation = pending ?: return true
-        pending = null
-        continuation.resume(data?.data.takeIf { resultCode == Activity.RESULT_OK })
-        return true
-    }
-
     override suspend fun pickFolder(): PickedFolder? {
         if (pending != null) throw BackupFolderError("write_failed", "picker already open", null)
         val tree = suspendCancellableCoroutine<Uri?> { continuation ->
             pending = continuation
             continuation.invokeOnCancellation { pending = null }
-            activity.startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), REQUEST_PICK)
+            picker.launch(null)
         } ?: return null
         return withContext(Dispatchers.IO) {
             guarded {
@@ -230,7 +229,6 @@ class BackupFolder(private val activity: Activity) : BackupFolderHostApi {
     }
 
     private companion object {
-        const val REQUEST_PICK = 0x1a7e
         const val PROBE = ".laternote-probe"
     }
 }

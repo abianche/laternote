@@ -1,3 +1,4 @@
 "NSCameraUsageDescription" = "Laternote usa la fotocamera per scansionare una lettera che qualcuno ti mostra come codice QR. Nulla di ciò che vede viene salvato.";
+"NSFaceIDUsageDescription" = "Laternote usa Face ID per sbloccare l'app quando attivi il blocco dell'app.";
 "NSMicrophoneUsageDescription" = "Laternote usa il microfono per registrare un messaggio vocale per la tua lettera. Resta su questo dispositivo.";
 "Laternote letter" = "Lettera di Laternote";

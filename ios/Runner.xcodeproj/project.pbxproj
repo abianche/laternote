@@ -16,6 +16,8 @@
 		A1B7F0022F0A000100C0FFEE /* OpenedFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B7F0012F0A000100C0FFEE /* OpenedFiles.swift */; };
 		B2C8F0042F0B000100C0FFEE /* BackupFolderApi.g.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C8F0032F0B000100C0FFEE /* BackupFolderApi.g.swift */; };
 		B2C8F0022F0B000100C0FFEE /* BackupFolder.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C8F0012F0B000100C0FFEE /* BackupFolder.swift */; };
+		C3D9F1022F0B000100C0FFEE /* AppCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3D9F1012F0B000100C0FFEE /* AppCover.swift */; };
+		C3D9F2022F0B000100C0FFEE /* AppCoverApi.g.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3D9F2012F0B000100C0FFEE /* AppCoverApi.g.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
@@ -59,6 +61,8 @@
 		A1B7F0012F0A000100C0FFEE /* OpenedFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenedFiles.swift; sourceTree = "<group>"; };
 		B2C8F0032F0B000100C0FFEE /* BackupFolderApi.g.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupFolderApi.g.swift; sourceTree = "<group>"; };
 		B2C8F0012F0B000100C0FFEE /* BackupFolder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupFolder.swift; sourceTree = "<group>"; };
+		C3D9F1012F0B000100C0FFEE /* AppCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCover.swift; sourceTree = "<group>"; };
+		C3D9F2012F0B000100C0FFEE /* AppCoverApi.g.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCoverApi.g.swift; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
@@ -138,6 +142,8 @@
 				A1B7F0012F0A000100C0FFEE /* OpenedFiles.swift */,
 				B2C8F0032F0B000100C0FFEE /* BackupFolderApi.g.swift */,
 				B2C8F0012F0B000100C0FFEE /* BackupFolder.swift */,
+				C3D9F1012F0B000100C0FFEE /* AppCover.swift */,
+				C3D9F2012F0B000100C0FFEE /* AppCoverApi.g.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
@@ -305,6 +311,8 @@
 				A1B7F0022F0A000100C0FFEE /* OpenedFiles.swift in Sources */,
 				B2C8F0042F0B000100C0FFEE /* BackupFolderApi.g.swift in Sources */,
 				B2C8F0022F0B000100C0FFEE /* BackupFolder.swift in Sources */,
+				C3D9F1022F0B000100C0FFEE /* AppCover.swift in Sources */,
+				C3D9F2022F0B000100C0FFEE /* AppCoverApi.g.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
