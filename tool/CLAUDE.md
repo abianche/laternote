@@ -16,10 +16,11 @@ Command-line tools that make the app's icons, launch screen and store images fro
 - Banners have no tagline, so one image serves every language, and their content stays centred because the stores crop them.
 - Banners and screenshots are written without an alpha channel, which the stores reject.
 - Screenshots never touch an existing device or its letters: the tool creates its own devices and removes them afterwards, also on failure or Ctrl+C. The sample letters, draft and flags live in memory.
+- The dark screenshot puts the device in dark mode, not the app's setting; the others are in light.
 - The sample app's clock is fixed to the time the status bar shows, so every run has the same dates.
 - One emulator is resized for all the Android sizes; each iOS size has its own simulator.
-- A device's files are written only once all its screenshots are taken. A run that takes none is tried once more, since the first launch on a new emulator can lose its connection; a test that goes silent is stopped.
-- Tests in `test/tool/` check the sizes of the icons, launch screen and Play art, that dark icons are transparent around the mark and monochrome ones are white, and that each sample screen shows its sample content, so an app change that breaks them fails in CI. The App Store art has no test.
+- A device's files are written only once all its screenshots are taken, and then any other screenshot of its size is deleted, because fastlane uploads whatever is in the store folders. A run that takes none is tried once more, since the first launch on a new emulator can lose its connection; a test that goes silent is stopped.
+- Tests in `test/tool/` check the sizes of the icons, launch screen and Play art, that dark icons are transparent around the mark and monochrome ones are white, that each sample screen shows its sample content on the shortest screenshot size, and that the store folders hold exactly the tool's screenshots, so an app change that breaks them fails in CI. The App Store art has no test.
 
 ## Why
 

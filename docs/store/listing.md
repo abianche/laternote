@@ -12,6 +12,17 @@ Both share the privacy policy URL, https://althenos.com/laternote/privacy/.
 
 App Store screenshots are `ios/fastlane/screenshots/<language>/<size>-<screen>.png`, Play ones in `images/` in each language's metadata folder. RGB PNG without alpha, taken with sample letters.
 
+In store order:
+
+| Screen      | Shows                                                                             |
+| ----------- | --------------------------------------------------------------------------------- |
+| `1-message` | An opened letter with its place and voice message                                 |
+| `2-compose` | A draft with a place, and the buttons for a voice message and an image            |
+| `3-review`  | The draft read back, and when it opens                                            |
+| `4-sealed`  | A letter with a date, one received from someone and one with an "open when…" note |
+| `5-inbox`   | A new letter, and read ones grouped by year                                       |
+| `6-dark`    | `4-sealed` in dark mode                                                           |
+
 | Size or folder         | Size in pixels | Store slot              |
 | ---------------------- | -------------- | ----------------------- |
 | `iphone-6.3`           | 1206×2622      | iPhone (required)       |
@@ -21,12 +32,12 @@ App Store screenshots are `ios/fastlane/screenshots/<language>/<size>-<screen>.p
 | `sevenInchScreenshots` | 1440×2560      | 7-inch tablet           |
 | `tenInchScreenshots`   | 1800×3200      | 10-inch tablet          |
 
-Retake all 48 when these screens change, with one command from the repo root:
+Retake all 72 when these screens change, with one command from the repo root:
 
 ```sh
 dart run tool/screenshots/capture.dart
 ```
 
-Add `ios` or `android` to retake only that platform's. It creates its own simulators and emulator, removes them afterwards and overwrites the files above. It needs macOS with Xcode's iOS simulators, and the Android SDK with its command-line tools and the `system-images;android-36;google_apis;arm64-v8a` image. Sample letters are in `tool/screenshots/sample_app.dart`, sizes and simulator types in `tool/screenshots/devices.dart`.
+Add `ios` or `android` to retake only that platform's. It creates its own simulators and emulator, removes them afterwards and overwrites the files above, deleting any left from a renamed or dropped screen. It needs macOS with Xcode's iOS simulators, and the Android SDK with its command-line tools and the `system-images;android-36;google_apis;arm64-v8a` image. Sample letters are in `tool/screenshots/sample_app.dart`, sizes and simulator types in `tool/screenshots/devices.dart`.
 
 Check the sizes against [Apple's](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) and [Google's](https://support.google.com/googleplay/android-developer/answer/9866151) current requirements.
