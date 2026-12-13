@@ -93,6 +93,11 @@ final class BackupError extends AppError {
   final BackupProblem problem;
 }
 
+/// The device's own unlock failed, other than by being cancelled.
+final class UnlockError extends AppError {
+  const UnlockError();
+}
+
 /// An external link (e.g. a website) could not be opened.
 final class LinkOpenError extends AppError {
   const LinkOpenError();

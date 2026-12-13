@@ -10,21 +10,27 @@ part of 'letter_file_routing.dart';
 // ignore_for_file: type=lint, type=warning
 /// Receives letter files opened with the app, the one that launched it and
 /// any opened while it runs, and shows each letter that is added where it
-/// now is: Sealed, or the Inbox if it is already ready.
+/// now is: Sealed, or the Inbox if it is already ready. While the app is
+/// locked letters are still added, so a second file doesn't replace the
+/// first, but shown only after the unlock.
 
 @ProviderFor(letterFileRouting)
 final letterFileRoutingProvider = LetterFileRoutingProvider._();
 
 /// Receives letter files opened with the app, the one that launched it and
 /// any opened while it runs, and shows each letter that is added where it
-/// now is: Sealed, or the Inbox if it is already ready.
+/// now is: Sealed, or the Inbox if it is already ready. While the app is
+/// locked letters are still added, so a second file doesn't replace the
+/// first, but shown only after the unlock.
 
 final class LetterFileRoutingProvider
     extends $FunctionalProvider<void, void, void>
     with $Provider<void> {
   /// Receives letter files opened with the app, the one that launched it and
   /// any opened while it runs, and shows each letter that is added where it
-  /// now is: Sealed, or the Inbox if it is already ready.
+  /// now is: Sealed, or the Inbox if it is already ready. While the app is
+  /// locked letters are still added, so a second file doesn't replace the
+  /// first, but shown only after the unlock.
   LetterFileRoutingProvider._()
     : super(
         from: null,
@@ -58,4 +64,4 @@ final class LetterFileRoutingProvider
   }
 }
 
-String _$letterFileRoutingHash() => r'58d6b0a738953c81af75c778595ac54287be2841';
+String _$letterFileRoutingHash() => r'4278ac3a94440fee3b67262bb1a1262e26030f63';

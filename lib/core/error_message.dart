@@ -38,6 +38,7 @@ String appErrorText(AppLocalizations l10n, AppError error) => switch (error) {
     BackupProblem.unsupportedFolder => l10n.errorBackupUnsupportedFolder,
     BackupProblem.failed => l10n.errorBackupFailed,
   },
+  UnlockError() => l10n.errorUnlock,
   LinkOpenError() => l10n.errorLinkOpen,
   UnexpectedError() => l10n.errorUnexpected,
 };

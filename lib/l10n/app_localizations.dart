@@ -1253,6 +1253,18 @@ abstract class AppLocalizations {
   /// **'A notification only says \"A message is ready\", and who it\'s from when someone gave it to you. It never contains what was written, so nothing private shows on your lock screen. Your phone schedules it itself when you seal a message, so nothing is sent anywhere.'**
   String get privacyNotificationsBody;
 
+  /// No description provided for @privacyAppLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get privacyAppLockTitle;
+
+  /// No description provided for @privacyAppLockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can turn on App lock in Settings. Your device checks your face, fingerprint or passcode itself and only tells Laternote whether it worked; Laternote never sees or stores them. The lock keeps out someone who picks up your phone, but it doesn\'t encrypt the app\'s files.'**
+  String get privacyAppLockBody;
+
   /// No description provided for @privacyTrackingTitle.
   ///
   /// In en, this message translates to:
@@ -1651,6 +1663,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide the question'**
   String get composePromptDismiss;
+
+  /// Settings switch that asks for the device's own unlock before showing the app
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get settingsAppLock;
+
+  /// No description provided for @settingsAppLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for your face, fingerprint or passcode to open Laternote. This hides your letters from someone holding your phone; it doesn\'t encrypt the app\'s files.'**
+  String get settingsAppLockSubtitle;
+
+  /// No description provided for @settingsAppLockNeedsDeviceLock.
+  ///
+  /// In en, this message translates to:
+  /// **'To use this, first set a passcode, fingerprint or face unlock in your device\'s settings.'**
+  String get settingsAppLockNeedsDeviceLock;
+
+  /// No description provided for @appLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Laternote is locked'**
+  String get appLockedTitle;
+
+  /// No description provided for @appLockUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get appLockUnlock;
+
+  /// Shown by the system's unlock prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock to see your letters'**
+  String get appLockUnlockReason;
+
+  /// Shown by the system's unlock prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm it\'s you to turn on App lock'**
+  String get appLockTurnOnReason;
+
+  /// Shown by the system's unlock prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm it\'s you to turn off App lock'**
+  String get appLockTurnOffReason;
+
+  /// No description provided for @appLockRemovedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock is off'**
+  String get appLockRemovedTitle;
+
+  /// No description provided for @appLockRemovedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your device no longer has a passcode, fingerprint or face unlock, so Laternote can\'t lock itself. Set one up again to turn App lock back on in Settings.'**
+  String get appLockRemovedBody;
+
+  /// No description provided for @appLockContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get appLockContinue;
+
+  /// No description provided for @errorUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t unlock. Please try again.'**
+  String get errorUnlock;
 
   /// No description provided for @settingsWritingPrompts.
   ///

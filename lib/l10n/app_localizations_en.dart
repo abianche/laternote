@@ -748,6 +748,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'A notification only says \"A message is ready\", and who it\'s from when someone gave it to you. It never contains what was written, so nothing private shows on your lock screen. Your phone schedules it itself when you seal a message, so nothing is sent anywhere.';
 
   @override
+  String get privacyAppLockTitle => 'App lock';
+
+  @override
+  String get privacyAppLockBody =>
+      'You can turn on App lock in Settings. Your device checks your face, fingerprint or passcode itself and only tells Laternote whether it worked; Laternote never sees or stores them. The lock keeps out someone who picks up your phone, but it doesn\'t encrypt the app\'s files.';
+
+  @override
   String get privacyTrackingTitle => 'No tracking';
 
   @override
@@ -1004,6 +1011,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get composePromptDismiss => 'Hide the question';
+
+  @override
+  String get settingsAppLock => 'App lock';
+
+  @override
+  String get settingsAppLockSubtitle =>
+      'Ask for your face, fingerprint or passcode to open Laternote. This hides your letters from someone holding your phone; it doesn\'t encrypt the app\'s files.';
+
+  @override
+  String get settingsAppLockNeedsDeviceLock =>
+      'To use this, first set a passcode, fingerprint or face unlock in your device\'s settings.';
+
+  @override
+  String get appLockedTitle => 'Laternote is locked';
+
+  @override
+  String get appLockUnlock => 'Unlock';
+
+  @override
+  String get appLockUnlockReason => 'Unlock to see your letters';
+
+  @override
+  String get appLockTurnOnReason => 'Confirm it\'s you to turn on App lock';
+
+  @override
+  String get appLockTurnOffReason => 'Confirm it\'s you to turn off App lock';
+
+  @override
+  String get appLockRemovedTitle => 'App lock is off';
+
+  @override
+  String get appLockRemovedBody =>
+      'Your device no longer has a passcode, fingerprint or face unlock, so Laternote can\'t lock itself. Set one up again to turn App lock back on in Settings.';
+
+  @override
+  String get appLockContinue => 'Continue';
+
+  @override
+  String get errorUnlock => 'Couldn\'t unlock. Please try again.';
 
   @override
   String get settingsWritingPrompts => 'Writing prompts';

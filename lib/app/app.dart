@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/app_error.dart';
 import '../core/error_message.dart';
+import '../features/app_lock/application/app_lock.dart';
+import '../features/app_lock/presentation/app_lock_gate.dart';
 import '../features/backup/application/automatic_backup.dart';
 import '../features/messages/application/receive_letter.dart';
 import '../features/messages/presentation/received_letter_text.dart';
@@ -45,9 +47,21 @@ class _LaternoteAppState extends ConsumerState<LaternoteApp> {
     super.dispose();
   }
 
-  void _show(ScaffoldMessengerState messenger, String text) => messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(text)));
+  /// Says [text] on any screen, once the app isn't locked: a notice can name
+  /// who a letter is from.
+  Future<void> _show(String? Function(BuildContext context) text) async {
+    await ref.read(appLockProvider.notifier).whenOpen();
+    // The first unlock builds the screen the notice sits on.
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    final messenger = _messenger.currentState;
+    if (messenger == null) return;
+    final content = text(messenger.context);
+    if (content == null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(content)));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,24 +71,19 @@ class _LaternoteAppState extends ConsumerState<LaternoteApp> {
       ..watch(letterFileRoutingProvider)
       ..watch(quickActionRoutingProvider)
       ..listen(receiveLetterProvider, (previous, next) {
-        final messenger = _messenger.currentState;
-        if (!(previous?.isLoading ?? false) || messenger == null) return;
-        final text = receivedLetterText(messenger.context, next);
-        if (text == null) return;
-        _show(messenger, text);
+        if (!(previous?.isLoading ?? false)) return;
+        _show((context) => receivedLetterText(context, next));
       })
       // Kept alive here, so changes left from the last run are backed up.
       ..listen(automaticBackupProvider, (_, _) {})
       ..listen(backupFailureNoticeProvider, (previous, next) {
-        final messenger = _messenger.currentState;
-        if (next == null || messenger == null) return;
-        final l10n = AppLocalizations.of(messenger.context);
-        _show(
-          messenger,
-          l10n.backupFailedNotice(
+        if (next == null) return;
+        _show((context) {
+          final l10n = AppLocalizations.of(context);
+          return l10n.backupFailedNotice(
             appErrorText(l10n, BackupError(next.problem)),
-          ),
-        );
+          );
+        });
       });
     return MaterialApp.router(
       title: 'Laternote',
@@ -84,6 +93,7 @@ class _LaternoteAppState extends ConsumerState<LaternoteApp> {
       themeMode: ref.watch(appearanceProvider).value ?? ThemeMode.system,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: appSupportedLocales,
+      builder: (_, child) => AppLockGate(child: child!),
       routerConfig: ref.watch(routerProvider),
     );
   }
