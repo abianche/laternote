@@ -21,6 +21,7 @@ platform :ios do
   desc "Upload the App Store listing: text and screenshots"
   lane :listing do
     app_store_connect_api_key
+    ensure_no_submitted_version
 
     # The description is the same as on Play.
     play = "../../android/fastlane/metadata/android"
@@ -34,6 +35,33 @@ platform :ios do
       overwrite_screenshots: true,
       # precheck can't read in-app purchases with an API key.
       precheck_include_in_app_purchases: false
+    )
+  end
+
+  # upload_to_app_store would rename a version waiting for review and change its
+  # text before failing on the locked screenshots.
+  private_lane :ensure_no_submitted_version do
+    app_id = CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier)
+    states = Spaceship::ConnectAPI::AppStoreVersion::AppVersionState
+    submitted = Spaceship::ConnectAPI::App.find(app_id).get_app_store_versions(
+      filter: {
+        platform: Spaceship::ConnectAPI::Platform::IOS,
+        appVersionState: [
+          states::WAITING_FOR_REVIEW,
+          states::WAITING_FOR_EXPORT_COMPLIANCE,
+          states::IN_REVIEW,
+          states::ACCEPTED,
+          states::PENDING_APPLE_RELEASE,
+          states::PENDING_DEVELOPER_RELEASE,
+          states::PROCESSING_FOR_DISTRIBUTION
+        ].join(",")
+      }
+    ).first
+    next unless submitted
+
+    UI.user_error!(
+      "Version #{submitted.version_string} is already submitted (#{submitted.app_version_state}). " \
+      "Remove it from review or wait for its release, then run this lane again."
     )
   end
 end

@@ -91,7 +91,7 @@ Follows Flutter's [iOS release guide](https://docs.flutter.dev/deployment/ios). 
 ### 3. Listing and screenshots
 
 - [ ] The text and screenshots in `ios/fastlane/` still match the app, in English and Italian. If not, change them through their own issue and PR ([sizes](store/listing.md#screenshots)).
-- [ ] Upload them ([setup](environments.md#app-store-listing)) and check both languages in App Store Connect:
+- [ ] Before submitting for review, upload them ([setup](environments.md#app-store-listing)); the lane stops if a version is already submitted. Check both languages in App Store Connect:
 
   ```sh
   cd ios && bundle exec fastlane listing
