@@ -81,15 +81,22 @@ Future<void> _capture(
   }
 
   // Converted after the test, which doesn't wait for the host.
+  final converted = <String, Uint8List>{};
   for (final MapEntry(key: path, value: png) in shots.entries) {
     final shot = decodePng(png)!;
     if (shot.width != device.width || shot.height != device.height) {
       throw StateError('$path is ${shot.width}x${shot.height}');
     }
     // The stores want RGB; both platforms write an alpha channel.
+    converted[path] = encodePng(shot.convert(numChannels: 3));
+  }
+  for (final MapEntry(key: path, value: png) in converted.entries) {
     File(path)
       ..createSync(recursive: true)
-      ..writeAsBytesSync(encodePng(shot.convert(numChannels: 3)));
+      ..writeAsBytesSync(png);
+  }
+  for (final stray in device.strays(converted.keys)) {
+    stray.deleteSync();
   }
 }
 

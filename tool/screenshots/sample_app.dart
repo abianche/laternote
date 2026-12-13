@@ -1,5 +1,7 @@
 // The app on each screenshot screen, with fixed sample letters, draft, date and
 // time kept in memory: nothing is read from or written to the device's storage.
+import 'dart:typed_data';
+
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -26,12 +28,15 @@ import '../../test/features/tutorial/fake_tutorial_repository.dart';
 /// What the device's status bar shows too.
 final sampleNow = DateTime(2026, 11, 28, 9, 41);
 
-/// The screenshots, in store order: file name and route.
-final sampleScreens = {
-  '1-inbox': Routes.home,
-  '2-message': Routes.message('year'),
-  '3-compose': Routes.compose,
-  '4-sealed': Routes.sealed,
+/// The screenshots, in store order: file name, route and whether the device is
+/// in dark mode. Review comes after compose, which loads the draft it shows.
+final Map<String, ({String route, bool dark})> sampleScreens = {
+  '1-message': (route: Routes.message('year'), dark: false),
+  '2-compose': (route: Routes.compose, dark: false),
+  '3-review': (route: Routes.composeReview, dark: false),
+  '4-sealed': (route: Routes.sealed, dark: false),
+  '5-inbox': (route: Routes.home, dark: false),
+  '6-dark': (route: Routes.sealed, dark: true),
 };
 
 const _message = {
@@ -66,12 +71,30 @@ Ciao, futuro me,
 hai imparato finalmente a fare la pasta fresca? Dimmi che le domeniche mattina sono ancora lente.''',
 };
 
+const _messagePlace = {
+  'en': 'On the balcony, Bologna',
+  'it': 'Sul balcone, Bologna',
+};
+
+const _draftPlace = {'en': 'Grandma’s kitchen', 'it': 'La cucina della nonna'};
+
+const _sender = {'en': 'Grandma', 'it': 'Nonna'};
+
+const _openWhen = {
+  'en': 'Open when you miss home',
+  'it': 'Apri quando ti manca casa',
+};
+
 List<LetterRow> _letters(String language) {
   LetterRow letter(
     String id,
     DateTime written,
-    DateTime opens, {
+    DateTime? opens, {
     bool read = false,
+    String? place,
+    Uint8List? audio,
+    String? sender,
+    String? openWhen,
   }) => LetterRow(
     id: id,
     // Only the 'year' letter's text is ever on screen.
@@ -80,6 +103,10 @@ List<LetterRow> _letters(String language) {
     timezone: 'Europe/Rome',
     createdAt: written,
     openedAt: read ? opens : null,
+    place: place,
+    audio: audio,
+    sender: sender,
+    openWhen: openWhen,
   );
 
   return [
@@ -90,17 +117,42 @@ List<LetterRow> _letters(String language) {
       DateTime(2025, 11, 28),
       DateTime(2026, 11, 25, 9),
       read: true,
+      place: _messagePlace[language],
+      // Never played, so its content doesn't matter.
+      audio: Uint8List(1),
+    ),
+    letter(
+      'summer',
+      DateTime(2026, 3, 14),
+      DateTime(2026, 8, 20, 9),
+      read: true,
     ),
     letter(
       'older',
-      DateTime(2025, 10, 24),
+      DateTime(2024, 10, 24),
       DateTime(2026, 10, 24, 9),
+      read: true,
+    ),
+    letter(
+      'oldest',
+      DateTime(2024, 5, 2),
+      DateTime(2025, 5, 2, 9),
       read: true,
     ),
     // Sealed.
     letter('soon', DateTime(2026, 11, 8), DateTime(2026, 12, 10, 9)),
-    letter('spring', DateTime(2026, 9, 29), DateTime(2027, 5, 5, 18)),
-    letter('later', DateTime(2026, 11, 23), DateTime(2028, 11, 27, 9)),
+    letter(
+      'received',
+      DateTime(2026, 9, 29),
+      DateTime(2027, 5, 5, 18),
+      sender: _sender[language],
+    ),
+    letter(
+      'chosen',
+      DateTime(2026, 11, 23),
+      null,
+      openWhen: _openWhen[language],
+    ),
   ];
 }
 
@@ -117,7 +169,7 @@ sampleApp(
       deliverAt: DateTime(2027, 11, 28, 9),
       opensWhenChosen: false,
       openWhen: '',
-      place: null,
+      place: _draftPlace[language],
     );
   final notifications = FakeLocalNotificationsRepository();
   final container = ProviderContainer(
@@ -126,7 +178,7 @@ sampleApp(
       clockProvider.overrideWithValue(() => sampleNow),
       deviceTimezoneProvider.overrideWithValue(const AsyncData('Europe/Rome')),
       draftRepositoryProvider.overrideWithValue(drafts),
-      // Opened sample letters were written last year, which starts collapsed.
+      // Only the current year starts open; 2024 stays closed.
       inboxGroupingRepositoryProvider.overrideWithValue(
         FakeInboxGroupingRepository(expanded: {'written:2025': true}),
       ),
