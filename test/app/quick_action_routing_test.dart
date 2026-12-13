@@ -5,11 +5,14 @@ import 'package:laternote/app/quick_action_routing.dart';
 import 'package:laternote/app/router.dart';
 import 'package:laternote/app/routes.dart';
 import 'package:laternote/core/app_error.dart';
+import 'package:laternote/features/app_lock/application/app_lock.dart';
+import 'package:laternote/features/app_lock/data/app_lock_repository.dart';
 import 'package:laternote/features/home/data/quick_actions_repository.dart';
 import 'package:laternote/features/tutorial/application/tutorial_seen.dart';
 import 'package:laternote/features/tutorial/data/tutorial_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/app_lock/fake_app_lock_repository.dart';
 import '../features/home/fake_quick_actions_repository.dart';
 import '../features/tutorial/fake_tutorial_repository.dart';
 
@@ -18,6 +21,7 @@ void main() {
 
   late FakeQuickActionsRepository actions;
   late FakeTutorialRepository tutorial;
+  late FakeAppLockRepository appLock;
   late GoRouter router;
   late ProviderContainer container;
 
@@ -26,6 +30,7 @@ void main() {
   Future<void> start() async {
     container = ProviderContainer.test(
       overrides: [
+        appLockRepositoryProvider.overrideWithValue(appLock),
         quickActionsRepositoryProvider.overrideWithValue(actions),
         tutorialRepositoryProvider.overrideWithValue(tutorial),
         routerProvider.overrideWithValue(router),
@@ -43,6 +48,7 @@ void main() {
   setUp(() {
     actions = FakeQuickActionsRepository();
     tutorial = FakeTutorialRepository(seen: true);
+    appLock = FakeAppLockRepository();
     router = GoRouter(
       routes: [
         GoRoute(
@@ -74,6 +80,21 @@ void main() {
   test('the action that launched the app opens its screen', () async {
     actions.launchAction = QuickAction.sealLetter;
     await start();
+
+    expect(location(), Routes.compose);
+  });
+
+  test('an action waits for the unlock', () async {
+    appLock.enabled = true;
+    actions.launchAction = QuickAction.sealLetter;
+    await start();
+    expect(location(), Routes.home);
+
+    await container.read(appLockProvider.notifier).unlock((
+      title: '',
+      reason: '',
+    ));
+    await pumpEventQueue();
 
     expect(location(), Routes.compose);
   });
