@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:laternote/features/messages/presentation/voice_message.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../tool/screenshots/devices.dart';
@@ -23,7 +24,7 @@ void main() {
       '2-compose': ['fresh pasta', 'Grandma’s kitchen'],
       '3-review': ['fresh pasta', 'November 28, 2027', 'Seal message'],
       '4-sealed': ['Nov 8, 2026', 'From Grandma', 'Open when you miss home'],
-      '5-inbox': ['Arrived Nov 27, 2026', 'Arrived Nov 25, 2026', '2024'],
+      '5-inbox': ['Arrived Nov 27, 2026', 'Arrived Nov 25, 2026'],
       '6-dark': ['Nov 8, 2026', 'From Grandma', 'Open when you miss home'],
     },
     'it': {
@@ -34,7 +35,6 @@ void main() {
       '5-inbox': [
         'Arrivato il 27 nov 2026',
         'Arrivato il 25 nov 2026',
-        '2024',
       ],
       '6-dark': ['8 nov 2026', 'Da Nonna', 'Apri quando ti manca casa'],
     },
@@ -47,9 +47,13 @@ void main() {
       tester.platformDispatcher.localesTestValue = [Locale(language)];
       addTearDown(tester.platformDispatcher.clearAllTestValues);
       // The shortest store size, so everything checked fits in every screenshot.
+      const ratio = 420 / 160;
+      const bars = FakeViewPadding(top: 24 * ratio, bottom: 24 * ratio);
       tester.view
-        ..devicePixelRatio = 420 / 160
-        ..physicalSize = const Size(1080, 1920);
+        ..devicePixelRatio = ratio
+        ..physicalSize = const Size(1080, 1920)
+        ..padding = bars
+        ..viewPadding = bars;
       addTearDown(tester.view.reset);
       final sample = (await tester.runAsync(() => sampleApp(language)))!;
       await tester.pumpWidget(sample.app);
@@ -68,6 +72,15 @@ void main() {
           expect(
             Theme.of(tester.element(found)).brightness,
             screen.dark ? Brightness.dark : Brightness.light,
+            reason: name,
+          );
+        }
+        if (name == '1-message') {
+          // The voice message ends the letter, clear of the gesture handle,
+          // whose top is about 15 from the bottom.
+          expect(
+            tester.getBottomLeft(find.byType(VoiceMessage)).dy,
+            lessThan(1920 / ratio - 16),
             reason: name,
           );
         }

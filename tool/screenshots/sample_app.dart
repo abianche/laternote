@@ -52,7 +52,7 @@ me, a year ago''',
   'it': '''
 Caro me del futuro,
 
-in questo momento il nuovo lavoro ti agita. Spero che tu abbia trovato le persone giuste e che, nelle sere belle, torni ancora a casa dalla strada più lunga.
+in questo momento il nuovo lavoro ti agita. Spero che tu abbia trovato le persone giuste e che, nelle sere belle, torni ancora a casa a piedi.
 
 Guarda quanta strada hai fatto.
 
@@ -127,18 +127,6 @@ List<LetterRow> _letters(String language) {
       DateTime(2026, 8, 20, 9),
       read: true,
     ),
-    letter(
-      'older',
-      DateTime(2024, 10, 24),
-      DateTime(2026, 10, 24, 9),
-      read: true,
-    ),
-    letter(
-      'oldest',
-      DateTime(2024, 5, 2),
-      DateTime(2025, 5, 2, 9),
-      read: true,
-    ),
     // Sealed.
     letter('soon', DateTime(2026, 11, 8), DateTime(2026, 12, 10, 9)),
     letter(
@@ -178,7 +166,7 @@ sampleApp(
       clockProvider.overrideWithValue(() => sampleNow),
       deviceTimezoneProvider.overrideWithValue(const AsyncData('Europe/Rome')),
       draftRepositoryProvider.overrideWithValue(drafts),
-      // Only the current year starts open; 2024 stays closed.
+      // Last year starts collapsed.
       inboxGroupingRepositoryProvider.overrideWithValue(
         FakeInboxGroupingRepository(expanded: {'written:2025': true}),
       ),
