@@ -15,14 +15,16 @@ void main() {
       WidgetsApp.debugAllowBannerOverride = false;
       tester.platformDispatcher
         ..localesTestValue = [Locale(language)]
-        ..platformBrightnessTestValue = Brightness.light
         ..alwaysUse24HourFormatTestValue = false;
       addTearDown(tester.platformDispatcher.clearAllTestValues);
       final sample = await sampleApp(language);
 
       await tester.pumpWidget(sample.app);
-      for (final MapEntry(key: name, value: route) in sampleScreens.entries) {
-        sample.router.go(route);
+      for (final MapEntry(key: name, value: screen) in sampleScreens.entries) {
+        tester.platformDispatcher.platformBrightnessTestValue = screen.dark
+            ? Brightness.dark
+            : Brightness.light;
+        sample.router.go(screen.route);
         await tester.pumpAndSettle();
         debugPrint('SCREENSHOT $language $name');
         await Future<void>.delayed(const Duration(seconds: 8));

@@ -1,7 +1,8 @@
 // The store screenshot sizes (docs/store/listing.md) and where each is written.
+import 'dart:io';
 
-/// Four screens in two languages.
-const screenshotsPerDevice = 8;
+/// Six screens in two languages.
+const screenshotsPerDevice = 12;
 
 /// A size to capture. [folder] is its name in the store folders or files.
 sealed class ScreenshotDevice {
@@ -15,6 +16,19 @@ sealed class ScreenshotDevice {
 
   /// Where the screenshot [name] in [language] ('en' or 'it') is written.
   String path(String language, String name);
+
+  /// This size's screenshots in the store folders that aren't in [paths], e.g.
+  /// of a renamed screen. fastlane would upload them too.
+  List<File> strays(Iterable<String> paths) => [
+    for (final language in ['en', 'it'])
+      if (File(path(language, '')).parent case final folder
+          when folder.existsSync())
+        for (final file in folder.listSync().whereType<File>())
+          if (file.path.startsWith(path(language, '').replaceAll('.png', '')) &&
+              file.path.endsWith('.png') &&
+              !paths.contains(file.path))
+            file,
+  ];
 }
 
 class AndroidDevice extends ScreenshotDevice {
