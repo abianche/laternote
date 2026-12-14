@@ -15,7 +15,8 @@ Laternote is local-only: letters live on the device, with no accounts, server or
 - **Printing:** `pdf` and `image` to build a letter's PDF on the device, `printing` for the system print dialog
 - **QR codes:** `flutter_zxing` to show a letter as QR codes and scan them with the camera, on the device
 - **App icon quick actions:** `quick_actions` (iOS home-screen quick actions, Android app shortcuts)
-- **Native code:** `pigeon` (dev dependency) generates the typed channels that hand letter files opened from other apps to Dart and write backups to the folder the user picks; the Kotlin and Swift sides live in the app
+- **App lock:** `local_auth` (with `local_auth_android` for the prompt's text) to ask for the device's own unlock
+- **Native code:** `pigeon` (dev dependency) generates the typed channels that hand letter files opened from other apps to Dart, write backups to the folder the user picks and cover the app in the app switcher; the Kotlin and Swift sides live in the app
 - **Models:** plain Dart classes, `sealed` classes for states/results, records where handy
 
 ## Folder structure (feature-first)
@@ -45,6 +46,7 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 - [Install](../lib/features/install/CLAUDE.md): a fresh install clears secure storage left by an earlier one.
 - [Tutorial](../lib/features/tutorial/CLAUDE.md): the first-launch tutorial and its replay.
 - [Backup](../lib/features/backup/CLAUDE.md): the backup folder the user picks, automatic backups and Back up now.
+- [App lock](../lib/features/app_lock/CLAUDE.md): the optional lock with the device's own unlock, and the app switcher's cover.
 - [Settings](../lib/features/settings/CLAUDE.md): the Settings screen, appearance, privacy notice, open-source licenses and "Made by Althenos" link.
 - [Tools](../tool/CLAUDE.md): paint the icons and store art, and take the store screenshots.
 
@@ -87,6 +89,8 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 ## Privacy
 
 Nothing leaves the device unless the user exports, shares, gives or prints it, backs it up to a folder they picked, or the OS backs it up. A cloud app that syncs that folder sends it on; the app itself doesn't. A given letter is a file the user hands to the share sheet; the app itself sends nothing. One given as QR codes goes from one screen to the other phone's camera, whose frames are never kept. The app has no analytics and no network calls.
+
+An optional [app lock](../lib/features/app_lock/CLAUDE.md) asks for the device's own unlock, on launch and after a minute in the background. Like the seal it has a limit: it stops someone who picks up the phone, not someone who reads the app's files, which it doesn't encrypt.
 
 The only way out to the web is a low-key "Made by Althenos" line at the bottom of Settings, which opens https://althenos.com in the external browser only when tapped ([Settings](../lib/features/settings/CLAUDE.md)).
 

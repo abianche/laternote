@@ -3,6 +3,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/app/localization.dart';
 import 'package:laternote/app/theme.dart';
+import 'package:laternote/features/app_lock/data/app_lock_repository.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
 import 'package:laternote/features/settings/data/app_version.dart';
 import 'package:laternote/features/settings/data/appearance_repository.dart';
@@ -10,6 +11,7 @@ import 'package:laternote/features/settings/presentation/settings_screen.dart';
 import 'package:laternote/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app_lock/fake_app_lock_repository.dart';
 import '../../notifications/fake_local_notifications_repository.dart';
 import '../fake_appearance_repository.dart';
 
@@ -27,6 +29,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          appLockRepositoryProvider.overrideWithValue(
+            FakeAppLockRepository(),
+          ),
           localNotificationsRepositoryProvider.overrideWithValue(
             FakeLocalNotificationsRepository(),
           ),
@@ -96,6 +101,7 @@ void main() {
       (
         'Your letters',
         [
+          'App lock',
           'Export letters',
           'Import letters',
           'Open a letter file',
@@ -125,6 +131,7 @@ void main() {
       (
         'Le tue lettere',
         [
+          'Blocco dell\'app',
           'Esporta lettere',
           'Importa lettere',
           'Apri il file di una lettera',

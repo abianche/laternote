@@ -4,7 +4,7 @@ Starts the app and wires it together: routes, opening letters from notifications
 
 ## Flows
 
-- **Start:** register the bundled fonts' licenses ([settings](../features/settings/CLAUDE.md)) → finish the fresh-install check ([install](../features/install/CLAUDE.md)) → read the chosen appearance, so the first frame has the right theme ([settings](../features/settings/CLAUDE.md)) → start the notification sync and listen for notification taps → receive a letter file the app was opened with, and listen for more → offer the app icon's quick actions → home, behind the [tutorial](../features/tutorial/CLAUDE.md) gate.
+- **Start:** register the bundled fonts' licenses ([settings](../features/settings/CLAUDE.md)) → finish the fresh-install check ([install](../features/install/CLAUDE.md)) → read the chosen appearance, so the first frame has the right theme ([settings](../features/settings/CLAUDE.md)) → read whether the app is locked ([app lock](../features/app_lock/CLAUDE.md)) → start the notification sync and listen for notification taps → receive a letter file the app was opened with, and listen for more → offer the app icon's quick actions → home, behind the app lock and the [tutorial](../features/tutorial/CLAUDE.md) gate.
 - **Letter file opened:** another app opens a `.laternote` file with Laternote, at launch or while it runs → [messages](../features/messages/CLAUDE.md) receives it → a snack bar on any screen says who it's from and when it opens, that it is already here, or why it was refused → an added letter is shown in Sealed, or in the Inbox if it is already ready. Letters picked or scanned in Settings are reported the same way.
 - **Quick action:** long-press the app icon → *Seal a letter* opens compose, *Sealed letters* opens home on Sealed → at launch or while the app runs → before the tutorial is done, it shows first and the action follows once it is finished or skipped. Titles follow the device language; icons are a pen and an envelope, an iOS asset catalog image and an Android drawable with the same name.
 - **Notification tap:** whether it launched the app or came while it runs → if the letter is ready, open it → if it is gone or not ready (e.g. the clock was moved back), go to the inbox → if it can't be looked up, open the letter screen, which explains the error.
@@ -14,6 +14,7 @@ Starts the app and wires it together: routes, opening letters from notifications
 
 - Routes nest under home, so each screen's back button leads to its parent.
 - Home can open on either tab; after sealing it opens on Sealed.
+- Every route is behind the [app lock](../features/app_lock/CLAUDE.md). While it is locked, notification taps, quick actions and notices wait for the unlock. A letter file opened meanwhile is added straight away, so a second one can't replace it, but is shown and told only after the unlock.
 - Only home is behind the tutorial gate; a letter opened from a notification isn't.
 - Reaching compose by any route dismisses home's New message arrow ([tutorial](../features/tutorial/CLAUDE.md)).
 - *Seal a letter* while compose or its review screen is open does nothing, so a letter being written or sealed isn't lost.
@@ -23,5 +24,5 @@ Starts the app and wires it together: routes, opening letters from notifications
 
 ## Related
 
-- [Messages](../features/messages/CLAUDE.md), [notifications](../features/notifications/CLAUDE.md), [settings](../features/settings/CLAUDE.md), [tutorial](../features/tutorial/CLAUDE.md), [install](../features/install/CLAUDE.md), [backup](../features/backup/CLAUDE.md): the screens and providers wired here.
+- [Messages](../features/messages/CLAUDE.md), [notifications](../features/notifications/CLAUDE.md), [settings](../features/settings/CLAUDE.md), [tutorial](../features/tutorial/CLAUDE.md), [install](../features/install/CLAUDE.md), [backup](../features/backup/CLAUDE.md), [app lock](../features/app_lock/CLAUDE.md): the screens and providers wired here.
 - [Drawn UI](../core/ui/CLAUDE.md): the theme extension and stitched shapes the theme uses.

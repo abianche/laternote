@@ -10,6 +10,7 @@ import 'package:laternote/app/router.dart';
 import 'package:laternote/app/routes.dart';
 import 'package:laternote/core/clock.dart';
 import 'package:laternote/core/database.dart';
+import 'package:laternote/features/app_lock/data/app_lock_repository.dart';
 import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/data/draft_repository.dart';
 import 'package:laternote/features/messages/data/inbox_grouping_repository.dart';
@@ -19,6 +20,7 @@ import 'package:laternote/features/settings/data/appearance_repository.dart';
 import 'package:laternote/features/tutorial/data/tutorial_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../test/features/app_lock/fake_app_lock_repository.dart';
 import '../../test/features/messages/fake_draft_repository.dart';
 import '../../test/features/messages/fake_inbox_grouping_repository.dart';
 import '../../test/features/notifications/fake_local_notifications_repository.dart';
@@ -173,6 +175,7 @@ sampleApp(
       tutorialRepositoryProvider.overrideWithValue(
         FakeTutorialRepository(seen: true),
       ),
+      appLockRepositoryProvider.overrideWithValue(FakeAppLockRepository()),
       appearanceRepositoryProvider.overrideWithValue(
         FakeAppearanceRepository(),
       ),

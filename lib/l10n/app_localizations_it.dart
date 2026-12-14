@@ -754,6 +754,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Una notifica dice solo che un messaggio è pronto, e da chi arriva quando qualcuno te l\'ha mandato. Non contiene mai ciò che è stato scritto, quindi sulla schermata di blocco non compare nulla di privato. È il telefono stesso a programmarla quando sigilli un messaggio, quindi non viene inviato nulla.';
 
   @override
+  String get privacyAppLockTitle => 'Blocco dell\'app';
+
+  @override
+  String get privacyAppLockBody =>
+      'Puoi attivare il blocco dell\'app nelle Impostazioni. È il dispositivo a controllare volto, impronta o codice, e dice a Laternote solo se è andato a buon fine; Laternote non li vede e non li salva mai. Il blocco ferma chi prende in mano il tuo telefono, ma non cifra i file dell\'app.';
+
+  @override
   String get privacyTrackingTitle => 'Nessun tracciamento';
 
   @override
@@ -1015,6 +1022,47 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get composePromptDismiss => 'Nascondi la domanda';
+
+  @override
+  String get settingsAppLock => 'Blocco dell\'app';
+
+  @override
+  String get settingsAppLockSubtitle =>
+      'Chiedi volto, impronta o codice per aprire Laternote. Nasconde le lettere a chi ha in mano il tuo telefono; non cifra i file dell\'app.';
+
+  @override
+  String get settingsAppLockNeedsDeviceLock =>
+      'Per usarlo, imposta prima un codice, un\'impronta o lo sblocco con il volto nelle impostazioni del dispositivo.';
+
+  @override
+  String get appLockedTitle => 'Laternote è bloccata';
+
+  @override
+  String get appLockUnlock => 'Sblocca';
+
+  @override
+  String get appLockUnlockReason => 'Sblocca per vedere le tue lettere';
+
+  @override
+  String get appLockTurnOnReason =>
+      'Conferma che sei tu per attivare il blocco dell\'app';
+
+  @override
+  String get appLockTurnOffReason =>
+      'Conferma che sei tu per disattivare il blocco dell\'app';
+
+  @override
+  String get appLockRemovedTitle => 'Il blocco dell\'app è disattivato';
+
+  @override
+  String get appLockRemovedBody =>
+      'Il dispositivo non ha più un codice, un\'impronta o lo sblocco con il volto, quindi Laternote non può bloccarsi. Impostane uno di nuovo per riattivare il blocco dell\'app nelle Impostazioni.';
+
+  @override
+  String get appLockContinue => 'Continua';
+
+  @override
+  String get errorUnlock => 'Sblocco non riuscito. Riprova.';
 
   @override
   String get settingsWritingPrompts => 'Spunti di scrittura';

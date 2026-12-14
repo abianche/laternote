@@ -6,6 +6,8 @@
          still installs on devices without a microphone. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+    <!-- The optional app lock; needs no prompt. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <!-- Scanning a letter shown as a QR code; asked for when the reader opens
          the scanner. The app still installs on devices without a camera. -->
     <uses-permission android:name="android.permission.CAMERA"/>

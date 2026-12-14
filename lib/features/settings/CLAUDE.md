@@ -1,6 +1,6 @@
 # Settings
 
-The Settings screen, the app's appearance, the privacy notice and the open-source licenses. Settings groups its rows under four headers, in this order: Writing (notifications and writing prompts), Appearance, Your letters (Export, Import, Open a letter file, Scan a letter, Backup folder and Back up now) and About (the tutorial replay, privacy, the installed version, which opens the licenses, and the Althenos logo above a "Made by Althenos" line). The notifications, Writing prompts, Export, Import, Open a letter file, Scan a letter and backup rows come from their features; the rest live here.
+The Settings screen, the app's appearance, the privacy notice and the open-source licenses. Settings groups its rows under four headers, in this order: Writing (notifications and writing prompts), Appearance, Your letters (App lock, Export, Import, Open a letter file, Scan a letter, Backup folder and Back up now) and About (the tutorial replay, privacy, the installed version, which opens the licenses, and the Althenos logo above a "Made by Althenos" line). The notifications, Writing prompts, App lock, Export, Import, Open a letter file, Scan a letter and backup rows come from their features; the rest live here.
 
 ## Flows
 
@@ -29,4 +29,5 @@ The Settings screen, the app's appearance, the privacy notice and the open-sourc
 - [Install](../install/CLAUDE.md): a fresh install goes back to System and turns writing prompts back on.
 - [Notifications](../notifications/CLAUDE.md) and [messages](../messages/CLAUDE.md) (Writing prompts, Export, Import, Open a letter file and Scan a letter): their rows.
 - [Backup](../backup/CLAUDE.md): the Backup folder row, which shows the last backup or why it failed, and Back up now.
+- [App lock](../app_lock/CLAUDE.md): its row.
 - [Tutorial](../tutorial/CLAUDE.md): replayed from here.

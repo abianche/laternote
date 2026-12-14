@@ -1,16 +1,18 @@
 package com.althenos.laternote
 
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-class MainActivity : FlutterActivity() {
+/** A fragment activity, which the system unlock prompt (`local_auth`) needs. */
+class MainActivity : FlutterFragmentActivity() {
     private val openedFiles = OpenedFiles(this)
     private val backupFolder = BackupFolder(this)
 
@@ -24,14 +26,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         openedFiles.attach(flutterEngine)
         backupFolder.attach(flutterEngine)
-    }
-
-    @Deprecated("FlutterActivity is not a ComponentActivity, so it has no result API")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (!backupFolder.onActivityResult(requestCode, resultCode, data)) {
-            @Suppress("DEPRECATION")
-            super.onActivityResult(requestCode, resultCode, data)
-        }
+        AppCover(this).attach(flutterEngine)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -44,7 +39,7 @@ class MainActivity : FlutterActivity() {
  * Letter files other apps open with Laternote. Remembers the latest one
  * until Dart takes it, and reads it off the main thread.
  */
-private class OpenedFiles(private val activity: FlutterActivity) : OpenedFilesHostApi {
+private class OpenedFiles(private val activity: Activity) : OpenedFilesHostApi {
     private var pending: Uri? = null
     private var flutterApi: OpenedFilesFlutterApi? = null
 

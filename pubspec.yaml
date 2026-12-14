@@ -40,6 +40,8 @@ dependencies:
   app_settings: ^9.1.0
   quick_actions: ^1.1.1
   flutter_zxing: ^4.2.0
+  local_auth: ^3.0.3
+  local_auth_android: ^2.3.2
 dev_dependencies:
   flutter_test:
     sdk: flutter

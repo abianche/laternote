@@ -1,13 +1,15 @@
-import 'dart:typed_data';
-
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/app/app.dart';
 import 'package:laternote/app/theme.dart';
+import 'package:laternote/core/app_error.dart';
+import 'package:laternote/core/clock.dart';
 import 'package:laternote/core/database.dart';
 import 'package:laternote/core/ui/hint_arrow.dart';
 import 'package:laternote/core/ui/knit.dart';
+import 'package:laternote/features/app_lock/data/app_lock_repository.dart';
 import 'package:laternote/features/backup/application/automatic_backup.dart';
 import 'package:laternote/features/backup/data/backup_folder_repository.dart';
 import 'package:laternote/features/home/presentation/home_shell.dart';
@@ -16,6 +18,7 @@ import 'package:laternote/features/messages/data/letter_image_repository.dart';
 import 'package:laternote/features/messages/data/letter_voice_repository.dart';
 import 'package:laternote/features/messages/data/letters_file.dart';
 import 'package:laternote/features/messages/presentation/compose_screen.dart';
+import 'package:laternote/features/messages/presentation/message_screen.dart';
 import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/data/inbox_grouping_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
@@ -27,6 +30,7 @@ import 'package:laternote/features/tutorial/data/tutorial_repository.dart';
 import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/app_lock/fake_app_lock_repository.dart';
 import '../features/backup/fake_backup_encoder.dart';
 import '../features/backup/fake_backup_folder_host.dart';
 import '../features/messages/fake_draft_repository.dart';
@@ -53,6 +57,9 @@ void main() {
     FakeOpenedFilesRepository? opened,
     FakeQuickActionsRepository? quickActions,
     FakeBackupFolderHost? backupHost,
+    FakeAppLockRepository? appLock,
+    FakeMessagesRepository? messages,
+    DateTime Function()? clock,
   }) async {
     notifications ??= FakeLocalNotificationsRepository();
     addTearDown(notifications.close);
@@ -67,7 +74,11 @@ void main() {
             appearance ?? FakeAppearanceRepository(),
           ),
           messagesRepositoryProvider.overrideWithValue(
-            FakeMessagesRepository(),
+            messages ?? FakeMessagesRepository(),
+          ),
+          if (clock != null) clockProvider.overrideWithValue(clock),
+          appLockRepositoryProvider.overrideWithValue(
+            appLock ?? FakeAppLockRepository(),
           ),
           localNotificationsRepositoryProvider.overrideWithValue(
             notifications,
@@ -511,5 +522,252 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  group('app lock', () {
+    const id = '0b7e2c1a-4f3d-4c2b-9a8e-1d2c3b4a5f6e';
+
+    late FakeAppLockRepository appLock;
+    late DateTime now;
+
+    setUp(() {
+      appLock = FakeAppLockRepository(enabled: true);
+      now = DateTime(2026, 12, 13, 12);
+      // In use, as after a real launch.
+      TestWidgetsFlutterBinding.instance.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      );
+    });
+
+    /// Leaves the app for [away] and comes back.
+    Future<void> leave(WidgetTester tester, Duration away) async {
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.idle();
+      now = now.add(away);
+      for (final state in [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      // The first frame on the way back.
+      await tester.pump();
+    }
+
+    Future<void> resume(WidgetTester tester) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('home is not built until unlocked', (tester) async {
+      appLock.result = UnlockResult.cancelled;
+      await launch(tester, appLock: appLock);
+
+      expect(find.text('Laternote is locked'), findsOneWidget);
+      expect(find.byType(HomeShell, skipOffstage: false), findsNothing);
+      // Asked once by itself.
+      expect(appLock.prompts, ['Unlock to see your letters']);
+
+      appLock.result = UnlockResult.unlocked;
+      await tap(tester, find.text('Unlock'));
+
+      expect(find.text('Laternote is locked'), findsNothing);
+      expect(find.text('Inbox'), findsOneWidget);
+    });
+
+    testWidgets('a letter opened from a notification comes after the unlock', (
+      tester,
+    ) async {
+      appLock.result = UnlockResult.cancelled;
+      await launch(
+        tester,
+        appLock: appLock,
+        messages: FakeMessagesRepository()..available.add(released(id)),
+        notifications: FakeLocalNotificationsRepository()..launchId = id,
+      );
+      expect(find.byType(MessageScreen, skipOffstage: false), findsNothing);
+
+      appLock.result = UnlockResult.unlocked;
+      await tap(tester, find.text('Unlock'));
+
+      expect(find.byType(MessageScreen), findsOneWidget);
+    });
+
+    testWidgets('a letter tapped after a long time away waits too', (
+      tester,
+    ) async {
+      final notifications = FakeLocalNotificationsRepository();
+      await launch(
+        tester,
+        appLock: appLock,
+        clock: () => now,
+        messages: FakeMessagesRepository()..available.add(released(id)),
+        notifications: notifications,
+      );
+      appLock.result = UnlockResult.cancelled;
+      await leave(tester, const Duration(minutes: 5));
+      notifications.taps.add(id);
+      await resume(tester);
+      expect(find.byType(MessageScreen, skipOffstage: false), findsNothing);
+
+      appLock.result = UnlockResult.unlocked;
+      await tap(tester, find.text('Unlock'));
+
+      expect(find.byType(MessageScreen), findsOneWidget);
+    });
+
+    testWidgets('coming back after a minute locks before anything is drawn, '
+        'and unlocking goes on where it was', (tester) async {
+      await launch(tester, appLock: appLock, clock: () => now);
+      await tap(tester, find.text('New message'));
+      await tester.enterText(find.byType(TextField).first, 'A secret');
+
+      appLock.result = UnlockResult.cancelled;
+      await leave(tester, const Duration(minutes: 1));
+      expect(find.text('Laternote is locked'), findsOneWidget);
+      expect(find.text('A secret'), findsNothing);
+      // The system refuses its prompt until the app is in use again.
+      expect(appLock.prompts, hasLength(1));
+
+      await resume(tester);
+      expect(appLock.prompts, hasLength(2));
+      expect(appLock.uncovered, 1);
+      expect(find.text('A secret'), findsNothing);
+
+      appLock.result = UnlockResult.unlocked;
+      await tap(tester, find.text('Unlock'));
+      expect(find.text('A secret'), findsOneWidget);
+    });
+
+    testWidgets('coming back sooner does not lock', (tester) async {
+      await launch(tester, appLock: appLock, clock: () => now);
+
+      await leave(tester, const Duration(seconds: 59));
+      expect(find.text('Inbox'), findsOneWidget);
+      await resume(tester);
+
+      expect(find.text('Inbox'), findsOneWidget);
+      expect(appLock.prompts, hasLength(1));
+    });
+
+    testWidgets('back does not move the hidden screens', (tester) async {
+      final handlesBack = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'SystemNavigator.setFrameworkHandlesBack') {
+            handlesBack.add(call.arguments);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await launch(tester, appLock: appLock, clock: () => now);
+      await tap(tester, find.text('New message'));
+      expect(handlesBack.last, isTrue);
+
+      appLock.result = UnlockResult.cancelled;
+      await leave(tester, const Duration(minutes: 5));
+      await resume(tester);
+      expect(handlesBack.last, isFalse);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      appLock.result = UnlockResult.unlocked;
+      await tap(tester, find.text('Unlock'));
+      expect(find.byType(ComposeScreen), findsOneWidget);
+      expect(handlesBack.last, isTrue);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+    testWidgets('a letter file opened while locked is told after the unlock', (
+      tester,
+    ) async {
+      appLock.result = UnlockResult.cancelled;
+      final messages = FakeMessagesRepository();
+      await launch(
+        tester,
+        appLock: appLock,
+        messages: messages,
+        opened: FakeOpenedFilesRepository(
+          pending: encodeGift(
+            LetterRow(
+              id: id,
+              body: 'For you',
+              scheduledFor: DateTime.utc(2099),
+              timezone: 'Europe/Rome',
+              createdAt: DateTime.utc(2025),
+            ),
+            'Alessio',
+          ),
+        ),
+      );
+      expect(find.textContaining('Alessio'), findsNothing);
+
+      appLock.result = UnlockResult.unlocked;
+      await tap(tester, find.text('Unlock'));
+
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.textContaining('Alessio'), findsWidgets);
+    });
+
+    testWidgets('a failed unlock says so and stays locked', (tester) async {
+      appLock.error = const UnlockError();
+      await launch(tester, appLock: appLock);
+
+      expect(find.text("Couldn't unlock. Please try again."), findsOneWidget);
+      expect(find.text('Inbox'), findsNothing);
+    });
+
+    testWidgets('a removed device lock turns it off and says so', (
+      tester,
+    ) async {
+      appLock.deviceLock = false;
+      await launch(tester, appLock: appLock);
+
+      expect(find.text('App lock is off'), findsOneWidget);
+      expect(find.text('Inbox'), findsNothing);
+
+      await tap(tester, find.text('Continue'));
+      expect(find.text('Inbox'), findsOneWidget);
+
+      await launch(tester, appLock: appLock);
+      expect(find.text('Inbox'), findsOneWidget);
+    });
+
+    testWidgets('screen readers get the lock screen and nothing under it', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await launch(tester, appLock: appLock, clock: () => now);
+      appLock.result = UnlockResult.cancelled;
+      await leave(tester, const Duration(minutes: 5));
+      await resume(tester);
+
+      expect(
+        tester.getSemantics(find.text('Laternote is locked')),
+        isSemantics(
+          label: 'Laternote is locked',
+          isHeader: true,
+          namesRoute: true,
+        ),
+      );
+      expect(
+        tester.getSemantics(find.widgetWithText(FilledButton, 'Unlock')),
+        isSemantics(label: 'Unlock', isButton: true, isEnabled: true),
+      );
+      expect(find.bySemanticsLabel(RegExp('Inbox')), findsNothing);
+      handle.dispose();
+    });
   });
 }

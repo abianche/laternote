@@ -4,10 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:laternote/app/notification_routing.dart';
 import 'package:laternote/app/router.dart';
 import 'package:laternote/app/routes.dart';
+import 'package:laternote/features/app_lock/application/app_lock.dart';
+import 'package:laternote/features/app_lock/data/app_lock_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/app_lock/fake_app_lock_repository.dart';
 import '../features/messages/fake_messages_repository.dart';
 import '../features/notifications/fake_local_notifications_repository.dart';
 
@@ -17,13 +20,17 @@ void main() {
   const id = '0b7e2c1a-4f3d-4c2b-9a8e-1d2c3b4a5f6e';
   late FakeLocalNotificationsRepository notifications;
   late FakeMessagesRepository messages;
+  late FakeAppLockRepository appLock;
   late GoRouter router;
 
   String location() => router.routeInformationProvider.value.uri.toString();
 
+  late ProviderContainer container;
+
   Future<void> start() async {
-    final container = ProviderContainer.test(
+    container = ProviderContainer.test(
       overrides: [
+        appLockRepositoryProvider.overrideWithValue(appLock),
         localNotificationsRepositoryProvider.overrideWithValue(notifications),
         messagesRepositoryProvider.overrideWithValue(messages),
         routerProvider.overrideWithValue(router),
@@ -34,6 +41,7 @@ void main() {
   }
 
   setUp(() {
+    appLock = FakeAppLockRepository();
     notifications = FakeLocalNotificationsRepository();
     messages = FakeMessagesRepository()..available.add(released(id));
     router = GoRouter(
@@ -77,5 +85,20 @@ void main() {
     await pumpEventQueue();
 
     expect(location(), Routes.home);
+  });
+
+  test('a tapped letter waits for the unlock', () async {
+    appLock.enabled = true;
+    notifications.launchId = id;
+    await start();
+    expect(location(), Routes.home);
+
+    await container.read(appLockProvider.notifier).unlock((
+      title: '',
+      reason: '',
+    ));
+    await pumpEventQueue();
+
+    expect(location(), Routes.message(id));
   });
 }
