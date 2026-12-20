@@ -408,31 +408,57 @@ void main() {
       expect(repository.deleted, isEmpty);
     });
 
-    testWidgets('a letter with an image offers only the file and says why', (
+    testWidgets('a letter with an image says why it has no QR code on a tap', (
       tester,
     ) async {
       repository.letters[0] = repository.letters.single.copyWith(
         image: Value(Uint8List(3)),
       );
       await pumpGiving(tester);
+      final reason = AppLocalizationsEn().validationAttachmentInCode;
 
       await tester.tap(find.byTooltip('Give to someone'));
       await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), 'Alessio');
 
+      expect(find.text(reason), findsNothing);
+      final button = find.widgetWithText(TextButton, 'Show QR code');
+      expect(tester.widget<TextButton>(button).enabled, isTrue);
+      expect(tester.getSemantics(button), isSemantics(hint: reason));
+
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+
+      // In the dialog's own scaffold, above its barrier.
       expect(
-        find.text(AppLocalizationsEn().validationAttachmentInCode),
+        find.descendant(
+          of: find.ancestor(
+            of: find.byType(AlertDialog),
+            matching: find.byType(Scaffold),
+          ),
+          matching: find.text(reason),
+        ),
         findsOneWidget,
       );
-      expect(
-        tester
-            .widget<TextButton>(find.widgetWithText(TextButton, 'Show QR code'))
-            .enabled,
-        isFalse,
-      );
-      await tester.enterText(find.byType(TextFormField), 'Alessio');
+      expect(find.text(reason).hitTestable(), findsOneWidget);
+      expect(find.byType(LetterCodesScreen), findsNothing);
+      expect(find.text('Give this letter to someone'), findsOneWidget);
+
       await tester.tap(find.text('Share file'));
       await tester.pumpAndSettle();
       expect(files.shared, hasLength(1));
+    });
+
+    testWidgets('tapping outside the dialog still cancels', (tester) async {
+      await pumpGiving(tester);
+      await tester.tap(find.byTooltip('Give to someone'));
+      await tester.pumpAndSettle();
+
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Give this letter to someone'), findsNothing);
+      expect(files.shared, isEmpty);
     });
 
     testWidgets('a failed share says why and asks nothing more', (
