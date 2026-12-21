@@ -153,9 +153,48 @@ class _GiveDialogState extends State<_GiveDialog> {
     Navigator.pop<_Choice>(context, (sender: _name.text, way: way));
   }
 
+  /// Says why the letter can't be given as QR codes, in a snack bar shown
+  /// above the dialog.
+  void _explainCodes(BuildContext context, String reason) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(reason)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final codeReason = switch (widget.codeProblem) {
+      final problem? => validationText(l10n, problem),
+      null => null,
+    };
+    // Its own messenger and scaffold, so a snack bar shows above the dialog's
+    // barrier, and above the keyboard. Taps outside the dialog still cancel.
+    return ScaffoldMessenger(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: () => Navigator.pop(context),
+            ),
+            Builder(
+              builder: (context) => _dialog(context, l10n, codeReason),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _dialog(
+    BuildContext context,
+    AppLocalizations l10n,
+    String? codeReason,
+  ) {
     return AlertDialog(
       title: Text(l10n.giveTitle),
       content: Form(
@@ -180,10 +219,6 @@ class _GiveDialogState extends State<_GiveDialog> {
                 final problem => validationText(l10n, problem),
               },
             ),
-            if (widget.codeProblem case final problem?) ...[
-              const SizedBox(height: 16),
-              Text(validationText(l10n, problem)),
-            ],
           ],
         ),
       ),
@@ -193,11 +228,19 @@ class _GiveDialogState extends State<_GiveDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(l10n.commonCancel),
         ),
+        // Stays tappable when unavailable, so a tap can say why.
         TextButton(
-          onPressed: widget.codeProblem == null
-              ? () => _submit(_Way.codes)
-              : null,
-          child: Text(l10n.giveShowCode),
+          onPressed: switch (codeReason) {
+            null => () => _submit(_Way.codes),
+            final reason => () => _explainCodes(context, reason),
+          },
+          style: codeReason == null
+              ? null
+              : TextButton.styleFrom(
+                  foregroundColor: Theme.of(context).disabledColor,
+                ),
+          // Inside the button, so screen readers read the reason with it.
+          child: Semantics(hint: codeReason, child: Text(l10n.giveShowCode)),
         ),
         TextButton(
           onPressed: () => _submit(_Way.file),
