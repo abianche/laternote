@@ -320,7 +320,7 @@ void main() {
     });
   });
 
-  testWidgets('a ready capsule is one new row, then ordinary letters', (
+  testWidgets('a ready capsule is one new row, then one read row', (
     tester,
   ) async {
     messages.available.addAll([
@@ -338,8 +338,20 @@ void main() {
     expect(find.text('New'), findsNothing);
     // Written last year, so its group starts closed.
     await tap(tester, find.text('2029'));
-    // Each says which capsule it came in.
-    expect(find.text('Wedding'), findsNWidgets(2));
-    expect(find.textContaining('From Bob'), findsOneWidget);
+    expect(find.text('Wedding'), findsOneWidget);
+    expect(find.textContaining('Bob'), findsNothing);
+    // On the group's header and on the capsule.
+    expect(find.text('2 letters'), findsNWidgets(2));
+    expect(find.byTooltip('Delete'), findsNothing);
+
+    await tap(tester, find.text('Wedding'));
+    await tap(tester, find.text('From Bob'));
+    await tap(tester, find.byTooltip('Delete'));
+    await tap(tester, find.text('Delete'));
+
+    // Back home, the capsule keeps its other letter.
+    expect(messages.available.single.id, 'b');
+    expect(find.text('Wedding'), findsOneWidget);
+    expect(find.text('1 letter'), findsNWidgets(2));
   });
 }

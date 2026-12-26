@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:laternote/features/messages/application/capsule_bundles.dart';
 import 'package:laternote/features/messages/application/inbox_groups.dart';
 import 'package:laternote/features/messages/data/available_message.dart';
+import 'package:laternote/features/messages/data/capsule.dart';
 import 'package:laternote/features/messages/data/inbox_grouping_repository.dart';
 
 InboxItem item(
@@ -9,15 +11,24 @@ InboxItem item(
   DateTime? opened,
   DateTime? arrived,
   String? place,
+  Capsule? capsule,
 }) => InboxItem(
   id: id,
   createdAt: written ?? DateTime(2024, 6, 1),
   scheduledFor: arrived ?? opened ?? DateTime(2025, 6, 1),
   openedAt: opened ?? DateTime(2025, 6, 1),
   place: place,
+  capsule: capsule,
 );
 
-List<String> ids(InboxGroup g) => [for (final m in g.items) m.id];
+/// A capsule's row is its ID, then its letters.
+String rowId(InboxRow row) => switch (row) {
+  LetterEntry(:final letter) => letter.id,
+  CapsuleEntry(:final capsule, :final letters) =>
+    '${capsule.id}:${letters.map((m) => m.id).join()}',
+};
+
+List<String> ids(InboxGroup g) => [for (final row in g.rows) rowId(row)];
 
 void main() {
   group('by year written', () {
@@ -67,10 +78,10 @@ void main() {
           DateTime(2024, 1),
         ],
       );
-      expect(months.first.items.first.id, 'edge');
+      expect(rowId(months.first.rows.first), 'edge');
       expect(
-        months.fold(0, (n, m) => n + m.items.length),
-        group.items.length,
+        months.fold(0, (n, m) => n + m.rows.length),
+        group.rows.length,
       );
     });
 
@@ -126,6 +137,47 @@ void main() {
       expect(groups.last.label, isA<NoPlaceGroupLabel>());
       expect(groups.last.year, 2026);
       expect(groups.last.months, isNull);
+    });
+  });
+
+  group('a capsule', () {
+    const party = (id: 'party', name: 'New Year');
+
+    test('is one row where its newest letter goes, also across years', () {
+      final groups = groupOpened([
+        item('a', written: DateTime(2024, 12, 31, 23, 50), capsule: party),
+        item('b', written: DateTime(2025, 1, 1, 0, 10), capsule: party),
+        item('own', written: DateTime(2024, 12, 31)),
+        item('later', written: DateTime(2025, 2)),
+      ], InboxGrouping.yearWritten);
+
+      expect([for (final g in groups) g.key], ['written:2025', 'written:2024']);
+      expect(ids(groups.first), ['later', 'party:ba']);
+      expect(groups.first.letterCount, 3);
+      expect(ids(groups.last), ['own']);
+    });
+
+    test('is one row by year opened and by place', () {
+      for (final grouping in [InboxGrouping.yearOpened, InboxGrouping.place]) {
+        final group = groupOpened([
+          item('a', capsule: party),
+          item('own'),
+          item('b', capsule: party),
+        ], grouping).single;
+
+        expect(ids(group), unorderedEquals(['party:ab', 'own']));
+        expect(group.letterCount, 3);
+      }
+    });
+
+    test('counts as one row when splitting a year into months', () {
+      final group = groupOpened([
+        for (var i = 0; i <= monthSplitThreshold; i++)
+          item('l$i', capsule: party),
+      ], InboxGrouping.yearWritten).single;
+
+      expect(group.months, isNull);
+      expect(group.letterCount, monthSplitThreshold + 1);
     });
   });
 
