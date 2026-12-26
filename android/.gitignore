@@ -13,4 +13,5 @@ key.properties
 **/*.keystore
 **/*.jks
 /fastlane/.env
+/fastlane/build/
 /fastlane/report.xml
