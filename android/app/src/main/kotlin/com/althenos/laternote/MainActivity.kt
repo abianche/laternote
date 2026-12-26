@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import androidx.core.content.IntentCompat
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import java.io.ByteArrayOutputStream
@@ -36,8 +37,8 @@ class MainActivity : FlutterFragmentActivity() {
 }
 
 /**
- * Letter files other apps open with Laternote. Remembers the latest one
- * until Dart takes it, and reads it off the main thread.
+ * Letter files other apps open with Laternote or share to it. Remembers the
+ * latest one until Dart takes it, and reads it off the main thread.
  */
 private class OpenedFiles(private val activity: Activity) : OpenedFilesHostApi {
     private var pending: Uri? = null
@@ -49,9 +50,19 @@ private class OpenedFiles(private val activity: Activity) : OpenedFilesHostApi {
         flutterApi = OpenedFilesFlutterApi(messenger)
     }
 
-    /** Keeps the file [intent] opens, if any; returns whether it had one. */
+    /** Keeps the file [intent] opens or shares, if any; returns whether it had one. */
     fun remember(intent: Intent?): Boolean {
-        val uri = intent?.takeIf { it.action == Intent.ACTION_VIEW }?.data ?: return false
+        // Reopening the app from Recents repeats the intent that started it,
+        // whose file was already handed over.
+        if (intent == null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) {
+            return false
+        }
+        val uri = when (intent.action) {
+            Intent.ACTION_VIEW -> intent.data
+            Intent.ACTION_SEND ->
+                IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+            else -> null
+        } ?: return false
         synchronized(this) { pending = uri }
         return true
     }
