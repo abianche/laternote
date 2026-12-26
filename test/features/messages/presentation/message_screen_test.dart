@@ -82,9 +82,10 @@ void main() {
     expect(find.text('Dear future me'), findsOneWidget);
     expect(find.text('Written on Monday, December 24, 2029'), findsOneWidget);
     expect(
-      find.text('Set to open Saturday, June 1, 2030 at 9:00 AM (Europe/Rome)'),
+      find.text('Set to open Saturday, June 1, 2030 at 9:00 AM'),
       findsOneWidget,
     );
+    expect(find.textContaining('Europe/Rome'), findsNothing);
     expect(find.textContaining('Arrived'), findsNothing);
     expect(repository.opened, ['m1']);
   });
@@ -107,9 +108,10 @@ void main() {
 
     expect(find.text('Open when you feel sad'), findsOneWidget);
     expect(
-      find.text('Opened Saturday, June 1, 2030 at 9:00 AM (Europe/Rome)'),
+      find.text('Opened Saturday, June 1, 2030 at 9:00 AM'),
       findsOneWidget,
     );
+    expect(find.textContaining('Europe/Rome'), findsNothing);
     expect(find.textContaining('Set to open'), findsNothing);
   });
 

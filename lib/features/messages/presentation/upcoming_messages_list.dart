@@ -147,7 +147,7 @@ class _MessageTile extends ConsumerWidget {
         (true, _) => l10n.sealedOpeningSoon,
         (false, null) => message.openWhen!,
         (false, final at?) => l10n.sealedOpens(
-          formatDelivery(context, at, null),
+          formatDelivery(context, at),
         ),
       },
       subtitle: switch (message.sender) {
@@ -249,7 +249,7 @@ class _CapsuleTile extends ConsumerWidget {
         (true, _) => l10n.sealedOpeningSoon,
         (false, null) => first.openWhen!,
         (false, final at?) => l10n.sealedOpens(
-          formatDelivery(context, at, null),
+          formatDelivery(context, at),
         ),
       },
       note: first.opensWhenChosen ? l10n.capsuleTapToOpen(count) : count,

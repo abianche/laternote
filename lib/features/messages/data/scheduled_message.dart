@@ -26,7 +26,7 @@ class ScheduledMessage {
   /// Opens when the user chooses rather than at a time.
   bool get opensWhenChosen => scheduledFor == null;
 
-  /// IANA zone chosen when composing, for display.
+  /// IANA zone chosen when composing.
   final String timezone;
 
   /// When it was sealed, in device-local time.

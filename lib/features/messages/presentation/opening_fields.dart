@@ -8,7 +8,6 @@ import '../../../core/ui/date_patch.dart';
 import '../../../core/ui/knit.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/message_draft.dart';
-import '../data/device_timezone.dart';
 import '../data/letter_opening.dart';
 import 'delivery_format.dart';
 
@@ -86,7 +85,6 @@ class _OpeningFieldsState extends ConsumerState<OpeningFields> {
     final theme = Theme.of(context);
     final knit = Knit.of(context);
     final opening = widget.opening;
-    final timezone = ref.watch(deviceTimezoneProvider).value;
     final deliverAt = opening.deliverAt;
     final deliveryError =
         (widget.showErrors || _picked) && !opening.opensWhenChosen
@@ -143,7 +141,7 @@ class _OpeningFieldsState extends ConsumerState<OpeningFields> {
                           Text(
                             deliverAt == null
                                 ? l10n.composePickDateTime
-                                : formatDelivery(context, deliverAt, timezone),
+                                : formatDelivery(context, deliverAt),
                             style: theme.textTheme.bodyLarge,
                           ),
                         ],

@@ -19,7 +19,6 @@ import '../../backup/presentation/backup_prompt.dart';
 import '../../notifications/presentation/notification_prompt.dart';
 import '../application/compose_controllers.dart';
 import '../application/message_draft.dart';
-import '../data/device_timezone.dart';
 import 'delivery_format.dart';
 import 'letter_image.dart';
 import 'letter_place.dart';
@@ -125,7 +124,6 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen>
   @override
   Widget build(BuildContext context) {
     final draft = ref.watch(composeDraftProvider).requireValue;
-    final timezone = ref.watch(deviceTimezoneProvider).value;
     final state = ref.watch(sealMessageControllerProvider);
     final l10n = AppLocalizations.of(context);
 
@@ -145,7 +143,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen>
             content: Text(switch (sealed.sealedDeliverAt) {
               null => l10n.reviewSealedWhenChosen,
               final at => l10n.reviewSealedUntil(
-                formatDelivery(context, at, timezone),
+                formatDelivery(context, at),
               ),
             }),
           ),
