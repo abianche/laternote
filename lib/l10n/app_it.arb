@@ -335,7 +335,7 @@
   "capsuleDone": "Fatto",
   "capsuleDropLetterTitle": "Eliminare questa lettera?",
   "capsuleDropLetterContent": "Non verrà aggiunta alla capsula.",
-  "capsuleForOwner": "Il telefono è mio",
+  "capsuleForOwner": "Esci dalla modalità ospiti",
   "capsuleUnlockReason": "Conferma che sei tu per uscire dalla modalità ospiti",
   "capsuleLeaveTitle": "Uscire dalla modalità ospiti?",
   "capsuleLeaveContent": "Solo per chi possiede questo telefono. Puoi passarlo di nuovo agli ospiti finché la capsula non è sigillata.",

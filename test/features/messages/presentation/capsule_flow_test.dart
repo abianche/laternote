@@ -117,8 +117,15 @@ void main() {
     await write(tester, 'Congratulations', 'Eve');
     expect(find.text('2 letters so far'), findsOneWidget);
 
-    await tap(tester, find.text("I'm the phone's owner"));
-    await tap(tester, find.widgetWithText(TextButton, 'End guest mode'));
+    await tap(tester, find.text('End guest mode'));
+    // The page's button under the dialog has the same label.
+    await tap(
+      tester,
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('End guest mode'),
+      ),
+    );
     await tap(tester, find.widgetWithText(FilledButton, 'Seal the capsule'));
     expect(messages.upcoming, isEmpty);
     await tap(tester, find.widgetWithText(TextButton, 'Seal the capsule'));
@@ -202,11 +209,11 @@ void main() {
     await start(tester);
 
     appLock.result = UnlockResult.cancelled;
-    await tap(tester, find.text("I'm the phone's owner"));
+    await tap(tester, find.text('End guest mode'));
     expect(container.read(guestModeProvider), isTrue);
 
     appLock.result = UnlockResult.unlocked;
-    await tap(tester, find.text("I'm the phone's owner"));
+    await tap(tester, find.text('End guest mode'));
     expect(container.read(guestModeProvider), isFalse);
     expect(find.text('Hand the phone to guests'), findsOneWidget);
   });

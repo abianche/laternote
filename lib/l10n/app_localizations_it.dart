@@ -1241,7 +1241,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get capsuleDropLetterContent => 'Non verrà aggiunta alla capsula.';
 
   @override
-  String get capsuleForOwner => 'Il telefono è mio';
+  String get capsuleForOwner => 'Esci dalla modalità ospiti';
 
   @override
   String get capsuleUnlockReason =>

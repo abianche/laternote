@@ -1227,7 +1227,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get capsuleDropLetterContent => 'It won\'t be added to the capsule.';
 
   @override
-  String get capsuleForOwner => 'I\'m the phone\'s owner';
+  String get capsuleForOwner => 'End guest mode';
 
   @override
   String get capsuleUnlockReason => 'Confirm it\'s you to end guest mode';

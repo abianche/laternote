@@ -429,7 +429,7 @@
   "capsuleDone": "Done",
   "capsuleDropLetterTitle": "Discard this letter?",
   "capsuleDropLetterContent": "It won't be added to the capsule.",
-  "capsuleForOwner": "I'm the phone's owner",
+  "capsuleForOwner": "End guest mode",
   "capsuleUnlockReason": "Confirm it's you to end guest mode",
   "capsuleLeaveTitle": "End guest mode?",
   "capsuleLeaveContent": "Only for the owner of this phone. You can hand it to guests again until the capsule is sealed.",

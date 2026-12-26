@@ -2027,7 +2027,7 @@ abstract class AppLocalizations {
   /// No description provided for @capsuleForOwner.
   ///
   /// In en, this message translates to:
-  /// **'I\'m the phone\'s owner'**
+  /// **'End guest mode'**
   String get capsuleForOwner;
 
   /// No description provided for @capsuleUnlockReason.
