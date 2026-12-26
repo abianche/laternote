@@ -318,7 +318,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get messageDeleteContent =>
-      'Verrà eliminata per sempre da questo dispositivo, con la sua immagine, il luogo, il messaggio vocale e la tua risposta. L\'operazione non può essere annullata. Le copie nei file che hai esportato o nei backup del dispositivo restano come sono.';
+      'Verrà eliminata per sempre da questo dispositivo, con tutto ciò che contiene. L\'operazione non può essere annullata. Le copie nei file che hai esportato o nei backup del dispositivo restano come sono.';
 
   @override
   String get replyAction => 'Rispondi al te del passato';
@@ -336,6 +336,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String replyLater(String duration) {
     return 'Risposta scritta $duration dopo';
+  }
+
+  @override
+  String replyWrittenOn(String date) {
+    return 'Scritta il $date';
   }
 
   @override

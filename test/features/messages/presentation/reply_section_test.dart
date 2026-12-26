@@ -214,5 +214,6 @@ void main() {
     await tap(tester, find.text('Salva risposta'));
 
     expect(find.text('Risposta scritta 2 anni dopo'), findsOneWidget);
+    expect(find.textContaining('Scritta il '), findsOneWidget);
   });
 }

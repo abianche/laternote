@@ -112,7 +112,7 @@
   "messageUnavailable": "This message isn't available. It may not have opened yet, or it was deleted.",
   "messageOpening": "Opening your message…",
   "messageDeleteTitle": "Delete this letter?",
-  "messageDeleteContent": "It will be deleted from this device for good, with its image, place, voice message and your reply. This can't be undone. Copies in files you exported or in device backups stay as they are.",
+  "messageDeleteContent": "It will be deleted from this device for good, with everything attached to it. This can't be undone. Copies in files you exported or in device backups stay as they are.",
   "replyAction": "Reply to your past self",
   "replyHint": "Dear past me,",
   "replyFinalNote": "Once saved, your reply can't be edited, only deleted.",
@@ -121,6 +121,10 @@
   "@replyLater": {
     "description": "How long after writing the letter the reply came, e.g. 'Replied 2 years, 3 months later'.",
     "placeholders": { "duration": { "type": "String" } }
+  },
+  "replyWrittenOn": "Written on {date}",
+  "@replyWrittenOn": {
+    "placeholders": { "date": { "type": "String" } }
   },
   "replyDelete": "Delete reply",
   "replyDeleteTitle": "Delete this reply?",

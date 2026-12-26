@@ -107,7 +107,7 @@ class _Reply extends ConsumerWidget {
                     style: theme.textTheme.titleMedium,
                   ),
                   Text(
-                    l10n.messageWrittenOn(
+                    l10n.replyWrittenOn(
                       MaterialLocalizations.of(
                         context,
                       ).formatFullDate(reply.at),

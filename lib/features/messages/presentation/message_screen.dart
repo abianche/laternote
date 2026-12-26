@@ -23,8 +23,8 @@ import 'reply_section.dart';
 import 'voice_message.dart';
 
 /// A ready letter: its text, its image and voice message if any, when it was
-/// written and set to open, and the user's reply to their own. Opening it moves it from New to Read in the inbox, and from
-/// then on it can be deleted.
+/// written and set to open, and the user's reply to their own. Opening it moves
+/// it from New to Read in the inbox, and from then on it can be deleted.
 class MessageScreen extends ConsumerWidget {
   const MessageScreen({super.key, required this.id});
 

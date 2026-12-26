@@ -75,11 +75,12 @@ Map<String, Object?> _letterJson(LetterRow l) => {
 };
 
 /// Reads an export file of this version, of version 7, none of whose letters
-/// has a reply, of version 6, none of whose letters is in a capsule either, of version 5, whose letters all
-/// have a date, of version 4, whose letters are all the user's own, of version 3, whose letters have no audio either, of
+/// has a reply, of version 6, none of whose letters is in a capsule either, of
+/// version 5, whose letters all have a date, of version 4, whose letters are
+/// all the user's own, of version 3, whose letters have no audio either, of
 /// version 2, whose letters have no place either, or of version 1, whose
-/// letters have no image either. Anything else, including one invalid letter
-/// or a repeated ID, rejects the whole file with an [InvalidFileError].
+/// letters have no image either. Anything else, including one invalid letter or
+/// a repeated ID, rejects the whole file with an [InvalidFileError].
 List<LetterRow> decodeLetters(Uint8List bytes) {
   final Object? json;
   try {

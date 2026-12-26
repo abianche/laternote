@@ -315,7 +315,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get messageDeleteContent =>
-      'It will be deleted from this device for good, with its image, place, voice message and your reply. This can\'t be undone. Copies in files you exported or in device backups stay as they are.';
+      'It will be deleted from this device for good, with everything attached to it. This can\'t be undone. Copies in files you exported or in device backups stay as they are.';
 
   @override
   String get replyAction => 'Reply to your past self';
@@ -333,6 +333,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String replyLater(String duration) {
     return 'Replied $duration later';
+  }
+
+  @override
+  String replyWrittenOn(String date) {
+    return 'Written on $date';
   }
 
   @override

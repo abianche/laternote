@@ -518,7 +518,7 @@ abstract class AppLocalizations {
   /// No description provided for @messageDeleteContent.
   ///
   /// In en, this message translates to:
-  /// **'It will be deleted from this device for good, with its image, place, voice message and your reply. This can\'t be undone. Copies in files you exported or in device backups stay as they are.'**
+  /// **'It will be deleted from this device for good, with everything attached to it. This can\'t be undone. Copies in files you exported or in device backups stay as they are.'**
   String get messageDeleteContent;
 
   /// No description provided for @replyAction.
@@ -550,6 +550,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Replied {duration} later'**
   String replyLater(String duration);
+
+  /// No description provided for @replyWrittenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Written on {date}'**
+  String replyWrittenOn(String date);
 
   /// No description provided for @replyDelete.
   ///
