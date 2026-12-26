@@ -1,8 +1,8 @@
 // The store screenshot sizes (docs/store/listing.md) and where each is written.
 import 'dart:io';
 
-/// Six screens in two languages.
-const screenshotsPerDevice = 12;
+/// Eight screens in two languages.
+const screenshotsPerDevice = 16;
 
 /// A size to capture. [folder] is its name in the store folders or files.
 sealed class ScreenshotDevice {

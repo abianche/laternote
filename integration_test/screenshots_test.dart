@@ -24,7 +24,7 @@ void main() {
         tester.platformDispatcher.platformBrightnessTestValue = screen.dark
             ? Brightness.dark
             : Brightness.light;
-        sample.router.go(screen.route);
+        await sample.show(name);
         await tester.pumpAndSettle();
         debugPrint('SCREENSHOT $language $name');
         await Future<void>.delayed(const Duration(seconds: 8));

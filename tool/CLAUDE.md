@@ -15,7 +15,7 @@ Command-line tools that make the app's icons, launch screen and store images fro
 - The store icons stay light: each store takes one icon.
 - Banners have no tagline, so one image serves every language, and their content stays centred because the stores crop them.
 - Banners and screenshots are written without an alpha channel, which the stores reject.
-- Screenshots never touch an existing device or its letters: the tool creates its own devices and removes them afterwards, also on failure or Ctrl+C. The sample letters, draft and flags live in memory.
+- Screenshots never touch an existing device or its letters: the tool creates its own devices and removes them afterwards, also on failure or Ctrl+C. The sample letters, draft and flags live in memory. The reply's letter and the capsule's are only on their own screens, so they don't crowd the Inbox.
 - The dark screenshot puts the device in dark mode, not the app's setting; the others are in light.
 - The sample app's clock is fixed to the time the status bar shows, so every run has the same dates.
 - One emulator is resized for all the Android sizes; each iOS size has its own simulator.

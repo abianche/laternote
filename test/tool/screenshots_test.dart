@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:laternote/core/ui/letter_paper.dart';
 import 'package:laternote/features/messages/presentation/voice_message.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,22 +22,26 @@ void main() {
   const shown = {
     'en': {
       '1-message': ['On the balcony', 'Be proud of how far', 'Voice message'],
-      '2-compose': ['fresh pasta', 'Grandma’s kitchen'],
-      '3-review': ['fresh pasta', 'November 28, 2027', 'Seal message'],
-      '4-sealed': ['Nov 8, 2026', 'From Grandma', 'Open when you miss home'],
-      '5-inbox': ['Arrived Nov 27, 2026', 'Arrived Nov 25, 2026'],
-      '6-dark': ['Nov 8, 2026', 'From Grandma', 'Open when you miss home'],
+      '2-reply': ['Did it survive', 'Replied 1 year later', 'for nothing'],
+      '3-compose': ['fresh pasta', 'Grandma’s kitchen'],
+      '4-review': ['fresh pasta', 'November 28, 2027', 'Seal message'],
+      '5-sealed': ['Nov 8, 2026', 'From Grandma', 'Open when you miss home'],
+      '6-capsule': ['Anna and Luca’s wedding', 'From Grandma', 'From Tom'],
+      '7-inbox': ['Arrived Nov 27, 2026', 'Arrived Nov 25, 2026'],
+      '8-dark': ['Nov 8, 2026', 'From Grandma', 'Open when you miss home'],
     },
     'it': {
       '1-message': ['Sul balcone', 'Guarda quanta strada', 'Messaggio vocale'],
-      '2-compose': ['pasta fresca', 'La cucina della nonna'],
-      '3-review': ['pasta fresca', '28 novembre 2027', 'Sigilla messaggio'],
-      '4-sealed': ['8 nov 2026', 'Da Nonna', 'Apri quando ti manca casa'],
-      '5-inbox': [
+      '2-reply': ['sopravvissuto', 'scritta 1 anno dopo', 'per niente'],
+      '3-compose': ['pasta fresca', 'La cucina della nonna'],
+      '4-review': ['pasta fresca', '28 novembre 2027', 'Sigilla messaggio'],
+      '5-sealed': ['8 nov 2026', 'Da Nonna', 'Apri quando ti manca casa'],
+      '6-capsule': ['Matrimonio di Anna e Luca', 'Da Nonna', 'Da Tommaso'],
+      '7-inbox': [
         'Arrivato il 27 nov 2026',
         'Arrivato il 25 nov 2026',
       ],
-      '6-dark': ['8 nov 2026', 'Da Nonna', 'Apri quando ti manca casa'],
+      '8-dark': ['8 nov 2026', 'Da Nonna', 'Apri quando ti manca casa'],
     },
   };
 
@@ -63,7 +68,7 @@ void main() {
         tester.platformDispatcher.platformBrightnessTestValue = screen.dark
             ? Brightness.dark
             : Brightness.light;
-        sample.router.go(screen.route);
+        await tester.runAsync(() => sample.show(name));
         await tester.pumpAndSettle();
         for (final text in screens[name]!) {
           final found = find.textContaining(text);
@@ -84,6 +89,14 @@ void main() {
             reason: name,
           );
         }
+        if (name == '2-reply') {
+          // So does the reply here.
+          expect(
+            tester.getBottomLeft(find.byType(LetterPaper).last).dy,
+            lessThan(1920 / ratio - 16),
+            reason: name,
+          );
+        }
       }
 
       await tester.pumpWidget(const SizedBox());
@@ -91,14 +104,14 @@ void main() {
     });
   }
 
-  test('the 72 screenshots are the only ones in the store folders', () {
+  test('the 96 screenshots are the only ones in the store folders', () {
     final paths = [
       for (final device in [...androidDevices, ...iosDevices])
         for (final language in ['en', 'it'])
           for (final name in sampleScreens.keys) device.path(language, name),
     ];
 
-    expect(paths.toSet(), hasLength(72));
+    expect(paths.toSet(), hasLength(96));
     expect(paths.where((path) => !File(path).existsSync()), isEmpty);
     for (final device in [...androidDevices, ...iosDevices]) {
       expect(device.strays(paths), isEmpty);
