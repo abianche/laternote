@@ -51,13 +51,13 @@ Do the steps in order. Fix this file in a PR whenever a release shows it is wron
   ```
 
 - [ ] Install it from Play on a device and check: compose, seal, the notification (also after a reboot), opening a message, export and import, and the app in Italian. For an update, install over the previous release and check that its messages are still there.
+- [ ] Personal developer accounts created after 13 November 2023, first release only: run a [closed test](https://support.google.com/googleplay/android-developer/answer/14151465) with at least 12 testers opted in for 14 days in a row, then apply for production access.
 - [ ] Promote the same build to open testing ([how](environments.md#upload-with-fastlane)) and check the build and its release notes in Play Console:
 
   ```sh
   cd android && bundle exec fastlane beta
   ```
 
-- [ ] Personal developer accounts created after 13 November 2023, first release only: run a [closed test](https://support.google.com/googleplay/android-developer/answer/14151465) with at least 12 testers opted in for 14 days in a row, then apply for production access.
 - [ ] Promote the same build to production and send it for review.
 - [ ] After approval, install the production release from Play.
 
