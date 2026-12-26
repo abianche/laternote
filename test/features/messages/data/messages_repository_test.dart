@@ -722,6 +722,123 @@ void main() {
     });
   });
 
+  group('replies', () {
+    final refused = throwsA(
+      isA<ValidationError>().having(
+        (e) => e.problem,
+        'problem',
+        ValidationProblem.replyRefused,
+      ),
+    );
+
+    /// Seals a letter, lets its time come and opens it.
+    Future<String> open() async {
+      final id = await seal(const Duration(hours: 1));
+      now = now.add(const Duration(hours: 1));
+      await repository.markOpened(id);
+      return id;
+    }
+
+    test('are saved with their time, on that letter only', () async {
+      final other = await open();
+      final id = await open();
+      now = now.add(const Duration(days: 700));
+
+      await repository.saveReply(id, 'We made it');
+
+      final reply = (await repository.getAvailable(id))!.reply!;
+      expect(reply.text, 'We made it');
+      expect(reply.at.isAtSameMomentAs(now), isTrue);
+      expect(reply.at.isUtc, isFalse);
+      expect((await repository.getAvailable(other))!.reply, isNull);
+    });
+
+    test('are refused before the letter is ready', () async {
+      final id = await seal(const Duration(hours: 1));
+
+      await expectLater(repository.saveReply(id, 'Hi'), refused);
+      expect((await db.select(db.letters).getSingle()).reply, isNull);
+    });
+
+    test('are refused before the letter is opened', () async {
+      final id = await seal(const Duration(hours: 1));
+      now = now.add(const Duration(hours: 1));
+
+      await expectLater(repository.saveReply(id, 'Hi'), refused);
+    });
+
+    test('are refused on a received letter and an unknown one', () async {
+      final id = await open();
+      await db
+          .update(db.letters)
+          .write(const LettersCompanion(sender: Value('Ada')));
+
+      await expectLater(repository.saveReply(id, 'Hi'), refused);
+      await expectLater(repository.saveReply('nope', 'Hi'), refused);
+    });
+
+    test('are one per letter and never replaced', () async {
+      final id = await open();
+      await repository.saveReply(id, 'First');
+
+      await expectLater(repository.saveReply(id, 'Second'), refused);
+      expect((await repository.getAvailable(id))!.reply!.text, 'First');
+    });
+
+    test('hold up to the limit, in characters', () async {
+      final id = await open();
+
+      for (final text in ['', 'x' * (maxReplyLength + 1)]) {
+        await expectLater(
+          repository.saveReply(id, text),
+          throwsA(isA<UnexpectedError>()),
+        );
+      }
+      await repository.saveReply(id, '🧶' * maxReplyLength);
+      expect((await repository.getAvailable(id))!.reply, isNotNull);
+    });
+
+    test('can be deleted and written again, keeping the letter', () async {
+      final id = await open();
+      final before = await repository.getAvailable(id);
+      await repository.saveReply(id, 'First');
+
+      await repository.deleteReply(id);
+
+      expect(await repository.getAvailable(id), before);
+      final row = await db.select(db.letters).getSingle();
+      expect(row.repliedAt, equals(null));
+      await repository.saveReply(id, 'Second');
+      expect((await repository.getAvailable(id))!.reply!.text, 'Second');
+    });
+
+    test('survive an export and import', () async {
+      final id = await open();
+      await repository.saveReply(id, 'We made it');
+      final before = await repository.getAvailable(id);
+      final file = encodeLetters(await repository.exportAll(), now);
+      await repository.deleteOpenedMessage(id);
+
+      expect(await repository.importLetters(decodeLetters(file)), 1);
+      expect(await repository.getAvailable(id), before);
+    });
+
+    test('are never read by the lists', () async {
+      final log = _SelectLog();
+      final logged = AppDatabase(NativeDatabase.memory().interceptWith(log));
+      addTearDown(logged.close);
+      final repository = MessagesRepository(logged, () => now, () => idOf(1));
+
+      await repository.listUpcoming();
+      await repository.listAvailable();
+
+      expect(log.selects, hasLength(2));
+      for (final sql in log.selects) {
+        expect(sql, isNot(anyOf(contains('repl'), contains('*'))));
+      }
+    });
+  });
+
   group('capsules', () {
     const capsule = (
       id: '0b7e2c1a-4f3d-4c2b-9a8e-1d2c3b4a5f6e',

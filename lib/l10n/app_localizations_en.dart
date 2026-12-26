@@ -315,7 +315,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get messageDeleteContent =>
-      'It will be deleted from this device for good, with its image, place and voice message. This can\'t be undone. Copies in files you exported or in device backups stay as they are.';
+      'It will be deleted from this device for good, with its image, place, voice message and your reply. This can\'t be undone. Copies in files you exported or in device backups stay as they are.';
+
+  @override
+  String get replyAction => 'Reply to your past self';
+
+  @override
+  String get replyHint => 'Dear past me,';
+
+  @override
+  String get replyFinalNote =>
+      'Once saved, your reply can\'t be edited, only deleted.';
+
+  @override
+  String get replySave => 'Save reply';
+
+  @override
+  String replyLater(String duration) {
+    return 'Replied $duration later';
+  }
+
+  @override
+  String get replyDelete => 'Delete reply';
+
+  @override
+  String get replyDeleteTitle => 'Delete this reply?';
+
+  @override
+  String get replyDeleteContent => 'The letter stays. This can\'t be undone.';
+
+  @override
+  String get replyDeleted => 'Reply deleted.';
+
+  @override
+  String get replyDiscardTitle => 'Discard your reply?';
+
+  @override
+  String get replyDiscardContent => 'It hasn\'t been saved.';
 
   @override
   String get messageDeleted => 'Letter deleted.';
@@ -980,6 +1016,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorCamera => 'The camera can\'t be used right now. Try again.';
+
+  @override
+  String get validationReplyEmpty => 'Write something to your past self.';
+
+  @override
+  String validationReplyTooLong(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Keep it under $maxString characters.';
+  }
+
+  @override
+  String get validationReplyRefused =>
+      'This letter can\'t take a reply now. Copy your text, then close the letter and open it again.';
 
   @override
   String get validationAttachmentInCode =>

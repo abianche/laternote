@@ -14,6 +14,7 @@ import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
+import 'generated/schema_v8.dart' as v8;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -431,7 +432,7 @@ void main() {
   test('a letter can be sealed with no date after the migration', () async {
     final schema = await verifier.schemaAt(5);
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 7);
+    await verifier.migrateAndValidate(db, 8);
     await db
         .into(db.letters)
         .insert(
@@ -533,5 +534,114 @@ void main() {
     v6.DatabaseAtV6.new,
     (b, db) => b.insertAll(db.letters, v6All),
     v6All.length,
+  );
+
+  final v7All = <v7.LettersData>[
+    for (final l in v6All)
+      v7.LettersData(
+        id: l.id,
+        body: l.body,
+        scheduledFor: l.scheduledFor,
+        timezone: l.timezone,
+        createdAt: l.createdAt,
+        openedAt: l.openedAt,
+        image: l.image,
+        place: l.place,
+        audio: l.audio,
+        sender: l.sender,
+        openWhen: l.openWhen,
+      ),
+    const v7.LettersData(
+      id: 'guest',
+      body: 'Congratulations',
+      scheduledFor: 1924992000,
+      timezone: 'UTC',
+      createdAt: 1861920000,
+      sender: 'Ada',
+      capsuleId: 'capsule',
+      capsuleName: 'Wedding',
+    ),
+  ];
+
+  /// Checks that the first [count] rows of [v7All] survive from [version] to
+  /// v8, with no reply.
+  void survivesToV8<DB extends GeneratedDatabase>(
+    int version,
+    DB Function(QueryExecutor) create,
+    void Function(Batch batch, DB db) insert,
+    int count,
+  ) {
+    test('letters survive the migration from v$version to v8', () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: version,
+        newVersion: 8,
+        createOld: create,
+        createNew: v8.DatabaseAtV8.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: insert,
+        validateItems: (newDb) async =>
+            expect(await newDb.select(newDb.letters).get(), [
+              for (final l in v7All.take(count))
+                v8.LettersData(
+                  id: l.id,
+                  body: l.body,
+                  scheduledFor: l.scheduledFor,
+                  timezone: l.timezone,
+                  createdAt: l.createdAt,
+                  openedAt: l.openedAt,
+                  image: l.image,
+                  place: l.place,
+                  audio: l.audio,
+                  sender: l.sender,
+                  openWhen: l.openWhen,
+                  capsuleId: l.capsuleId,
+                  capsuleName: l.capsuleName,
+                ),
+            ]),
+      );
+    });
+  }
+
+  survivesToV8(
+    1,
+    v1.DatabaseAtV1.new,
+    (b, db) => b.insertAll(db.letters, v1Letters),
+    v1Letters.length,
+  );
+  survivesToV8(
+    2,
+    v2.DatabaseAtV2.new,
+    (b, db) => b.insertAll(db.letters, v2Letters),
+    v2Letters.length,
+  );
+  survivesToV8(
+    3,
+    v3.DatabaseAtV3.new,
+    (b, db) => b.insertAll(db.letters, v3Letters),
+    v3Letters.length,
+  );
+  survivesToV8(
+    4,
+    v4.DatabaseAtV4.new,
+    (b, db) => b.insertAll(db.letters, v4All),
+    v4All.length,
+  );
+  survivesToV8(
+    5,
+    v5.DatabaseAtV5.new,
+    (b, db) => b.insertAll(db.letters, v5All),
+    v5All.length,
+  );
+  survivesToV8(
+    6,
+    v6.DatabaseAtV6.new,
+    (b, db) => b.insertAll(db.letters, v6All),
+    v6All.length,
+  );
+  survivesToV8(
+    7,
+    v7.DatabaseAtV7.new,
+    (b, db) => b.insertAll(db.letters, v7All),
+    v7All.length,
   );
 }

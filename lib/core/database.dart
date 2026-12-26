@@ -68,6 +68,16 @@ class Letters extends Table {
       .check(capsuleName.length.isBetweenValues(1, maxCapsuleNameLength))
       .nullable()();
 
+  /// What the reader wrote back to their past self after opening one of
+  /// their own letters; null when they haven't. Never blank. Set exactly when
+  /// [repliedAt] is.
+  TextColumn get reply => text()
+      .check(reply.length.isBetweenValues(1, maxReplyLength))
+      .nullable()();
+
+  /// When [reply] was saved.
+  DateTimeColumn get repliedAt => dateTime().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -77,7 +87,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -106,6 +116,10 @@ class AppDatabase extends _$AppDatabase {
       from6To7: (m, schema) async {
         await m.addColumn(schema.letters, schema.letters.capsuleId);
         await m.addColumn(schema.letters, schema.letters.capsuleName);
+      },
+      from7To8: (m, schema) async {
+        await m.addColumn(schema.letters, schema.letters.reply);
+        await m.addColumn(schema.letters, schema.letters.repliedAt);
       },
     ),
   );

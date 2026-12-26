@@ -292,7 +292,7 @@ void main() {
     'not JSON': utf8.encode('{"letters": ['),
     'not UTF-8': [0xff, 0xfe, 0x00],
     'another format': file((j) => j['format'] = 'other'),
-    'another version': file((j) => j['version'] = 8),
+    'another version': file((j) => j['version'] = 9),
     'a missing openWhen': file((j) => first(j).remove('openWhen')),
     'an openWhen of the wrong type': file((j) => first(j)['openWhen'] = 3),
     'a blank openWhen': file((j) => first(j)['openWhen'] = '  '),
@@ -367,6 +367,77 @@ void main() {
       );
     });
   }
+
+  group('replies', () {
+    final replied = [
+      letters.first.copyWith(
+        openedAt: Value(DateTime.utc(2030, 1, 3)),
+        reply: const Value('We made it'),
+        repliedAt: Value(DateTime.utc(2031, 6)),
+      ),
+      letters.last,
+    ];
+
+    Uint8List replyFile(void Function(Map<String, dynamic> json) edit) {
+      final json = jsonDecode(
+        utf8.decode(encodeLetters(replied, exportedAt)),
+      ) as Map<String, dynamic>;
+      edit(json);
+      return utf8.encode(jsonEncode(json));
+    }
+
+    test('are kept', () {
+      expect(decodeLetters(encodeLetters(replied, exportedAt)), replied);
+    });
+
+    test('accept the longest, trimmed', () {
+      final reply = '🧶' * maxReplyLength;
+      final decoded = decodeLetters(
+        replyFile((j) => first(j)['reply'] = ' $reply\n'),
+      );
+
+      expect(decoded.first.reply, reply);
+    });
+
+    test('are none in a version 7 file', () {
+      final decoded = decodeLetters(
+        file((j) {
+          j['version'] = 7;
+          for (final l in j['letters'] as List) {
+            (l as Map)
+              ..remove('reply')
+              ..remove('repliedAt');
+          }
+        }),
+      );
+
+      expect(decoded, letters);
+    });
+
+    for (final (reason, edit)
+        in <(String, void Function(Map<String, dynamic>))>[
+          ('no time', (l) => l['repliedAt'] = null),
+          ('a time and no text', (l) => l['reply'] = null),
+          ('a time without a zone', (l) => l['repliedAt'] = '2031-06-01'),
+          ('a time of the wrong type', (l) => l['repliedAt'] = 3),
+          ('a blank text', (l) => l['reply'] = ' '),
+          (
+            'a text over the limit',
+            (l) => l['reply'] = 'x' * (maxReplyLength + 1),
+          ),
+          ('a letter never opened', (l) => l['openedAt'] = null),
+          ('a received letter', (l) => l['sender'] = 'Ada'),
+          ('a missing text field', (l) => l.remove('reply')),
+          ('a missing time field', (l) => l.remove('repliedAt')),
+        ]) {
+      test('with $reason are refused', () {
+        expect(
+          () => decodeLetters(replyFile((j) => edit(first(j)))),
+          throwsA(isA<InvalidFileError>()),
+        );
+      });
+    }
+  });
 
   group('capsules', () {
     final inCapsule = [

@@ -10,7 +10,10 @@ import '../../../core/letter_id.dart';
 import '../../../core/limits.dart';
 
 const _format = 'laternote-letters';
-const _version = 7;
+const _version = 8;
+
+/// Files from before replies; none of their letters has one.
+const _versionWithoutReplies = 7;
 
 /// Files from before capsules; none of their letters is in one.
 const _versionWithoutCapsules = 6;
@@ -47,13 +50,16 @@ Uint8List encodeLetters(List<LetterRow> letters, DateTime exportedAt) =>
               ..._letterJson(l),
               'capsuleId': l.capsuleId,
               'capsuleName': l.capsuleName,
+              'reply': l.reply,
+              'repliedAt': l.repliedAt == null ? null : _time(l.repliedAt!),
             },
         ],
       }),
     );
 
-/// The fields an export and a letter file share. A capsule's letters are
-/// never given, so its fields are only in exports.
+/// The fields an export and a letter file share. Letters in a
+/// capsule and opened ones, which can have a reply, are never given, so those
+/// fields are only in exports.
 Map<String, Object?> _letterJson(LetterRow l) => {
   'id': l.id,
   'body': l.body,
@@ -68,8 +74,8 @@ Map<String, Object?> _letterJson(LetterRow l) => {
   'sender': l.sender,
 };
 
-/// Reads an export file of this version, of version 6, none of
-/// whose letters is in a capsule, of version 5, whose letters all
+/// Reads an export file of this version, of version 7, none of whose letters
+/// has a reply, of version 6, none of whose letters is in a capsule either, of version 5, whose letters all
 /// have a date, of version 4, whose letters are all the user's own, of version 3, whose letters have no audio either, of
 /// version 2, whose letters have no place either, or of version 1, whose
 /// letters have no image either. Anything else, including one invalid letter
@@ -98,6 +104,7 @@ List<LetterRow> decodeLetters(Uint8List bytes) {
           withSender: version > _versionWithoutSender,
           withOpenWhen: version > _versionWithoutOpenWhen,
           withCapsule: version > _versionWithoutCapsules,
+          withReply: version > _versionWithoutReplies,
         ),
     ];
     if ({for (final l in letters) l.id}.length != letters.length) {
@@ -116,6 +123,7 @@ LetterRow _letter(
   required bool withSender,
   required bool withOpenWhen,
   required bool withCapsule,
+  required bool withReply,
 }) => switch (item) {
   {
     'id': final String id,
@@ -147,6 +155,8 @@ LetterRow _letter(
         capsuleName: withCapsule
             ? _text(item, 'capsuleName', maxCapsuleNameLength)
             : null,
+        reply: withReply ? _text(item, 'reply', maxReplyLength) : null,
+        repliedAt: withReply ? _repliedAt(item) : null,
       ),
     ),
   _ => throw const InvalidFileError(),
@@ -155,7 +165,8 @@ LetterRow _letter(
 /// [letter] if it opens at a time, or if it opens when the user chooses, has
 /// an "open when…" note and is still sealed. One the user already opened
 /// has the time they did. A capsule's letter has the capsule's ID and name,
-/// and who wrote it.
+/// and who wrote it. A reply has its time, and is to an opened letter of the
+/// user's own.
 LetterRow _checked(LetterRow letter) {
   if (letter.scheduledFor == null &&
       (letter.openWhen == null || letter.openedAt != null)) {
@@ -165,8 +176,20 @@ LetterRow _checked(LetterRow letter) {
       (letter.capsuleId != null && letter.sender == null)) {
     throw const InvalidFileError();
   }
+  if ((letter.reply == null) != (letter.repliedAt == null) ||
+      (letter.reply != null &&
+          (letter.openedAt == null || letter.sender != null))) {
+    throw const InvalidFileError();
+  }
   return letter;
 }
+
+/// A letter's `repliedAt`: null, or a time.
+DateTime? _repliedAt(Object? item) => switch (item) {
+  {'repliedAt': null} => null,
+  {'repliedAt': final String at} => _parse(at),
+  _ => throw const InvalidFileError(),
+};
 
 /// A letter's `capsuleId`: null, or a UUID.
 String? _capsuleId(Object? item) {
@@ -310,6 +333,7 @@ LetterRow decodeGift(Uint8List bytes) {
         withSender: true,
         withOpenWhen: version > _giftVersionWithoutOpenWhen,
         withCapsule: false,
+        withReply: false,
       );
     } on InvalidFileError {
       throw const InvalidLetterFileError();

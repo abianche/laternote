@@ -69,6 +69,10 @@ class InboxItem {
   );
 }
 
+/// A reply to the user's past self, and when it was saved, in device-local
+/// time.
+typedef LetterReply = ({String text, DateTime at});
+
 /// A ready letter with its content.
 class AvailableMessage {
   const AvailableMessage({
@@ -84,6 +88,7 @@ class AvailableMessage {
     this.audio,
     this.sender,
     this.capsule,
+    this.reply,
   });
 
   final String id;
@@ -121,6 +126,9 @@ class AvailableMessage {
   /// The capsule it was sealed in; null for a letter of its own.
   final Capsule? capsule;
 
+  /// What the user wrote back after reading it; null when they haven't.
+  final LetterReply? reply;
+
   @override
   bool operator ==(Object other) =>
       other is AvailableMessage &&
@@ -135,7 +143,8 @@ class AvailableMessage {
       other.place == place &&
       listEquals(other.audio, audio) &&
       other.sender == sender &&
-      other.capsule == capsule;
+      other.capsule == capsule &&
+      other.reply == reply;
 
   @override
   int get hashCode => Object.hash(
@@ -151,5 +160,6 @@ class AvailableMessage {
     audio?.length,
     sender,
     capsule,
+    reply,
   );
 }

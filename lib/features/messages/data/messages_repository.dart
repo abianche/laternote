@@ -164,6 +164,37 @@ class MessagesRepository {
     }
   });
 
+  /// Saves [text] as the reply to letter [id], one of the user's own that is
+  /// ready, was opened and has no reply yet; otherwise nothing is saved and
+  /// this throws a [ValidationError]. It can't be changed afterwards, only
+  /// deleted.
+  Future<void> saveReply(String id, String text) => _guard(() async {
+    final now = _now();
+    final saved =
+        await (_db.update(_letters)..where(
+              (l) =>
+                  l.id.equals(id) &
+                  _ready(l) &
+                  l.openedAt.isNotNull() &
+                  l.sender.isNull() &
+                  l.reply.isNull(),
+            ))
+            .write(
+              LettersCompanion(reply: Value(text), repliedAt: Value(now)),
+            );
+    if (saved == 0) {
+      throw const ValidationError(ValidationProblem.replyRefused);
+    }
+  });
+
+  /// Deletes the reply to letter [id], if any, and leaves the letter as it
+  /// is; it can then be replied to again.
+  Future<void> deleteReply(String id) => _guard(() async {
+    await (_db.update(_letters)..where((l) => l.id.equals(id))).write(
+      const LettersCompanion(reply: Value(null), repliedAt: Value(null)),
+    );
+  });
+
   /// Letters not ready yet, soonest first, then those that open when the
   /// user chooses, oldest first. Metadata and the "open when…" note only.
   Future<List<ScheduledMessage>> listUpcoming() => _guard(() async {
@@ -258,6 +289,11 @@ class MessagesRepository {
       audio: row.audio,
       sender: row.sender,
       capsule: _capsule(row.capsuleId, row.capsuleName),
+      reply: switch (row.reply) {
+        null => null,
+        // Saved together.
+        final text => (text: text, at: row.repliedAt!.toLocal()),
+      },
     );
   });
 

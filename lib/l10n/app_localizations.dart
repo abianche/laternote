@@ -518,8 +518,74 @@ abstract class AppLocalizations {
   /// No description provided for @messageDeleteContent.
   ///
   /// In en, this message translates to:
-  /// **'It will be deleted from this device for good, with its image, place and voice message. This can\'t be undone. Copies in files you exported or in device backups stay as they are.'**
+  /// **'It will be deleted from this device for good, with its image, place, voice message and your reply. This can\'t be undone. Copies in files you exported or in device backups stay as they are.'**
   String get messageDeleteContent;
+
+  /// No description provided for @replyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply to your past self'**
+  String get replyAction;
+
+  /// No description provided for @replyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Dear past me,'**
+  String get replyHint;
+
+  /// No description provided for @replyFinalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Once saved, your reply can\'t be edited, only deleted.'**
+  String get replyFinalNote;
+
+  /// No description provided for @replySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save reply'**
+  String get replySave;
+
+  /// How long after writing the letter the reply came, e.g. 'Replied 2 years, 3 months later'.
+  ///
+  /// In en, this message translates to:
+  /// **'Replied {duration} later'**
+  String replyLater(String duration);
+
+  /// No description provided for @replyDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete reply'**
+  String get replyDelete;
+
+  /// No description provided for @replyDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this reply?'**
+  String get replyDeleteTitle;
+
+  /// No description provided for @replyDeleteContent.
+  ///
+  /// In en, this message translates to:
+  /// **'The letter stays. This can\'t be undone.'**
+  String get replyDeleteContent;
+
+  /// No description provided for @replyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply deleted.'**
+  String get replyDeleted;
+
+  /// No description provided for @replyDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard your reply?'**
+  String get replyDiscardTitle;
+
+  /// No description provided for @replyDiscardContent.
+  ///
+  /// In en, this message translates to:
+  /// **'It hasn\'t been saved.'**
+  String get replyDiscardContent;
 
   /// No description provided for @messageDeleted.
   ///
@@ -1615,6 +1681,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The camera can\'t be used right now. Try again.'**
   String get errorCamera;
+
+  /// No description provided for @validationReplyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write something to your past self.'**
+  String get validationReplyEmpty;
+
+  /// No description provided for @validationReplyTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it under {max} characters.'**
+  String validationReplyTooLong(int max);
+
+  /// No description provided for @validationReplyRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'This letter can\'t take a reply now. Copy your text, then close the letter and open it again.'**
+  String get validationReplyRefused;
 
   /// No description provided for @validationAttachmentInCode.
   ///

@@ -26,6 +26,10 @@ const maxSenderLength = 40;
 /// chooses, in characters; the drift `open_when` check enforces it.
 const maxOpenWhenLength = 80;
 
+/// Longest reply to an opened letter, in characters; the drift `reply` check
+/// enforces it.
+const maxReplyLength = 2000;
+
 /// Longest name of a guest-book capsule, in characters; the drift
 /// `capsule_name` check enforces it.
 const maxCapsuleNameLength = 40;

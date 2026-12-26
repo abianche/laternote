@@ -218,6 +218,47 @@ class FakeMessagesRepository implements MessagesRepository {
       audio: m.audio,
       sender: m.sender,
       capsule: m.capsule,
+      reply: m.reply,
+    );
+  }
+
+  /// Completes a pending [saveReply] when set.
+  Completer<void>? saveReplyGate;
+
+  /// Replies passed to [saveReply], also refused ones.
+  final replies = <String>[];
+
+  @override
+  Future<void> saveReply(String id, String text) async {
+    replies.add(text);
+    await saveReplyGate?.future;
+    if (error case final error?) throw error;
+    _setReply(id, (text: text, at: DateTime(2031, 6)));
+  }
+
+  @override
+  Future<void> deleteReply(String id) async {
+    if (error case final error?) throw error;
+    _setReply(id, null);
+  }
+
+  void _setReply(String id, LetterReply? reply) {
+    final i = available.indexWhere((m) => m.id == id);
+    final m = available[i];
+    available[i] = AvailableMessage(
+      id: m.id,
+      body: m.body,
+      scheduledFor: m.scheduledFor,
+      openWhen: m.openWhen,
+      timezone: m.timezone,
+      createdAt: m.createdAt,
+      openedAt: m.openedAt,
+      image: m.image,
+      place: m.place,
+      audio: m.audio,
+      sender: m.sender,
+      capsule: m.capsule,
+      reply: reply,
     );
   }
 
@@ -286,6 +327,7 @@ AvailableMessage released(
   Uint8List? audio,
   String? sender,
   Capsule? capsule,
+  LetterReply? reply,
 }) => AvailableMessage(
   id: id,
   body: 'Body of $id',
@@ -298,4 +340,5 @@ AvailableMessage released(
   audio: audio,
   sender: sender,
   capsule: capsule,
+  reply: reply,
 );

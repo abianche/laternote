@@ -318,7 +318,44 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get messageDeleteContent =>
-      'Verrà eliminata per sempre da questo dispositivo, con la sua immagine, il luogo e il messaggio vocale. L\'operazione non può essere annullata. Le copie nei file che hai esportato o nei backup del dispositivo restano come sono.';
+      'Verrà eliminata per sempre da questo dispositivo, con la sua immagine, il luogo, il messaggio vocale e la tua risposta. L\'operazione non può essere annullata. Le copie nei file che hai esportato o nei backup del dispositivo restano come sono.';
+
+  @override
+  String get replyAction => 'Rispondi al te del passato';
+
+  @override
+  String get replyHint => 'Ciao, passato me,';
+
+  @override
+  String get replyFinalNote =>
+      'Una volta salvata, la risposta non si può modificare, solo eliminare.';
+
+  @override
+  String get replySave => 'Salva risposta';
+
+  @override
+  String replyLater(String duration) {
+    return 'Risposta scritta $duration dopo';
+  }
+
+  @override
+  String get replyDelete => 'Elimina risposta';
+
+  @override
+  String get replyDeleteTitle => 'Eliminare questa risposta?';
+
+  @override
+  String get replyDeleteContent =>
+      'La lettera resta. L\'operazione non può essere annullata.';
+
+  @override
+  String get replyDeleted => 'Risposta eliminata.';
+
+  @override
+  String get replyDiscardTitle => 'Scartare la risposta?';
+
+  @override
+  String get replyDiscardContent => 'Non è stata salvata.';
 
   @override
   String get messageDeleted => 'Lettera eliminata.';
@@ -991,6 +1028,23 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get errorCamera =>
       'La fotocamera non si può usare in questo momento. Riprova.';
+
+  @override
+  String get validationReplyEmpty => 'Scrivi qualcosa al te del passato.';
+
+  @override
+  String validationReplyTooLong(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Resta sotto i $maxString caratteri.';
+  }
+
+  @override
+  String get validationReplyRefused =>
+      'Ora non si può rispondere a questa lettera. Copia il testo, poi chiudi la lettera e riaprila.';
 
   @override
   String get validationAttachmentInCode =>

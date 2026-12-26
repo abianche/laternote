@@ -65,6 +65,11 @@ String validationText(AppLocalizations l10n, ValidationProblem problem) =>
       ValidationProblem.deliveryInPast => l10n.validationDeliveryInPast,
       ValidationProblem.alreadyOpening => l10n.validationAlreadyOpening,
       ValidationProblem.notOpenedYet => l10n.validationNotOpenedYet,
+      ValidationProblem.replyEmpty => l10n.validationReplyEmpty,
+      ValidationProblem.replyTooLong => l10n.validationReplyTooLong(
+        maxReplyLength,
+      ),
+      ValidationProblem.replyRefused => l10n.validationReplyRefused,
       ValidationProblem.attachmentInCode => l10n.validationAttachmentInCode,
       ValidationProblem.capsuleNameEmpty => l10n.validationCapsuleNameEmpty,
       ValidationProblem.capsuleNameTooLong => l10n.validationCapsuleNameTooLong(

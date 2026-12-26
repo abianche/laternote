@@ -150,6 +150,28 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _replyMeta = const VerificationMeta('reply');
+  @override
+  late final GeneratedColumn<String> reply = GeneratedColumn<String>(
+    'reply',
+    aliasedName,
+    true,
+    check: () =>
+        ComparableExpr(reply.length).isBetweenValues(1, maxReplyLength),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _repliedAtMeta = const VerificationMeta(
+    'repliedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> repliedAt = GeneratedColumn<DateTime>(
+    'replied_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -165,6 +187,8 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
     openWhen,
     capsuleId,
     capsuleName,
+    reply,
+    repliedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -267,6 +291,18 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
         ),
       );
     }
+    if (data.containsKey('reply')) {
+      context.handle(
+        _replyMeta,
+        reply.isAcceptableOrUnknown(data['reply']!, _replyMeta),
+      );
+    }
+    if (data.containsKey('replied_at')) {
+      context.handle(
+        _repliedAtMeta,
+        repliedAt.isAcceptableOrUnknown(data['replied_at']!, _repliedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -328,6 +364,14 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
         DriftSqlType.string,
         data['${effectivePrefix}capsule_name'],
       ),
+      reply: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reply'],
+      ),
+      repliedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}replied_at'],
+      ),
     );
   }
 
@@ -381,6 +425,14 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
 
   /// The capsule's name, the same on all its letters. Never blank.
   final String? capsuleName;
+
+  /// What the reader wrote back to their past self after opening one of
+  /// their own letters; null when they haven't. Never blank. Set exactly when
+  /// [repliedAt] is.
+  final String? reply;
+
+  /// When [reply] was saved.
+  final DateTime? repliedAt;
   const LetterRow({
     required this.id,
     required this.body,
@@ -395,6 +447,8 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     this.openWhen,
     this.capsuleId,
     this.capsuleName,
+    this.reply,
+    this.repliedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -429,6 +483,12 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     }
     if (!nullToAbsent || capsuleName != null) {
       map['capsule_name'] = Variable<String>(capsuleName);
+    }
+    if (!nullToAbsent || reply != null) {
+      map['reply'] = Variable<String>(reply);
+    }
+    if (!nullToAbsent || repliedAt != null) {
+      map['replied_at'] = Variable<DateTime>(repliedAt);
     }
     return map;
   }
@@ -466,6 +526,12 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
       capsuleName: capsuleName == null && nullToAbsent
           ? const Value.absent()
           : Value(capsuleName),
+      reply: reply == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reply),
+      repliedAt: repliedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(repliedAt),
     );
   }
 
@@ -488,6 +554,8 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
       openWhen: serializer.fromJson<String?>(json['openWhen']),
       capsuleId: serializer.fromJson<String?>(json['capsuleId']),
       capsuleName: serializer.fromJson<String?>(json['capsuleName']),
+      reply: serializer.fromJson<String?>(json['reply']),
+      repliedAt: serializer.fromJson<DateTime?>(json['repliedAt']),
     );
   }
   @override
@@ -507,6 +575,8 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
       'openWhen': serializer.toJson<String?>(openWhen),
       'capsuleId': serializer.toJson<String?>(capsuleId),
       'capsuleName': serializer.toJson<String?>(capsuleName),
+      'reply': serializer.toJson<String?>(reply),
+      'repliedAt': serializer.toJson<DateTime?>(repliedAt),
     };
   }
 
@@ -524,6 +594,8 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     Value<String?> openWhen = const Value.absent(),
     Value<String?> capsuleId = const Value.absent(),
     Value<String?> capsuleName = const Value.absent(),
+    Value<String?> reply = const Value.absent(),
+    Value<DateTime?> repliedAt = const Value.absent(),
   }) => LetterRow(
     id: id ?? this.id,
     body: body ?? this.body,
@@ -538,6 +610,8 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     openWhen: openWhen.present ? openWhen.value : this.openWhen,
     capsuleId: capsuleId.present ? capsuleId.value : this.capsuleId,
     capsuleName: capsuleName.present ? capsuleName.value : this.capsuleName,
+    reply: reply.present ? reply.value : this.reply,
+    repliedAt: repliedAt.present ? repliedAt.value : this.repliedAt,
   );
   LetterRow copyWithCompanion(LettersCompanion data) {
     return LetterRow(
@@ -558,6 +632,8 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
       capsuleName: data.capsuleName.present
           ? data.capsuleName.value
           : this.capsuleName,
+      reply: data.reply.present ? data.reply.value : this.reply,
+      repliedAt: data.repliedAt.present ? data.repliedAt.value : this.repliedAt,
     );
   }
 
@@ -576,7 +652,9 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
           ..write('sender: $sender, ')
           ..write('openWhen: $openWhen, ')
           ..write('capsuleId: $capsuleId, ')
-          ..write('capsuleName: $capsuleName')
+          ..write('capsuleName: $capsuleName, ')
+          ..write('reply: $reply, ')
+          ..write('repliedAt: $repliedAt')
           ..write(')'))
         .toString();
   }
@@ -596,6 +674,8 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     openWhen,
     capsuleId,
     capsuleName,
+    reply,
+    repliedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -613,7 +693,9 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
           other.sender == this.sender &&
           other.openWhen == this.openWhen &&
           other.capsuleId == this.capsuleId &&
-          other.capsuleName == this.capsuleName);
+          other.capsuleName == this.capsuleName &&
+          other.reply == this.reply &&
+          other.repliedAt == this.repliedAt);
 }
 
 class LettersCompanion extends UpdateCompanion<LetterRow> {
@@ -630,6 +712,8 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
   final Value<String?> openWhen;
   final Value<String?> capsuleId;
   final Value<String?> capsuleName;
+  final Value<String?> reply;
+  final Value<DateTime?> repliedAt;
   final Value<int> rowid;
   const LettersCompanion({
     this.id = const Value.absent(),
@@ -645,6 +729,8 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     this.openWhen = const Value.absent(),
     this.capsuleId = const Value.absent(),
     this.capsuleName = const Value.absent(),
+    this.reply = const Value.absent(),
+    this.repliedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LettersCompanion.insert({
@@ -661,6 +747,8 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     this.openWhen = const Value.absent(),
     this.capsuleId = const Value.absent(),
     this.capsuleName = const Value.absent(),
+    this.reply = const Value.absent(),
+    this.repliedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        body = Value(body),
@@ -680,6 +768,8 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     Expression<String>? openWhen,
     Expression<String>? capsuleId,
     Expression<String>? capsuleName,
+    Expression<String>? reply,
+    Expression<DateTime>? repliedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -696,6 +786,8 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
       if (openWhen != null) 'open_when': openWhen,
       if (capsuleId != null) 'capsule_id': capsuleId,
       if (capsuleName != null) 'capsule_name': capsuleName,
+      if (reply != null) 'reply': reply,
+      if (repliedAt != null) 'replied_at': repliedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -714,6 +806,8 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     Value<String?>? openWhen,
     Value<String?>? capsuleId,
     Value<String?>? capsuleName,
+    Value<String?>? reply,
+    Value<DateTime?>? repliedAt,
     Value<int>? rowid,
   }) {
     return LettersCompanion(
@@ -730,6 +824,8 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
       openWhen: openWhen ?? this.openWhen,
       capsuleId: capsuleId ?? this.capsuleId,
       capsuleName: capsuleName ?? this.capsuleName,
+      reply: reply ?? this.reply,
+      repliedAt: repliedAt ?? this.repliedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -776,6 +872,12 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     if (capsuleName.present) {
       map['capsule_name'] = Variable<String>(capsuleName.value);
     }
+    if (reply.present) {
+      map['reply'] = Variable<String>(reply.value);
+    }
+    if (repliedAt.present) {
+      map['replied_at'] = Variable<DateTime>(repliedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -798,6 +900,8 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
           ..write('openWhen: $openWhen, ')
           ..write('capsuleId: $capsuleId, ')
           ..write('capsuleName: $capsuleName, ')
+          ..write('reply: $reply, ')
+          ..write('repliedAt: $repliedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -829,6 +933,8 @@ typedef $$LettersTableCreateCompanionBuilder = LettersCompanion Function({
   Value<String?> openWhen,
   Value<String?> capsuleId,
   Value<String?> capsuleName,
+  Value<String?> reply,
+  Value<DateTime?> repliedAt,
   Value<int> rowid,
 });
 typedef $$LettersTableUpdateCompanionBuilder = LettersCompanion Function({
@@ -845,6 +951,8 @@ typedef $$LettersTableUpdateCompanionBuilder = LettersCompanion Function({
   Value<String?> openWhen,
   Value<String?> capsuleId,
   Value<String?> capsuleName,
+  Value<String?> reply,
+  Value<DateTime?> repliedAt,
   Value<int> rowid,
 });
 
@@ -919,6 +1027,16 @@ class $$LettersTableFilterComposer
 
   ColumnFilters<String> get capsuleName => $composableBuilder(
     column: $table.capsuleName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reply => $composableBuilder(
+    column: $table.reply,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get repliedAt => $composableBuilder(
+    column: $table.repliedAt,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -996,6 +1114,16 @@ class $$LettersTableOrderingComposer
     column: $table.capsuleName,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get reply => $composableBuilder(
+    column: $table.reply,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get repliedAt => $composableBuilder(
+    column: $table.repliedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LettersTableAnnotationComposer
@@ -1049,6 +1177,12 @@ class $$LettersTableAnnotationComposer
     column: $table.capsuleName,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get reply =>
+      $composableBuilder(column: $table.reply, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get repliedAt =>
+      $composableBuilder(column: $table.repliedAt, builder: (column) => column);
 }
 
 class $$LettersTableTableManager
@@ -1092,6 +1226,8 @@ class $$LettersTableTableManager
                 Value<String?> openWhen = const Value.absent(),
                 Value<String?> capsuleId = const Value.absent(),
                 Value<String?> capsuleName = const Value.absent(),
+                Value<String?> reply = const Value.absent(),
+                Value<DateTime?> repliedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LettersCompanion(
                 id: id,
@@ -1107,6 +1243,8 @@ class $$LettersTableTableManager
                 openWhen: openWhen,
                 capsuleId: capsuleId,
                 capsuleName: capsuleName,
+                reply: reply,
+                repliedAt: repliedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -1124,6 +1262,8 @@ class $$LettersTableTableManager
                 Value<String?> openWhen = const Value.absent(),
                 Value<String?> capsuleId = const Value.absent(),
                 Value<String?> capsuleName = const Value.absent(),
+                Value<String?> reply = const Value.absent(),
+                Value<DateTime?> repliedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LettersCompanion.insert(
                 id: id,
@@ -1139,6 +1279,8 @@ class $$LettersTableTableManager
                 openWhen: openWhen,
                 capsuleId: capsuleId,
                 capsuleName: capsuleName,
+                reply: reply,
+                repliedAt: repliedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
