@@ -20,7 +20,6 @@ import '../application/guest_capsule.dart';
 import '../application/guest_mode.dart';
 import '../application/message_draft.dart';
 import '../data/capsule_draft_repository.dart';
-import '../data/device_timezone.dart';
 import '../data/letter_opening.dart';
 import 'delivery_format.dart';
 import 'guest_pages.dart';
@@ -52,13 +51,12 @@ class CapsuleScreen extends ConsumerWidget {
       }
       await offerBackup(context, ref);
       if (!context.mounted) return;
-      final timezone = ref.read(deviceTimezoneProvider).value;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(switch (opening.sealedDeliverAt) {
             null => l10n.capsuleSealedWhenChosen,
             final at => l10n.capsuleSealedUntil(
-              formatDelivery(context, at, timezone),
+              formatDelivery(context, at),
             ),
           }),
         ),

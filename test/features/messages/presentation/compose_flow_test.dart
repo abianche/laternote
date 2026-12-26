@@ -747,14 +747,27 @@ void main() {
       await toReview(tester);
       container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
       await tester.pump();
-      expect(find.textContaining('(Europe/Rome)'), findsOneWidget);
+      expect(find.text('Saturday, June 1, 2030 at 9:00 AM'), findsOneWidget);
       expect(drafts.stored?.deliverAt, deliverAt);
 
       await tapButton(tester, 'Edit');
       expect(find.byType(ComposeScreen), findsOneWidget);
       await tapButton(tester, 'Seal…');
 
-      expect(find.textContaining('(Europe/Rome)'), findsOneWidget);
+      expect(find.text('Saturday, June 1, 2030 at 9:00 AM'), findsOneWidget);
+    });
+
+    testWidgets('the date shows in Italian, with no time zone name', (
+      tester,
+    ) async {
+      await pumpApp(tester, locale: const Locale('it'));
+      await tester.enterText(find.byType(TextFormField).first, 'Caro me');
+      await tapButton(tester, 'Sigilla…');
+      container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
+      await tester.pump();
+
+      expect(find.text('sabato 1 giugno 2030 alle 09:00'), findsOneWidget);
+      expect(find.textContaining('Europe/Rome'), findsNothing);
     });
 
     testWidgets('a failed draft save is shown on review', (tester) async {
@@ -778,7 +791,8 @@ void main() {
 
     expect(find.byType(ReviewScreen), findsOneWidget);
     expect(find.text('Dear me'), findsOneWidget);
-    expect(find.textContaining('(Europe/Rome)'), findsOneWidget);
+    expect(find.text('Saturday, June 1, 2030 at 9:00 AM'), findsOneWidget);
+    expect(find.textContaining('Europe/Rome'), findsNothing);
 
     await tapButton(tester, 'Seal message');
 
@@ -788,7 +802,11 @@ void main() {
       timezone: 'Europe/Rome',
     ));
     expect(find.byType(UpcomingMessagesList), findsOneWidget);
-    expect(find.textContaining('Sealed until'), findsOneWidget);
+    expect(
+      find.text('Sealed until Saturday, June 1, 2030 at 9:00 AM.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Europe/Rome'), findsNothing);
     expect(find.textContaining('Opens '), findsOneWidget);
     expect(find.text('Dear me'), findsNothing);
     expect(drafts.stored, isNull);
@@ -923,7 +941,7 @@ void main() {
       await chooseWhenChosen(tester);
       await tester.enterText(noteField(), 'Open when it snows');
       await tapButton(tester, 'On a date');
-      expect(find.textContaining('(Europe/Rome)'), findsOneWidget);
+      expect(find.text('Saturday, June 1, 2030 at 9:00 AM'), findsOneWidget);
       await tapButton(tester, 'When I choose');
       expect(find.text('Open when it snows'), findsOneWidget);
       await tapButton(tester, 'On a date');
@@ -988,7 +1006,7 @@ void main() {
 
     expect(find.text('Half written'), findsOneWidget);
     await tapButton(tester, 'Seal…');
-    expect(find.textContaining('(Europe/Rome)'), findsOneWidget);
+    expect(find.text('Saturday, June 1, 2030 at 9:00 AM'), findsOneWidget);
   });
 
   testWidgets('edits are saved locally, not sealed', (tester) async {

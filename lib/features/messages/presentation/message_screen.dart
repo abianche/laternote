@@ -13,7 +13,6 @@ import '../../../l10n/app_localizations.dart';
 import '../application/delete_opened_message_controller.dart';
 import '../application/inbox.dart';
 import '../data/available_message.dart';
-import '../data/device_timezone.dart';
 import 'delete_opened_message.dart';
 import 'delivery_format.dart';
 import 'letter_image.dart';
@@ -166,18 +165,16 @@ class _MessageViewState extends ConsumerState<_MessageView>
   }
 }
 
-class _Letter extends ConsumerWidget {
+class _Letter extends StatelessWidget {
   const _Letter(this.message);
 
   final AvailableMessage message;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final material = MaterialLocalizations.of(context);
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    // Device-local times, labelled with the device's current zone.
-    final zone = ref.watch(deviceTimezoneProvider).value;
     final dates = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
@@ -203,7 +200,7 @@ class _Letter extends ConsumerWidget {
                       ),
                       style: dates,
                     ),
-                    for (final line in openingLines(context, message, zone))
+                    for (final line in openingLines(context, message))
                       Text(line, style: dates),
                   ],
                 ),
