@@ -10,5 +10,10 @@
       "Bash(dart analyze:*)",
       "Bash(gh pr review:*)"
     ]
+  },
+  "sandbox": {
+    "excludedCommands": [
+      "gh *"
+    ]
   }
 }
