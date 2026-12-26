@@ -3,8 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../features/home/presentation/home_shell.dart';
+import '../features/messages/presentation/capsule_screen.dart';
 import '../features/messages/presentation/compose_screen.dart';
 import '../features/messages/presentation/message_screen.dart';
+import '../features/messages/presentation/opened_capsule_screen.dart';
 import '../features/messages/presentation/review_screen.dart';
 import '../features/messages/presentation/scan_letter_screen.dart';
 import '../features/settings/presentation/privacy_screen.dart';
@@ -44,6 +46,15 @@ GoRouter router(Ref ref) {
                 builder: (_, _) => const ReviewScreen(),
               ),
             ],
+          ),
+          GoRoute(
+            path: 'capsule',
+            builder: (_, _) => const CapsuleScreen(),
+          ),
+          GoRoute(
+            path: 'capsules/:id',
+            builder: (_, state) =>
+                OpenedCapsuleScreen(id: state.pathParameters['id']!),
           ),
           GoRoute(
             path: 'messages/:id',

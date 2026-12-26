@@ -209,7 +209,7 @@ class SealMessageController extends _$SealMessageController {
       final invalid =
           validateBody(draft.body) ??
           validatePlace(draft.place) ??
-          validateOpening(draft, ref.read(clockProvider)());
+          validateOpening(draft.opening, ref.read(clockProvider)());
       if (invalid != null) throw ValidationError(invalid);
 
       await ref

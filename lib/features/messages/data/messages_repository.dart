@@ -6,6 +6,8 @@ import '../../../core/app_error.dart';
 import '../../../core/clock.dart';
 import '../../../core/database.dart';
 import 'available_message.dart';
+import 'capsule.dart';
+import 'capsule_draft_repository.dart';
 import 'scheduled_message.dart';
 
 part 'messages_repository.g.dart';
@@ -57,6 +59,73 @@ class MessagesRepository {
         );
   });
 
+  /// Seals [letters] together in [capsule], all to open at [scheduledFor]
+  /// or, when that is null, when the user chooses, as [openWhen] says. All or
+  /// nothing. Letters already sealed are left as they are, so sealing the
+  /// same capsule again adds nothing.
+  Future<void> sealCapsule({
+    required Capsule capsule,
+    required List<GuestLetter> letters,
+    required DateTime? scheduledFor,
+    String? openWhen,
+    required String timezone,
+  }) => _guard(() async {
+    assert((scheduledFor == null) != (openWhen == null));
+    if (scheduledFor != null && !scheduledFor.isAfter(_now())) {
+      throw const ValidationError(ValidationProblem.deliveryInPast);
+    }
+    // A batch runs in one transaction. Only a repeated ID is skipped: "insert
+    // or ignore" would also drop a letter that fails a check, unnoticed.
+    await _db.batch(
+      (b) => b.insertAll(_letters, [
+        for (final l in letters)
+          LettersCompanion.insert(
+            id: l.id,
+            body: l.body,
+            scheduledFor: Value(scheduledFor),
+            openWhen: Value(openWhen),
+            timezone: timezone,
+            createdAt: l.writtenAt,
+            sender: Value(l.sender),
+            capsuleId: Value(capsule.id),
+            capsuleName: Value(capsule.name),
+          ),
+      ], onConflict: DoNothing()),
+    );
+  });
+
+  /// Like [openNow], for every letter of capsule [id] at once.
+  Future<void> openCapsuleNow(String id) => _guard(() async {
+    await (_db.update(_letters)..where(
+          (l) =>
+              l.capsuleId.equals(id) &
+              l.openWhen.isNotNull() &
+              l.scheduledFor.isNull(),
+        ))
+        .write(LettersCompanion(scheduledFor: Value(_now())));
+  });
+
+  /// Deletes every letter of capsule [id] while they are not ready yet;
+  /// otherwise nothing is deleted and this throws a [ValidationError].
+  Future<void> deleteScheduledCapsule(String id) => _guard(() async {
+    final deleted = await (_db.delete(
+      _letters,
+    )..where((l) => l.capsuleId.equals(id) & _notReady(l))).go();
+    if (deleted == 0) {
+      throw const ValidationError(ValidationProblem.alreadyOpening);
+    }
+  });
+
+  /// Records the first time the ready letters of capsule [id] were opened,
+  /// all together, and returns how many were new.
+  Future<int> markCapsuleOpened(String id) => _guard(
+    () =>
+        (_db.update(_letters)..where(
+              (l) => l.capsuleId.equals(id) & l.openedAt.isNull() & _ready(l),
+            ))
+            .write(LettersCompanion(openedAt: Value(_now()))),
+  );
+
   /// Makes sealed letter [id], sealed to open when the user chooses, ready
   /// now, so it moves to the Inbox like any letter whose time came. Letters
   /// with a date, and ones already opened this way, are left as they are.
@@ -107,6 +176,8 @@ class MessagesRepository {
         l.timezone,
         l.createdAt,
         l.sender,
+        l.capsuleId,
+        l.capsuleName,
       ])
       ..where(_notReady(l))
       ..orderBy([
@@ -126,6 +197,7 @@ class MessagesRepository {
           timezone: row.read(l.timezone)!,
           createdAt: row.read(l.createdAt)!.toLocal(),
           sender: row.read(l.sender),
+          capsule: _capsule(row.read(l.capsuleId), row.read(l.capsuleName)),
         ),
     ];
   });
@@ -143,6 +215,8 @@ class MessagesRepository {
         l.place,
         l.sender,
         l.openWhen,
+        l.capsuleId,
+        l.capsuleName,
       ])
       ..where(_ready(l))
       ..orderBy([OrderingTerm.desc(l.scheduledFor)]);
@@ -158,6 +232,7 @@ class MessagesRepository {
           place: row.read(l.openedAt) == null ? null : row.read(l.place),
           sender: row.read(l.sender),
           openWhen: row.read(l.openWhen),
+          capsule: _capsule(row.read(l.capsuleId), row.read(l.capsuleName)),
         ),
     ];
   });
@@ -182,6 +257,7 @@ class MessagesRepository {
       place: row.place,
       audio: row.audio,
       sender: row.sender,
+      capsule: _capsule(row.capsuleId, row.capsuleName),
     );
   });
 
@@ -245,6 +321,9 @@ class MessagesRepository {
       (_db.selectOnly(_letters)..addColumns([_letters.id.count()]))
           .map((row) => row.read(_letters.id.count())!)
           .getSingle();
+
+  Capsule? _capsule(String? id, String? name) =>
+      id == null ? null : (id: id, name: name!);
 
   Expression<bool> _ready($LettersTable l) =>
       l.scheduledFor.isSmallerOrEqualValue(_now());

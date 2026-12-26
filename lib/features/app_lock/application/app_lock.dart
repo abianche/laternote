@@ -86,6 +86,23 @@ class AppLock extends _$AppLock {
     }
   }
 
+  /// Asks for the device's own unlock before something only the owner may do,
+  /// if the lock is on. Returns whether to go ahead, which a cancelled prompt
+  /// doesn't. If the device has no unlock any more, the lock turns itself off
+  /// and there is nothing left to ask.
+  Future<bool> confirmOwner(UnlockPrompt prompt) async {
+    if (!(await future).isOn) return true;
+    switch (await _repository.unlock(prompt)) {
+      case UnlockResult.unlocked:
+        return true;
+      case UnlockResult.cancelled:
+        return false;
+      case UnlockResult.noDeviceLock:
+        await _removed();
+        return true;
+    }
+  }
+
   /// The user has read that the lock turned itself off.
   void acknowledgeRemoved() => _set(AppLockStatus.off);
 

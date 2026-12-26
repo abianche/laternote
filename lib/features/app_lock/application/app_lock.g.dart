@@ -39,7 +39,7 @@ final class AppLockProvider
   AppLock create() => AppLock();
 }
 
-String _$appLockHash() => r'ba321a90cef1898246c8a1cc1f89fac63e62d765';
+String _$appLockHash() => r'cca44ab280014060b7cbade08e2c41a8b997ac13';
 
 /// The optional lock that asks for the device's own unlock on launch and
 /// after [appLockTimeout] in the background.

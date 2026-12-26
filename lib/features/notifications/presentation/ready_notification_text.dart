@@ -24,3 +24,9 @@ ReadyNotificationText readyNotificationText(Ref ref) {
 @riverpod
 String Function(String sender) readyFromNotificationTitle(Ref ref) =>
     deviceLocalizations().notificationReadyFromTitle;
+
+/// The ready notification's title for the capsule named [name], in the app's
+/// language.
+@riverpod
+String Function(String name) readyCapsuleNotificationTitle(Ref ref) =>
+    deviceLocalizations().notificationReadyCapsuleTitle;

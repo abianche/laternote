@@ -10,18 +10,21 @@ import '../../../core/ui/envelope.dart';
 import '../../../core/ui/knit.dart';
 import '../../../core/ui/stitches.dart';
 import '../../../l10n/app_localizations.dart';
+import '../application/capsule_bundles.dart';
 import '../application/delete_opened_message_controller.dart';
 import '../application/inbox.dart';
 import '../application/inbox_grouping.dart';
 import '../application/inbox_groups.dart';
 import '../data/available_message.dart';
+import '../data/capsule.dart';
 import '../data/inbox_grouping_repository.dart';
 import 'delete_opened_message.dart';
 import 'envelope_tile.dart';
 import 'list_notice.dart';
 
 /// Ready letters: new ones first, then the read archive in groups that can
-/// be collapsed, by year written, year opened or place. Rows show dates only,
+/// be collapsed (a new capsule is one row, its read letters are rows like
+/// any other), by year written, year opened or place. Rows show dates only,
 /// and opened letters' places appear only as group names. Rows build lazily;
 /// tapping an item opens it, and read ones can be deleted. Pull down to
 /// refresh.
@@ -56,6 +59,7 @@ class InboxList extends ConsumerWidget {
             ),
           );
         }
+        final entries = bundleCapsules(fresh, (m) => m.capsule);
         final prefs = ref.watch(inboxGroupingControllerProvider).requireValue;
         final year = ref.watch(clockProvider)().year;
         return RefreshIndicator(
@@ -68,8 +72,12 @@ class InboxList extends ConsumerWidget {
                   child: EnvelopeGroupHeader(l10n.inboxNewHeader),
                 ),
                 SliverList.builder(
-                  itemCount: fresh.length,
-                  itemBuilder: (_, i) => _InboxTile(fresh[i]),
+                  itemCount: entries.length,
+                  itemBuilder: (_, i) => switch (entries[i]) {
+                    LetterEntry(:final letter) => _InboxTile(letter),
+                    CapsuleEntry(:final capsule, :final letters) =>
+                      _CapsuleTile(capsule, letters),
+                  },
                 ),
               ],
               if (groups.isNotEmpty)
@@ -303,6 +311,7 @@ class _InboxTile extends ConsumerWidget {
         null => l10n.inboxWrittenOn(written),
         final sender => l10n.inboxFrom(sender, written),
       },
+      note: message.capsule?.name,
       emphasized: message.isNew,
       faded: !message.isNew,
       // A letter is read once before it can be deleted.
@@ -317,6 +326,34 @@ class _InboxTile extends ConsumerWidget {
                   : () => confirmDeleteOpenedMessage(context, ref, message.id),
             ),
       onTap: () => context.go(Routes.message(message.id)),
+    );
+  }
+}
+
+/// A new capsule: its name, when it arrived and how many letters it holds.
+/// Tapping it opens them all.
+class _CapsuleTile extends StatelessWidget {
+  const _CapsuleTile(this.capsule, this.letters);
+
+  final Capsule capsule;
+  final List<InboxItem> letters;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final first = letters.first;
+    final arrived = MaterialLocalizations.of(
+      context,
+    ).formatShortDate(first.scheduledFor);
+    return EnvelopeTile(
+      envelope: const Envelope(width: 56, stamped: true),
+      title: capsule.name,
+      subtitle: first.openWhen == null
+          ? l10n.inboxArrived(arrived)
+          : l10n.inboxOpened(arrived),
+      note: l10n.inboxGroupCount(letters.length),
+      emphasized: true,
+      onTap: () => context.go(Routes.openedCapsule(capsule.id)),
     );
   }
 }

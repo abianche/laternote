@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import '../../../core/app_error.dart';
 import '../../../core/limits.dart';
+import '../data/letter_opening.dart';
 
 /// A message being composed. It opens at [deliverAt], a device-local time
 /// that is null until picked, or, when [opensWhenChosen], whenever the user
@@ -35,12 +36,18 @@ class MessageDraft {
   /// [place] as it is sealed: trimmed, and null when blank.
   String? get sealedPlace => normalizePlace(place);
 
+  LetterOpening get opening => (
+    deliverAt: deliverAt,
+    opensWhenChosen: opensWhenChosen,
+    openWhen: openWhen,
+  );
+
   /// [openWhen] as it is sealed: trimmed, and null when the letter opens at
   /// [deliverAt] instead.
-  String? get sealedOpenWhen => opensWhenChosen ? openWhen.trim() : null;
+  String? get sealedOpenWhen => opening.sealedOpenWhen;
 
   /// [deliverAt] as it is sealed: null when the user chooses when it opens.
-  DateTime? get sealedDeliverAt => opensWhenChosen ? null : deliverAt;
+  DateTime? get sealedDeliverAt => opening.sealedDeliverAt;
 
   MessageDraft copyWith({
     String? body,
@@ -111,12 +118,12 @@ ValidationProblem? validateOpenWhen(String? openWhen) {
   return null;
 }
 
-/// Why [draft] can't be sealed as to when it opens: a time in the future, or
+/// Why something can't be sealed to open as [opening] says: it needs a time in the future, or
 /// an "open when…" note when the user chooses.
-ValidationProblem? validateOpening(MessageDraft draft, DateTime now) =>
-    draft.opensWhenChosen
-    ? validateOpenWhen(draft.openWhen)
-    : validateDeliverAt(draft.deliverAt, now);
+ValidationProblem? validateOpening(LetterOpening opening, DateTime now) =>
+    opening.opensWhenChosen
+    ? validateOpenWhen(opening.openWhen)
+    : validateDeliverAt(opening.deliverAt, now);
 
 ValidationProblem? validateDeliverAt(DateTime? deliverAt, DateTime now) {
   if (deliverAt == null) return ValidationProblem.deliveryMissing;

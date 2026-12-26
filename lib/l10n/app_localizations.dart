@@ -1226,7 +1226,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDraftsBody.
   ///
   /// In en, this message translates to:
-  /// **'While you write, your draft\'s text is saved encrypted on this device only, and an image or voice message you add is kept with it in the app\'s own folder. They are all deleted when you seal or discard the draft, and they are never included in backups.'**
+  /// **'While you write, your draft\'s text is saved encrypted on this device only, and an image or voice message you add is kept with it in the app\'s own folder. They are all deleted when you seal or discard the draft, and they are never included in backups. Letters guests write for a capsule are saved the same way until you seal or discard it.'**
   String get privacyDraftsBody;
 
   /// No description provided for @privacySealedTitle.
@@ -1250,7 +1250,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyNotificationsBody.
   ///
   /// In en, this message translates to:
-  /// **'A notification only says \"A message is ready\", and who it\'s from when someone gave it to you. It never contains what was written, so nothing private shows on your lock screen. Your phone schedules it itself when you seal a message, so nothing is sent anywhere.'**
+  /// **'A notification only says \"A message is ready\", and who it\'s from when someone gave it to you, or the name of the capsule that opened. It never contains what was written, so nothing private shows on your lock screen. Your phone schedules it itself when you seal a message, so nothing is sent anywhere.'**
   String get privacyNotificationsBody;
 
   /// No description provided for @privacyAppLockTitle.
@@ -1927,6 +1927,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What would you like your future self to know about today?'**
   String get writingPrompt30;
+
+  /// No description provided for @homeCapsuleTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest-book capsule'**
+  String get homeCapsuleTooltip;
+
+  /// No description provided for @homeCapsuleInProgressTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest-book capsule, collecting letters'**
+  String get homeCapsuleInProgressTooltip;
+
+  /// No description provided for @capsuleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest-book capsule'**
+  String get capsuleTitle;
+
+  /// No description provided for @capsuleIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass this phone around: each guest writes a letter and signs it. You then seal them all together, and they open together.'**
+  String get capsuleIntro;
+
+  /// No description provided for @capsuleNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Capsule name'**
+  String get capsuleNameLabel;
+
+  /// No description provided for @capsuleNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anna and Luca\'s wedding'**
+  String get capsuleNameHint;
+
+  /// No description provided for @capsuleStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the capsule'**
+  String get capsuleStart;
+
+  /// No description provided for @capsuleFirstGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand the phone to the first guest.'**
+  String get capsuleFirstGuest;
+
+  /// No description provided for @capsulePass.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! Your letter is tucked away. Pass the phone to the next guest.'**
+  String get capsulePass;
+
+  /// No description provided for @capsuleLettersSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No letters yet} =1{1 letter so far} other{{count} letters so far}}'**
+  String capsuleLettersSoFar(int count);
+
+  /// No description provided for @capsuleWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a letter'**
+  String get capsuleWrite;
+
+  /// No description provided for @capsuleBodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your letter here'**
+  String get capsuleBodyHint;
+
+  /// No description provided for @capsuleBodyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write something first.'**
+  String get capsuleBodyEmpty;
+
+  /// No description provided for @capsuleDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get capsuleDone;
+
+  /// No description provided for @capsuleDropLetterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this letter?'**
+  String get capsuleDropLetterTitle;
+
+  /// No description provided for @capsuleDropLetterContent.
+  ///
+  /// In en, this message translates to:
+  /// **'It won\'t be added to the capsule.'**
+  String get capsuleDropLetterContent;
+
+  /// No description provided for @capsuleForOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m the phone\'s owner'**
+  String get capsuleForOwner;
+
+  /// No description provided for @capsuleUnlockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm it\'s you to end guest mode'**
+  String get capsuleUnlockReason;
+
+  /// No description provided for @capsuleLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End guest mode?'**
+  String get capsuleLeaveTitle;
+
+  /// No description provided for @capsuleLeaveContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for the owner of this phone. You can hand it to guests again until the capsule is sealed.'**
+  String get capsuleLeaveContent;
+
+  /// No description provided for @capsuleLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'End guest mode'**
+  String get capsuleLeave;
+
+  /// No description provided for @capsuleNotSealedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sealed yet. Until then the letters are saved on this device only and aren\'t in backups.'**
+  String get capsuleNotSealedYet;
+
+  /// No description provided for @capsuleHandToGuests.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand the phone to guests'**
+  String get capsuleHandToGuests;
+
+  /// No description provided for @capsuleSeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Seal the capsule'**
+  String get capsuleSeal;
+
+  /// No description provided for @capsuleSealTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seal the capsule?'**
+  String get capsuleSealTitle;
+
+  /// No description provided for @capsuleSealContent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 letter will be sealed.} other{{count} letters will be sealed together.}} Nobody can add letters or read them until it opens.'**
+  String capsuleSealContent(int count);
+
+  /// No description provided for @capsuleSealing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sealing the capsule'**
+  String get capsuleSealing;
+
+  /// No description provided for @capsuleSealedUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Capsule sealed until {delivery}.'**
+  String capsuleSealedUntil(String delivery);
+
+  /// No description provided for @capsuleSealedWhenChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Capsule sealed. Open it when you choose.'**
+  String get capsuleSealedWhenChosen;
+
+  /// No description provided for @capsuleDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the capsule'**
+  String get capsuleDiscard;
+
+  /// No description provided for @capsuleDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the capsule?'**
+  String get capsuleDiscardTitle;
+
+  /// No description provided for @capsuleDiscardContent.
+  ///
+  /// In en, this message translates to:
+  /// **'All its letters will be deleted from this device. This can\'t be undone.'**
+  String get capsuleDiscardContent;
+
+  /// No description provided for @capsuleTapToOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{letters}, tap to open'**
+  String capsuleTapToOpen(String letters);
+
+  /// No description provided for @capsuleOpenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this capsule now?'**
+  String get capsuleOpenTitle;
+
+  /// No description provided for @capsuleOpenContent.
+  ///
+  /// In en, this message translates to:
+  /// **'All its letters move to your Inbox and can\'t be sealed again.'**
+  String get capsuleOpenContent;
+
+  /// No description provided for @capsuleDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this sealed capsule?'**
+  String get capsuleDeleteTitle;
+
+  /// No description provided for @capsuleDeleteContent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Its letter will never open.} other{Its {count} letters will never open.}} This can\'t be undone.'**
+  String capsuleDeleteContent(int count);
+
+  /// No description provided for @capsuleDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Capsule deleted.'**
+  String get capsuleDeleted;
+
+  /// No description provided for @capsuleOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the capsule…'**
+  String get capsuleOpening;
+
+  /// No description provided for @capsuleUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This capsule isn\'t available. It may still be sealed, or its letters were deleted.'**
+  String get capsuleUnavailable;
+
+  /// No description provided for @capsuleLetterFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {sender}'**
+  String capsuleLetterFrom(String sender);
+
+  /// No description provided for @validationCapsuleNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the capsule a name.'**
+  String get validationCapsuleNameEmpty;
+
+  /// No description provided for @validationCapsuleNameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the capsule\'s name under {max} characters.'**
+  String validationCapsuleNameTooLong(int max);
+
+  /// No description provided for @validationCapsuleEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The capsule has no letters yet.'**
+  String get validationCapsuleEmpty;
+
+  /// No description provided for @notificationReadyCapsuleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The capsule “{name}” is ready'**
+  String notificationReadyCapsuleTitle(String name);
 }
 
 class _AppLocalizationsDelegate

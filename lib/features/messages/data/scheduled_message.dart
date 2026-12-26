@@ -1,3 +1,5 @@
+import 'capsule.dart';
+
 /// A sealed message as the upcoming list sees it. Deliberately has no body:
 /// content is never read before it is ready.
 class ScheduledMessage {
@@ -8,6 +10,7 @@ class ScheduledMessage {
     required this.timezone,
     required this.createdAt,
     this.sender,
+    this.capsule,
   });
 
   final String id;
@@ -33,6 +36,9 @@ class ScheduledMessage {
   /// user's own.
   final String? sender;
 
+  /// The capsule it was sealed in; null for a letter of its own.
+  final Capsule? capsule;
+
   bool get isReceived => sender != null;
 
   /// Past its time while the list still shows it; it moves to the inbox on
@@ -48,9 +54,17 @@ class ScheduledMessage {
       other.openWhen == openWhen &&
       other.timezone == timezone &&
       other.createdAt == createdAt &&
-      other.sender == sender;
+      other.sender == sender &&
+      other.capsule == capsule;
 
   @override
-  int get hashCode =>
-      Object.hash(id, scheduledFor, openWhen, timezone, createdAt, sender);
+  int get hashCode => Object.hash(
+    id,
+    scheduledFor,
+    openWhen,
+    timezone,
+    createdAt,
+    sender,
+    capsule,
+  );
 }

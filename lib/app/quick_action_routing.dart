@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../features/app_lock/application/app_lock.dart';
 import '../features/home/data/quick_actions_repository.dart';
 import '../features/home/presentation/quick_action_titles.dart';
+import '../features/messages/application/guest_mode.dart';
 import '../features/tutorial/application/tutorial_seen.dart';
 import 'router.dart';
 import 'routes.dart';
@@ -14,7 +15,8 @@ part 'quick_action_routing.g.dart';
 /// Offers the app icon's quick actions and opens the screen of each one
 /// used, the one that launched the app and any used while it runs. Until
 /// the first-launch tutorial is done with, home shows it and the screen
-/// opens once it is. While the app is locked it waits for the unlock.
+/// opens once it is. While the app is locked it waits for the unlock,
+/// and while guests have the phone, until they are done.
 @Riverpod(keepAlive: true)
 void quickActionRouting(Ref ref) {
   String? pending;
@@ -46,6 +48,8 @@ void quickActionRouting(Ref ref) {
       QuickAction.sealedLetters => Routes.sealed,
     };
     await ref.read(appLockProvider.notifier).whenOpen();
+    if (!ref.mounted) return;
+    await ref.read(guestModeProvider.notifier).whenOver();
     if (!ref.mounted) return;
     final seen = await ref.read(tutorialSeenProvider.future);
     if (!ref.mounted) return;

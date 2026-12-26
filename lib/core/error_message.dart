@@ -66,4 +66,9 @@ String validationText(AppLocalizations l10n, ValidationProblem problem) =>
       ValidationProblem.alreadyOpening => l10n.validationAlreadyOpening,
       ValidationProblem.notOpenedYet => l10n.validationNotOpenedYet,
       ValidationProblem.attachmentInCode => l10n.validationAttachmentInCode,
+      ValidationProblem.capsuleNameEmpty => l10n.validationCapsuleNameEmpty,
+      ValidationProblem.capsuleNameTooLong => l10n.validationCapsuleNameTooLong(
+        maxCapsuleNameLength,
+      ),
+      ValidationProblem.capsuleEmpty => l10n.validationCapsuleEmpty,
     };

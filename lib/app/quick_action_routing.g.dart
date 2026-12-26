@@ -11,7 +11,8 @@ part of 'quick_action_routing.dart';
 /// Offers the app icon's quick actions and opens the screen of each one
 /// used, the one that launched the app and any used while it runs. Until
 /// the first-launch tutorial is done with, home shows it and the screen
-/// opens once it is. While the app is locked it waits for the unlock.
+/// opens once it is. While the app is locked it waits for the unlock,
+/// and while guests have the phone, until they are done.
 
 @ProviderFor(quickActionRouting)
 final quickActionRoutingProvider = QuickActionRoutingProvider._();
@@ -19,7 +20,8 @@ final quickActionRoutingProvider = QuickActionRoutingProvider._();
 /// Offers the app icon's quick actions and opens the screen of each one
 /// used, the one that launched the app and any used while it runs. Until
 /// the first-launch tutorial is done with, home shows it and the screen
-/// opens once it is. While the app is locked it waits for the unlock.
+/// opens once it is. While the app is locked it waits for the unlock,
+/// and while guests have the phone, until they are done.
 
 final class QuickActionRoutingProvider
     extends $FunctionalProvider<void, void, void>
@@ -27,7 +29,8 @@ final class QuickActionRoutingProvider
   /// Offers the app icon's quick actions and opens the screen of each one
   /// used, the one that launched the app and any used while it runs. Until
   /// the first-launch tutorial is done with, home shows it and the screen
-  /// opens once it is. While the app is locked it waits for the unlock.
+  /// opens once it is. While the app is locked it waits for the unlock,
+  /// and while guests have the phone, until they are done.
   QuickActionRoutingProvider._()
     : super(
         from: null,
@@ -62,4 +65,4 @@ final class QuickActionRoutingProvider
 }
 
 String _$quickActionRoutingHash() =>
-    r'aa89e6ef8cb099dd339f20d68a23f68a85edded1';
+    r'c2f70e2b6da42cac59c43ddb47decfeaf3ef8d13';

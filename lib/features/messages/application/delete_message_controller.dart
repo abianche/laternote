@@ -9,29 +9,49 @@ import 'upcoming_messages.dart';
 
 part 'delete_message_controller.g.dart';
 
-/// Deletes a sealed message before it opens, cancels its notification and
-/// refreshes the upcoming list. Holds the outcome of the last deletion.
+enum DeletedItem { letter, capsule }
+
+/// Deletes a sealed message, or a whole capsule, before it opens, cancels its
+/// notification and refreshes the upcoming list. Holds what the last deletion
+/// deleted.
 @riverpod
 class DeleteMessageController extends _$DeleteMessageController {
   @override
-  FutureOr<void> build() {}
+  FutureOr<DeletedItem?> build() => null;
 
-  Future<void> delete(String id) async {
+  Future<void> delete(String id) => _delete(
+    DeletedItem.letter,
+    (repository) => repository.deleteScheduledMessage(id),
+    (notifications) => notifications.letterDeleted(id),
+  );
+
+  /// Deletes capsule [id] with all its letters.
+  Future<void> deleteCapsule(String id) => _delete(
+    DeletedItem.capsule,
+    (repository) => repository.deleteScheduledCapsule(id),
+    // Cancels the notification of any letter that is gone.
+    (notifications) => notifications.sync(),
+  );
+
+  Future<void> _delete(
+    DeletedItem item,
+    Future<void> Function(MessagesRepository repository) delete,
+    Future<void> Function(ReadyNotifications notifications) cancel,
+  ) async {
     if (state.isLoading) return;
     state = const AsyncLoading();
     final backup = ref.read(automaticBackupProvider.notifier);
-    final result = await AsyncValue.guard(
-      () => ref.read(messagesRepositoryProvider).deleteScheduledMessage(id),
-    );
+    final result = await AsyncValue.guard(() async {
+      await delete(ref.read(messagesRepositoryProvider));
+      return item;
+    });
     if (result.hasValue) backup.lettersChanged();
     if (!ref.mounted) return;
     // Refresh on failure too: a message that can't be deleted has usually
     // just started opening, and the list should say so.
     ref.invalidate(upcomingMessagesProvider);
     if (result.hasValue) {
-      unawaited(
-        ref.read(readyNotificationsProvider.notifier).letterDeleted(id),
-      );
+      unawaited(cancel(ref.read(readyNotificationsProvider.notifier)));
     }
     state = result;
   }

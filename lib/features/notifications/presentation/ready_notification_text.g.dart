@@ -128,3 +128,60 @@ final class ReadyFromNotificationTitleProvider
 
 String _$readyFromNotificationTitleHash() =>
     r'78ba372722030d3d644a42195369631feb5bfec1';
+
+/// The ready notification's title for the capsule named [name], in the app's
+/// language.
+
+@ProviderFor(readyCapsuleNotificationTitle)
+final readyCapsuleNotificationTitleProvider =
+    ReadyCapsuleNotificationTitleProvider._();
+
+/// The ready notification's title for the capsule named [name], in the app's
+/// language.
+
+final class ReadyCapsuleNotificationTitleProvider
+    extends
+        $FunctionalProvider<
+          String Function(String name),
+          String Function(String name),
+          String Function(String name)
+        >
+    with $Provider<String Function(String name)> {
+  /// The ready notification's title for the capsule named [name], in the app's
+  /// language.
+  ReadyCapsuleNotificationTitleProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'readyCapsuleNotificationTitleProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$readyCapsuleNotificationTitleHash();
+
+  @$internal
+  @override
+  $ProviderElement<String Function(String name)> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  String Function(String name) create(Ref ref) {
+    return readyCapsuleNotificationTitle(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String Function(String name) value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String Function(String name)>(value),
+    );
+  }
+}
+
+String _$readyCapsuleNotificationTitleHash() =>
+    r'76e3f7e7c1ebd49683bcb81b0e26228d187da859';

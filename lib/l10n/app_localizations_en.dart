@@ -731,7 +731,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyDraftsBody =>
-      'While you write, your draft\'s text is saved encrypted on this device only, and an image or voice message you add is kept with it in the app\'s own folder. They are all deleted when you seal or discard the draft, and they are never included in backups.';
+      'While you write, your draft\'s text is saved encrypted on this device only, and an image or voice message you add is kept with it in the app\'s own folder. They are all deleted when you seal or discard the draft, and they are never included in backups. Letters guests write for a capsule are saved the same way until you seal or discard it.';
 
   @override
   String get privacySealedTitle => 'Sealed messages stay on this device';
@@ -745,7 +745,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyNotificationsBody =>
-      'A notification only says \"A message is ready\", and who it\'s from when someone gave it to you. It never contains what was written, so nothing private shows on your lock screen. Your phone schedules it itself when you seal a message, so nothing is sent anywhere.';
+      'A notification only says \"A message is ready\", and who it\'s from when someone gave it to you, or the name of the capsule that opened. It never contains what was written, so nothing private shows on your lock screen. Your phone schedules it itself when you seal a message, so nothing is sent anywhere.';
 
   @override
   String get privacyAppLockTitle => 'App lock';
@@ -1165,4 +1165,183 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get writingPrompt30 =>
       'What would you like your future self to know about today?';
+
+  @override
+  String get homeCapsuleTooltip => 'Guest-book capsule';
+
+  @override
+  String get homeCapsuleInProgressTooltip =>
+      'Guest-book capsule, collecting letters';
+
+  @override
+  String get capsuleTitle => 'Guest-book capsule';
+
+  @override
+  String get capsuleIntro =>
+      'Pass this phone around: each guest writes a letter and signs it. You then seal them all together, and they open together.';
+
+  @override
+  String get capsuleNameLabel => 'Capsule name';
+
+  @override
+  String get capsuleNameHint => 'Anna and Luca\'s wedding';
+
+  @override
+  String get capsuleStart => 'Start the capsule';
+
+  @override
+  String get capsuleFirstGuest => 'Hand the phone to the first guest.';
+
+  @override
+  String get capsulePass =>
+      'Thank you! Your letter is tucked away. Pass the phone to the next guest.';
+
+  @override
+  String capsuleLettersSoFar(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count letters so far',
+      one: '1 letter so far',
+      zero: 'No letters yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get capsuleWrite => 'Write a letter';
+
+  @override
+  String get capsuleBodyHint => 'Write your letter here';
+
+  @override
+  String get capsuleBodyEmpty => 'Write something first.';
+
+  @override
+  String get capsuleDone => 'Done';
+
+  @override
+  String get capsuleDropLetterTitle => 'Discard this letter?';
+
+  @override
+  String get capsuleDropLetterContent => 'It won\'t be added to the capsule.';
+
+  @override
+  String get capsuleForOwner => 'I\'m the phone\'s owner';
+
+  @override
+  String get capsuleUnlockReason => 'Confirm it\'s you to end guest mode';
+
+  @override
+  String get capsuleLeaveTitle => 'End guest mode?';
+
+  @override
+  String get capsuleLeaveContent =>
+      'Only for the owner of this phone. You can hand it to guests again until the capsule is sealed.';
+
+  @override
+  String get capsuleLeave => 'End guest mode';
+
+  @override
+  String get capsuleNotSealedYet =>
+      'Not sealed yet. Until then the letters are saved on this device only and aren\'t in backups.';
+
+  @override
+  String get capsuleHandToGuests => 'Hand the phone to guests';
+
+  @override
+  String get capsuleSeal => 'Seal the capsule';
+
+  @override
+  String get capsuleSealTitle => 'Seal the capsule?';
+
+  @override
+  String capsuleSealContent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count letters will be sealed together.',
+      one: '1 letter will be sealed.',
+    );
+    return '$_temp0 Nobody can add letters or read them until it opens.';
+  }
+
+  @override
+  String get capsuleSealing => 'Sealing the capsule';
+
+  @override
+  String capsuleSealedUntil(String delivery) {
+    return 'Capsule sealed until $delivery.';
+  }
+
+  @override
+  String get capsuleSealedWhenChosen =>
+      'Capsule sealed. Open it when you choose.';
+
+  @override
+  String get capsuleDiscard => 'Discard the capsule';
+
+  @override
+  String get capsuleDiscardTitle => 'Discard the capsule?';
+
+  @override
+  String get capsuleDiscardContent =>
+      'All its letters will be deleted from this device. This can\'t be undone.';
+
+  @override
+  String capsuleTapToOpen(String letters) {
+    return '$letters, tap to open';
+  }
+
+  @override
+  String get capsuleOpenTitle => 'Open this capsule now?';
+
+  @override
+  String get capsuleOpenContent =>
+      'All its letters move to your Inbox and can\'t be sealed again.';
+
+  @override
+  String get capsuleDeleteTitle => 'Delete this sealed capsule?';
+
+  @override
+  String capsuleDeleteContent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Its $count letters will never open.',
+      one: 'Its letter will never open.',
+    );
+    return '$_temp0 This can\'t be undone.';
+  }
+
+  @override
+  String get capsuleDeleted => 'Capsule deleted.';
+
+  @override
+  String get capsuleOpening => 'Opening the capsule…';
+
+  @override
+  String get capsuleUnavailable =>
+      'This capsule isn\'t available. It may still be sealed, or its letters were deleted.';
+
+  @override
+  String capsuleLetterFrom(String sender) {
+    return 'From $sender';
+  }
+
+  @override
+  String get validationCapsuleNameEmpty => 'Give the capsule a name.';
+
+  @override
+  String validationCapsuleNameTooLong(int max) {
+    return 'Keep the capsule\'s name under $max characters.';
+  }
+
+  @override
+  String get validationCapsuleEmpty => 'The capsule has no letters yet.';
+
+  @override
+  String notificationReadyCapsuleTitle(String name) {
+    return 'The capsule “$name” is ready';
+  }
 }

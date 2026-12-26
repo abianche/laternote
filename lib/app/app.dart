@@ -6,6 +6,7 @@ import '../core/error_message.dart';
 import '../features/app_lock/application/app_lock.dart';
 import '../features/app_lock/presentation/app_lock_gate.dart';
 import '../features/backup/application/automatic_backup.dart';
+import '../features/messages/application/guest_mode.dart';
 import '../features/messages/application/receive_letter.dart';
 import '../features/messages/presentation/received_letter_text.dart';
 import '../features/notifications/application/ready_notifications.dart';
@@ -47,10 +48,12 @@ class _LaternoteAppState extends ConsumerState<LaternoteApp> {
     super.dispose();
   }
 
-  /// Says [text] on any screen, once the app isn't locked: a notice can name
-  /// who a letter is from.
+  /// Says [text] on any screen, once the app isn't locked or in guests'
+  /// hands: a notice can name who a letter is from.
   Future<void> _show(String? Function(BuildContext context) text) async {
     await ref.read(appLockProvider.notifier).whenOpen();
+    if (!mounted) return;
+    await ref.read(guestModeProvider.notifier).whenOver();
     // The first unlock builds the screen the notice sits on.
     await WidgetsBinding.instance.endOfFrame;
     if (!mounted) return;

@@ -10,7 +10,10 @@ import '../../../core/letter_id.dart';
 import '../../../core/limits.dart';
 
 const _format = 'laternote-letters';
-const _version = 6;
+const _version = 7;
+
+/// Files from before capsules; none of their letters is in one.
+const _versionWithoutCapsules = 6;
 
 /// Files from before letters that open when the user chooses; all their
 /// letters have a date.
@@ -38,10 +41,19 @@ Uint8List encodeLetters(List<LetterRow> letters, DateTime exportedAt) =>
         'format': _format,
         'version': _version,
         'exportedAt': _time(exportedAt),
-        'letters': [for (final l in letters) _letterJson(l)],
+        'letters': [
+          for (final l in letters)
+            {
+              ..._letterJson(l),
+              'capsuleId': l.capsuleId,
+              'capsuleName': l.capsuleName,
+            },
+        ],
       }),
     );
 
+/// The fields an export and a letter file share. A capsule's letters are
+/// never given, so its fields are only in exports.
 Map<String, Object?> _letterJson(LetterRow l) => {
   'id': l.id,
   'body': l.body,
@@ -56,7 +68,8 @@ Map<String, Object?> _letterJson(LetterRow l) => {
   'sender': l.sender,
 };
 
-/// Reads an export file of this version, of version 5, whose letters all
+/// Reads an export file of this version, of version 6, none of
+/// whose letters is in a capsule, of version 5, whose letters all
 /// have a date, of version 4, whose letters are all the user's own, of version 3, whose letters have no audio either, of
 /// version 2, whose letters have no place either, or of version 1, whose
 /// letters have no image either. Anything else, including one invalid letter
@@ -84,6 +97,7 @@ List<LetterRow> decodeLetters(Uint8List bytes) {
           withAudio: version > _versionWithoutAudio,
           withSender: version > _versionWithoutSender,
           withOpenWhen: version > _versionWithoutOpenWhen,
+          withCapsule: version > _versionWithoutCapsules,
         ),
     ];
     if ({for (final l in letters) l.id}.length != letters.length) {
@@ -101,6 +115,7 @@ LetterRow _letter(
   required bool withAudio,
   required bool withSender,
   required bool withOpenWhen,
+  required bool withCapsule,
 }) => switch (item) {
   {
     'id': final String id,
@@ -115,7 +130,7 @@ LetterRow _letter(
           body.trim().isNotEmpty &&
           // Code points, as when sealing and in the database.
           body.runes.length <= maxMessageLength =>
-    _opening(
+    _checked(
       LetterRow(
         id: id,
         body: body,
@@ -128,6 +143,10 @@ LetterRow _letter(
         place: withPlace ? _place(item) : null,
         audio: withAudio ? _bytes(item, 'audio', maxAudioBytes) : null,
         sender: withSender ? _sender(item) : null,
+        capsuleId: withCapsule ? _capsuleId(item) : null,
+        capsuleName: withCapsule
+            ? _text(item, 'capsuleName', maxCapsuleNameLength)
+            : null,
       ),
     ),
   _ => throw const InvalidFileError(),
@@ -135,13 +154,25 @@ LetterRow _letter(
 
 /// [letter] if it opens at a time, or if it opens when the user chooses, has
 /// an "open when…" note and is still sealed. One the user already opened
-/// has the time they did.
-LetterRow _opening(LetterRow letter) {
+/// has the time they did. A capsule's letter has the capsule's ID and name,
+/// and who wrote it.
+LetterRow _checked(LetterRow letter) {
   if (letter.scheduledFor == null &&
       (letter.openWhen == null || letter.openedAt != null)) {
     throw const InvalidFileError();
   }
+  if ((letter.capsuleId == null) != (letter.capsuleName == null) ||
+      (letter.capsuleId != null && letter.sender == null)) {
+    throw const InvalidFileError();
+  }
   return letter;
+}
+
+/// A letter's `capsuleId`: null, or a UUID.
+String? _capsuleId(Object? item) {
+  final id = _text(item, 'capsuleId', 36);
+  if (id != null && !isLetterId(id)) throw const InvalidFileError();
+  return id;
 }
 
 /// A letter's [field]: null, or base64 of at most [maxBytes].
@@ -278,6 +309,7 @@ LetterRow decodeGift(Uint8List bytes) {
         withAudio: true,
         withSender: true,
         withOpenWhen: version > _giftVersionWithoutOpenWhen,
+        withCapsule: false,
       );
     } on InvalidFileError {
       throw const InvalidLetterFileError();
