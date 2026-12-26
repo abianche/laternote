@@ -1,7 +1,8 @@
 import '../data/available_message.dart';
 import '../data/inbox_grouping_repository.dart';
+import 'capsule_bundles.dart';
 
-/// A year with more opened letters than this is split into months.
+/// A year with more rows than this is split into months.
 const monthSplitThreshold = 20;
 
 /// What a group of opened letters is named after.
@@ -26,8 +27,11 @@ final class NoPlaceGroupLabel extends InboxGroupLabel {
   const NoPlaceGroupLabel();
 }
 
+/// A letter, or a capsule's letters together.
+typedef InboxRow = ListEntry<InboxItem>;
+
 /// One month of a split year: [month] is its first day.
-typedef InboxMonth = ({DateTime month, List<InboxItem> items});
+typedef InboxMonth = ({DateTime month, List<InboxRow> rows});
 
 /// Opened letters that share a year or a place, newest first.
 class InboxGroup {
@@ -35,7 +39,7 @@ class InboxGroup {
     required this.key,
     required this.label,
     required this.year,
-    required this.items,
+    required this.rows,
     this.months,
   });
 
@@ -47,16 +51,28 @@ class InboxGroup {
   /// The group's year, or the year its newest letter arrived for a place.
   /// Groups from the current year on start expanded.
   final int year;
-  final List<InboxItem> items;
+  final List<InboxRow> rows;
 
-  /// [items] by month, newest first; null unless the year is split.
+  /// [rows] by month, newest first; null unless the year is split.
   final List<InboxMonth>? months;
+
+  /// How many letters [rows] hold, counting each one in a capsule.
+  int get letterCount => rows.fold(
+    0,
+    (count, row) =>
+        count +
+        switch (row) {
+          LetterEntry() => 1,
+          CapsuleEntry(:final letters) => letters.length,
+        },
+  );
 
   bool expandedByDefault(int currentYear) => year >= currentYear;
 }
 
 /// Groups [opened] letters by [grouping], in device-local time: years newest
-/// first, places by their newest letter with "no place" last.
+/// first, places by their newest letter with "no place" last. A capsule is
+/// one row, where its newest letter goes, even if its letters span years.
 List<InboxGroup> groupOpened(
   Iterable<InboxItem> opened,
   InboxGrouping grouping,
@@ -66,42 +82,54 @@ List<InboxGroup> groupOpened(
   InboxGrouping.place => _byPlace(opened),
 };
 
+/// [opened] as rows, newest first by [date].
+List<InboxRow> _rows(
+  Iterable<InboxItem> opened,
+  DateTime Function(InboxItem) date,
+) => bundleCapsules(
+  opened.toList()..sort((a, b) => date(b).compareTo(date(a))),
+  (m) => m.capsule,
+);
+
+/// The letter that places [row] in the groups: a capsule's newest.
+InboxItem _lead(InboxRow row) => switch (row) {
+  LetterEntry(:final letter) => letter,
+  CapsuleEntry(:final letters) => letters.first,
+};
+
 List<InboxGroup> _byYear(
   Iterable<InboxItem> opened,
   String prefix,
   DateTime Function(InboxItem) date,
 ) {
-  final sorted = opened.toList()..sort((a, b) => date(b).compareTo(date(a)));
-  final years = <int, List<InboxItem>>{};
-  for (final m in sorted) {
-    (years[date(m).year] ??= []).add(m);
+  final years = <int, List<InboxRow>>{};
+  for (final row in _rows(opened, date)) {
+    (years[date(_lead(row)).year] ??= []).add(row);
   }
   return [
-    for (final MapEntry(key: year, value: items) in years.entries)
+    for (final MapEntry(key: year, value: rows) in years.entries)
       InboxGroup(
         key: '$prefix:$year',
         label: YearGroupLabel(year),
         year: year,
-        items: items,
-        months: items.length > monthSplitThreshold
-            ? _byMonth(items, date)
-            : null,
+        rows: rows,
+        months: rows.length > monthSplitThreshold ? _byMonth(rows, date) : null,
       ),
   ];
 }
 
 List<InboxMonth> _byMonth(
-  List<InboxItem> items,
+  List<InboxRow> rows,
   DateTime Function(InboxItem) date,
 ) {
-  final months = <int, List<InboxItem>>{};
-  for (final m in items) {
-    (months[date(m).month] ??= []).add(m);
+  final months = <int, List<InboxRow>>{};
+  for (final row in rows) {
+    (months[date(_lead(row)).month] ??= []).add(row);
   }
-  final year = date(items.first).year;
+  final year = date(_lead(rows.first)).year;
   return [
-    for (final MapEntry(key: month, value: items) in months.entries)
-      (month: DateTime(year, month), items: items),
+    for (final MapEntry(key: month, value: rows) in months.entries)
+      (month: DateTime(year, month), rows: rows),
   ];
 }
 
@@ -114,32 +142,30 @@ String placeGroupKey(InboxItem m) =>
 bool isPlaceGroupKey(String key) => key.startsWith('place:');
 
 List<InboxGroup> _byPlace(Iterable<InboxItem> opened) {
-  final sorted = opened.toList()
-    ..sort((a, b) => b.scheduledFor.compareTo(a.scheduledFor));
-  final places = <String, List<InboxItem>>{};
-  final none = <InboxItem>[];
-  for (final m in sorted) {
-    switch (placeGroupKey(m)) {
+  final places = <String, List<InboxRow>>{};
+  final none = <InboxRow>[];
+  for (final row in _rows(opened, (m) => m.scheduledFor)) {
+    switch (placeGroupKey(_lead(row))) {
       case 'place:':
-        none.add(m);
+        none.add(row);
       case final key:
-        (places[key] ??= []).add(m);
+        (places[key] ??= []).add(row);
     }
   }
   return [
-    for (final MapEntry(key: key, value: items) in places.entries)
+    for (final MapEntry(key: key, value: rows) in places.entries)
       InboxGroup(
         key: key,
-        label: PlaceGroupLabel(items.first.place!.trim()),
-        year: items.first.scheduledFor.year,
-        items: items,
+        label: PlaceGroupLabel(_lead(rows.first).place!.trim()),
+        year: _lead(rows.first).scheduledFor.year,
+        rows: rows,
       ),
     if (none.isNotEmpty)
       InboxGroup(
         key: 'place:',
         label: const NoPlaceGroupLabel(),
-        year: none.first.scheduledFor.year,
-        items: none,
+        year: _lead(none.first).scheduledFor.year,
+        rows: none,
       ),
   ];
 }

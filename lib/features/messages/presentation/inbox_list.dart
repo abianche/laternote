@@ -23,8 +23,8 @@ import 'envelope_tile.dart';
 import 'list_notice.dart';
 
 /// Ready letters: new ones first, then the read archive in groups that can
-/// be collapsed (a new capsule is one row, its read letters are rows like
-/// any other), by year written, year opened or place. Rows show dates only,
+/// be collapsed, by year written, year opened or place. A capsule is one row,
+/// new or read, that leads to its letters. Rows show dates only,
 /// and opened letters' places appear only as group names. Rows build lazily;
 /// tapping an item opens it, and read ones can be deleted. Pull down to
 /// refresh.
@@ -73,11 +73,7 @@ class InboxList extends ConsumerWidget {
                 ),
                 SliverList.builder(
                   itemCount: entries.length,
-                  itemBuilder: (_, i) => switch (entries[i]) {
-                    LetterEntry(:final letter) => _InboxTile(letter),
-                    CapsuleEntry(:final capsule, :final letters) =>
-                      _CapsuleTile(capsule, letters),
-                  },
+                  itemBuilder: (_, i) => _row(entries[i]),
                 ),
               ],
               if (groups.isNotEmpty)
@@ -115,8 +111,16 @@ class InboxList extends ConsumerWidget {
     );
   }
 
-  /// [group]'s header and, when [expanded], its rows: month labels and
-  /// letters, built only as they scroll into view.
+  Widget _row(InboxRow row) => switch (row) {
+    LetterEntry(:final letter) => _InboxTile(letter),
+    CapsuleEntry(:final capsule, :final letters) => _CapsuleTile(
+      capsule,
+      letters,
+    ),
+  };
+
+  /// [group]'s header and, when [expanded], its rows: month labels,
+  /// letters and capsules, built only as they scroll into view.
   Iterable<Widget> _group(InboxGroup group, bool expanded) sync* {
     yield SliverToBoxAdapter(
       child: _GroupHeader(group, expanded: expanded),
@@ -124,14 +128,14 @@ class InboxList extends ConsumerWidget {
     if (!expanded) return;
     final rows = <Object>[
       if (group.months case final months?)
-        for (final (:month, :items) in months) ...[month, ...items]
+        for (final (:month, :rows) in months) ...[month, ...rows]
       else
-        ...group.items,
+        ...group.rows,
     ];
     yield SliverList.builder(
       itemCount: rows.length,
       itemBuilder: (_, i) => switch (rows[i]) {
-        final InboxItem m => _InboxTile(m),
+        final InboxRow row => _row(row),
         final month => _MonthLabel(month as DateTime),
       },
     );
@@ -227,7 +231,7 @@ class _GroupHeader extends ConsumerWidget {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      l10n.inboxGroupCount(group.items.length),
+                      l10n.inboxGroupCount(group.letterCount),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -311,7 +315,6 @@ class _InboxTile extends ConsumerWidget {
         null => l10n.inboxWrittenOn(written),
         final sender => l10n.inboxFrom(sender, written),
       },
-      note: message.capsule?.name,
       emphasized: message.isNew,
       faded: !message.isNew,
       // A letter is read once before it can be deleted.
@@ -330,8 +333,9 @@ class _InboxTile extends ConsumerWidget {
   }
 }
 
-/// A new capsule: its name, when it arrived and how many letters it holds.
-/// Tapping it opens them all.
+/// A capsule: its name, when it arrived and how many letters it holds.
+/// Tapping it lists them, and opens them all if it is new. Read letters are
+/// deleted one by one from their own screens, so it has no delete button.
 class _CapsuleTile extends StatelessWidget {
   const _CapsuleTile(this.capsule, this.letters);
 
@@ -346,13 +350,19 @@ class _CapsuleTile extends StatelessWidget {
       context,
     ).formatShortDate(first.scheduledFor);
     return EnvelopeTile(
-      envelope: const Envelope(width: 56, stamped: true),
+      envelope: Envelope(
+        width: 56,
+        flap: first.isNew ? 0 : 1,
+        undone: first.isNew ? 0 : 1,
+        stamped: true,
+      ),
       title: capsule.name,
       subtitle: first.openWhen == null
           ? l10n.inboxArrived(arrived)
           : l10n.inboxOpened(arrived),
       note: l10n.inboxGroupCount(letters.length),
-      emphasized: true,
+      emphasized: first.isNew,
+      faded: !first.isNew,
       onTap: () => context.go(Routes.openedCapsule(capsule.id)),
     );
   }
