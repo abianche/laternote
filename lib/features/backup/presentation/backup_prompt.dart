@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,7 +36,12 @@ Future<bool> _ask(BuildContext context, BackupOffer offer) async {
     builder: (context) => AlertDialog(
       icon: const Icon(Icons.folder_outlined),
       title: Text(l10n.backupPromptTitle),
-      content: Text(l10n.backupPromptBody),
+      content: Text(
+        // Only iOS has the letters in the device's own backup.
+        defaultTargetPlatform == TargetPlatform.android
+            ? l10n.backupPromptBodyAndroid
+            : l10n.backupPromptBody,
+      ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),

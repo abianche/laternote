@@ -25,8 +25,8 @@ void main() {
     }
     expect(find.textContaining('PRIVACY.md'), findsNothing);
     final localOnly = find.textContaining(
-      'never leave it except in backups of your device, the backup folder '
-      'you choose, exports you make or letters you give to someone as a file',
+      'never leave it except in backups of your iPhone or iPad, a transfer to '
+      'a new device, the backup folder you choose, exports you make or letters you give to someone as a file',
     );
     await tester.scrollUntilVisible(localOnly, -100);
     expect(localOnly, findsOneWidget);
@@ -37,7 +37,7 @@ void main() {
     await tester.scrollUntilVisible(backupFolder, 100);
     expect(backupFolder, findsOneWidget);
     expect(
-      find.textContaining('Android may stop backing up a large collection'),
+      find.textContaining('if you lose the phone, you lose them, unless'),
       findsOneWidget,
     );
   });
