@@ -21,12 +21,7 @@ platform :android do
     ensure_git_branch(branch: "^main$")
     ensure_git_status_clean
 
-    # supply leaves out a language that has no notes.
-    build = File.read("../../pubspec.yaml")[/^version: .*\+(\d+)$/, 1]
-    Dir["metadata/android/*/"].each do |language|
-      notes = "#{language}changelogs/#{build}.txt"
-      UI.user_error!("Missing release notes: android/fastlane/#{notes}") unless File.exist?(notes)
-    end
+    ensure_release_notes(build: build_number)
 
     # The clean makes sure there is no old bundle to upload.
     sh("flutter", "clean")
@@ -36,6 +31,24 @@ platform :android do
     upload_to_play_store(
       track: "alpha",
       aab: "../build/app/outputs/bundle/productionRelease/app-production-release.aab",
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+
+  desc "Promote the closed testing release and its release notes to Play open testing"
+  lane :beta do
+    build = build_number
+    ensure_release_notes(build: build)
+    ensure_closed_testing_release(build: build)
+
+    upload_to_play_store(
+      track: "alpha",
+      track_promote_to: "beta",
+      version_code: build,
+      skip_upload_apk: true,
+      skip_upload_aab: true,
       skip_upload_metadata: true,
       skip_upload_images: true,
       skip_upload_screenshots: true
@@ -53,4 +66,34 @@ platform :android do
       sync_image_upload: true
     )
   end
+
+  # supply leaves out a language that has no notes.
+  private_lane :ensure_release_notes do |options|
+    Dir["metadata/android/*/"].each do |language|
+      notes = "#{language}changelogs/#{options[:build]}.txt"
+      UI.user_error!("Missing release notes: android/fastlane/#{notes}") unless File.exist?(notes)
+    end
+  end
+
+  # supply would also promote a draft or halted release with this build number.
+  private_lane :ensure_closed_testing_release do |options|
+    require "supply"
+    require "supply/options"
+    require "supply/reader"
+
+    # supply looks for the metadata folder once, from the directory that first
+    # reads its options, and expects android/.
+    Dir.chdir("..") do
+      Supply.config = FastlaneCore::Configuration.create(Supply::Options.available_options, { track: "alpha" })
+    end
+    releases = Supply::Reader.new.track_meta&.releases || []
+    current = releases.find { |release| release.status == Supply::ReleaseStatus::COMPLETED }
+    next if current&.version_codes&.map(&:to_s)&.include?(options[:build].to_s)
+
+    UI.user_error!("Build #{options[:build]} is not the current closed testing release")
+  end
+end
+
+def build_number
+  File.read("../../pubspec.yaml")[/^version: .*\+(\d+)$/, 1].to_i
 end
