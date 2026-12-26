@@ -16,10 +16,10 @@ OPEN AND ANSWER
 
 SHARE THE MOMENT
 • Guest-book capsule: at a wedding, a birthday or New Year's Eve, pass one phone around. Each guest writes a letter, you seal them together, and they open together
-• Give a sealed letter to someone as a file or a QR code. They open it in Laternote, and it stays sealed until its time
+• Give one of your own sealed letters to someone as a file, or as QR codes if it's only text. They open it in Laternote, and it stays sealed until its time
 
 PRIVATE BY DESIGN
-No account, no ads, no analytics. Laternote has no servers and the app makes no network requests. Your letters are stored on your device and are included in your device's backups. An optional app lock uses your face, fingerprint or passcode.
+No account, no ads, no analytics. Laternote has no servers and the app makes no network requests. Your letters are stored on your device and are included in your device's backups (some devices stop above 25 MB, which photos and voice messages can reach). An optional app lock uses your face, fingerprint or passcode.
 
 YOURS TO KEEP
 Back up your letters to a folder you choose, or export them to a file and import them on another device. Backups, exports and letters you give aren't encrypted, so keep them somewhere safe.
