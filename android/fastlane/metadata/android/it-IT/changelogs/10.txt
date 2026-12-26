@@ -1,0 +1,11 @@
+Novità
+• Raccogli le lettere degli ospiti in una capsula: si sigillano e si aprono insieme.
+• Rispondi al te del passato sotto una lettera aperta.
+• Blocca Laternote con volto, impronta o codice.
+• Condividi con Laternote il file di una lettera da un'altra app.
+
+Modifiche
+• Il backup cloud del telefono non include più le lettere. Scegli una cartella di backup o esportale, o le perderai se perdi il telefono.
+
+Correzioni
+• I file delle lettere si aprono con un tocco da più app.

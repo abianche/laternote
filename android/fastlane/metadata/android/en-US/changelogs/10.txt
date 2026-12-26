@@ -1,0 +1,11 @@
+New
+• Collect letters from guests in a guest-book capsule, sealed and opened together.
+• Reply to your past self below an opened letter.
+• Lock Laternote with your face, fingerprint or passcode.
+• Share a letter file to Laternote from another app.
+
+Changed
+• Your phone's cloud backup no longer includes letters. Choose a backup folder or export them, or you'll lose them if you lose the phone.
+
+Fixed
+• Letter files from more apps open with a tap.
