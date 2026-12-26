@@ -815,7 +815,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get notificationReadyTitle => 'Un messaggio è pronto';
 
   @override
-  String get notificationReadyBody => 'Tocca per aprirlo.';
+  String get notificationReadyBody => 'Tocca per aprire.';
 
   @override
   String get notificationChannelName => 'Messaggi pronti';

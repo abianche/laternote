@@ -225,7 +225,7 @@
   "notificationsNotNow": "Non ora",
   "notificationsTurnOn": "Attiva",
   "notificationReadyTitle": "Un messaggio è pronto",
-  "notificationReadyBody": "Tocca per aprirlo.",
+  "notificationReadyBody": "Tocca per aprire.",
   "notificationChannelName": "Messaggi pronti",
   "errorInvalidLetterFile": "Questa non è una lettera di Laternote, oppure è danneggiata. Non è stato aggiunto nulla.",
   "validationSenderEmpty": "Scrivi da chi arriva la lettera.",
