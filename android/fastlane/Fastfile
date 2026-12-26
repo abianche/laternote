@@ -39,6 +39,9 @@ platform :android do
 
   desc "Promote the closed testing release and its release notes to Play open testing"
   lane :beta do
+    ensure_git_branch(branch: "^main$")
+    ensure_git_status_clean
+
     build = build_number
     ensure_release_notes(build: build)
     ensure_closed_testing_release(build: build)

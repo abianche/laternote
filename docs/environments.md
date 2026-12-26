@@ -64,7 +64,7 @@ SUPPLY_VALIDATE_ONLY=true bundle exec fastlane alpha  # checks the upload with P
 bundle exec fastlane alpha                            # releases to the closed testers
 ```
 
-The `beta` lane promotes the build number in `pubspec.yaml` from closed to open testing with its release notes, without building or uploading a bundle, and leaves the store listing alone. It stops without changing anything if that build is not the current closed testing release. Run in `android/`:
+The `beta` lane promotes the build number in `pubspec.yaml` from closed to open testing with its release notes, without building or uploading a bundle, and leaves the store listing alone. It stops without changing anything if that build is not the current closed testing release, or unless the repo is on `main` with no uncommitted changes. Run in `android/`:
 
 ```sh
 SUPPLY_VALIDATE_ONLY=true bundle exec fastlane beta  # checks the promotion with Play, publishes nothing
