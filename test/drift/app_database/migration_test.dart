@@ -13,6 +13,7 @@ import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
+import 'generated/schema_v7.dart' as v7;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -430,7 +431,7 @@ void main() {
   test('a letter can be sealed with no date after the migration', () async {
     final schema = await verifier.schemaAt(5);
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 6);
+    await verifier.migrateAndValidate(db, 7);
     await db
         .into(db.letters)
         .insert(
@@ -448,4 +449,89 @@ void main() {
     expect(row.openWhen, 'Open when you feel sad');
     await db.close();
   });
+
+  final v6All = <v6.LettersData>[
+    ...v6Letters(v5All.length),
+    const v6.LettersData(
+      id: 'chosen',
+      body: 'For a sad day',
+      openWhen: 'Open when you feel sad',
+      timezone: 'UTC',
+      createdAt: 1861920000,
+    ),
+  ];
+
+  /// Checks that the first [count] rows of [v6All] survive from [version] to
+  /// v7, in no capsule.
+  void survivesToV7<DB extends GeneratedDatabase>(
+    int version,
+    DB Function(QueryExecutor) create,
+    void Function(Batch batch, DB db) insert,
+    int count,
+  ) {
+    test('letters survive the migration from v$version to v7', () async {
+      await verifier.testWithDataIntegrity(
+        oldVersion: version,
+        newVersion: 7,
+        createOld: create,
+        createNew: v7.DatabaseAtV7.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: insert,
+        validateItems: (newDb) async =>
+            expect(await newDb.select(newDb.letters).get(), [
+              for (final l in v6All.take(count))
+                v7.LettersData(
+                  id: l.id,
+                  body: l.body,
+                  scheduledFor: l.scheduledFor,
+                  timezone: l.timezone,
+                  createdAt: l.createdAt,
+                  openedAt: l.openedAt,
+                  image: l.image,
+                  place: l.place,
+                  audio: l.audio,
+                  sender: l.sender,
+                  openWhen: l.openWhen,
+                ),
+            ]),
+      );
+    });
+  }
+
+  survivesToV7(
+    1,
+    v1.DatabaseAtV1.new,
+    (b, db) => b.insertAll(db.letters, v1Letters),
+    v1Letters.length,
+  );
+  survivesToV7(
+    2,
+    v2.DatabaseAtV2.new,
+    (b, db) => b.insertAll(db.letters, v2Letters),
+    v2Letters.length,
+  );
+  survivesToV7(
+    3,
+    v3.DatabaseAtV3.new,
+    (b, db) => b.insertAll(db.letters, v3Letters),
+    v3Letters.length,
+  );
+  survivesToV7(
+    4,
+    v4.DatabaseAtV4.new,
+    (b, db) => b.insertAll(db.letters, v4All),
+    v4All.length,
+  );
+  survivesToV7(
+    5,
+    v5.DatabaseAtV5.new,
+    (b, db) => b.insertAll(db.letters, v5All),
+    v5All.length,
+  );
+  survivesToV7(
+    6,
+    v6.DatabaseAtV6.new,
+    (b, db) => b.insertAll(db.letters, v6All),
+    v6All.length,
+  );
 }

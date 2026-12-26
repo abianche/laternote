@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../features/app_lock/application/app_lock.dart';
+import '../features/messages/application/guest_mode.dart';
 import '../features/messages/application/receive_letter.dart';
 import '../features/messages/data/opened_files_repository.dart';
 import 'router.dart';
@@ -14,7 +15,8 @@ part 'letter_file_routing.g.dart';
 /// any opened while it runs, and shows each letter that is added where it
 /// now is: Sealed, or the Inbox if it is already ready. While the app is
 /// locked letters are still added, so a second file doesn't replace the
-/// first, but shown only after the unlock.
+/// first, but shown only after the unlock, and likewise while guests
+/// have the phone.
 @Riverpod(keepAlive: true)
 void letterFileRouting(Ref ref) {
   final files = ref.watch(openedFilesRepositoryProvider);
@@ -24,6 +26,8 @@ void letterFileRouting(Ref ref) {
     if (!(previous?.isLoading ?? false)) return;
     if (next case AsyncData(value: LetterReceived(added: true, :final ready))) {
       await ref.read(appLockProvider.notifier).whenOpen();
+      if (!ref.mounted) return;
+      await ref.read(guestModeProvider.notifier).whenOver();
       if (!ref.mounted) return;
       ref.read(routerProvider).go(ready ? Routes.home : Routes.sealed);
     }

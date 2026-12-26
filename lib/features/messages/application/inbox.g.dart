@@ -155,3 +155,97 @@ final class OpenedMessageFamily extends $Family
   @override
   String toString() => r'openedMessageProvider';
 }
+
+/// The ready letters of capsule [id], in the order they were written; empty
+/// if it is unknown or still sealed. They all count as opened from now on,
+/// recorded before showing them; a failure to record never blocks reading.
+
+@ProviderFor(openedCapsule)
+final openedCapsuleProvider = OpenedCapsuleFamily._();
+
+/// The ready letters of capsule [id], in the order they were written; empty
+/// if it is unknown or still sealed. They all count as opened from now on,
+/// recorded before showing them; a failure to record never blocks reading.
+
+final class OpenedCapsuleProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<InboxItem>>,
+          List<InboxItem>,
+          FutureOr<List<InboxItem>>
+        >
+    with $FutureModifier<List<InboxItem>>, $FutureProvider<List<InboxItem>> {
+  /// The ready letters of capsule [id], in the order they were written; empty
+  /// if it is unknown or still sealed. They all count as opened from now on,
+  /// recorded before showing them; a failure to record never blocks reading.
+  OpenedCapsuleProvider._({
+    required OpenedCapsuleFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'openedCapsuleProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$openedCapsuleHash();
+
+  @override
+  String toString() {
+    return r'openedCapsuleProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<InboxItem>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<InboxItem>> create(Ref ref) {
+    final argument = this.argument as String;
+    return openedCapsule(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is OpenedCapsuleProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$openedCapsuleHash() => r'f910dbbc94655a1b329d471175cbddfd7b7c75d6';
+
+/// The ready letters of capsule [id], in the order they were written; empty
+/// if it is unknown or still sealed. They all count as opened from now on,
+/// recorded before showing them; a failure to record never blocks reading.
+
+final class OpenedCapsuleFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<InboxItem>>, String> {
+  OpenedCapsuleFamily._()
+    : super(
+        retry: null,
+        name: r'openedCapsuleProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The ready letters of capsule [id], in the order they were written; empty
+  /// if it is unknown or still sealed. They all count as opened from now on,
+  /// recorded before showing them; a failure to record never blocks reading.
+
+  OpenedCapsuleProvider call(String id) =>
+      OpenedCapsuleProvider._(argument: id, from: this);
+
+  @override
+  String toString() => r'openedCapsuleProvider';
+}

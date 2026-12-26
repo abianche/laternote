@@ -57,7 +57,7 @@ final class ReadyNotificationsProvider
 }
 
 String _$readyNotificationsHash() =>
-    r'13ba9f3d229449a765de803ed347c4b95048bbe5';
+    r'1cc0a1fe07c104230dd940d44460b3963a7fe40b';
 
 /// Keeps one notification pending for each of the nearest letters. Synced
 /// when the app starts (OS updates, reinstalls and restores can drop them),

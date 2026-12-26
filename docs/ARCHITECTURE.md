@@ -9,7 +9,7 @@ Laternote is local-only: letters live on the device, with no accounts, server or
 - **Flutter** (stable channel), Dart 3
 - **State management:** Riverpod 3 with code generation (`riverpod_annotation` + `riverpod_generator` + `build_runner`)
 - **Navigation:** go_router
-- **Storage:** `drift` (SQLite) for sealed letters, `flutter_secure_storage` for the draft and small flags and preferences
+- **Storage:** `drift` (SQLite) for sealed letters, `flutter_secure_storage` for the draft, a capsule still collecting letters, and small flags and preferences
 - **Notifications:** `flutter_local_notifications` with `timezone`
 - **Voice messages:** `record` for the microphone, `audioplayers` for playback, `app_settings` to open the device settings when the microphone is off
 - **Printing:** `pdf` and `image` to build a letter's PDF on the device, `printing` for the system print dialog
@@ -41,8 +41,8 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 
 - [App](../lib/app/CLAUDE.md): startup, routes, opening letters from notifications and letter files opened with the app.
 - [Drawn UI](../lib/core/ui/CLAUDE.md): the `Knit` theme extension, stitched shapes and the painted envelopes, button, patches, paper and app icon.
-- [Messages](../lib/features/messages/CLAUDE.md): drafts, writing prompts, sealing, the Sealed and Inbox lists, opening, deleting, images, voice messages, places, printing and PDFs, export and import, giving and receiving letters.
-- [Notifications](../lib/features/notifications/CLAUDE.md): one local notification per letter, and notification permission.
+- [Messages](../lib/features/messages/CLAUDE.md): drafts, writing prompts, sealing, the Sealed and Inbox lists, opening, deleting, images, voice messages, places, printing and PDFs, export and import, giving and receiving letters, guest-book capsules.
+- [Notifications](../lib/features/notifications/CLAUDE.md): one local notification per letter or capsule, and notification permission.
 - [Install](../lib/features/install/CLAUDE.md): a fresh install clears secure storage left by an earlier one.
 - [Tutorial](../lib/features/tutorial/CLAUDE.md): the first-launch tutorial and its replay.
 - [Backup](../lib/features/backup/CLAUDE.md): the backup folder the user picks, automatic backups and Back up now.
@@ -78,7 +78,7 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 
 ## Storage
 
-- Sealed letters live in one drift (SQLite) database in the app's documents directory. A letter has an ID (UUID), `body` (capped at 20,000 characters), `scheduled_for` (UTC; null while a letter that opens when the user chooses is sealed), an optional `open_when` note (trimmed, never blank, at most 80 characters), `timezone` (IANA zone at composition), `created_at`, `opened_at`, an optional `image` (blob, at most 5 MB), an optional `place` (where it was written, in the writer's words: trimmed, never blank, at most 80 characters), an optional `audio` (voice message, m4a blob, at most 2 MB) and an optional `sender` (who gave it, for a letter received from someone else: trimmed, never blank, at most 40 characters; null for the user's own). The app shows opening times in the device's current zone, not the stored one.
+- Sealed letters live in one drift (SQLite) database in the app's documents directory. A letter has an ID (UUID), `body` (capped at 20,000 characters), `scheduled_for` (UTC; null while a letter that opens when the user chooses is sealed), an optional `open_when` note (trimmed, never blank, at most 80 characters), `timezone` (IANA zone at composition), `created_at`, `opened_at`, an optional `image` (blob, at most 5 MB), an optional `place` (where it was written, in the writer's words: trimmed, never blank, at most 80 characters), an optional `audio` (voice message, m4a blob, at most 2 MB), an optional `sender` (who gave it, for a letter received from someone else, or wrote it, for one in a capsule: trimmed, never blank, at most 40 characters; null for the user's own) and, for a letter sealed in a guest-book capsule, `capsule_id` (a UUID its letters share) and `capsule_name` (trimmed, never blank, at most 40 characters), both null otherwise. The app shows opening times in the device's current zone, not the stored one.
 - A letter is ready when `scheduled_for <= now` on the device clock; opening a letter that opens when the user chooses sets `scheduled_for` to that moment; `opened_at` (null until first read) separates the inbox's new letters from the read archive and keeps the first time.
 - The schema is defined only in drift tables.
 - **Schema changes are migrations.** The database is the only copy of a user's letters, so every change to a drift table bumps `schemaVersion` by one and adds a step to the database's `MigrationStrategy`; a version is never edited after it is merged. Use `dart run drift_dev make-migrations` (it runs `schema dump` and `schema generate`): configured in `build.yaml`, it saves each version's snapshot in `drift_schemas/app_database/` and generates the step-by-step helpers and migration tests in `test/drift/`. Each migration has a test that migrates from every older snapshot to the new version, checks the resulting schema, and checks that existing rows survive. This and reading older export files ([Messages](../lib/features/messages/CLAUDE.md)) are the only exceptions to the no-fallbacks rule.

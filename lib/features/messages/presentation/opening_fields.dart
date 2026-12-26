@@ -7,19 +7,30 @@ import '../../../core/limits.dart';
 import '../../../core/ui/date_patch.dart';
 import '../../../core/ui/knit.dart';
 import '../../../l10n/app_localizations.dart';
-import '../application/compose_controllers.dart';
 import '../application/message_draft.dart';
 import '../data/device_timezone.dart';
+import '../data/letter_opening.dart';
 import 'delivery_format.dart';
 
-/// When the draft opens: "On a date" with its date and time, or "When I
-/// choose" with an "open when…" note. Both are kept in the draft while the
+/// When a letter or capsule opens, as chosen in [opening]: "On a date" with its date and time, or "When I
+/// choose" with an "open when…" note. Both are kept in [opening] while the
 /// other is chosen. The note is a form field, checked with the enclosing
 /// [Form]; the date's error shows once one is picked or [showErrors] is set.
 class OpeningFields extends ConsumerStatefulWidget {
-  const OpeningFields({super.key, required this.showErrors});
+  const OpeningFields({
+    super.key,
+    required this.opening,
+    required this.showErrors,
+    required this.onDeliverAt,
+    required this.onOpensWhenChosen,
+    required this.onOpenWhen,
+  });
 
+  final LetterOpening opening;
   final bool showErrors;
+  final ValueChanged<DateTime> onDeliverAt;
+  final ValueChanged<bool> onOpensWhenChosen;
+  final ValueChanged<String> onOpenWhen;
 
   @override
   ConsumerState<OpeningFields> createState() => _OpeningFieldsState();
@@ -35,7 +46,7 @@ class _OpeningFieldsState extends ConsumerState<OpeningFields> {
   void initState() {
     super.initState();
     _openWhenController = TextEditingController(
-      text: ref.read(composeDraftProvider).requireValue.openWhen,
+      text: widget.opening.openWhen,
     );
   }
 
@@ -50,7 +61,7 @@ class _OpeningFieldsState extends ConsumerState<OpeningFields> {
     // keyboard over the screen.
     FocusManager.instance.primaryFocus?.unfocus();
     final now = ref.read(clockProvider)();
-    final current = ref.read(composeDraftProvider).requireValue.deliverAt;
+    final current = widget.opening.deliverAt;
     final date = await showDatePicker(
       context: context,
       initialDate: current ?? now.add(const Duration(days: 1)),
@@ -63,11 +74,9 @@ class _OpeningFieldsState extends ConsumerState<OpeningFields> {
       initialTime: TimeOfDay.fromDateTime(current ?? now),
     );
     if (time == null || !mounted) return;
-    ref
-        .read(composeDraftProvider.notifier)
-        .setDeliverAt(
-          DateTime(date.year, date.month, date.day, time.hour, time.minute),
-        );
+    widget.onDeliverAt(
+      DateTime(date.year, date.month, date.day, time.hour, time.minute),
+    );
     setState(() => _picked = true);
   }
 
@@ -76,11 +85,11 @@ class _OpeningFieldsState extends ConsumerState<OpeningFields> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final knit = Knit.of(context);
-    final draft = ref.watch(composeDraftProvider).requireValue;
+    final opening = widget.opening;
     final timezone = ref.watch(deviceTimezoneProvider).value;
-    final deliverAt = draft.deliverAt;
+    final deliverAt = opening.deliverAt;
     final deliveryError =
-        (widget.showErrors || _picked) && !draft.opensWhenChosen
+        (widget.showErrors || _picked) && !opening.opensWhenChosen
         ? validateDeliverAt(deliverAt, ref.read(clockProvider)())
         : null;
     return Column(
@@ -99,14 +108,16 @@ class _OpeningFieldsState extends ConsumerState<OpeningFields> {
               label: Text(l10n.composeOpensWhenChosen),
             ),
           ],
-          selected: {draft.opensWhenChosen},
-          onSelectionChanged: (selected) => ref
-              .read(composeDraftProvider.notifier)
-              .setOpensWhenChosen(selected.single),
+          selected: {opening.opensWhenChosen},
+          onSelectionChanged: (selected) =>
+              widget.onOpensWhenChosen(selected.single),
         ),
         const SizedBox(height: 12),
-        if (draft.opensWhenChosen)
-          _OpenWhenCard(controller: _openWhenController)
+        if (opening.opensWhenChosen)
+          _OpenWhenCard(
+            controller: _openWhenController,
+            onChanged: widget.onOpenWhen,
+          )
         else
           Card(
             margin: EdgeInsets.zero,
@@ -158,13 +169,14 @@ class _OpeningFieldsState extends ConsumerState<OpeningFields> {
 
 /// A stitched card for the "open when…" note of a letter that opens when
 /// the user chooses. Required when it is shown.
-class _OpenWhenCard extends ConsumerWidget {
-  const _OpenWhenCard({required this.controller});
+class _OpenWhenCard extends StatelessWidget {
+  const _OpenWhenCard({required this.controller, required this.onChanged});
 
   final TextEditingController controller;
+  final ValueChanged<String> onChanged;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final text = theme.textTheme.bodyLarge;
@@ -210,7 +222,7 @@ class _OpenWhenCard extends ConsumerWidget {
                   final problem = validateOpenWhen(value);
                   return problem == null ? null : validationText(l10n, problem);
                 },
-                onChanged: ref.read(composeDraftProvider.notifier).setOpenWhen,
+                onChanged: onChanged,
               ),
             ),
           ],

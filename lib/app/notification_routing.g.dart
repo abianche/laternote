@@ -11,7 +11,9 @@ part of 'notification_routing.dart';
 /// Opens the letter whose notification the user tapped, both the one that
 /// launched the app and any tapped while it runs, or the inbox if the
 /// letter is gone. While the app is locked the letter waits for the unlock,
-/// since showing it counts as opening it.
+/// since showing it counts as opening it, and
+/// while guests have the phone until they are done. A capsule's letter opens
+/// the whole capsule.
 
 @ProviderFor(notificationRouting)
 final notificationRoutingProvider = NotificationRoutingProvider._();
@@ -19,7 +21,9 @@ final notificationRoutingProvider = NotificationRoutingProvider._();
 /// Opens the letter whose notification the user tapped, both the one that
 /// launched the app and any tapped while it runs, or the inbox if the
 /// letter is gone. While the app is locked the letter waits for the unlock,
-/// since showing it counts as opening it.
+/// since showing it counts as opening it, and
+/// while guests have the phone until they are done. A capsule's letter opens
+/// the whole capsule.
 
 final class NotificationRoutingProvider
     extends $FunctionalProvider<void, void, void>
@@ -27,7 +31,9 @@ final class NotificationRoutingProvider
   /// Opens the letter whose notification the user tapped, both the one that
   /// launched the app and any tapped while it runs, or the inbox if the
   /// letter is gone. While the app is locked the letter waits for the unlock,
-  /// since showing it counts as opening it.
+  /// since showing it counts as opening it, and
+  /// while guests have the phone until they are done. A capsule's letter opens
+  /// the whole capsule.
   NotificationRoutingProvider._()
     : super(
         from: null,
@@ -62,4 +68,4 @@ final class NotificationRoutingProvider
 }
 
 String _$notificationRoutingHash() =>
-    r'1303f0add33df7db025727c31fa3a9bf4d971e76';
+    r'f476aa9d21ad3f186acbc83ac4ae96ec48551a49';

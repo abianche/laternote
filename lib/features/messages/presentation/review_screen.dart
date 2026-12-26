@@ -215,7 +215,17 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen>
                 LetterImage(image),
               ],
               const SizedBox(height: 24),
-              OpeningFields(showErrors: _showErrors),
+              OpeningFields(
+                opening: draft.opening,
+                showErrors: _showErrors,
+                onDeliverAt: ref
+                    .read(composeDraftProvider.notifier)
+                    .setDeliverAt,
+                onOpensWhenChosen: ref
+                    .read(composeDraftProvider.notifier)
+                    .setOpensWhenChosen,
+                onOpenWhen: ref.read(composeDraftProvider.notifier).setOpenWhen,
+              ),
               const SizedBox(height: 8),
               Text(
                 draft.opensWhenChosen

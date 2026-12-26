@@ -19,6 +19,9 @@ enum ValidationProblem {
   alreadyOpening,
   notOpenedYet,
   attachmentInCode,
+  capsuleNameEmpty,
+  capsuleNameTooLong,
+  capsuleEmpty,
 }
 
 final class ValidationError extends AppError {

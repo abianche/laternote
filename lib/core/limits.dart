@@ -25,3 +25,7 @@ const maxSenderLength = 40;
 /// Longest "open when…" note of a letter sealed to open when the user
 /// chooses, in characters; the drift `open_when` check enforces it.
 const maxOpenWhenLength = 80;
+
+/// Longest name of a guest-book capsule, in characters; the drift
+/// `capsule_name` check enforces it.
+const maxCapsuleNameLength = 40;

@@ -24,6 +24,16 @@ ScheduledMessage letter(int n) => ScheduledMessage(
   createdAt: DateTime(2029),
 );
 
+/// A letter of the capsule "Wedding", ready an hour from [now].
+ScheduledMessage inCapsule(String id) => ScheduledMessage(
+  id: id,
+  scheduledFor: now.add(const Duration(hours: 1)),
+  timezone: 'Europe/Rome',
+  createdAt: DateTime(2029),
+  sender: 'Guest',
+  capsule: (id: 'wedding', name: 'Wedding'),
+);
+
 class CountingReadyNotifications extends ReadyNotifications {
   int syncs = 0;
 
@@ -66,6 +76,15 @@ void main() {
       final picked = lettersToNotify([whenChosen, letter(1)], now);
 
       expect(picked.map((m) => m.id), ['l1']);
+    });
+
+    test('picks one letter for a whole capsule, not using up the cap', () {
+      final picked = lettersToNotify([
+        for (var n = 0; n < 70; n++) inCapsule('c$n'),
+        letter(2),
+      ], now);
+
+      expect(picked.map((m) => m.id), ['c0', 'l2']);
     });
 
     test('skips letters already past due', () {

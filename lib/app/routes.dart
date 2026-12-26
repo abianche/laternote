@@ -7,6 +7,9 @@ abstract final class Routes {
   static const sealed = '/?tab=sealed';
   static const compose = '/compose';
   static const composeReview = '/compose/review';
+
+  /// The guest-book capsule in progress, or starting one.
+  static const capsule = '/capsule';
   static const settings = '/settings';
   static const privacy = '/settings/privacy';
 
@@ -18,4 +21,7 @@ abstract final class Routes {
 
   /// A released message, opened from the inbox or a notification.
   static String message(String id) => '/messages/$id';
+
+  /// The letters of a capsule that opened.
+  static String openedCapsule(String id) => '/capsules/$id';
 }

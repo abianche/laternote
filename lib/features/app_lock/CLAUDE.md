@@ -8,6 +8,7 @@ An optional lock, off by default, that keeps someone holding the unlocked phone 
 - **Launch:** read the setting before the first frame → if the lock is on, show the lock screen and ask to unlock → build the app once unlocked.
 - **Come back:** the app went to the background → if it was away for 1 minute or more, lock before anything is drawn → ask to unlock → go on where the user was.
 - **Cancelled or failed unlock:** stay on the lock screen, which says if it failed → Unlock asks again.
+- **Take the phone back from guests:** ending a capsule's guest mode while the lock is on → the system's unlock prompt → go on only if it succeeds, or if the device no longer has an unlock, which turns the lock off as below ([Messages](../messages/CLAUDE.md)).
 - **Device lock removed:** the prompt finds no passcode or biometrics on the device → turn the lock off → say so in place of the lock screen → Continue opens the app.
 
 ## Rules and edge cases
@@ -32,6 +33,7 @@ An optional lock, off by default, that keeps someone holding the unlocked phone 
 
 ## Related
 
+- [Messages](../messages/CLAUDE.md): asks for the owner when guest mode ends.
 - [App](../../app/CLAUDE.md): reads the setting at start, puts the lock over every screen and holds notification taps, quick actions and notices.
 - [Settings](../settings/CLAUDE.md): hosts the row, under Your letters, and the privacy notice.
 - [Install](../install/CLAUDE.md): a fresh install turns the lock off.

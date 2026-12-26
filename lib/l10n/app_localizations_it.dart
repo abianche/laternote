@@ -736,7 +736,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get privacyDraftsBody =>
-      'Mentre scrivi, il testo della bozza viene salvato cifrato solo su questo dispositivo, e l\'immagine o il messaggio vocale che aggiungi vengono conservati con esso nella cartella dell\'app. Viene cancellato tutto quando sigilli o elimini la bozza, e nulla viene mai incluso nei backup.';
+      'Mentre scrivi, il testo della bozza viene salvato cifrato solo su questo dispositivo, e l\'immagine o il messaggio vocale che aggiungi vengono conservati con esso nella cartella dell\'app. Viene cancellato tutto quando sigilli o elimini la bozza, e nulla viene mai incluso nei backup. Le lettere che gli ospiti scrivono per una capsula vengono salvate allo stesso modo finché non la sigilli o la elimini.';
 
   @override
   String get privacySealedTitle =>
@@ -751,7 +751,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get privacyNotificationsBody =>
-      'Una notifica dice solo che un messaggio è pronto, e da chi arriva quando qualcuno te l\'ha mandato. Non contiene mai ciò che è stato scritto, quindi sulla schermata di blocco non compare nulla di privato. È il telefono stesso a programmarla quando sigilli un messaggio, quindi non viene inviato nulla.';
+      'Una notifica dice solo che un messaggio è pronto, e da chi arriva quando qualcuno te l\'ha mandato, o il nome della capsula che si è aperta. Non contiene mai ciò che è stato scritto, quindi sulla schermata di blocco non compare nulla di privato. È il telefono stesso a programmarla quando sigilli un messaggio, quindi non viene inviato nulla.';
 
   @override
   String get privacyAppLockTitle => 'Blocco dell\'app';
@@ -815,7 +815,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get notificationReadyTitle => 'Un messaggio è pronto';
 
   @override
-  String get notificationReadyBody => 'Tocca per aprirlo.';
+  String get notificationReadyBody => 'Tocca per aprire.';
 
   @override
   String get notificationChannelName => 'Messaggi pronti';
@@ -1179,4 +1179,184 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get writingPrompt30 =>
       'Cosa vorresti che il te del futuro sapesse di oggi?';
+
+  @override
+  String get homeCapsuleTooltip => 'Capsula degli ospiti';
+
+  @override
+  String get homeCapsuleInProgressTooltip =>
+      'Capsula degli ospiti, raccolta in corso';
+
+  @override
+  String get capsuleTitle => 'Capsula degli ospiti';
+
+  @override
+  String get capsuleIntro =>
+      'Fai girare questo telefono: ogni ospite scrive una lettera e la firma. Poi le sigilli tutte insieme, e si apriranno insieme.';
+
+  @override
+  String get capsuleNameLabel => 'Nome della capsula';
+
+  @override
+  String get capsuleNameHint => 'Matrimonio di Anna e Luca';
+
+  @override
+  String get capsuleStart => 'Inizia la capsula';
+
+  @override
+  String get capsuleFirstGuest => 'Passa il telefono al primo ospite.';
+
+  @override
+  String get capsulePass =>
+      'Grazie! La tua lettera è al sicuro. Passa il telefono al prossimo ospite.';
+
+  @override
+  String capsuleLettersSoFar(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lettere finora',
+      one: '1 lettera finora',
+      zero: 'Ancora nessuna lettera',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get capsuleWrite => 'Scrivi una lettera';
+
+  @override
+  String get capsuleBodyHint => 'Scrivi qui la tua lettera';
+
+  @override
+  String get capsuleBodyEmpty => 'Prima scrivi qualcosa.';
+
+  @override
+  String get capsuleDone => 'Fatto';
+
+  @override
+  String get capsuleDropLetterTitle => 'Eliminare questa lettera?';
+
+  @override
+  String get capsuleDropLetterContent => 'Non verrà aggiunta alla capsula.';
+
+  @override
+  String get capsuleForOwner => 'Esci dalla modalità ospiti';
+
+  @override
+  String get capsuleUnlockReason =>
+      'Conferma che sei tu per uscire dalla modalità ospiti';
+
+  @override
+  String get capsuleLeaveTitle => 'Uscire dalla modalità ospiti?';
+
+  @override
+  String get capsuleLeaveContent =>
+      'Solo per chi possiede questo telefono. Puoi passarlo di nuovo agli ospiti finché la capsula non è sigillata.';
+
+  @override
+  String get capsuleLeave => 'Esci';
+
+  @override
+  String get capsuleNotSealedYet =>
+      'Non ancora sigillata. Fino ad allora le lettere sono salvate solo su questo dispositivo e non sono nei backup.';
+
+  @override
+  String get capsuleHandToGuests => 'Passa il telefono agli ospiti';
+
+  @override
+  String get capsuleSeal => 'Sigilla la capsula';
+
+  @override
+  String get capsuleSealTitle => 'Sigillare la capsula?';
+
+  @override
+  String capsuleSealContent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lettere verranno sigillate insieme.',
+      one: '1 lettera verrà sigillata.',
+    );
+    return '$_temp0 Nessuno potrà aggiungere lettere o leggerle finché non si apre.';
+  }
+
+  @override
+  String get capsuleSealing => 'Sigillatura della capsula';
+
+  @override
+  String capsuleSealedUntil(String delivery) {
+    return 'Capsula sigillata fino a $delivery.';
+  }
+
+  @override
+  String get capsuleSealedWhenChosen =>
+      'Capsula sigillata. Aprila quando vuoi.';
+
+  @override
+  String get capsuleDiscard => 'Elimina la capsula';
+
+  @override
+  String get capsuleDiscardTitle => 'Eliminare la capsula?';
+
+  @override
+  String get capsuleDiscardContent =>
+      'Tutte le sue lettere verranno cancellate da questo dispositivo. L\'operazione non può essere annullata.';
+
+  @override
+  String capsuleTapToOpen(String letters) {
+    return '$letters, tocca per aprirla';
+  }
+
+  @override
+  String get capsuleOpenTitle => 'Aprire questa capsula ora?';
+
+  @override
+  String get capsuleOpenContent =>
+      'Tutte le sue lettere passeranno in arrivo e non potranno essere sigillate di nuovo.';
+
+  @override
+  String get capsuleDeleteTitle => 'Eliminare questa capsula sigillata?';
+
+  @override
+  String capsuleDeleteContent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Le sue $count lettere non si apriranno mai.',
+      one: 'La sua lettera non si aprirà mai.',
+    );
+    return '$_temp0 L\'operazione non può essere annullata.';
+  }
+
+  @override
+  String get capsuleDeleted => 'Capsula eliminata.';
+
+  @override
+  String get capsuleOpening => 'Apertura della capsula…';
+
+  @override
+  String get capsuleUnavailable =>
+      'Questa capsula non è disponibile. Forse è ancora sigillata, o le sue lettere sono state eliminate.';
+
+  @override
+  String capsuleLetterFrom(String sender) {
+    return 'Da $sender';
+  }
+
+  @override
+  String get validationCapsuleNameEmpty => 'Dai un nome alla capsula.';
+
+  @override
+  String validationCapsuleNameTooLong(int max) {
+    return 'Resta sotto i $max caratteri per il nome della capsula.';
+  }
+
+  @override
+  String get validationCapsuleEmpty => 'La capsula non ha ancora lettere.';
+
+  @override
+  String notificationReadyCapsuleTitle(String name) {
+    return 'La capsula “$name” è pronta';
+  }
 }

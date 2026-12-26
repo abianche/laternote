@@ -211,7 +211,7 @@ final class SealMessageControllerProvider
 }
 
 String _$sealMessageControllerHash() =>
-    r'c64dd9717625f6a0714e6e9fb4eb73dc13f16ad9';
+    r'5e592c9051fd95cb8d5dec13ea9a101fe860d427';
 
 /// Seals the draft: saves it as a sealed letter, schedules its notification,
 /// backs it up, then deletes the draft. Holds the draft as it was sealed.

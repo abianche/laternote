@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/app/theme.dart';
 import 'package:laternote/core/ui/hint_arrow.dart';
@@ -16,6 +17,8 @@ import '../../messages/fake_messages_repository.dart';
 import '../../tutorial/fake_tutorial_repository.dart';
 
 void main() {
+  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+
   Future<void> pump(
     WidgetTester tester,
     HomeShell shell, {

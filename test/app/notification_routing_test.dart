@@ -6,6 +6,7 @@ import 'package:laternote/app/router.dart';
 import 'package:laternote/app/routes.dart';
 import 'package:laternote/features/app_lock/application/app_lock.dart';
 import 'package:laternote/features/app_lock/data/app_lock_repository.dart';
+import 'package:laternote/features/messages/application/guest_mode.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,6 +52,7 @@ void main() {
           builder: (_, _) => const SizedBox(),
           routes: [
             GoRoute(path: 'messages/:id', builder: (_, _) => const SizedBox()),
+            GoRoute(path: 'capsules/:id', builder: (_, _) => const SizedBox()),
           ],
         ),
       ],
@@ -99,6 +101,28 @@ void main() {
     ));
     await pumpEventQueue();
 
+    expect(location(), Routes.message(id));
+  });
+
+  test('a capsule\'s notification opens the whole capsule', () async {
+    messages.available
+      ..clear()
+      ..add(released(id, capsule: (id: 'wedding', name: 'Wedding')));
+    notifications.launchId = id;
+    await start();
+
+    expect(location(), Routes.openedCapsule('wedding'));
+  });
+
+  test('waits until guests give the phone back', () async {
+    await start();
+    container.read(guestModeProvider.notifier).enter();
+    notifications.taps.add(id);
+    await pumpEventQueue();
+    expect(location(), Routes.home);
+
+    container.read(guestModeProvider.notifier).leave();
+    await pumpEventQueue();
     expect(location(), Routes.message(id));
   });
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'capsule.dart';
+
 /// A ready letter as the inbox lists it. Like `ScheduledMessage` it has no
 /// body: content is read only when the letter is opened.
 class InboxItem {
@@ -11,6 +13,7 @@ class InboxItem {
     this.place,
     this.sender,
     this.openWhen,
+    this.capsule,
   });
 
   final String id;
@@ -36,6 +39,9 @@ class InboxItem {
   /// that opened at a set time.
   final String? openWhen;
 
+  /// The capsule it was sealed in; null for a letter of its own.
+  final Capsule? capsule;
+
   bool get isNew => openedAt == null;
 
   @override
@@ -47,7 +53,8 @@ class InboxItem {
       other.openedAt == openedAt &&
       other.place == place &&
       other.sender == sender &&
-      other.openWhen == openWhen;
+      other.openWhen == openWhen &&
+      other.capsule == capsule;
 
   @override
   int get hashCode => Object.hash(
@@ -58,6 +65,7 @@ class InboxItem {
     place,
     sender,
     openWhen,
+    capsule,
   );
 }
 
@@ -75,6 +83,7 @@ class AvailableMessage {
     this.place,
     this.audio,
     this.sender,
+    this.capsule,
   });
 
   final String id;
@@ -109,6 +118,9 @@ class AvailableMessage {
   /// user's own.
   final String? sender;
 
+  /// The capsule it was sealed in; null for a letter of its own.
+  final Capsule? capsule;
+
   @override
   bool operator ==(Object other) =>
       other is AvailableMessage &&
@@ -122,7 +134,8 @@ class AvailableMessage {
       listEquals(other.image, image) &&
       other.place == place &&
       listEquals(other.audio, audio) &&
-      other.sender == sender;
+      other.sender == sender &&
+      other.capsule == capsule;
 
   @override
   int get hashCode => Object.hash(
@@ -137,5 +150,6 @@ class AvailableMessage {
     place,
     audio?.length,
     sender,
+    capsule,
   );
 }

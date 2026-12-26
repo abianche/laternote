@@ -229,4 +229,32 @@ void main() {
       expect(status(), AppLockStatus.off);
     });
   });
+
+  group('confirmOwner', () {
+    test('asks nothing when the lock is off', () async {
+      await start(FakeAppLockRepository());
+
+      expect(await lock().confirmOwner(prompt), isTrue);
+      expect(repository.prompts, isEmpty);
+    });
+
+    test('goes ahead only after an unlock when it is on', () async {
+      await startUnlocked();
+      repository.result = UnlockResult.cancelled;
+      expect(await lock().confirmOwner(prompt), isFalse);
+      expect(status(), AppLockStatus.unlocked);
+
+      repository.result = UnlockResult.unlocked;
+      expect(await lock().confirmOwner(prompt), isTrue);
+    });
+
+    test('goes ahead and turns off once the device lock is gone', () async {
+      await startUnlocked();
+      repository.deviceLock = false;
+
+      expect(await lock().confirmOwner(prompt), isTrue);
+      expect(status(), AppLockStatus.deviceLockRemoved);
+      expect(repository.enabled, isFalse);
+    });
+  });
 }

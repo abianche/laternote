@@ -8,6 +8,7 @@ import '../../../core/ui/knit.dart';
 import '../../../core/ui/stitches.dart';
 import '../../../core/ui/wordmark.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../messages/application/guest_capsule.dart';
 import '../../messages/presentation/inbox_list.dart';
 import '../../messages/presentation/upcoming_messages_list.dart';
 import '../../tutorial/application/new_message_hint.dart';
@@ -17,7 +18,8 @@ enum HomeTab { inbox, sealed }
 
 /// Landing page: the inbox of released messages and the list of
 /// sealed ones, in two tabs. Until compose is first opened, a "Start here"
-/// arrow points a new user at the New message button.
+/// arrow points a new user at the New message button. The app bar leads to the
+/// guest-book capsule and marks one still collecting letters.
 class HomeShell extends ConsumerWidget {
   const HomeShell({super.key, this.initialTab = HomeTab.inbox});
 
@@ -27,6 +29,7 @@ class HomeShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final hint = ref.watch(showNewMessageHintProvider);
+    final collecting = ref.watch(guestCapsuleProvider).value != null;
     // The extended button is always 56 high, at any text size.
     final buttonRoom =
         56 + kFloatingActionButtonMargin + MediaQuery.paddingOf(context).bottom;
@@ -37,6 +40,17 @@ class HomeShell extends ConsumerWidget {
         appBar: AppBar(
           title: const Wordmark(),
           actions: [
+            IconButton(
+              // Marked while unsealed letters wait in one.
+              icon: Badge(
+                isLabelVisible: collecting,
+                child: const Icon(Icons.groups_outlined),
+              ),
+              tooltip: collecting
+                  ? l10n.homeCapsuleInProgressTooltip
+                  : l10n.homeCapsuleTooltip,
+              onPressed: () => context.go(Routes.capsule),
+            ),
             IconButton(
               icon: const Icon(Icons.settings_outlined),
               tooltip: l10n.homeSettingsTooltip,

@@ -32,3 +32,24 @@ Future<AvailableMessage?> openedMessage(Ref ref, String id) async {
   }
   return message;
 }
+
+/// The ready letters of capsule [id], in the order they were written; empty
+/// if it is unknown or still sealed. They all count as opened from now on,
+/// recorded before showing them; a failure to record never blocks reading.
+@riverpod
+Future<List<InboxItem>> openedCapsule(Ref ref, String id) async {
+  final repository = ref.watch(messagesRepositoryProvider);
+  final backup = ref.read(automaticBackupProvider.notifier);
+  try {
+    if (await repository.markCapsuleOpened(id) > 0) {
+      backup.lettersChanged();
+      if (ref.mounted) ref.invalidate(availableMessagesProvider);
+    }
+  } on AppError {
+    // Stays new in the inbox; the next open records it.
+  }
+  return [
+    for (final m in await repository.listAvailable())
+      if (m.capsule?.id == id) m,
+  ]..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+}

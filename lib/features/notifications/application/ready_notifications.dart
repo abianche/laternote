@@ -13,15 +13,25 @@ part 'ready_notifications.g.dart';
 
 /// The letters that should have a pending notification: the
 /// [maxPendingNotifications] nearest ones still in the future. Letters that
-/// open when the user chooses never have one.
+/// open when the user chooses never have one, and a capsule's letters share
+/// one, always of the same letter.
 List<ScheduledMessage> lettersToNotify(
   Iterable<ScheduledMessage> upcoming,
   DateTime now,
-) =>
-    (upcoming.where((m) => m.scheduledFor?.isAfter(now) ?? false).toList()
-          ..sort((a, b) => a.scheduledFor!.compareTo(b.scheduledFor!)))
-        .take(maxPendingNotifications)
-        .toList();
+) {
+  final dated =
+      upcoming.where((m) => m.scheduledFor?.isAfter(now) ?? false).toList()
+        ..sort((a, b) {
+          final byTime = a.scheduledFor!.compareTo(b.scheduledFor!);
+          // Sorting isn't stable, and a capsule has to keep the same letter.
+          return byTime != 0 ? byTime : a.id.compareTo(b.id);
+        });
+  final capsules = <String>{};
+  return dated
+      .where((m) => m.capsule == null || capsules.add(m.capsule!.id))
+      .take(maxPendingNotifications)
+      .toList();
+}
 
 /// Keeps one notification pending for each of the nearest letters. Synced
 /// when the app starts (OS updates, reinstalls and restores can drop them),
@@ -81,14 +91,19 @@ class ReadyNotifications extends _$ReadyNotifications {
         await notifications.schedule(
           m.id,
           m.scheduledFor!,
-          switch (m.sender) {
-            null => text,
-            final sender => (
-              title: ref.read(readyFromNotificationTitleProvider)(sender),
-              body: text.body,
-              channelName: text.channelName,
-            ),
-          },
+          (
+            title: switch ((m.capsule, m.sender)) {
+              (final capsule?, _) => ref.read(
+                readyCapsuleNotificationTitleProvider,
+              )(capsule.name),
+              (null, final sender?) => ref.read(
+                readyFromNotificationTitleProvider,
+              )(sender),
+              (null, null) => text.title,
+            },
+            body: text.body,
+            channelName: text.channelName,
+          ),
         );
       }
     } on Object {

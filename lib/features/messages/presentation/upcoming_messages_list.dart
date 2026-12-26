@@ -7,10 +7,12 @@ import '../../../core/clock.dart';
 import '../../../core/ui/envelope.dart';
 import '../../../core/error_message.dart';
 import '../../../l10n/app_localizations.dart';
+import '../application/capsule_bundles.dart';
 import '../application/delete_message_controller.dart';
 import '../application/give_letter.dart';
 import '../application/open_now_controller.dart';
 import '../application/upcoming_messages.dart';
+import '../data/capsule.dart';
 import '../data/scheduled_message.dart';
 import 'countdown.dart';
 import 'delivery_format.dart';
@@ -23,7 +25,8 @@ import 'list_notice.dart';
 /// sealed and who gave it, for received ones. Pull down to refresh. A
 /// message can be deleted until it starts opening, and the user's own can be
 /// given to someone until then. One that opens when the user chooses opens
-/// on a tap, after a confirmation.
+/// on a tap, after a confirmation. A capsule's letters are one row, opened or
+/// deleted together.
 class UpcomingMessagesList extends ConsumerWidget {
   const UpcomingMessagesList({super.key});
 
@@ -38,7 +41,12 @@ class UpcomingMessagesList extends ConsumerWidget {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text(errorMessage(context, next) ?? l10n.sealedDeleted),
+            content: Text(
+              errorMessage(context, next) ??
+                  (next.value == DeletedItem.capsule
+                      ? l10n.capsuleDeleted
+                      : l10n.sealedDeleted),
+            ),
           ),
         );
     });
@@ -52,8 +60,8 @@ class UpcomingMessagesList extends ConsumerWidget {
     // Also keeps the controller alive while a letter is opened.
     ref.listen(openNowControllerProvider, (previous, next) {
       if (!(previous?.isLoading ?? false) || next.isLoading) return;
-      if (next case AsyncData(value: final id?)) {
-        context.go(Routes.message(id));
+      if (next case AsyncData(value: (:final id, :final isCapsule))) {
+        context.go(isCapsule ? Routes.openedCapsule(id) : Routes.message(id));
       } else if (errorMessage(context, next) case final message?) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
@@ -65,28 +73,35 @@ class UpcomingMessagesList extends ConsumerWidget {
     final loading = ListNotice(progress: true, text: l10n.sealedLoading);
 
     return messages.when(
-      data: (list) => RefreshIndicator(
-        onRefresh: refresh,
-        child: list.isEmpty
-            ? FillScroll(
-                child: ListNotice(
-                  illustration: const Envelope(
-                    width: 120,
-                    flap: 1,
-                    sealed: false,
-                    calm: true,
-                    letter: 0.45,
+      data: (list) {
+        final entries = bundleCapsules(list, (m) => m.capsule);
+        return RefreshIndicator(
+          onRefresh: refresh,
+          child: entries.isEmpty
+              ? FillScroll(
+                  child: ListNotice(
+                    illustration: const Envelope(
+                      width: 120,
+                      flap: 1,
+                      sealed: false,
+                      calm: true,
+                      letter: 0.45,
+                    ),
+                    text: l10n.sealedEmpty,
                   ),
-                  text: l10n.sealedEmpty,
+                )
+              : ListView.builder(
+                  // Room for the floating action button.
+                  padding: const EdgeInsets.only(top: 12, bottom: 88),
+                  itemCount: entries.length,
+                  itemBuilder: (_, i) => switch (entries[i]) {
+                    LetterEntry(:final letter) => _MessageTile(letter),
+                    CapsuleEntry(:final capsule, :final letters) =>
+                      _CapsuleTile(capsule, letters),
+                  },
                 ),
-              )
-            : ListView.builder(
-                // Room for the floating action button.
-                padding: const EdgeInsets.only(top: 12, bottom: 88),
-                itemCount: list.length,
-                itemBuilder: (context, i) => _MessageTile(list[i]),
-              ),
-      ),
+        );
+      },
       // A refresh after an error keeps the error; show progress instead.
       error: (_, _) => messages.isLoading
           ? loading
@@ -183,52 +198,126 @@ class _MessageTile extends ConsumerWidget {
     // Read before awaiting: this tile may be gone once the dialog closes.
     final controller = ref.read(openNowControllerProvider.notifier);
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.sealedOpenTitle),
-        content: Text(l10n.sealedOpenContent),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.commonCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.sealedOpen),
-          ),
-        ],
-      ),
+    final confirmed = await _confirm(
+      context,
+      title: l10n.sealedOpenTitle,
+      content: l10n.sealedOpenContent,
+      action: l10n.sealedOpen,
     );
-    if (confirmed ?? false) await controller.open(message.id);
+    if (confirmed) await controller.open(message.id);
   }
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
     // Read before awaiting: this tile may be gone once the dialog closes.
     final controller = ref.read(deleteMessageControllerProvider.notifier);
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await _confirm(
+      context,
+      title: l10n.sealedDeleteTitle,
+      content: l10n.sealedDeleteContent,
+      action: l10n.commonDelete,
+    );
+    if (confirmed) await controller.delete(message.id);
+  }
+}
+
+/// A sealed capsule: its name, when it opens and how many letters it holds,
+/// never who wrote them.
+class _CapsuleTile extends ConsumerWidget {
+  const _CapsuleTile(this.capsule, this.letters);
+
+  final Capsule capsule;
+  final List<ScheduledMessage> letters;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final now = ref.watch(clockProvider)();
+    // They all open at the same time.
+    final first = letters.first;
+    final openingSoon = first.isOpeningSoon(now);
+    final busy =
+        ref.watch(deleteMessageControllerProvider).isLoading ||
+        ref.watch(openNowControllerProvider).isLoading;
+    final count = l10n.inboxGroupCount(letters.length);
+    return EnvelopeTile(
+      envelope: openingSoon
+          ? const _GlowingEnvelope()
+          : const Envelope(width: 56, calm: true),
+      title: capsule.name,
+      subtitle: switch ((openingSoon, first.scheduledFor)) {
+        (true, _) => l10n.sealedOpeningSoon,
+        (false, null) => first.openWhen!,
+        (false, final at?) => l10n.sealedOpens(
+          formatDelivery(context, at, null),
+        ),
+      },
+      note: first.opensWhenChosen ? l10n.capsuleTapToOpen(count) : count,
+      onTap: first.opensWhenChosen && !busy
+          ? () => _confirmOpen(context, ref)
+          : null,
+      trailing: openingSoon
+          ? null
+          : IconButton(
+              icon: const Icon(Icons.delete_outline),
+              tooltip: l10n.commonDelete,
+              onPressed: busy ? null : () => _confirmDelete(context, ref),
+            ),
+    );
+  }
+
+  Future<void> _confirmOpen(BuildContext context, WidgetRef ref) async {
+    // Read before awaiting: this tile may be gone once the dialog closes.
+    final controller = ref.read(openNowControllerProvider.notifier);
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await _confirm(
+      context,
+      title: l10n.capsuleOpenTitle,
+      content: l10n.capsuleOpenContent,
+      action: l10n.sealedOpen,
+    );
+    if (confirmed) await controller.openCapsule(capsule.id);
+  }
+
+  Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
+    // Read before awaiting: this tile may be gone once the dialog closes.
+    final controller = ref.read(deleteMessageControllerProvider.notifier);
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await _confirm(
+      context,
+      title: l10n.capsuleDeleteTitle,
+      content: l10n.capsuleDeleteContent(letters.length),
+      action: l10n.commonDelete,
+    );
+    if (confirmed) await controller.deleteCapsule(capsule.id);
+  }
+}
+
+/// Asks before something that can't be undone; [action] names it.
+Future<bool> _confirm(
+  BuildContext context, {
+  required String title,
+  required String content,
+  required String action,
+}) async =>
+    await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(l10n.sealedDeleteTitle),
-        content: Text(l10n.sealedDeleteContent),
+        title: Text(title),
+        content: Text(content),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.commonCancel),
+            child: Text(AppLocalizations.of(context).commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.commonDelete),
+            child: Text(action),
           ),
         ],
       ),
-    );
-    if (confirmed ?? false) {
-      await controller.delete(message.id);
-    }
-  }
-}
+    ) ??
+    false;
 
 /// An envelope about to open: its button glows a few times, then stays warm.
 class _GlowingEnvelope extends StatefulWidget {
