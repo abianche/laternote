@@ -888,7 +888,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String appStore,
     String googlePlay,
   ) {
-    return 'A letter from $sender, sealed until $date. Open it with Laternote:\nApp Store: $appStore\nGoogle Play: $googlePlay';
+    return 'A letter from $sender, sealed until $date. Open it with Laternote:\nApp Store: $appStore\nGoogle Play: $googlePlay\nWith the app installed, tap the file, then Share › Laternote.';
   }
 
   @override
@@ -897,7 +897,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String appStore,
     String googlePlay,
   ) {
-    return 'A letter from $sender, to open when you choose. Open it with Laternote:\nApp Store: $appStore\nGoogle Play: $googlePlay';
+    return 'A letter from $sender, to open when you choose. Open it with Laternote:\nApp Store: $appStore\nGoogle Play: $googlePlay\nWith the app installed, tap the file, then Share › Laternote.';
   }
 
   @override

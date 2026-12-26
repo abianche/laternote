@@ -1472,7 +1472,7 @@ abstract class AppLocalizations {
   /// Sent with the letter file. Never the letter's content or place.
   ///
   /// In en, this message translates to:
-  /// **'A letter from {sender}, sealed until {date}. Open it with Laternote:\nApp Store: {appStore}\nGoogle Play: {googlePlay}'**
+  /// **'A letter from {sender}, sealed until {date}. Open it with Laternote:\nApp Store: {appStore}\nGoogle Play: {googlePlay}\nWith the app installed, tap the file, then Share › Laternote.'**
   String giveShareText(
     String sender,
     String date,
@@ -1483,7 +1483,7 @@ abstract class AppLocalizations {
   /// No description provided for @giveShareTextWhenChosen.
   ///
   /// In en, this message translates to:
-  /// **'A letter from {sender}, to open when you choose. Open it with Laternote:\nApp Store: {appStore}\nGoogle Play: {googlePlay}'**
+  /// **'A letter from {sender}, to open when you choose. Open it with Laternote:\nApp Store: {appStore}\nGoogle Play: {googlePlay}\nWith the app installed, tap the file, then Share › Laternote.'**
   String giveShareTextWhenChosen(
     String sender,
     String appStore,

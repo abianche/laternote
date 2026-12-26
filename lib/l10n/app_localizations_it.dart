@@ -895,7 +895,7 @@ class AppLocalizationsIt extends AppLocalizations {
     String appStore,
     String googlePlay,
   ) {
-    return 'Una lettera da $sender, sigillata fino al $date. Aprila con Laternote:\nApp Store: $appStore\nGoogle Play: $googlePlay';
+    return 'Una lettera da $sender, sigillata fino al $date. Aprila con Laternote:\nApp Store: $appStore\nGoogle Play: $googlePlay\nCon l\'app installata, tocca il file, poi Condividi › Laternote.';
   }
 
   @override
@@ -904,7 +904,7 @@ class AppLocalizationsIt extends AppLocalizations {
     String appStore,
     String googlePlay,
   ) {
-    return 'Una lettera da $sender, da aprire quando vuoi. Aprila con Laternote:\nApp Store: $appStore\nGoogle Play: $googlePlay';
+    return 'Una lettera da $sender, da aprire quando vuoi. Aprila con Laternote:\nApp Store: $appStore\nGoogle Play: $googlePlay\nCon l\'app installata, tocca il file, poi Condividi › Laternote.';
   }
 
   @override

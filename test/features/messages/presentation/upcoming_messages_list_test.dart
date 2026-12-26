@@ -308,6 +308,12 @@ void main() {
       );
       expect(file.text, contains('play.google.com'));
       expect(file.text, contains('apps.apple.com/app/id6842670114'));
+      expect(
+        file.text,
+        endsWith(
+          '\nWith the app installed, tap the file, then Share › Laternote.',
+        ),
+      );
       expect(file.text, isNot(contains('For you')));
       expect(decodeGift(file.bytes).sender, 'Alessio');
       expect(find.text('Keep your copy?'), findsOneWidget);
@@ -333,6 +339,12 @@ void main() {
       expect(
         file.text,
         contains('A letter from Alessio, to open when you choose.'),
+      );
+      expect(
+        file.text,
+        endsWith(
+          '\nWith the app installed, tap the file, then Share › Laternote.',
+        ),
       );
       expect(file.text, isNot(contains('feel sad')));
       expect(decodeGift(file.bytes).openWhen, 'Open when you feel sad');
