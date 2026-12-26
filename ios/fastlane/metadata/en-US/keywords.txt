@@ -1,1 +1,1 @@
-letter,future,self,journal,diary,memory,reflection,private,offline
+journal,diary,memory,reflection,private,offline,wedding,guestbook,keepsake,voice,birthday

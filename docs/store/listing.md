@@ -17,11 +17,15 @@ In store order:
 | Screen      | Shows                                                                             |
 | ----------- | --------------------------------------------------------------------------------- |
 | `1-message` | An opened letter with its place and voice message                                 |
-| `2-compose` | A draft with a place, and the buttons for a voice message and an image            |
-| `3-review`  | The draft read back, and when it opens                                            |
-| `4-sealed`  | A letter with a date, one received from someone and one with an "open when…" note |
-| `5-inbox`   | A new letter, and read ones grouped by year                                       |
-| `6-dark`    | `4-sealed` in dark mode                                                           |
+| `2-reply`   | A short opened letter with the reply to it                                        |
+| `3-compose` | A draft with a place, and the buttons for a voice message and an image            |
+| `4-review`  | The draft read back, and when it opens                                            |
+| `5-sealed`  | A letter with a date, one received from someone and one with an "open when…" note |
+| `6-capsule` | An opened guest-book capsule, with its letters by who wrote them                  |
+| `7-inbox`   | A new letter, and read ones grouped by year                                       |
+| `8-dark`    | `5-sealed` in dark mode                                                           |
+
+Eight is the most Google Play takes per device type.
 
 | Size or folder         | Size in pixels | Store slot              |
 | ---------------------- | -------------- | ----------------------- |
@@ -32,7 +36,7 @@ In store order:
 | `sevenInchScreenshots` | 1440×2560      | 7-inch tablet           |
 | `tenInchScreenshots`   | 1800×3200      | 10-inch tablet          |
 
-Retake all 72 when these screens change, with one command from the repo root:
+Retake all 96 when these screens change, with one command from the repo root:
 
 ```sh
 dart run tool/screenshots/capture.dart

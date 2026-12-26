@@ -1,20 +1,30 @@
 Scrivi ora. Ritrovati più tardi.
 
-Laternote è una capsula del tempo personale. Scrivi un messaggio al te del futuro, scegli quando si aprirà e sigillalo. Fino ad allora resta chiuso.
+Laternote è una capsula del tempo personale. Scrivi una lettera al te del futuro, scegli quando si aprirà e sigillala. Fino ad allora resta chiusa.
 
-• Scrivi un pensiero, un ricordo, un desiderio o un consiglio
+SCRIVI E SIGILLA
+• Scrivi un pensiero, un ricordo, un desiderio o un consiglio, con uno spunto se non sai da dove iniziare
+• Aggiungi una foto, un messaggio vocale e il luogo da cui scrivi
 • Scegli data e ora di apertura, tra una settimana o tra anni
-• Sigillalo: da quel momento non si può modificare né leggere fino all'apertura
-• Ricevi una notifica quando un messaggio è pronto
-• Conserva i messaggi aperti per rileggerli
+• Oppure sigillala con una nota, come "Apri quando ti manca casa", e aprila quando vuoi tu
+• Una volta sigillata, una lettera non si può modificare, né leggere prima dell'apertura
+
+APRI E RISPONDI
+• Ricevi una notifica quando una lettera con una data è pronta
+• Rispondi al te del passato sotto la lettera e scopri quanto tempo dopo l'hai fatto
+• Conserva le lettere aperte per rileggerle, stampale o salvale in PDF
+
+CONDIVIDI IL MOMENTO
+• Capsula degli ospiti: a un matrimonio, a un compleanno o a Capodanno, fai girare un solo telefono. Ogni ospite scrive una lettera, tu le sigilli insieme e insieme si aprono
+• Manda a qualcuno una delle tue lettere sigillate, come file oppure con dei QR code se è di solo testo. La apre in Laternote e resta sigillata fino al suo momento
 
 PRIVATA PER SCELTA
-Niente account, niente pubblicità, niente analisi. Laternote non ha server e l'app non effettua richieste di rete. I messaggi sono conservati sul tuo dispositivo e sono inclusi nei suoi backup.
+Niente account, niente pubblicità, niente analisi. Laternote non ha server e l'app non effettua richieste di rete. Le lettere sono conservate sul tuo dispositivo e sono incluse nei suoi backup (alcuni dispositivi si fermano oltre i 25 MB, che foto e messaggi vocali possono raggiungere). Se vuoi, puoi bloccare l'app con il volto, l'impronta o il codice del dispositivo.
 
 RESTA TUA
-Esporta i tuoi messaggi in un file e importali su un altro dispositivo. Il file esportato non è cifrato: conservalo in un posto sicuro.
+Fai il backup delle lettere in una cartella che scegli tu, oppure esportale in un file e importale su un altro dispositivo. I backup, i file esportati e le lettere che mandi non sono cifrati: conservali in un posto sicuro.
 
 DA SAPERE
-Il sigillo segue l'orologio del dispositivo: custodisce una promessa fatta a te, non è una cassaforte. Se disinstalli l'app senza un backup o un'esportazione, i messaggi vanno persi.
+Il sigillo segue l'orologio del dispositivo: custodisce una promessa fatta a te, non è una cassaforte. Se disinstalli l'app senza un backup o un'esportazione, le lettere vanno perse.
 
 Disponibile in italiano e inglese.
