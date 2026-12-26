@@ -19,10 +19,11 @@ import 'letter_image.dart';
 import 'letter_pdf_button.dart';
 import 'letter_place.dart';
 import 'list_notice.dart';
+import 'reply_section.dart';
 import 'voice_message.dart';
 
-/// A ready letter: its text, its image and voice message if any, and when it was written and
-/// set to open. Opening it moves it from New to Read in the inbox, and from
+/// A ready letter: its text, its image and voice message if any, when it was
+/// written and set to open, and the user's reply to their own. Opening it moves it from New to Read in the inbox, and from
 /// then on it can be deleted.
 class MessageScreen extends ConsumerWidget {
   const MessageScreen({super.key, required this.id});
@@ -226,6 +227,11 @@ class _Letter extends StatelessWidget {
           if (message.image case final image?) ...[
             const SizedBox(height: 16),
             LetterImage(image),
+          ],
+          // "Your past self" wrote only the user's own letters.
+          if (message.sender == null) ...[
+            const SizedBox(height: 28),
+            ReplySection(message),
           ],
         ],
       ),

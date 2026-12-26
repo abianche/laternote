@@ -17,6 +17,7 @@ import 'package:laternote/features/messages/application/letter_transfer.dart';
 import 'package:laternote/features/messages/application/message_draft.dart';
 import 'package:laternote/features/messages/application/open_now_controller.dart';
 import 'package:laternote/features/messages/application/receive_letter.dart';
+import 'package:laternote/features/messages/application/reply_controller.dart';
 import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/data/draft_repository.dart';
 import 'package:laternote/features/messages/data/letter_file_repository.dart';
@@ -297,6 +298,19 @@ void main() {
     expect(told, hasLength(3));
     // The row still says when a backup last worked.
     expect(status().lastSuccess, now);
+  });
+
+  backupTest('writing and deleting a reply back up', (tester) async {
+    container.listen(replyControllerProvider(read), (_, _) {});
+    final reply = container.read(replyControllerProvider(read).notifier);
+
+    await reply.save('We made it');
+    await settle(tester);
+    expect(backedUp()[read]!.reply, 'We made it');
+
+    await reply.delete();
+    await settle(tester);
+    expect(backedUp()[read]!.reply, isNull);
   });
 
   backupTest('a failed backup is retried after a restart, and told again', (
