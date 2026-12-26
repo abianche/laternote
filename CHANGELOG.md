@@ -4,7 +4,7 @@ All notable changes to Laternote are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 Each version is tagged per platform (`<version>+<build>-android`, `<version>+<build>-ios`); its link and date are those of the newer of the two tags.
 
-## Unreleased
+## [1.5.0] - 2026-12-26
 
 ### Added
 
@@ -117,6 +117,7 @@ First release.
 - Export letters to a file, save or share it, and import it back.
 - English and Italian.
 
+[1.5.0]: https://github.com/abianche/laternote/releases/tag/1.5.0%2B10-ios
 [1.4.0]: https://github.com/abianche/laternote/releases/tag/1.4.0%2B9-ios
 [1.3.0]: https://github.com/abianche/laternote/releases/tag/1.3.0%2B8-ios
 [1.2.2]: https://github.com/abianche/laternote/releases/tag/1.2.2%2B7-ios
