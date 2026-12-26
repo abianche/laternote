@@ -292,7 +292,7 @@ void main() {
     'not JSON': utf8.encode('{"letters": ['),
     'not UTF-8': [0xff, 0xfe, 0x00],
     'another format': file((j) => j['format'] = 'other'),
-    'another version': file((j) => j['version'] = 7),
+    'another version': file((j) => j['version'] = 8),
     'a missing openWhen': file((j) => first(j).remove('openWhen')),
     'an openWhen of the wrong type': file((j) => first(j)['openWhen'] = 3),
     'a blank openWhen': file((j) => first(j)['openWhen'] = '  '),
@@ -367,4 +367,62 @@ void main() {
       );
     });
   }
+
+  group('capsules', () {
+    final inCapsule = [
+      letters.first,
+      letters.last.copyWith(
+        capsuleId: const Value(idA),
+        capsuleName: const Value('Wedding'),
+      ),
+    ];
+
+    Uint8List capsuleFile(void Function(Map<String, dynamic> letter) edit) {
+      final json = jsonDecode(
+        utf8.decode(encodeLetters(inCapsule, exportedAt)),
+      ) as Map<String, dynamic>;
+      edit((json['letters'] as List).last as Map<String, dynamic>);
+      return utf8.encode(jsonEncode(json));
+    }
+
+    test('are kept', () {
+      expect(decodeLetters(encodeLetters(inCapsule, exportedAt)), inCapsule);
+    });
+
+    test('are none in a version 6 file', () {
+      final decoded = decodeLetters(
+        file((j) {
+          j['version'] = 6;
+          for (final l in j['letters'] as List) {
+            (l as Map)
+              ..remove('capsuleId')
+              ..remove('capsuleName');
+          }
+        }),
+      );
+
+      expect(decoded, letters);
+    });
+
+    for (final (reason, edit)
+        in <(String, void Function(Map<String, dynamic>))>[
+          ('an ID that is not a UUID', (l) => l['capsuleId'] = 'wedding'),
+          ('an ID without a name', (l) => l['capsuleName'] = null),
+          ('a name without an ID', (l) => l['capsuleId'] = null),
+          ('a blank name', (l) => l['capsuleName'] = ' '),
+          (
+            'a name over the limit',
+            (l) => l['capsuleName'] = 'x' * (maxCapsuleNameLength + 1),
+          ),
+          ('no sender', (l) => l['sender'] = null),
+          ('a missing field', (l) => l.remove('capsuleId')),
+        ]) {
+      test('with $reason are refused', () {
+        expect(
+          () => decodeLetters(capsuleFile(edit)),
+          throwsA(isA<InvalidFileError>()),
+        );
+      });
+    }
+  });
 }

@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:laternote/core/database.dart';
 
 import 'package:laternote/features/messages/data/available_message.dart';
+import 'package:laternote/features/messages/data/capsule.dart';
+import 'package:laternote/features/messages/data/capsule_draft_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/data/scheduled_message.dart';
 
@@ -155,6 +157,7 @@ class FakeMessagesRepository implements MessagesRepository {
         createdAt: m.createdAt,
         openedAt: null,
         sender: m.sender,
+        capsule: m.capsule,
       ),
     );
   }
@@ -183,6 +186,7 @@ class FakeMessagesRepository implements MessagesRepository {
           place: m.openedAt == null ? null : m.place,
           sender: m.sender,
           openWhen: m.openWhen,
+          capsule: m.capsule,
         ),
     ]..sort((a, b) => b.scheduledFor.compareTo(a.scheduledFor));
   }
@@ -213,7 +217,63 @@ class FakeMessagesRepository implements MessagesRepository {
       place: m.place,
       audio: m.audio,
       sender: m.sender,
+      capsule: m.capsule,
     );
+  }
+
+  /// Completes a pending [sealCapsule] when set.
+  Completer<void>? sealCapsuleGate;
+
+  /// Seals nothing if any letter is refused, like the transaction.
+  @override
+  Future<void> sealCapsule({
+    required Capsule capsule,
+    required List<GuestLetter> letters,
+    required DateTime? scheduledFor,
+    String? openWhen,
+    required String timezone,
+  }) async {
+    await sealCapsuleGate?.future;
+    if (error case final error?) throw error;
+    upcoming.addAll([
+      for (final l in letters)
+        ScheduledMessage(
+          id: l.id,
+          scheduledFor: scheduledFor,
+          openWhen: openWhen,
+          timezone: timezone,
+          createdAt: l.writtenAt,
+          sender: l.sender,
+          capsule: capsule,
+        ),
+    ]);
+  }
+
+  @override
+  Future<void> openCapsuleNow(String id) async {
+    for (final m in [...upcoming.where((m) => m.capsule?.id == id)]) {
+      await openNow(m.id);
+    }
+  }
+
+  @override
+  Future<void> deleteScheduledCapsule(String id) async {
+    deleted.add(id);
+    if (error case final error?) throw error;
+    upcoming.removeWhere((m) => m.capsule?.id == id);
+  }
+
+  @override
+  Future<int> markCapsuleOpened(String id) async {
+    if (markOpenedError case final error?) throw error;
+    final fresh = [
+      for (final m in available)
+        if (m.capsule?.id == id && m.openedAt == null) m.id,
+    ];
+    for (final id in fresh) {
+      await markOpened(id);
+    }
+    return fresh.length;
   }
 }
 
@@ -225,6 +285,7 @@ AvailableMessage released(
   String? place,
   Uint8List? audio,
   String? sender,
+  Capsule? capsule,
 }) => AvailableMessage(
   id: id,
   body: 'Body of $id',
@@ -236,4 +297,5 @@ AvailableMessage released(
   place: place,
   audio: audio,
   sender: sender,
+  capsule: capsule,
 );

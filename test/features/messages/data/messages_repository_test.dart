@@ -8,6 +8,7 @@ import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/database.dart';
 import 'package:laternote/core/limits.dart';
 import 'package:laternote/features/messages/data/available_message.dart';
+import 'package:laternote/features/messages/data/capsule_draft_repository.dart';
 import 'package:laternote/features/messages/data/letters_file.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/data/scheduled_message.dart';
@@ -717,6 +718,138 @@ void main() {
       expect(
         (await imported.getAvailable(opened))?.openWhen,
         'Open when it snows',
+      );
+    });
+  });
+
+  group('capsules', () {
+    const capsule = (
+      id: '0b7e2c1a-4f3d-4c2b-9a8e-1d2c3b4a5f6e',
+      name: 'Wedding',
+    );
+
+    GuestLetter guest(int n) => (
+      id: idOf(100 + n),
+      body: 'From guest $n',
+      sender: 'Guest $n',
+      writtenAt: now.subtract(Duration(minutes: 10 - n)),
+    );
+
+    Future<void> sealAll({DateTime? at, String? openWhen}) =>
+        repository.sealCapsule(
+          capsule: capsule,
+          letters: [guest(1), guest(2)],
+          scheduledFor: at,
+          openWhen: openWhen,
+          timezone: 'Europe/Rome',
+        );
+
+    test('seals every letter with its writer and one opening', () async {
+      final at = now.add(const Duration(days: 1));
+      await sealAll(at: at);
+
+      final sealed = await repository.listUpcoming();
+      expect(sealed.map((m) => m.sender), ['Guest 1', 'Guest 2']);
+      expect(sealed.map((m) => m.capsule), [capsule, capsule]);
+      expect(sealed.every((m) => m.scheduledFor!.isAtSameMomentAs(at)), isTrue);
+      expect(await repository.getToGive(guest(1).id), isNull);
+    });
+
+    test('refuses a time in the past and seals nothing', () async {
+      await expectLater(
+        sealAll(at: now),
+        throwsA(
+          isA<ValidationError>().having(
+            (e) => e.problem,
+            'problem',
+            ValidationProblem.deliveryInPast,
+          ),
+        ),
+      );
+      expect(await repository.letterIds(), isEmpty);
+    });
+
+    test('one refused letter seals none', () async {
+      await expectLater(
+        repository.sealCapsule(
+          capsule: capsule,
+          letters: [
+            guest(1),
+            (
+              id: idOf(200),
+              body: 'Hi',
+              sender: 'x' * (maxSenderLength + 1),
+              writtenAt: now,
+            ),
+          ],
+          scheduledFor: now.add(const Duration(days: 1)),
+          timezone: 'Europe/Rome',
+        ),
+        throwsA(isA<UnexpectedError>()),
+      );
+      expect(await repository.letterIds(), isEmpty);
+    });
+
+    test('sealing again adds nothing', () async {
+      await sealAll(at: now.add(const Duration(days: 1)));
+      await sealAll(at: now.add(const Duration(days: 2)));
+
+      expect(await repository.listUpcoming(), hasLength(2));
+    });
+
+    test('opens together when chosen, leaving other letters', () async {
+      await repository.createScheduledMessage(
+        body: 'Mine',
+        scheduledFor: null,
+        openWhen: 'Someday',
+        timezone: 'Europe/Rome',
+      );
+      await sealAll(openWhen: 'On our anniversary');
+
+      expect(await repository.markCapsuleOpened(capsule.id), 0);
+      await repository.openCapsuleNow(capsule.id);
+
+      final ready = await repository.listAvailable();
+      expect(ready.map((m) => m.capsule), [capsule, capsule]);
+      expect(ready.every((m) => m.isNew), isTrue);
+      expect(await repository.listUpcoming(), hasLength(1));
+
+      expect(await repository.markCapsuleOpened(capsule.id), 2);
+      expect(await repository.markCapsuleOpened(capsule.id), 0);
+      expect(
+        (await repository.listAvailable()).any((m) => m.isNew),
+        isFalse,
+      );
+      expect(
+        (await repository.getAvailable(guest(1).id))!.capsule,
+        capsule,
+      );
+    });
+
+    test('is deleted whole, but only before it is ready', () async {
+      final own = await seal(const Duration(days: 1));
+      await sealAll(at: now.add(const Duration(days: 1)));
+      await repository.deleteScheduledCapsule(capsule.id);
+      expect(await repository.letterIds(), {own});
+
+      await sealAll(at: now.add(const Duration(hours: 1)));
+      now = now.add(const Duration(hours: 1));
+      await expectLater(
+        repository.deleteScheduledCapsule(capsule.id),
+        throwsA(isA<ValidationError>()),
+      );
+      expect(await repository.letterIds(), hasLength(3));
+    });
+
+    test('survives an export and import', () async {
+      await sealAll(at: now.add(const Duration(days: 1)));
+      final file = encodeLetters(await repository.exportAll(), now);
+      await repository.deleteScheduledCapsule(capsule.id);
+
+      expect(await repository.importLetters(decodeLetters(file)), 2);
+      expect(
+        (await repository.listUpcoming()).map((m) => m.capsule),
+        [capsule, capsule],
       );
     });
   });
