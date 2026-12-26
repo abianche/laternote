@@ -125,6 +125,31 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _capsuleIdMeta = const VerificationMeta(
+    'capsuleId',
+  );
+  @override
+  late final GeneratedColumn<String> capsuleId = GeneratedColumn<String>(
+    'capsule_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _capsuleNameMeta = const VerificationMeta(
+    'capsuleName',
+  );
+  @override
+  late final GeneratedColumn<String> capsuleName = GeneratedColumn<String>(
+    'capsule_name',
+    aliasedName,
+    true,
+    check: () =>
+        ComparableExpr(capsuleName.length)
+            .isBetweenValues(1, maxCapsuleNameLength),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -138,6 +163,8 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
     audio,
     sender,
     openWhen,
+    capsuleId,
+    capsuleName,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -225,6 +252,21 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
         openWhen.isAcceptableOrUnknown(data['open_when']!, _openWhenMeta),
       );
     }
+    if (data.containsKey('capsule_id')) {
+      context.handle(
+        _capsuleIdMeta,
+        capsuleId.isAcceptableOrUnknown(data['capsule_id']!, _capsuleIdMeta),
+      );
+    }
+    if (data.containsKey('capsule_name')) {
+      context.handle(
+        _capsuleNameMeta,
+        capsuleName.isAcceptableOrUnknown(
+          data['capsule_name']!,
+          _capsuleNameMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -278,6 +320,14 @@ class $LettersTable extends Letters with TableInfo<$LettersTable, LetterRow> {
         DriftSqlType.string,
         data['${effectivePrefix}open_when'],
       ),
+      capsuleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}capsule_id'],
+      ),
+      capsuleName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}capsule_name'],
+      ),
     );
   }
 
@@ -315,13 +365,22 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
   final Uint8List? audio;
 
   /// Who gave the letter, in their words, for a letter received from someone
-  /// else; null for the user's own letters. Never blank.
+  /// else, or wrote it, for one in a capsule; null for the user's own letters.
+  /// Never blank.
   final String? sender;
 
   /// When to open it, in the writer's words (e.g. "Open when you feel sad"),
   /// for a letter sealed to open when the user chooses; null for one sealed
   /// until a date. Never blank.
   final String? openWhen;
+
+  /// The guest-book capsule it was sealed in, a UUID shared by the capsule's
+  /// letters, which open together; null for a letter of its own. Set exactly
+  /// when [capsuleName] is.
+  final String? capsuleId;
+
+  /// The capsule's name, the same on all its letters. Never blank.
+  final String? capsuleName;
   const LetterRow({
     required this.id,
     required this.body,
@@ -334,6 +393,8 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     this.audio,
     this.sender,
     this.openWhen,
+    this.capsuleId,
+    this.capsuleName,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -362,6 +423,12 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     }
     if (!nullToAbsent || openWhen != null) {
       map['open_when'] = Variable<String>(openWhen);
+    }
+    if (!nullToAbsent || capsuleId != null) {
+      map['capsule_id'] = Variable<String>(capsuleId);
+    }
+    if (!nullToAbsent || capsuleName != null) {
+      map['capsule_name'] = Variable<String>(capsuleName);
     }
     return map;
   }
@@ -393,6 +460,12 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
       openWhen: openWhen == null && nullToAbsent
           ? const Value.absent()
           : Value(openWhen),
+      capsuleId: capsuleId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(capsuleId),
+      capsuleName: capsuleName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(capsuleName),
     );
   }
 
@@ -413,6 +486,8 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
       audio: serializer.fromJson<Uint8List?>(json['audio']),
       sender: serializer.fromJson<String?>(json['sender']),
       openWhen: serializer.fromJson<String?>(json['openWhen']),
+      capsuleId: serializer.fromJson<String?>(json['capsuleId']),
+      capsuleName: serializer.fromJson<String?>(json['capsuleName']),
     );
   }
   @override
@@ -430,6 +505,8 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
       'audio': serializer.toJson<Uint8List?>(audio),
       'sender': serializer.toJson<String?>(sender),
       'openWhen': serializer.toJson<String?>(openWhen),
+      'capsuleId': serializer.toJson<String?>(capsuleId),
+      'capsuleName': serializer.toJson<String?>(capsuleName),
     };
   }
 
@@ -445,6 +522,8 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     Value<Uint8List?> audio = const Value.absent(),
     Value<String?> sender = const Value.absent(),
     Value<String?> openWhen = const Value.absent(),
+    Value<String?> capsuleId = const Value.absent(),
+    Value<String?> capsuleName = const Value.absent(),
   }) => LetterRow(
     id: id ?? this.id,
     body: body ?? this.body,
@@ -457,6 +536,8 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     audio: audio.present ? audio.value : this.audio,
     sender: sender.present ? sender.value : this.sender,
     openWhen: openWhen.present ? openWhen.value : this.openWhen,
+    capsuleId: capsuleId.present ? capsuleId.value : this.capsuleId,
+    capsuleName: capsuleName.present ? capsuleName.value : this.capsuleName,
   );
   LetterRow copyWithCompanion(LettersCompanion data) {
     return LetterRow(
@@ -473,6 +554,10 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
       audio: data.audio.present ? data.audio.value : this.audio,
       sender: data.sender.present ? data.sender.value : this.sender,
       openWhen: data.openWhen.present ? data.openWhen.value : this.openWhen,
+      capsuleId: data.capsuleId.present ? data.capsuleId.value : this.capsuleId,
+      capsuleName: data.capsuleName.present
+          ? data.capsuleName.value
+          : this.capsuleName,
     );
   }
 
@@ -489,7 +574,9 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
           ..write('place: $place, ')
           ..write('audio: $audio, ')
           ..write('sender: $sender, ')
-          ..write('openWhen: $openWhen')
+          ..write('openWhen: $openWhen, ')
+          ..write('capsuleId: $capsuleId, ')
+          ..write('capsuleName: $capsuleName')
           ..write(')'))
         .toString();
   }
@@ -507,6 +594,8 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
     $driftBlobEquality.hash(audio),
     sender,
     openWhen,
+    capsuleId,
+    capsuleName,
   );
   @override
   bool operator ==(Object other) =>
@@ -522,7 +611,9 @@ class LetterRow extends DataClass implements Insertable<LetterRow> {
           other.place == this.place &&
           $driftBlobEquality.equals(other.audio, this.audio) &&
           other.sender == this.sender &&
-          other.openWhen == this.openWhen);
+          other.openWhen == this.openWhen &&
+          other.capsuleId == this.capsuleId &&
+          other.capsuleName == this.capsuleName);
 }
 
 class LettersCompanion extends UpdateCompanion<LetterRow> {
@@ -537,6 +628,8 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
   final Value<Uint8List?> audio;
   final Value<String?> sender;
   final Value<String?> openWhen;
+  final Value<String?> capsuleId;
+  final Value<String?> capsuleName;
   final Value<int> rowid;
   const LettersCompanion({
     this.id = const Value.absent(),
@@ -550,6 +643,8 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     this.audio = const Value.absent(),
     this.sender = const Value.absent(),
     this.openWhen = const Value.absent(),
+    this.capsuleId = const Value.absent(),
+    this.capsuleName = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LettersCompanion.insert({
@@ -564,6 +659,8 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     this.audio = const Value.absent(),
     this.sender = const Value.absent(),
     this.openWhen = const Value.absent(),
+    this.capsuleId = const Value.absent(),
+    this.capsuleName = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        body = Value(body),
@@ -581,6 +678,8 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     Expression<Uint8List>? audio,
     Expression<String>? sender,
     Expression<String>? openWhen,
+    Expression<String>? capsuleId,
+    Expression<String>? capsuleName,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -595,6 +694,8 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
       if (audio != null) 'audio': audio,
       if (sender != null) 'sender': sender,
       if (openWhen != null) 'open_when': openWhen,
+      if (capsuleId != null) 'capsule_id': capsuleId,
+      if (capsuleName != null) 'capsule_name': capsuleName,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -611,6 +712,8 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     Value<Uint8List?>? audio,
     Value<String?>? sender,
     Value<String?>? openWhen,
+    Value<String?>? capsuleId,
+    Value<String?>? capsuleName,
     Value<int>? rowid,
   }) {
     return LettersCompanion(
@@ -625,6 +728,8 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
       audio: audio ?? this.audio,
       sender: sender ?? this.sender,
       openWhen: openWhen ?? this.openWhen,
+      capsuleId: capsuleId ?? this.capsuleId,
+      capsuleName: capsuleName ?? this.capsuleName,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -665,6 +770,12 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
     if (openWhen.present) {
       map['open_when'] = Variable<String>(openWhen.value);
     }
+    if (capsuleId.present) {
+      map['capsule_id'] = Variable<String>(capsuleId.value);
+    }
+    if (capsuleName.present) {
+      map['capsule_name'] = Variable<String>(capsuleName.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -685,6 +796,8 @@ class LettersCompanion extends UpdateCompanion<LetterRow> {
           ..write('audio: $audio, ')
           ..write('sender: $sender, ')
           ..write('openWhen: $openWhen, ')
+          ..write('capsuleId: $capsuleId, ')
+          ..write('capsuleName: $capsuleName, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -714,6 +827,8 @@ typedef $$LettersTableCreateCompanionBuilder = LettersCompanion Function({
   Value<Uint8List?> audio,
   Value<String?> sender,
   Value<String?> openWhen,
+  Value<String?> capsuleId,
+  Value<String?> capsuleName,
   Value<int> rowid,
 });
 typedef $$LettersTableUpdateCompanionBuilder = LettersCompanion Function({
@@ -728,6 +843,8 @@ typedef $$LettersTableUpdateCompanionBuilder = LettersCompanion Function({
   Value<Uint8List?> audio,
   Value<String?> sender,
   Value<String?> openWhen,
+  Value<String?> capsuleId,
+  Value<String?> capsuleName,
   Value<int> rowid,
 });
 
@@ -792,6 +909,16 @@ class $$LettersTableFilterComposer
 
   ColumnFilters<String> get openWhen => $composableBuilder(
     column: $table.openWhen,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get capsuleId => $composableBuilder(
+    column: $table.capsuleId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get capsuleName => $composableBuilder(
+    column: $table.capsuleName,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -859,6 +986,16 @@ class $$LettersTableOrderingComposer
     column: $table.openWhen,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get capsuleId => $composableBuilder(
+    column: $table.capsuleId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get capsuleName => $composableBuilder(
+    column: $table.capsuleName,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LettersTableAnnotationComposer
@@ -904,6 +1041,14 @@ class $$LettersTableAnnotationComposer
 
   GeneratedColumn<String> get openWhen =>
       $composableBuilder(column: $table.openWhen, builder: (column) => column);
+
+  GeneratedColumn<String> get capsuleId =>
+      $composableBuilder(column: $table.capsuleId, builder: (column) => column);
+
+  GeneratedColumn<String> get capsuleName => $composableBuilder(
+    column: $table.capsuleName,
+    builder: (column) => column,
+  );
 }
 
 class $$LettersTableTableManager
@@ -945,6 +1090,8 @@ class $$LettersTableTableManager
                 Value<Uint8List?> audio = const Value.absent(),
                 Value<String?> sender = const Value.absent(),
                 Value<String?> openWhen = const Value.absent(),
+                Value<String?> capsuleId = const Value.absent(),
+                Value<String?> capsuleName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LettersCompanion(
                 id: id,
@@ -958,6 +1105,8 @@ class $$LettersTableTableManager
                 audio: audio,
                 sender: sender,
                 openWhen: openWhen,
+                capsuleId: capsuleId,
+                capsuleName: capsuleName,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -973,6 +1122,8 @@ class $$LettersTableTableManager
                 Value<Uint8List?> audio = const Value.absent(),
                 Value<String?> sender = const Value.absent(),
                 Value<String?> openWhen = const Value.absent(),
+                Value<String?> capsuleId = const Value.absent(),
+                Value<String?> capsuleName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LettersCompanion.insert(
                 id: id,
@@ -986,6 +1137,8 @@ class $$LettersTableTableManager
                 audio: audio,
                 sender: sender,
                 openWhen: openWhen,
+                capsuleId: capsuleId,
+                capsuleName: capsuleName,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

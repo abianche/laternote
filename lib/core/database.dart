@@ -45,7 +45,8 @@ class Letters extends Table {
   BlobColumn get audio => blob().nullable()();
 
   /// Who gave the letter, in their words, for a letter received from someone
-  /// else; null for the user's own letters. Never blank.
+  /// else, or wrote it, for one in a capsule; null for the user's own letters.
+  /// Never blank.
   TextColumn get sender => text()
       .check(sender.length.isBetweenValues(1, maxSenderLength))
       .nullable()();
@@ -57,6 +58,16 @@ class Letters extends Table {
       .check(openWhen.length.isBetweenValues(1, maxOpenWhenLength))
       .nullable()();
 
+  /// The guest-book capsule it was sealed in, a UUID shared by the capsule's
+  /// letters, which open together; null for a letter of its own. Set exactly
+  /// when [capsuleName] is.
+  TextColumn get capsuleId => text().nullable()();
+
+  /// The capsule's name, the same on all its letters. Never blank.
+  TextColumn get capsuleName => text()
+      .check(capsuleName.length.isBetweenValues(1, maxCapsuleNameLength))
+      .nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -66,7 +77,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -91,6 +102,10 @@ class AppDatabase extends _$AppDatabase {
             newColumns: [schema.letters.openWhen],
           ),
         );
+      },
+      from6To7: (m, schema) async {
+        await m.addColumn(schema.letters, schema.letters.capsuleId);
+        await m.addColumn(schema.letters, schema.letters.capsuleName);
       },
     ),
   );
