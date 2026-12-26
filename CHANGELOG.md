@@ -4,6 +4,26 @@ All notable changes to Laternote are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 Each version is tagged per platform (`<version>+<build>-android`, `<version>+<build>-ios`); its link and date are those of the newer of the two tags.
 
+## Unreleased
+
+### Added
+
+- Collect letters from guests in a guest-book capsule, for a wedding or a birthday. Pass your phone around, then seal all the letters together. They open together too.
+- Reply to your past self below an opened letter. The reply stays with the letter and shows how much later you wrote it.
+- Lock Laternote with your face, fingerprint or passcode. App lock is off until you turn it on in Settings.
+- On Android, share a letter file to Laternote from another app, such as a chat, to receive it.
+- When you give a letter as a file, the message with it explains how to open it from a chat.
+
+### Changed
+
+- On Android, letters are no longer included in your phone's cloud backup. Choose a backup folder or export your letters, or you'll lose them if you lose the phone. On Android 9 or later, a direct transfer to a new phone can still bring them along.
+- Dates and times no longer show the time zone name.
+- If a letter can't be given as a QR code, tapping "Show QR code" tells you why.
+
+### Fixed
+
+- On Android, letter files from some apps can now be opened in Laternote when you tap them.
+
 ## [1.4.0] - 2026-12-12
 
 ### Added
