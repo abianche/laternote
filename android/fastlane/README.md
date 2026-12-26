@@ -23,6 +23,14 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 Build and upload the production bundle and its release notes to Play closed testing
 
+### android beta
+
+```sh
+[bundle exec] fastlane android beta
+```
+
+Promote the closed testing release and its release notes to Play open testing
+
 ### android listing
 
 ```sh

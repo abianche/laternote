@@ -23,6 +23,10 @@ platform :ios do
     app_store_connect_api_key
     ensure_no_submitted_version
 
+    # In minutes. fastlane waits 20 before it retries a screenshot that App
+    # Store Connect failed to create.
+    ENV["SPACESHIP_SCREENSHOT_UPLOAD_TIMEOUT"] = "2"
+
     # The description is the same as on Play.
     play = "../../android/fastlane/metadata/android"
     upload_to_app_store(
@@ -32,6 +36,7 @@ platform :ios do
         "it" => File.read("#{play}/it-IT/full_description.txt")
       },
       skip_binary_upload: true,
+      automatic_release: false,
       overwrite_screenshots: true,
       # precheck can't read in-app purchases with an API key.
       precheck_include_in_app_purchases: false

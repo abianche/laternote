@@ -52,6 +52,12 @@ Do the steps in order. Fix this file in a PR whenever a release shows it is wron
 
 - [ ] Install it from Play on a device and check: compose, seal, the notification (also after a reboot), opening a message, export and import, and the app in Italian. For an update, install over the previous release and check that its messages are still there.
 - [ ] Personal developer accounts created after 13 November 2023, first release only: run a [closed test](https://support.google.com/googleplay/android-developer/answer/14151465) with at least 12 testers opted in for 14 days in a row, then apply for production access.
+- [ ] Promote the same build to open testing ([how](environments.md#upload-with-fastlane)) and check the build and its release notes in Play Console:
+
+  ```sh
+  cd android && bundle exec fastlane beta
+  ```
+
 - [ ] Promote the same build to production and send it for review.
 - [ ] After approval, install the production release from Play.
 
@@ -106,7 +112,7 @@ Follows Flutter's [iOS release guide](https://docs.flutter.dev/deployment/ios). 
 
 - [ ] The build needs no export compliance answer: `ITSAppUsesNonExemptEncryption` is `false` in `Info.plist`, since the app uses only the encryption built into iOS (Keychain). Revisit it if that changes.
 - [ ] Install it from TestFlight (internal testing) on a device and check: compose, seal, the notification (also after a restart), opening a message, export and import, and the app in Italian. For an update, install over the previous release and check that its messages are still there.
-- [ ] Select the build in the version, add "What's New" in English and Italian (not on the first release), and submit for review with manual release.
+- [ ] Select the build in the version, add "What's New" in English and Italian (not on the first release), check that the version is set to manual release (the `listing` lane sets it), and submit for review.
 - [ ] After approval, release it and install the App Store version.
 
 If any build is rejected or needs a fix after upload, start again from step 1 with a new build number.

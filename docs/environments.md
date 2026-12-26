@@ -64,6 +64,13 @@ SUPPLY_VALIDATE_ONLY=true bundle exec fastlane alpha  # checks the upload with P
 bundle exec fastlane alpha                            # releases to the closed testers
 ```
 
+The `beta` lane promotes the build number in `pubspec.yaml` from closed to open testing with its release notes, without building or uploading a bundle, and leaves the store listing alone. It stops without changing anything if that build is not the current closed testing release, or unless the repo is on `main` with no uncommitted changes. Run in `android/`:
+
+```sh
+SUPPLY_VALIDATE_ONLY=true bundle exec fastlane beta  # checks the promotion with Play, publishes nothing
+bundle exec fastlane beta                            # releases to the open testers
+```
+
 ### Play store listing
 
 `android/fastlane/metadata/android/` is the only source of the Play title, descriptions, icon, feature graphic and screenshots, in `en-US` and `it-IT`. Change them there, not in Play Console: the next upload overwrites it. The icon and feature graphic are painted by `tool/branding/` ([how](../assets/branding/README.md)).
@@ -114,7 +121,7 @@ bundle exec fastlane beta
 
 `ios/fastlane/metadata/` and `ios/fastlane/screenshots/` are the only source of the App Store name, subtitle, promotional text, keywords, URLs, copyright and screenshots, in `en-US` and `it` (`default` is for both). The description is Play's `full_description.txt`. Change them there, not in App Store Connect: the next upload overwrites it.
 
-The `listing` lane uploads them without a build and never submits for review. It needs the same setup as above, except signing. It writes to the version in `pubspec.yaml`: the version being prepared in App Store Connect is renamed to it, or a new one is created, so it must not be released yet. Run it before submitting the version for review: while a version is submitted and not yet released, the lane stops without changing anything, until you remove it from review or it is released. It also turns off phased release. "What's New" and the [header and search results art](store/listing.md#app-store-header-and-search-results) are added by hand.
+The `listing` lane uploads them without a build and never submits for review. It needs the same setup as above, except signing. It writes to the version in `pubspec.yaml`: the version being prepared in App Store Connect is renamed to it, or a new one is created, so it must not be released yet. Run it before submitting the version for review: while a version is submitted and not yet released, the lane stops without changing anything, until you remove it from review or it is released. It also sets the version to manual release and turns off phased release. A screenshot that App Store Connect fails to create is retried after 2 minutes. "What's New" and the [header and search results art](store/listing.md#app-store-header-and-search-results) are added by hand.
 
 Run in `ios/`; it opens a preview and uploads only after you confirm:
 
