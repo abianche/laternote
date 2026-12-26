@@ -1328,20 +1328,20 @@ class $AppDatabaseManager {
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The letters database in the app's documents directory, which the OS
-/// includes in device backups.
+/// The letters database in the app's documents directory, which iOS
+/// includes in device backups and Android only in transfers to a new device.
 
 @ProviderFor(appDatabase)
 final appDatabaseProvider = AppDatabaseProvider._();
 
-/// The letters database in the app's documents directory, which the OS
-/// includes in device backups.
+/// The letters database in the app's documents directory, which iOS
+/// includes in device backups and Android only in transfers to a new device.
 
 final class AppDatabaseProvider
     extends $FunctionalProvider<AppDatabase, AppDatabase, AppDatabase>
     with $Provider<AppDatabase> {
-  /// The letters database in the app's documents directory, which the OS
-  /// includes in device backups.
+  /// The letters database in the app's documents directory, which iOS
+  /// includes in device backups and Android only in transfers to a new device.
   AppDatabaseProvider._()
     : super(
         from: null,

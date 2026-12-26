@@ -19,12 +19,12 @@ CONDIVIDI IL MOMENTO
 • Manda a qualcuno una delle tue lettere sigillate, come file oppure con dei QR code se è di solo testo. La apre in Laternote e resta sigillata fino al suo momento
 
 PRIVATA PER SCELTA
-Niente account, niente pubblicità, niente analisi. Laternote non ha server e l'app non effettua richieste di rete. Le lettere sono conservate sul tuo dispositivo e sono incluse nei suoi backup (alcuni dispositivi si fermano oltre i 25 MB, che foto e messaggi vocali possono raggiungere). Se vuoi, puoi bloccare l'app con il volto, l'impronta o il codice del dispositivo.
+Niente account, niente pubblicità, niente analisi. Laternote non ha server e l'app non effettua richieste di rete. Le lettere sono conservate sul tuo dispositivo. Se vuoi, puoi bloccare l'app con il volto, l'impronta o il codice del dispositivo.
 
 RESTA TUA
 Fai il backup delle lettere in una cartella che scegli tu, oppure esportale in un file e importale su un altro dispositivo. I backup, i file esportati e le lettere che mandi non sono cifrati: conservali in un posto sicuro.
 
 DA SAPERE
-Il sigillo segue l'orologio del dispositivo: custodisce una promessa fatta a te, non è una cassaforte. Se disinstalli l'app senza un backup o un'esportazione, le lettere vanno perse.
+Il sigillo segue l'orologio del dispositivo: custodisce una promessa fatta a te, non è una cassaforte. Tieni una cartella di backup o un'esportazione: senza, se perdi il dispositivo o disinstalli l'app puoi perdere le lettere.
 
 Disponibile in italiano e inglese.

@@ -687,6 +687,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your letters are on this device, so losing it could mean losing them. Choose a folder, like one in iCloud Drive or Google Drive, and Laternote keeps a copy there up to date. You can also do this later in Settings.';
 
   @override
+  String get backupPromptBodyAndroid =>
+      'Your letters are only on this device, so if you lose it, you lose them. Choose a folder, like one in Google Drive, and Laternote keeps a copy there up to date. You can also do this later in Settings, or export your letters there.';
+
+  @override
   String get backupPromptLater => 'Ask me later';
 
   @override
@@ -762,7 +766,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tutorialDeviceBody =>
-      'There are no accounts or servers. Sealed messages are part of your device backups, and you can export them from Settings.';
+      'There are no accounts or servers. From Settings you can keep a copy of your messages in a backup folder, or export them.';
 
   @override
   String get privacyTitle => 'Privacy & data';
@@ -779,7 +783,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacySealedBody =>
-      'Laternote has no accounts and no servers. Sealed messages are stored on this device with their opening time and time zone, or their \"open when…\" note, and never leave it except in backups of your device, the backup folder you choose, exports you make or letters you give to someone as a file or a QR code. A given letter isn\'t encrypted, and anyone its file reaches, or who scans its code, can add it. The camera is used only to scan a letter someone shows you, and nothing it sees is saved.';
+      'Laternote has no accounts and no servers. Sealed messages are stored on this device with their opening time and time zone, or their \"open when…\" note, and never leave it except in backups of your iPhone or iPad, a transfer to a new device, the backup folder you choose, exports you make or letters you give to someone as a file or a QR code. A given letter isn\'t encrypted, and anyone its file reaches, or who scans its code, can add it. The camera is used only to scan a letter someone shows you, and nothing it sees is saved.';
 
   @override
   String get privacyNotificationsTitle => 'Notifications';
@@ -814,7 +818,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyBackupsBody =>
-      'Your sealed messages are included in your device\'s backup, so restoring it brings them back. Android may stop backing up a large collection, such as one with many images or voice messages; a backup folder doesn\'t have that limit. If you choose a backup folder, all your letters are written there whenever they change, as one file that isn\'t encrypted, and the app that owns the folder, like iCloud Drive or Google Drive, may sync it. The seal follows this device\'s clock: anyone who changes the clock or reads the app\'s files can open a message early.';
+      'On iPhone and iPad, your sealed messages are included in your device\'s backup, so restoring it brings them back. On Android they are never in your phone\'s cloud backup: if you lose the phone, you lose them, unless you chose a backup folder or exported them. On Android 9 or later, a direct transfer to a new phone can bring them along. If you choose a backup folder, all your letters are written there whenever they change, as one file that isn\'t encrypted, and the app that owns the folder, like iCloud Drive or Google Drive, may sync it. The seal follows this device\'s clock: anyone who changes the clock or reads the app\'s files can open a message early.';
 
   @override
   String get notificationsTitle => 'Notifications';

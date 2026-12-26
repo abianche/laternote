@@ -125,8 +125,8 @@ class AppDatabase extends _$AppDatabase {
   );
 }
 
-/// The letters database in the app's documents directory, which the OS
-/// includes in device backups.
+/// The letters database in the app's documents directory, which iOS
+/// includes in device backups and Android only in transfers to a new device.
 @Riverpod(keepAlive: true)
 AppDatabase appDatabase(Ref ref) {
   final db = AppDatabase(driftDatabase(name: 'laternote'));

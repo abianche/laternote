@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 9 to 11. Only the letters database, and only in a transfer to a new
+  device, never in a cloud backup. flutter_secure_storage's data (the draft) is
+  left out because its Keystore key doesn't survive the move
+  (docs/ARCHITECTURE.md).
+-->
+<full-backup-content>
+    <include
+        domain="root"
+        path="app_flutter/laternote.sqlite"
+        requireFlags="deviceToDeviceTransfer" />
+</full-backup-content>

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,6 +93,26 @@ void main() {
     expect(done, 6);
     expect(await repository.load(), isNull);
   });
+
+  testWidgets(
+    'says that losing the device loses the letters on Android only',
+    (tester) async {
+      await pump(tester);
+
+      await tap(tester, 'Seal');
+
+      expect(
+        find.textContaining('if you lose it, you lose them'),
+        defaultTargetPlatform == TargetPlatform.android
+            ? findsOneWidget
+            : findsNothing,
+      );
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
+  );
 
   testWidgets('choosing a folder backs up to it, with no other warning', (
     tester,
