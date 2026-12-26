@@ -19,12 +19,12 @@ SHARE THE MOMENT
 • Give one of your own sealed letters to someone as a file, or as QR codes if it's only text. They open it in Laternote, and it stays sealed until its time
 
 PRIVATE BY DESIGN
-No account, no ads, no analytics. Laternote has no servers and the app makes no network requests. Your letters are stored on your device and are included in your device's backups (some devices stop above 25 MB, which photos and voice messages can reach). An optional app lock uses your face, fingerprint or passcode.
+No account, no ads, no analytics. Laternote has no servers and the app makes no network requests. Your letters are stored on your device. An optional app lock uses your face, fingerprint or passcode.
 
 YOURS TO KEEP
 Back up your letters to a folder you choose, or export them to a file and import them on another device. Backups, exports and letters you give aren't encrypted, so keep them somewhere safe.
 
 GOOD TO KNOW
-The seal follows your device's clock, so it keeps a promise to yourself rather than locking a safe. If you uninstall the app without a backup or an export, your letters are lost.
+The seal follows your device's clock, so it keeps a promise to yourself rather than locking a safe. If you lose your device or uninstall the app without a backup or an export, your letters are lost.
 
 Available in English and Italian.

@@ -18,7 +18,7 @@ Keeps a copy of every letter in a folder the user picks, such as one in iCloud D
 - The new backup goes to a temporary file first and replaces the old one only once it is complete, so a failed or partial write leaves the previous backup as it was. A partial file is deleted when the folder still allows it; a complete one that couldn't replace the old backup is kept.
 - On Android the old backup is renamed aside before the new file takes its name, and renamed back if that fails. A copy left aside by a replace that never finished is put back before the next backup.
 - Automatic backups never slow down or fail what changed the letters: they run afterwards, the file is built off the main isolate, and their errors are recorded and told but never passed on. Backups and folder changes run one at a time.
-- The offer counts letters the user seals, not received or imported ones, nor those sealed before the app had the offer. Choosing a folder ends it for good, also if backup is turned off later; cancelling the folder picker doesn't. The offer never fails a seal.
+- The offer counts letters the user seals, not received or imported ones, nor those sealed before the app had the offer. Choosing a folder ends it for good, also if backup is turned off later; cancelling the folder picker doesn't. The offer never fails a seal. On Android it says that losing the device loses the letters; on iOS, whose device backup has them, that it could.
 - Every failed automatic backup is told, also the retry at start, because a single notice is easy to miss. Back up now reports its own.
 - The time of the last success, why the last backup failed and whether changes are still waiting are kept in secure storage, and start over with a new folder. Changes left waiting, by a failure or a killed app, are backed up on the next start, and so is everything when the status can't be read. Every backup holds all letters, so any success catches up.
 - Whether a folder's backup has something new goes by whole letters: a reply only the backup has, to a letter that is on the device, doesn't count and is lost when the backup is replaced.
@@ -33,8 +33,8 @@ Keeps a copy of every letter in a folder the user picks, such as one in iCloud D
 
 ## Why
 
-- A folder the cloud app syncs gives an off-device copy with no network code, account or cloud API in the app, and it isn't limited by Android Auto Backup's 25 MB cap (decisions log, 2026-12-12).
-- Backup is off until a folder is picked, and Android Auto Backup stops at its cap, so it is offered once there is a letter to lose. Two offers, not one per seal, to avoid nagging. The offer leaves out encryption to stay short; the privacy notice covers it.
+- A folder the cloud app syncs gives an off-device copy with no network code, account or cloud API in the app (decisions log, 2026-12-12). On Android it is the only automatic copy: letters are kept out of the cloud backup, which stops at 25 MB without the app knowing (decisions log, 2026-12-26).
+- Backup is off until a folder is picked, and an Android phone has no other backup, so it is offered once there is a letter to lose. Two offers, not one per seal, to avoid nagging. The offer leaves out encryption to stay short; the privacy notice covers it.
 - Android has no atomic replace for document providers, hence the temporary file and rename, and the check at pick time instead of a backup that can never finish.
 
 - Picking a folder checks it first because someone who reinstalls picks their old one, and the first automatic backup would replace their only copy.
