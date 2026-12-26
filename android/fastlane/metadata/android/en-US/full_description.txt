@@ -1,20 +1,30 @@
 Write now. Meet yourself later.
 
-Laternote is a personal time capsule. Write a message to your future self, choose when it opens, and seal it. Until then it stays closed.
+Laternote is a personal time capsule. Write a letter to your future self, choose when it opens, and seal it. Until then it stays closed.
 
-• Write a thought, a memory, a hope or a piece of advice
+WRITE AND SEAL
+• Write a thought, a memory, a hope or a piece of advice, with a writing prompt if you'd like a start
+• Add a photo, a voice message and the place you're writing from
 • Choose the date and time it opens, next week or years from now
-• Seal it: once sealed, it can't be edited or read until it opens
-• Get a notification when a message is ready
-• Keep your opened messages to read again
+• Or seal it with a note, such as "Open when you miss home", and open it when you choose
+• Once sealed, a letter can't be edited, or read before it opens
+
+OPEN AND ANSWER
+• Get a notification when a letter with a date is ready
+• Reply to your past self below the letter, and see how much later you answered
+• Keep your opened letters to read again, print them or save them as PDF
+
+SHARE THE MOMENT
+• Guest-book capsule: at a wedding, a birthday or New Year's Eve, pass one phone around. Each guest writes a letter, you seal them together, and they open together
+• Give a sealed letter to someone as a file or a QR code. They open it in Laternote, and it stays sealed until its time
 
 PRIVATE BY DESIGN
-No account, no ads, no analytics. Laternote has no servers and the app makes no network requests. Your messages are stored on your device and are included in your device's backups.
+No account, no ads, no analytics. Laternote has no servers and the app makes no network requests. Your letters are stored on your device and are included in your device's backups. An optional app lock uses your face, fingerprint or passcode.
 
 YOURS TO KEEP
-Export your messages to a file and import them on another device. The exported file is not encrypted, so keep it somewhere safe.
+Back up your letters to a folder you choose, or export them to a file and import them on another device. Backups, exports and letters you give aren't encrypted, so keep them somewhere safe.
 
 GOOD TO KNOW
-The seal follows your device's clock, so it keeps a promise to yourself rather than locking a safe. If you uninstall the app without a backup or an export, your messages are lost.
+The seal follows your device's clock, so it keeps a promise to yourself rather than locking a safe. If you uninstall the app without a backup or an export, your letters are lost.
 
 Available in English and Italian.
