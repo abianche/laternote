@@ -25,6 +25,6 @@ RESTA TUA
 Fai il backup delle lettere in una cartella che scegli tu, oppure esportale in un file e importale su un altro dispositivo. I backup, i file esportati e le lettere che mandi non sono cifrati: conservali in un posto sicuro.
 
 DA SAPERE
-Il sigillo segue l'orologio del dispositivo: custodisce una promessa fatta a te, non è una cassaforte. Se perdi il dispositivo o disinstalli l'app senza un backup o un'esportazione, le lettere vanno perse.
+Il sigillo segue l'orologio del dispositivo: custodisce una promessa fatta a te, non è una cassaforte. Tieni una cartella di backup o un'esportazione: senza, se perdi il dispositivo o disinstalli l'app puoi perdere le lettere.
 
 Disponibile in italiano e inglese.
