@@ -155,7 +155,7 @@ Run in `ios/`; it opens a preview and uploads only after you confirm:
 bundle exec fastlane listing
 ```
 
-The `art` lane replaces the [header and search results art](store/listing.md#app-store-header-and-search-results) in both languages, with the same rules about submitted versions but no preview. Run it only when the art changed: each run adds new copies to Apple's asset library.
+The `art` lane replaces the [header and search results art](store/listing.md#app-store-header-and-search-results) in both languages. Like `listing`, it renames the version being prepared to the one in `pubspec.yaml`, or creates it, so that version must not be released yet, and it stops while a version is submitted. It opens no preview. Run it only when the art changed: each run adds new copies to Apple's asset library.
 
 ```sh
 bundle exec fastlane art
