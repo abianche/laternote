@@ -125,6 +125,12 @@ Run in `ios/`:
 bundle exec fastlane beta
 ```
 
+The `external` lane sends the build in `pubspec.yaml`, already on TestFlight, to the external group "Close friends" without building again, and notifies them. Apple may review the build first. It stops unless the repo is on `main` with no uncommitted changes and TestFlight has processed the build. Run in `ios/`:
+
+```sh
+bundle exec fastlane external
+```
+
 ### Submit and release
 
 The `submit` lane sends the build in `pubspec.yaml` to review: it uploads the listing text and "What's New" to the version, selects the build and submits it, with manual release. It opens a preview and continues only after you confirm. It needs a clean `main` and a build that TestFlight has processed, and stops if a version is already submitted. After a rejection, run `withdraw` first: Apple keeps the rejected submission open, and a new one can't start beside it. Screenshots come from the `listing` lane, so run that first if they changed.
@@ -139,12 +145,18 @@ bundle exec fastlane release   # releases the approved version to everyone
 
 ### App Store listing
 
-`ios/fastlane/metadata/` and `ios/fastlane/screenshots/` are the only source of the App Store name, subtitle, promotional text, keywords, URLs, copyright and screenshots, in `en-US` and `it` (`default` is for both). The description is Play's `full_description.txt`. Change them there, not in App Store Connect: the next upload overwrites it.
+`ios/fastlane/metadata/` and `ios/fastlane/screenshots/` are the only source of the App Store name, subtitle, promotional text, keywords, URLs, copyright and screenshots, in `en-US` and `it` (`default` is for both). The description is Play's `full_description.txt`. The category is in `metadata/primary_category.txt` and the age rating answers are in `ios/fastlane/age_rating.json`. Change them there, not in App Store Connect: the next upload overwrites it.
 
-The `listing` lane uploads them without a build and never submits for review. It needs the same setup as above, except signing. It writes to the version in `pubspec.yaml`: the version being prepared in App Store Connect is renamed to it, or a new one is created, so it must not be released yet. Run it before submitting the version for review: while a version is submitted and not yet released, the lane stops without changing anything, until you remove it from review or it is released. It also sets the version to manual release and turns off phased release. A screenshot that App Store Connect fails to create is retried after 2 minutes. "What's New" is uploaded by `submit`; the [header and search results art](store/listing.md#app-store-header-and-search-results) is added by hand.
+The `listing` lane uploads them without a build and never submits for review. It needs the same setup as above, except signing. It writes to the version in `pubspec.yaml`: the version being prepared in App Store Connect is renamed to it, or a new one is created, so it must not be released yet. Run it before submitting the version for review: while a version is submitted and not yet released, the lane stops without changing anything, until you remove it from review or it is released. It also sets the version to manual release and turns off phased release. A screenshot that App Store Connect fails to create is retried after 2 minutes. "What's New" is uploaded by `submit`.
 
 Run in `ios/`; it opens a preview and uploads only after you confirm:
 
 ```sh
 bundle exec fastlane listing
+```
+
+The `art` lane replaces the [header and search results art](store/listing.md#app-store-header-and-search-results) in both languages. Like `listing`, it renames the version being prepared to the one in `pubspec.yaml`, or creates it, so that version must not be released yet, and it stops while a version is submitted. It opens no preview. Run it only when the art changed: each run adds new copies to Apple's asset library.
+
+```sh
+bundle exec fastlane art
 ```

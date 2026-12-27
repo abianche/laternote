@@ -1,5 +1,7 @@
 default_platform(:ios)
 
+EXTERNAL_GROUP = "Close friends"
+
 platform :ios do
   desc "Retake the App Store screenshots"
   lane :screenshots do
@@ -30,7 +32,31 @@ platform :ios do
     tag_upload(commit: commit)
   end
 
-  desc "Upload the App Store listing: text and screenshots"
+  desc "Send the TestFlight build to the external testers, without a new build"
+  lane :external do
+    ensure_git_branch(branch: "^main$")
+    ensure_git_status_clean
+    app_store_connect_api_key
+
+    # fastlane would wait forever for a build that was never uploaded, and
+    # report success for a group that doesn't exist.
+    build = app.get_builds(filter: { version: build_number, "preReleaseVersion.version": version_name }).first
+    UI.user_error!("#{version} is not ready on TestFlight. Upload it with the beta lane first") unless build&.processing_state == "VALID"
+    unless app.get_beta_groups.any? { |group| group.name == EXTERNAL_GROUP }
+      UI.user_error!("TestFlight has no group named #{EXTERNAL_GROUP}")
+    end
+
+    upload_to_testflight(
+      distribute_only: true,
+      app_version: version_name,
+      build_number: build_number,
+      distribute_external: true,
+      groups: [EXTERNAL_GROUP],
+      notify_external_testers: true
+    )
+  end
+
+  desc "Upload the App Store listing: text, screenshots, category and age rating"
   lane :listing do
     app_store_connect_api_key
     ensure_no_submitted_version
@@ -39,7 +65,33 @@ platform :ios do
     # Store Connect failed to create.
     ENV["SPACESHIP_SCREENSHOT_UPLOAD_TIMEOUT"] = "2"
 
-    upload_to_app_store(**version_options, overwrite_screenshots: true)
+    upload_to_app_store(
+      **version_options,
+      overwrite_screenshots: true,
+      app_rating_config_path: "fastlane/age_rating.json"
+    )
+  end
+
+  desc "Upload the App Store header and search results art"
+  lane :art do
+    app_store_connect_api_key
+    ensure_no_submitted_version
+
+    placements = {
+      "PRODUCT_PAGE_HEADER_ASSET" => "../docs/store/app-store-header.png",
+      "APP_STORE_SEARCH_RESULTS_ASSET" => "../docs/store/app-store-search.png"
+    }
+    upload_to_app_store(
+      app_version: version_name,
+      creative_assets: %w[en-US it].product(placements.to_a).map do |language, (type, path)|
+        { locale: language, path: path, placement_type: type, placement_group: "DEFAULT_PROFILE" }
+      end,
+      overwrite_creative_assets: true,
+      skip_binary_upload: true,
+      skip_metadata: true,
+      skip_screenshots: true,
+      run_precheck_before_submit: false
+    )
   end
 
   desc "Submit the TestFlight build for review with its text and release notes"
@@ -54,7 +106,7 @@ platform :ios do
       release_notes: release_notes,
       # The listing lane uploads them.
       skip_screenshots: true,
-      build_number: version[/\d+$/],
+      build_number: build_number,
       submit_for_review: true
     )
 
@@ -127,6 +179,14 @@ def version
   File.read("../../pubspec.yaml")[/^version: (.+)$/, 1]
 end
 
+def version_name
+  version[/^[^+]+/]
+end
+
+def build_number
+  version[/\d+$/]
+end
+
 def tag
   "#{version}-ios"
 end
@@ -143,7 +203,7 @@ end
 # "What to Test" on TestFlight and "What's New" on the App Store.
 def release_notes
   %w[en-US it].to_h do |language|
-    path = "release_notes/#{language}/#{version[/\d+$/]}.txt"
+    path = "release_notes/#{language}/#{build_number}.txt"
     UI.user_error!("Missing release notes: ios/fastlane/#{path}") unless File.exist?(path)
     [language, File.read(path)]
   end
@@ -154,7 +214,7 @@ def version_options
   # The description is the same as on Play.
   play = "../../android/fastlane/metadata/android"
   {
-    app_version: version[/^[^+]+/],
+    app_version: version_name,
     description: {
       "en-US" => File.read("#{play}/en-US/full_description.txt"),
       "it" => File.read("#{play}/it-IT/full_description.txt")
