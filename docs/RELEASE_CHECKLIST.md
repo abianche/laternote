@@ -13,7 +13,7 @@ Do the steps in order. Fix this file in a PR whenever a release shows it is wron
 ### 2. Signed build
 
 - [ ] `git switch main && git pull`; `git status` is clean and CI is green on that commit.
-- [ ] Note the commit (`git rev-parse HEAD`); it is the one to tag.
+- [ ] Note the commit (`git rev-parse HEAD`), to check the tag in step 5.
 - [ ] `android/key.properties` points at the upload keystore ([setup](environments.md#release-signing)).
 - [ ] Build:
 
@@ -70,7 +70,7 @@ If any build is rejected or needs a fix after upload, start again from step 1 wi
 
 ### 5. Tagging
 
-- [ ] The `alpha` lane tagged the commit from step 2 as `<version>+<build>-android` (e.g. `1.0.0+2-android`) and pushed the tag. If the upload worked but the tag is missing, use the `tag-android` skill.
+- [ ] The `alpha` lane tagged the commit from step 2 as `<version>+<build>-android` (e.g. `1.0.0+2-android`) and pushed the tag. If the upload worked but the tag is missing, use the `tag-android` skill, or `git push origin <tag>` if only the push failed.
 
 ## iOS
 
@@ -85,7 +85,7 @@ Follows Flutter's [iOS release guide](https://docs.flutter.dev/deployment/ios). 
 ### 2. Build and upload
 
 - [ ] `git switch main && git pull`; `git status` is clean and CI is green on that commit.
-- [ ] Note the commit (`git rev-parse HEAD`); it is the one to tag.
+- [ ] Note the commit (`git rev-parse HEAD`), to check the tag in step 5.
 - [ ] First release only: the App ID `com.althenos.laternote` exists (Xcode registers it) and an App Store Connect app record uses it, with the name in `ios/fastlane/metadata/en-US/name.txt`, primary language English (U.S.) and SKU `laternote`.
 - [ ] Build the IPA and upload it to TestFlight ([setup](environments.md#upload-to-testflight)):
 
@@ -130,4 +130,4 @@ If any build is rejected or needs a fix after upload, start again from step 1 wi
 
 ### 5. Tagging
 
-- [ ] The `beta` lane tagged the commit from step 2 as `<version>+<build>-ios` (e.g. `1.3.0+8-ios`) and pushed the tag. If the upload worked but the tag is missing, use the `tag-ios` skill. Each platform has its own tag, so a version shipped on Android still needs its iOS tag.
+- [ ] The `beta` lane tagged the commit from step 2 as `<version>+<build>-ios` (e.g. `1.3.0+8-ios`) and pushed the tag. If the upload worked but the tag is missing, use the `tag-ios` skill, or `git push origin <tag>` if only the push failed. Each platform has its own tag, so a version shipped on Android still needs its iOS tag.

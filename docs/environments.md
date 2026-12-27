@@ -127,7 +127,7 @@ bundle exec fastlane beta
 
 ### Submit and release
 
-The `submit` lane sends the build in `pubspec.yaml` to review: it uploads the listing text and "What's New" to the version, selects the build and submits it, with manual release. It opens a preview and continues only after you confirm. It needs a clean `main` and a build that TestFlight has processed, and stops if a version is already submitted. Screenshots come from the `listing` lane, so run that first if they changed.
+The `submit` lane sends the build in `pubspec.yaml` to review: it uploads the listing text and "What's New" to the version, selects the build and submits it, with manual release. It opens a preview and continues only after you confirm. It needs a clean `main` and a build that TestFlight has processed, and stops if a version is already submitted. After a rejection, run `withdraw` first: Apple keeps the rejected submission open, and a new one can't start beside it. Screenshots come from the `listing` lane, so run that first if they changed.
 
 Nothing reaches users until `release`, and then everyone gets it at once; there is no phased release. Run in `ios/`:
 
