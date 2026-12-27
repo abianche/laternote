@@ -42,6 +42,6 @@ Retake all 96 when these screens change, with one command from the repo root:
 dart run tool/screenshots/capture.dart
 ```
 
-Add `ios` or `android` to retake only that platform's. It creates its own simulators and emulator, removes them afterwards and overwrites the files above, deleting any left from a renamed or dropped screen. It needs macOS with Xcode's iOS simulators, and the Android SDK with its command-line tools and the `system-images;android-36;google_apis;arm64-v8a` image. Sample letters are in `tool/screenshots/sample_app.dart`, sizes and simulator types in `tool/screenshots/devices.dart`.
+Add `ios` or `android` to retake only that platform's; `bundle exec fastlane screenshots` in `ios/` or `android/` does the same. It creates its own simulators and emulator, removes them afterwards and overwrites the files above, deleting any left from a renamed or dropped screen. It needs macOS with Xcode's iOS simulators, and the Android SDK with its command-line tools and the `system-images;android-36;google_apis;arm64-v8a` image. Sample letters are in `tool/screenshots/sample_app.dart`, sizes and simulator types in `tool/screenshots/devices.dart`.
 
 Check the sizes against [Apple's](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) and [Google's](https://support.google.com/googleplay/android-developer/answer/9866151) current requirements.

@@ -1,13 +1,21 @@
 default_platform(:ios)
 
 platform :ios do
-  desc "Build the production IPA and upload it to TestFlight"
+  desc "Retake the App Store screenshots"
+  lane :screenshots do
+    Dir.chdir("../..") { sh("dart", "run", "tool/screenshots/capture.dart", "ios") }
+  end
+
+  desc "Build the production IPA, upload it and its release notes to TestFlight, and tag the commit"
   lane :beta do
     ensure_git_branch(branch: "^main$")
     ensure_git_status_clean
 
-    # Before the build, so a missing key fails early.
+    # Before the build, so a missing key or release notes fail early.
     app_store_connect_api_key
+    notes = release_notes
+    ensure_new_tag
+    commit = last_git_commit[:commit_hash]
 
     # `flutter build ipa` succeeds even when the IPA export fails; the clean
     # makes sure there is no old IPA to upload.
@@ -15,7 +23,11 @@ platform :ios do
     sh("flutter", "pub", "get")
     sh("flutter", "build", "ipa", "--flavor", "production")
 
-    upload_to_testflight(ipa: "../build/ios/ipa/laternote.ipa")
+    upload_to_testflight(
+      ipa: "../build/ios/ipa/laternote.ipa",
+      localized_build_info: notes.transform_values { |text| { whats_new: text } }
+    )
+    tag_upload(commit: commit)
   end
 
   desc "Upload the App Store listing: text and screenshots"
@@ -27,28 +39,70 @@ platform :ios do
     # Store Connect failed to create.
     ENV["SPACESHIP_SCREENSHOT_UPLOAD_TIMEOUT"] = "2"
 
-    # The description is the same as on Play.
-    play = "../../android/fastlane/metadata/android"
+    upload_to_app_store(**version_options, overwrite_screenshots: true)
+  end
+
+  desc "Submit the TestFlight build for review with its text and release notes, optionally as a phased release (phased:true)"
+  lane :submit do |options|
+    ensure_git_branch(branch: "^main$")
+    ensure_git_status_clean
+    app_store_connect_api_key
+    ensure_no_submitted_version
+
     upload_to_app_store(
-      app_version: File.read("../../pubspec.yaml")[/^version: (.+)\+\d+$/, 1],
-      description: {
-        "en-US" => File.read("#{play}/en-US/full_description.txt"),
-        "it" => File.read("#{play}/it-IT/full_description.txt")
-      },
-      skip_binary_upload: true,
-      automatic_release: false,
-      overwrite_screenshots: true,
-      # precheck can't read in-app purchases with an API key.
-      precheck_include_in_app_purchases: false
+      **version_options,
+      release_notes: release_notes,
+      # The listing lane uploads them.
+      skip_screenshots: true,
+      build_number: version[/\d+$/],
+      phased_release: options[:phased] == true,
+      submit_for_review: true
     )
+
+    # fastlane only prints an error when precheck blocks the submission.
+    UI.user_error!("The version was not submitted for review; see the errors above") unless review_submission
+  end
+
+  desc "Take the submitted version out of review"
+  lane :withdraw do
+    app_store_connect_api_key
+    submission = review_submission
+    UI.user_error!("No version is in review") unless submission
+
+    submission.cancel_submission
+    UI.success("Withdrawn from review. App Store Connect can take a few minutes to show it")
+  end
+
+  desc "Release the approved version on the App Store"
+  lane :release do
+    app_store_connect_api_key
+    approved = app.get_pending_release_app_store_version
+    unless approved&.app_version_state == Spaceship::ConnectAPI::AppStoreVersion::AppVersionState::PENDING_DEVELOPER_RELEASE
+      UI.user_error!("No approved version is waiting for release")
+    end
+
+    approved.create_app_store_version_release_request
+    UI.success("Released version #{approved.version_string}")
+  end
+
+  desc "Pause, resume or complete the phased release (to:pause, to:resume or to:complete)"
+  lane :phase do |options|
+    unless %w[pause resume complete].include?(options[:to])
+      UI.user_error!("Say what to do: to:pause, to:resume or to:complete")
+    end
+    app_store_connect_api_key
+    phased = app.get_live_app_store_version&.fetch_app_store_version_phased_release
+    UI.user_error!("The version on the App Store has no phased release") unless phased
+
+    phased.public_send(options[:to])
+    UI.success("Phased release: #{options[:to]}")
   end
 
   # upload_to_app_store would rename a version waiting for review and change its
   # text before failing on the locked screenshots.
   private_lane :ensure_no_submitted_version do
-    app_id = CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier)
     states = Spaceship::ConnectAPI::AppStoreVersion::AppVersionState
-    submitted = Spaceship::ConnectAPI::App.find(app_id).get_app_store_versions(
+    submitted = app.get_app_store_versions(
       filter: {
         platform: Spaceship::ConnectAPI::Platform::IOS,
         appVersionState: [
@@ -69,4 +123,59 @@ platform :ios do
       "Remove it from review or wait for its release, then run this lane again."
     )
   end
+
+  # Before the build: a build number is uploaded, and tagged, only once.
+  private_lane :ensure_new_tag do
+    if git_tag_exists(tag: tag) || git_tag_exists(tag: tag, remote: true)
+      UI.user_error!("#{tag} is already tagged. Raise the build number in pubspec.yaml")
+    end
+  end
+
+  private_lane :tag_upload do |options|
+    add_git_tag(tag: tag, message: "Laternote #{version} iOS", commit: options[:commit])
+    push_git_tags(tag: tag)
+  end
+end
+
+def version
+  File.read("../../pubspec.yaml")[/^version: (.+)$/, 1]
+end
+
+def tag
+  "#{version}-ios"
+end
+
+def app
+  Spaceship::ConnectAPI::App.find(CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier))
+end
+
+def review_submission
+  app.get_in_progress_review_submissions(platform: Spaceship::ConnectAPI::Platform::IOS)
+     .find(&:includes_app_store_version?)
+end
+
+# "What to Test" on TestFlight and "What's New" on the App Store.
+def release_notes
+  %w[en-US it].to_h do |language|
+    path = "release_notes/#{language}/#{version[/\d+$/]}.txt"
+    UI.user_error!("Missing release notes: ios/fastlane/#{path}") unless File.exist?(path)
+    [language, File.read(path)]
+  end
+end
+
+# What listing and submit both send to the version in pubspec.yaml.
+def version_options
+  # The description is the same as on Play.
+  play = "../../android/fastlane/metadata/android"
+  {
+    app_version: version[/^[^+]+/],
+    description: {
+      "en-US" => File.read("#{play}/en-US/full_description.txt"),
+      "it" => File.read("#{play}/it-IT/full_description.txt")
+    },
+    skip_binary_upload: true,
+    automatic_release: false,
+    # precheck can't read in-app purchases with an API key.
+    precheck_include_in_app_purchases: false
+  }
 end

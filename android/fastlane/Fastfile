@@ -16,12 +16,19 @@
 default_platform(:android)
 
 platform :android do
-  desc "Build and upload the production bundle and its release notes to Play closed testing"
+  desc "Retake the Play store screenshots"
+  lane :screenshots do
+    Dir.chdir("../..") { sh("dart", "run", "tool/screenshots/capture.dart", "android") }
+  end
+
+  desc "Build the production bundle, upload it and its release notes to Play closed testing, and tag the commit"
   lane :alpha do
     ensure_git_branch(branch: "^main$")
     ensure_git_status_clean
 
     ensure_release_notes(build: build_number)
+    ensure_new_tag
+    commit = last_git_commit[:commit_hash]
 
     # The clean makes sure there is no old bundle to upload.
     sh("flutter", "clean")
@@ -35,6 +42,7 @@ platform :android do
       skip_upload_images: true,
       skip_upload_screenshots: true
     )
+    tag_upload(commit: commit) unless Supply.config[:validate_only]
   end
 
   desc "Promote the closed testing release and its release notes to Play open testing"
@@ -42,20 +50,30 @@ platform :android do
     ensure_git_branch(branch: "^main$")
     ensure_git_status_clean
 
-    build = build_number
-    ensure_release_notes(build: build)
-    ensure_closed_testing_release(build: build)
+    promote(from: "alpha", to: "beta")
+  end
 
-    upload_to_play_store(
-      track: "alpha",
-      track_promote_to: "beta",
-      version_code: build,
-      skip_upload_apk: true,
-      skip_upload_aab: true,
-      skip_upload_metadata: true,
-      skip_upload_images: true,
-      skip_upload_screenshots: true
-    )
+  desc "Promote the open testing release and its release notes to production, to everyone or to a share of users (rollout:0.2)"
+  lane :production do |options|
+    ensure_git_branch(branch: "^main$")
+    ensure_git_status_clean
+
+    # Promoting again would restart a staged release.
+    if releases("production").any? { |release| build?(release, build_number) }
+      UI.user_error!("Build #{build_number} is already in production")
+    end
+    promote(from: "beta", to: "production", rollout: options[:rollout])
+  end
+
+  desc "Change the share of users who get the staged production release (to:0.5), up to everyone (to:1)"
+  lane :rollout do |options|
+    UI.user_error!("Say the share of users, for example to:0.5") unless options[:to]
+    update_staged_release(rollout: options[:to], release_status: "completed")
+  end
+
+  desc "Halt the staged production release"
+  lane :halt do
+    update_staged_release(release_status: "halted")
   end
 
   desc "Upload the Play store listing: text, images and screenshots"
@@ -78,25 +96,87 @@ platform :android do
     end
   end
 
-  # supply would also promote a draft or halted release with this build number.
-  private_lane :ensure_closed_testing_release do |options|
-    require "supply"
-    require "supply/options"
-    require "supply/reader"
+  private_lane :promote do |options|
+    ensure_release_notes(build: build_number)
 
-    # supply looks for the metadata folder once, from the directory that first
-    # reads its options, and expects android/.
-    Dir.chdir("..") do
-      Supply.config = FastlaneCore::Configuration.create(Supply::Options.available_options, { track: "alpha" })
+    # supply would also promote a draft or halted release with this build number.
+    current = releases(options[:from]).find { |release| release.status == "completed" }
+    unless current && build?(current, build_number)
+      UI.user_error!("Build #{build_number} is not the current release in the #{options[:from]} track")
     end
-    releases = Supply::Reader.new.track_meta&.releases || []
-    current = releases.find { |release| release.status == Supply::ReleaseStatus::COMPLETED }
-    next if current&.version_codes&.map(&:to_s)&.include?(options[:build].to_s)
 
-    UI.user_error!("Build #{options[:build]} is not the current closed testing release")
+    upload_to_play_store(
+      track: options[:from],
+      track_promote_to: options[:to],
+      rollout: options[:rollout],
+      version_code: build_number,
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+
+  # Works on the release in Play, not the build in pubspec.yaml, which may
+  # already be the next one.
+  private_lane :update_staged_release do |options|
+    staged = releases("production").find { |release| release.status == "inProgress" }
+    UI.user_error!("There is no staged release in production") unless staged
+
+    upload_to_play_store(
+      track: "production",
+      version_code: staged.version_codes.first,
+      # Play wants the current share to halt a release.
+      rollout: (options[:rollout] || staged.user_fraction).to_s,
+      release_status: options[:release_status],
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+
+  # Before the build: a build number is uploaded, and tagged, only once.
+  private_lane :ensure_new_tag do
+    if git_tag_exists(tag: tag) || git_tag_exists(tag: tag, remote: true)
+      UI.user_error!("#{tag} is already tagged. Raise the build number in pubspec.yaml")
+    end
+  end
+
+  private_lane :tag_upload do |options|
+    add_git_tag(tag: tag, message: "Laternote #{version} Android", commit: options[:commit])
+    push_git_tags(tag: tag)
   end
 end
 
+def version
+  File.read("../../pubspec.yaml")[/^version: (.+)$/, 1]
+end
+
 def build_number
-  File.read("../../pubspec.yaml")[/^version: .*\+(\d+)$/, 1].to_i
+  version[/\d+$/].to_i
+end
+
+def tag
+  "#{version}-android"
+end
+
+def releases(track)
+  require "supply"
+  require "supply/options"
+  require "supply/reader"
+
+  # supply looks for the metadata folder once, from the directory that first
+  # reads its options, and expects android/.
+  Dir.chdir("..") do
+    Supply.config = FastlaneCore::Configuration.create(Supply::Options.available_options, { track: track })
+  end
+  Supply::Reader.new.track_meta&.releases || []
+end
+
+def build?(release, build)
+  (release.version_codes || []).map(&:to_s).include?(build.to_s)
 end
