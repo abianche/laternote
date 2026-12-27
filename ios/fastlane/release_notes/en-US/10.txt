@@ -1,0 +1,9 @@
+New
+• Collect letters from guests in a guest-book capsule, sealed and opened together.
+• Reply to your past self below an opened letter.
+• Lock Laternote with Face ID, Touch ID or your passcode.
+• When you give a letter as a file, the message with it explains how to open it.
+
+Changed
+• Dates and times no longer show the time zone name.
+• If a letter can't be given as a QR code, Laternote tells you why.

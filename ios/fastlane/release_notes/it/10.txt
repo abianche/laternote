@@ -1,0 +1,9 @@
+Novità
+• Raccogli le lettere degli ospiti in una capsula: si sigillano e si aprono insieme.
+• Rispondi al te del passato sotto una lettera aperta.
+• Blocca Laternote con Face ID, Touch ID o codice.
+• Quando consegni una lettera come file, il messaggio che la accompagna spiega come aprirla.
+
+Modifiche
+• Date e orari non mostrano più il nome del fuso orario.
+• Se una lettera non si può consegnare con un codice QR, Laternote ti dice perché.
