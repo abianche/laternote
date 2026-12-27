@@ -45,7 +45,7 @@ Upload the App Store listing: text and screenshots
 [bundle exec] fastlane ios submit
 ```
 
-Submit the TestFlight build for review with its text and release notes, optionally as a phased release (phased:true)
+Submit the TestFlight build for review with its text and release notes
 
 ### ios withdraw
 
@@ -62,14 +62,6 @@ Take the submitted version out of review
 ```
 
 Release the approved version on the App Store
-
-### ios phase
-
-```sh
-[bundle exec] fastlane ios phase
-```
-
-Pause, resume or complete the phased release (to:pause, to:resume or to:complete)
 
 ----
 

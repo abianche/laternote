@@ -58,13 +58,13 @@ Do the steps in order. Fix this file in a PR whenever a release shows it is wron
   cd android && bundle exec fastlane beta
   ```
 
-- [ ] Promote the same build to production, which also sends it for review. Add `rollout:0.2` to start with 20% of users ([how](environments.md#upload-with-fastlane)):
+- [ ] Promote the same build to production, which also sends it for review ([how](environments.md#upload-with-fastlane)):
 
   ```sh
   cd android && bundle exec fastlane production
   ```
 
-- [ ] After approval, install the production release from Play. If it is staged, raise the share with the `rollout` lane up to `to:1`.
+- [ ] After approval, install the production release from Play.
 
 If any build is rejected or needs a fix after upload, start again from step 1 with a new build number.
 
@@ -113,7 +113,7 @@ Follows Flutter's [iOS release guide](https://docs.flutter.dev/deployment/ios). 
 
 - [ ] The build needs no export compliance answer: `ITSAppUsesNonExemptEncryption` is `false` in `Info.plist`, since the app uses only the encryption built into iOS (Keychain). Revisit it if that changes.
 - [ ] Install it from TestFlight (internal testing) on a device and check: compose, seal, the notification (also after a restart), opening a message, export and import, and the app in Italian. For an update, install over the previous release and check that its messages are still there.
-- [ ] Submit the build for review with its text, "What's New" and manual release. Add `phased:true` for a phased release ([how](environments.md#submit-and-release)):
+- [ ] Submit the build for review with its text, "What's New" and manual release ([how](environments.md#submit-and-release)):
 
   ```sh
   cd ios && bundle exec fastlane submit

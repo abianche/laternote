@@ -53,27 +53,15 @@ platform :android do
     promote(from: "alpha", to: "beta")
   end
 
-  desc "Promote the open testing release and its release notes to production, to everyone or to a share of users (rollout:0.2)"
-  lane :production do |options|
+  desc "Promote the open testing release and its release notes to production, for everyone"
+  lane :production do
     ensure_git_branch(branch: "^main$")
     ensure_git_status_clean
 
-    # Promoting again would restart a staged release.
     if releases("production").any? { |release| build?(release, build_number) }
       UI.user_error!("Build #{build_number} is already in production")
     end
-    promote(from: "beta", to: "production", rollout: options[:rollout])
-  end
-
-  desc "Change the share of users who get the staged production release (to:0.5), up to everyone (to:1)"
-  lane :rollout do |options|
-    UI.user_error!("Say the share of users, for example to:0.5") unless options[:to]
-    update_staged_release(rollout: options[:to], release_status: "completed")
-  end
-
-  desc "Halt the staged production release"
-  lane :halt do
-    update_staged_release(release_status: "halted")
+    promote(from: "beta", to: "production")
   end
 
   desc "Upload the Play store listing: text, images and screenshots"
@@ -99,7 +87,7 @@ platform :android do
   private_lane :promote do |options|
     ensure_release_notes(build: build_number)
 
-    # supply would also promote a draft or halted release with this build number.
+    # supply would also promote a draft release with this build number.
     current = releases(options[:from]).find { |release| release.status == "completed" }
     unless current && build?(current, build_number)
       UI.user_error!("Build #{build_number} is not the current release in the #{options[:from]} track")
@@ -108,32 +96,10 @@ platform :android do
     upload_to_play_store(
       track: options[:from],
       track_promote_to: options[:to],
-      rollout: options[:rollout],
       version_code: build_number,
       skip_upload_apk: true,
       skip_upload_aab: true,
       skip_upload_metadata: true,
-      skip_upload_images: true,
-      skip_upload_screenshots: true
-    )
-  end
-
-  # Works on the release in Play, not the build in pubspec.yaml, which may
-  # already be the next one.
-  private_lane :update_staged_release do |options|
-    staged = releases("production").find { |release| release.status == "inProgress" }
-    UI.user_error!("There is no staged release in production") unless staged
-
-    upload_to_play_store(
-      track: "production",
-      version_code: staged.version_codes.first,
-      # Play wants the current share to halt a release.
-      rollout: (options[:rollout] || staged.user_fraction).to_s,
-      release_status: options[:release_status],
-      skip_upload_apk: true,
-      skip_upload_aab: true,
-      skip_upload_metadata: true,
-      skip_upload_changelogs: true,
       skip_upload_images: true,
       skip_upload_screenshots: true
     )

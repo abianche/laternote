@@ -71,13 +71,10 @@ SUPPLY_VALIDATE_ONLY=true bundle exec fastlane beta  # checks the promotion with
 bundle exec fastlane beta                            # releases to the open testers
 ```
 
-The `production` lane promotes the same build from open testing to production, with the same checks, and stops if the build is already there. By default everyone gets it; `rollout:0.2` starts with 20% of users. `rollout` and `halt` then act on whatever staged release is in production, from any branch. A halted release is resumed in Play Console. Run in `android/`; `SUPPLY_VALIDATE_ONLY=true` works here too:
+The `production` lane promotes the same build from open testing to production, with the same checks, and stops if the build is already there. Everyone gets it at once; there is no staged rollout. Run in `android/`; `SUPPLY_VALIDATE_ONLY=true` works here too:
 
 ```sh
-bundle exec fastlane production              # releases to everyone
-bundle exec fastlane production rollout:0.2  # or to 20% of users first
-bundle exec fastlane rollout to:0.5          # raises the share; to:1 is everyone
-bundle exec fastlane halt                    # stops the staged release
+bundle exec fastlane production  # releases to everyone
 ```
 
 ### Play store listing
@@ -132,14 +129,12 @@ bundle exec fastlane beta
 
 The `submit` lane sends the build in `pubspec.yaml` to review: it uploads the listing text and "What's New" to the version, selects the build and submits it, with manual release. It opens a preview and continues only after you confirm. It needs a clean `main` and a build that TestFlight has processed, and stops if a version is already submitted. Screenshots come from the `listing` lane, so run that first if they changed.
 
-Nothing reaches users until `release`. Run in `ios/`:
+Nothing reaches users until `release`, and then everyone gets it at once; there is no phased release. Run in `ios/`:
 
 ```sh
-bundle exec fastlane submit              # sends the version to review
-bundle exec fastlane submit phased:true  # the same, released to users over 7 days
-bundle exec fastlane withdraw            # takes the version out of review
-bundle exec fastlane release             # releases the approved version
-bundle exec fastlane phase to:pause      # pauses a phased release; also to:resume and to:complete
+bundle exec fastlane submit    # sends the version to review
+bundle exec fastlane withdraw  # takes the version out of review
+bundle exec fastlane release   # releases the approved version to everyone
 ```
 
 ### App Store listing

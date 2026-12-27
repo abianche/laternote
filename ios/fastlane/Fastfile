@@ -42,8 +42,8 @@ platform :ios do
     upload_to_app_store(**version_options, overwrite_screenshots: true)
   end
 
-  desc "Submit the TestFlight build for review with its text and release notes, optionally as a phased release (phased:true)"
-  lane :submit do |options|
+  desc "Submit the TestFlight build for review with its text and release notes"
+  lane :submit do
     ensure_git_branch(branch: "^main$")
     ensure_git_status_clean
     app_store_connect_api_key
@@ -55,7 +55,6 @@ platform :ios do
       # The listing lane uploads them.
       skip_screenshots: true,
       build_number: version[/\d+$/],
-      phased_release: options[:phased] == true,
       submit_for_review: true
     )
 
@@ -83,19 +82,6 @@ platform :ios do
 
     approved.create_app_store_version_release_request
     UI.success("Released version #{approved.version_string}")
-  end
-
-  desc "Pause, resume or complete the phased release (to:pause, to:resume or to:complete)"
-  lane :phase do |options|
-    unless %w[pause resume complete].include?(options[:to])
-      UI.user_error!("Say what to do: to:pause, to:resume or to:complete")
-    end
-    app_store_connect_api_key
-    phased = app.get_live_app_store_version&.fetch_app_store_version_phased_release
-    UI.user_error!("The version on the App Store has no phased release") unless phased
-
-    phased.public_send(options[:to])
-    UI.success("Phased release: #{options[:to]}")
   end
 
   # upload_to_app_store would rename a version waiting for review and change its
