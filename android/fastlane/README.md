@@ -15,13 +15,21 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 ## Android
 
+### android screenshots
+
+```sh
+[bundle exec] fastlane android screenshots
+```
+
+Retake the Play store screenshots
+
 ### android alpha
 
 ```sh
 [bundle exec] fastlane android alpha
 ```
 
-Build and upload the production bundle and its release notes to Play closed testing
+Build the production bundle, upload it and its release notes to Play closed testing, and tag the commit
 
 ### android beta
 
@@ -30,6 +38,14 @@ Build and upload the production bundle and its release notes to Play closed test
 ```
 
 Promote the closed testing release and its release notes to Play open testing
+
+### android production
+
+```sh
+[bundle exec] fastlane android production
+```
+
+Promote the open testing release and its release notes to production, for everyone
 
 ### android listing
 

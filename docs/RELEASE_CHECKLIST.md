@@ -13,7 +13,7 @@ Do the steps in order. Fix this file in a PR whenever a release shows it is wron
 ### 2. Signed build
 
 - [ ] `git switch main && git pull`; `git status` is clean and CI is green on that commit.
-- [ ] Note the commit (`git rev-parse HEAD`); it is the one to tag.
+- [ ] Note the commit (`git rev-parse HEAD`), to check the tag in step 5.
 - [ ] `android/key.properties` points at the upload keystore ([setup](environments.md#release-signing)).
 - [ ] Build:
 
@@ -58,19 +58,19 @@ Do the steps in order. Fix this file in a PR whenever a release shows it is wron
   cd android && bundle exec fastlane beta
   ```
 
-- [ ] Promote the same build to production and send it for review.
+- [ ] Promote the same build to production, which also sends it for review ([how](environments.md#upload-with-fastlane)):
+
+  ```sh
+  cd android && bundle exec fastlane production
+  ```
+
 - [ ] After approval, install the production release from Play.
 
 If any build is rejected or needs a fix after upload, start again from step 1 with a new build number.
 
 ### 5. Tagging
 
-- [ ] Tag the commit from step 2 as `<version>+<build>-android` (e.g. `1.0.0+2-android`) and push it, with the `tag-android` skill or by hand:
-
-  ```sh
-  git tag -a 1.0.0+2-android <commit> -m "Laternote 1.0.0+2 Android"
-  git push origin 1.0.0+2-android
-  ```
+- [ ] The `alpha` lane tagged the commit from step 2 as `<version>+<build>-android` (e.g. `1.0.0+2-android`) and pushed the tag. If the upload worked but the tag is missing, use the `tag-android` skill, or `git push origin <tag>` if only the push failed.
 
 ## iOS
 
@@ -80,11 +80,12 @@ Follows Flutter's [iOS release guide](https://docs.flutter.dev/deployment/ios). 
 
 - [ ] Set `version:` in `pubspec.yaml` ([scheme](environments.md#versioning)) and merge it through its own issue and PR.
 - [ ] The build number has never been uploaded to App Store Connect.
+- [ ] The same PR adds the release notes for that build number in English and Italian ([where](environments.md#upload-to-testflight)).
 
 ### 2. Build and upload
 
 - [ ] `git switch main && git pull`; `git status` is clean and CI is green on that commit.
-- [ ] Note the commit (`git rev-parse HEAD`); it is the one to tag.
+- [ ] Note the commit (`git rev-parse HEAD`), to check the tag in step 5.
 - [ ] First release only: the App ID `com.althenos.laternote` exists (Xcode registers it) and an App Store Connect app record uses it, with the name in `ios/fastlane/metadata/en-US/name.txt`, primary language English (U.S.) and SKU `laternote`.
 - [ ] Build the IPA and upload it to TestFlight ([setup](environments.md#upload-to-testflight)):
 
@@ -112,11 +113,21 @@ Follows Flutter's [iOS release guide](https://docs.flutter.dev/deployment/ios). 
 
 - [ ] The build needs no export compliance answer: `ITSAppUsesNonExemptEncryption` is `false` in `Info.plist`, since the app uses only the encryption built into iOS (Keychain). Revisit it if that changes.
 - [ ] Install it from TestFlight (internal testing) on a device and check: compose, seal, the notification (also after a restart), opening a message, export and import, and the app in Italian. For an update, install over the previous release and check that its messages are still there.
-- [ ] Select the build in the version, add "What's New" in English and Italian (not on the first release), check that the version is set to manual release (the `listing` lane sets it), and submit for review.
-- [ ] After approval, release it and install the App Store version.
+- [ ] Submit the build for review with its text, "What's New" and manual release ([how](environments.md#submit-and-release)):
+
+  ```sh
+  cd ios && bundle exec fastlane submit
+  ```
+
+- [ ] After approval, release it and install the App Store version:
+
+  ```sh
+  cd ios && bundle exec fastlane release
+  ```
+
 
 If any build is rejected or needs a fix after upload, start again from step 1 with a new build number.
 
 ### 5. Tagging
 
-- [ ] Tag the commit from step 2 as `<version>+<build>-ios` (e.g. `1.3.0+8-ios`) and push it, with the `tag-ios` skill or by hand. Each platform has its own tag, so a version shipped on Android still needs its iOS tag.
+- [ ] The `beta` lane tagged the commit from step 2 as `<version>+<build>-ios` (e.g. `1.3.0+8-ios`) and pushed the tag. If the upload worked but the tag is missing, use the `tag-ios` skill, or `git push origin <tag>` if only the push failed. Each platform has its own tag, so a version shipped on Android still needs its iOS tag.
