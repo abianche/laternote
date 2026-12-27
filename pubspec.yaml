@@ -31,9 +31,9 @@ dependencies:
   package_info_plus: ^10.2.2
   url_launcher: ^6.3.3
   image_picker: ^1.2.4
-  path_provider: ^2.1.6
-  pdf: ^3.13.1
-  printing: ^5.15.1
+  path_provider: ^2.1.7
+  pdf: ^3.14.0
+  printing: ^6.0.0
   image: ^4.13.1
   record: ^7.2.0
   audioplayers: ^6.8.1
@@ -53,7 +53,7 @@ dev_dependencies:
   drift_dev: ^2.36.0
   flutter_launcher_icons: ^0.14.4
   flutter_native_splash: ^2.4.8
-  pigeon: ^30.0.4
+  pigeon: ^31.1.0
 flutter:
   generate: true
 
