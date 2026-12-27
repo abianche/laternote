@@ -1,6 +1,6 @@
 # Store privacy forms
 
-Drafted answers. Check them again whenever a dependency, permission or data flow changes.
+Drafted answers, filled in by hand in both consoles. Check them again whenever a dependency, permission or data flow changes.
 
 ## Google Play: Data safety
 

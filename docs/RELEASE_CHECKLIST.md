@@ -104,8 +104,8 @@ Follows Flutter's [iOS release guide](https://docs.flutter.dev/deployment/ios). 
   cd ios && bundle exec fastlane listing
   ```
 
-- [ ] The header and search results art from [listing.md](store/listing.md#app-store-header-and-search-results) is uploaded, and Preview shows the envelope and wordmark in view.
-- [ ] Category and age rating are set, and the support and privacy policy URLs load.
+- [ ] If the header or search results art from [listing.md](store/listing.md#app-store-header-and-search-results) changed, upload it with `bundle exec fastlane art`. Preview in App Store Connect shows the envelope and wordmark in view.
+- [ ] The answers in `ios/fastlane/age_rating.json` still match the app; the support and privacy policy URLs load.
 - [ ] App Privacy matches [privacy-forms.md](store/privacy-forms.md).
 - [ ] Pricing and Availability are set. The China mainland security assessment is "No": the app has no messaging between people and no AI-generated content.
 
@@ -113,6 +113,12 @@ Follows Flutter's [iOS release guide](https://docs.flutter.dev/deployment/ios). 
 
 - [ ] The build needs no export compliance answer: `ITSAppUsesNonExemptEncryption` is `false` in `Info.plist`, since the app uses only the encryption built into iOS (Keychain). Revisit it if that changes.
 - [ ] Install it from TestFlight (internal testing) on a device and check: compose, seal, the notification (also after a restart), opening a message, export and import, and the app in Italian. For an update, install over the previous release and check that its messages are still there.
+- [ ] Optional: send the same build to the external testers ([how](environments.md#upload-to-testflight)):
+
+  ```sh
+  cd ios && bundle exec fastlane external
+  ```
+
 - [ ] Submit the build for review with its text, "What's New" and manual release ([how](environments.md#submit-and-release)):
 
   ```sh

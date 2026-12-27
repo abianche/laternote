@@ -31,13 +31,29 @@ Retake the App Store screenshots
 
 Build the production IPA, upload it and its release notes to TestFlight, and tag the commit
 
+### ios external
+
+```sh
+[bundle exec] fastlane ios external
+```
+
+Send the TestFlight build to the external testers, without a new build
+
 ### ios listing
 
 ```sh
 [bundle exec] fastlane ios listing
 ```
 
-Upload the App Store listing: text and screenshots
+Upload the App Store listing: text, screenshots, category and age rating
+
+### ios art
+
+```sh
+[bundle exec] fastlane ios art
+```
+
+Upload the App Store header and search results art
 
 ### ios submit
 

@@ -6,7 +6,7 @@ Both share the privacy policy URL, https://althenos.com/laternote/privacy/.
 
 ## App Store header and search results
 
-`app-store-header.png` (5244×2950) and `app-store-search.png` (3840×2560): the product page header and search results art in App Store Connect, both languages, uploaded by hand. RGB PNG without alpha, painted by `tool/branding/` ([how](../../assets/branding/README.md)). The App Store crops them per device and orientation, so the content stays small and centred; check it with Preview in App Store Connect.
+`app-store-header.png` (5244×2950) and `app-store-search.png` (3840×2560): the product page header and search results art in App Store Connect, both languages, uploaded [with the `art` lane](../environments.md#app-store-listing). RGB PNG without alpha, painted by `tool/branding/` ([how](../../assets/branding/README.md)). The App Store crops them per device and orientation, so the content stays small and centred; check it with Preview in App Store Connect.
 
 ## Screenshots
 
