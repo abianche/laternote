@@ -20,6 +20,7 @@ import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/data/scheduled_message.dart';
 import 'package:laternote/features/messages/presentation/message_screen.dart';
 import 'package:laternote/features/messages/presentation/opened_capsule_screen.dart';
+import 'package:laternote/features/messages/presentation/seal_panel.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
 import 'package:laternote/features/tutorial/data/tutorial_repository.dart';
 import 'package:laternote/l10n/app_localizations.dart';
@@ -183,6 +184,7 @@ void main() {
     container.read(guestModeProvider.notifier).leave();
     await tester.pumpAndSettle();
 
+    expect(find.textContaining('Once sealed, nobody'), findsOneWidget);
     await sew(tester);
     expect(container.read(guestCapsuleProvider).requireValue, isNotNull);
     expect(messages.upcoming, isEmpty);
@@ -195,12 +197,31 @@ void main() {
     await ownerPage(tester);
     await sew(tester);
     expect(
-      find.text(AppLocalizationsEn().errorUnexpected).hitTestable(),
+      find
+          .descendant(
+            of: find.byType(SealPanel),
+            matching: find.text(AppLocalizationsEn().errorUnexpected),
+          )
+          .hitTestable(),
       findsOneWidget,
     );
     expect(messages.upcoming, isEmpty);
 
     messages.error = null;
+    await sew(tester);
+    expect(messages.upcoming, hasLength(1));
+  });
+
+  testWidgets('the needle of a capsule is in reach on a small screen', (
+    tester,
+  ) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(320, 480);
+    addTearDown(tester.view.reset);
+    await ownerPage(tester);
+
+    expect(sewingStrip.hitTestable(), findsOneWidget);
     await sew(tester);
     expect(messages.upcoming, hasLength(1));
   });
@@ -238,8 +259,7 @@ void main() {
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearAllTestValues);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(sewingStrip);
-      await tester.pumpAndSettle();
+      expect(sewingStrip.hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       tester.semantics.performAction(

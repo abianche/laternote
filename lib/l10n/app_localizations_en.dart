@@ -622,11 +622,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reviewSealedHint =>
-      'Let go before the end and the thread comes out. Once sealed, you can\'t read it until it opens.';
+      'Once sealed, you can\'t read it until it opens.';
+
+  @override
+  String get reviewOpens => 'When does it open?';
+
+  @override
+  String get reviewLetter => 'Your letter';
 
   @override
   String get reviewSealedWhenChosenHint =>
-      'Let go before the end and the thread comes out. Once sealed, you can\'t read it until you choose to open it.';
+      'Once sealed, you can\'t read it until you choose to open it.';
 
   @override
   String get reviewSealButton => 'Seal message';
@@ -1442,10 +1448,12 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count letters will be sealed together.',
-      one: '1 letter will be sealed.',
+      other:
+          '$count letters will be sealed together. Nobody can add letters or read them until it opens.',
+      one: '1 letter will be sealed. Nobody can add letters or read them until it opens.',
+      zero: 'Once sealed, nobody can add letters or read them until it opens.',
     );
-    return 'Let go before the end and the thread comes out. $_temp0 Nobody can add letters or read them until it opens.';
+    return '$_temp0';
   }
 
   @override

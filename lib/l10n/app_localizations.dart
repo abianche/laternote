@@ -1076,13 +1076,25 @@ abstract class AppLocalizations {
   /// No description provided for @reviewSealedHint.
   ///
   /// In en, this message translates to:
-  /// **'Let go before the end and the thread comes out. Once sealed, you can\'t read it until it opens.'**
+  /// **'Once sealed, you can\'t read it until it opens.'**
   String get reviewSealedHint;
+
+  /// No description provided for @reviewOpens.
+  ///
+  /// In en, this message translates to:
+  /// **'When does it open?'**
+  String get reviewOpens;
+
+  /// No description provided for @reviewLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Your letter'**
+  String get reviewLetter;
 
   /// No description provided for @reviewSealedWhenChosenHint.
   ///
   /// In en, this message translates to:
-  /// **'Let go before the end and the thread comes out. Once sealed, you can\'t read it until you choose to open it.'**
+  /// **'Once sealed, you can\'t read it until you choose to open it.'**
   String get reviewSealedWhenChosenHint;
 
   /// No description provided for @reviewSealButton.
@@ -2399,7 +2411,7 @@ abstract class AppLocalizations {
   /// No description provided for @capsuleSealHint.
   ///
   /// In en, this message translates to:
-  /// **'Let go before the end and the thread comes out. {count, plural, =1{1 letter will be sealed.} other{{count} letters will be sealed together.}} Nobody can add letters or read them until it opens.'**
+  /// **'{count, plural, =0{Once sealed, nobody can add letters or read them until it opens.} =1{1 letter will be sealed. Nobody can add letters or read them until it opens.} other{{count} letters will be sealed together. Nobody can add letters or read them until it opens.}}'**
   String capsuleSealHint(int count);
 
   /// No description provided for @capsuleSealing.

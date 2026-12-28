@@ -11,7 +11,6 @@ import '../../../core/error_message.dart';
 import '../../../core/ui/letter_paper.dart';
 import '../../../core/ui/stitches.dart';
 import '../../../core/ui/knit.dart';
-import '../../../core/ui/sew_to_seal.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/ui/form_widgets.dart';
 import '../../backup/presentation/backup_prompt.dart';
@@ -22,14 +21,15 @@ import 'delivery_format.dart';
 import 'letter_image.dart';
 import 'letter_place.dart';
 import 'opening_fields.dart';
+import 'seal_panel.dart';
 import 'sealing_scope.dart';
 import 'voice_message.dart';
 
-/// The draft read back before sealing, where the user chooses when it opens:
-/// at a date and time, or when they choose, with an "open when…" note.
+/// Where the user chooses when the draft opens, at a date and time or when
+/// they choose, with an "open when…" note, and reads it back before sealing.
 /// Sewing the envelope shut checks that choice and saves the message, then
 /// the app moves on to the sealed list. If either fails the thread comes out
-/// and the reason is shown. Back and everything else is off while sealing.
+/// and the reason is shown. The needle stays in reach at the bottom. Back and everything else is off while sealing.
 class ReviewScreen extends ConsumerStatefulWidget {
   const ReviewScreen({super.key});
 
@@ -43,7 +43,6 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
 
   final _formKey = GlobalKey<FormState>();
   final _openingKey = GlobalKey();
-  final _errorKey = GlobalKey();
   late final AppLifecycleListener _lifecycle;
 
   /// Whether sealing was tried, so a missing date shows its error.
@@ -74,7 +73,8 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         validateDeliverAt(draft.deliverAt, ref.read(clockProvider)()) == null;
     setState(() => _showErrors = true);
     if (!noteValid || !dateValid) {
-      unawaited(revealAfterBuild(_openingKey));
+      // The error is below the field.
+      unawaited(revealAfterBuild(_openingKey, end: true));
       return false;
     }
     FocusManager.instance.primaryFocus?.unfocus();
@@ -83,7 +83,6 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     if (!mounted) return false;
     if (!ref.read(sealMessageControllerProvider).hasError) return true;
     setState(() => _sealing = null);
-    unawaited(revealAfterBuild(_errorKey));
     return false;
   }
 
@@ -116,7 +115,6 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     final draft = _sealing ?? ref.watch(composeDraftProvider).requireValue;
     final state = ref.watch(sealMessageControllerProvider);
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final saveFailed = ref.watch(draftSaveFailedProvider);
     return SealingScope(
       sealing: sealing,
@@ -133,6 +131,23 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  _Heading(l10n.reviewOpens),
+                  OpeningFields(
+                    key: _openingKey,
+                    opening: draft.opening,
+                    showErrors: _showErrors,
+                    onDeliverAt: ref
+                        .read(composeDraftProvider.notifier)
+                        .setDeliverAt,
+                    onOpensWhenChosen: ref
+                        .read(composeDraftProvider.notifier)
+                        .setOpensWhenChosen,
+                    onOpenWhen: ref
+                        .read(composeDraftProvider.notifier)
+                        .setOpenWhen,
+                  ),
+                  const SizedBox(height: 24),
+                  _Heading(l10n.reviewLetter),
                   LetterPaper(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -152,62 +167,50 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                     LetterImage(image),
                   ],
                   const SizedBox(height: 24),
-                  OpeningFields(
-                    key: _openingKey,
-                    opening: draft.opening,
-                    showErrors: _showErrors,
-                    onDeliverAt: ref
-                        .read(composeDraftProvider.notifier)
-                        .setDeliverAt,
-                    onOpensWhenChosen: ref
-                        .read(composeDraftProvider.notifier)
-                        .setOpensWhenChosen,
-                    onOpenWhen: ref
-                        .read(composeDraftProvider.notifier)
-                        .setOpenWhen,
-                  ),
-                  const SizedBox(height: 24),
-                  SewToSeal(
-                    label: l10n.reviewSealButton,
-                    instruction: l10n.sewToSeal,
-                    sealingLabel: l10n.reviewSealing,
-                    onSewn: _seal,
-                    onSealed: _sealed,
-                  ),
-                  FormErrorText(key: _errorKey, errorMessage(context, state)),
-                  const SizedBox(height: 16),
-                  Text(
-                    draft.opensWhenChosen
-                        ? l10n.reviewSealedWhenChosenHint
-                        : l10n.reviewSealedHint,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 16),
                   OutlinedButton(
                     onPressed: sealing ? null : () => context.pop(),
                     child: Text(l10n.reviewEdit),
                   ),
-                  // Picking a date or writing the note saves the draft here
-                  // too.
-                  if (saveFailed) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      l10n.composeSaveFailed,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.error,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
                 ],
               ),
             ),
           ),
         ),
+        bottomNavigationBar: SealPanel(
+          label: l10n.reviewSealButton,
+          sealingLabel: l10n.reviewSealing,
+          hint: draft.opensWhenChosen
+              ? l10n.reviewSealedWhenChosenHint
+              : l10n.reviewSealedHint,
+          // Picking a date or writing the note saves the draft here too.
+          error:
+              errorMessage(context, state) ??
+              (saveFailed ? l10n.composeSaveFailed : null),
+          onSewn: _seal,
+          onSealed: _sealed,
+        ),
       ),
     );
   }
+}
+
+/// Names a part of the page.
+class _Heading extends StatelessWidget {
+  const _Heading(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+    child: Semantics(
+      header: true,
+      child: Text(
+        text,
+        style: Knit.of(
+          context,
+        ).label.copyWith(color: Theme.of(context).colorScheme.secondary),
+      ),
+    ),
+  );
 }
