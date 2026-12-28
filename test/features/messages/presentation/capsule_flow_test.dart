@@ -154,7 +154,7 @@ void main() {
     expect(find.text('Wedding'), findsOneWidget);
     expect(find.text('2 letters\nOn our anniversary'), findsOneWidget);
     expect(find.text('tap to open'), findsOneWidget);
-    await tap(tester, find.byTooltip('Details'));
+    await tap(tester, find.byTooltip('Details, Wedding'));
     expect(find.text('Delete'), findsOneWidget);
     expect(find.text('Give'), findsNothing);
     expect(find.textContaining('Bob'), findsNothing);
@@ -331,7 +331,7 @@ void main() {
       container.read(routerProvider).go(Routes.sealed);
       await tester.pumpAndSettle();
 
-      await tap(tester, find.byTooltip('Details'));
+      await tap(tester, find.byTooltip('Details, Wedding'));
       await tap(tester, find.text('Delete'));
       expect(find.textContaining('Its 2 letters'), findsOneWidget);
       await tap(

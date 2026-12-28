@@ -194,7 +194,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sealedOpeningSoon => 'Opening soon';
 
   @override
-  String get sealedDetails => 'Details';
+  String sealedDetails(String letter) {
+    return 'Details, $letter';
+  }
 
   @override
   String get sealedOpens => 'Opens';

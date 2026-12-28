@@ -57,7 +57,7 @@ void main() {
 
   /// Taps the tab of the label of row [index].
   Future<void> pullLabel(WidgetTester tester, [int index = 0]) async {
-    await tester.tap(find.byTooltip('Details').at(index));
+    await tester.tap(find.byTooltip(RegExp('^Details, ')).at(index));
     await tester.pumpAndSettle();
   }
 
@@ -778,7 +778,7 @@ void main() {
       await pullLabel(tester);
 
       Future<void> startClosing() async {
-        await tester.tap(find.byTooltip('Details'));
+        await tester.tap(find.byTooltip(RegExp('^Details, ')));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));
       }
@@ -803,7 +803,7 @@ void main() {
       await tester.pumpAndSettle();
       final closed = tester.getSize(find.byType(SewnLabel)).height;
 
-      await tester.tap(find.byTooltip('Details'));
+      await tester.tap(find.byTooltip(RegExp('^Details, ')));
       await tester.pump();
       final open = tester.getSize(find.byType(SewnLabel)).height;
       expect(open, greaterThan(closed));
@@ -824,13 +824,69 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(
-        find.descendant(of: last, matching: find.byTooltip('Details')),
+        find.descendant(
+          of: last,
+          matching: find.byTooltip(RegExp('^Details, ')),
+        ),
       );
       await tester.pumpAndSettle();
       expect(tester.getBottomLeft(find.text('Delete')).dy, lessThan(600 - 88));
     });
 
     for (final locale in AppLocalizations.supportedLocales) {
+      testWidgets('with long names fits large text, $locale', (tester) async {
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = const Size(320, 640);
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        final l10n = lookupAppLocalizations(locale);
+        // 40 characters, the most a name can have, with nowhere to break.
+        final longName = 'W' * 40;
+        ScheduledMessage from(String id, int day, {bool inCapsule = false}) =>
+            ScheduledMessage(
+              id: id,
+              scheduledFor: DateTime(2030, 6, 1, 9),
+              timezone: 'Europe/Rome',
+              createdAt: DateTime(2029, 12, day),
+              sender: longName,
+              capsule: inCapsule ? (id: 'capsule', name: longName) : null,
+            );
+
+        for (final (letters, last) in [
+          ([from('received', 24)], l10n.sealedWrittenBy),
+          (
+            [
+              from('a', 24, inCapsule: true),
+              from('b', 25, inCapsule: true),
+            ],
+            l10n.sealedWrittenOn,
+          ),
+        ]) {
+          await tester.pumpWidget(const SizedBox());
+          repository.upcoming
+            ..clear()
+            ..addAll(letters);
+          await pump(tester, locale: locale, theme: appTheme);
+          await tester.pumpAndSettle();
+          final tab = find.byTooltip(
+            RegExp('^${RegExp.escape(l10n.sealedDetails(''))}'),
+          );
+          await tester.ensureVisible(tab);
+          await tester.pumpAndSettle();
+          await tester.tap(tab);
+          await tester.pumpAndSettle();
+
+          expect(tester.takeException(), isNull);
+          expect(find.text(last), findsOneWidget);
+          final (_, value) = onLabel(tester).last;
+          final width = tester.getRect(find.text(value).last);
+          expect(width.left, greaterThanOrEqualTo(0));
+          expect(width.right, lessThanOrEqualTo(320));
+        }
+      });
+
       testWidgets('works with a screen reader and fits large text, $locale', (
         tester,
       ) async {
@@ -845,9 +901,12 @@ void main() {
         repository.upcoming.add(message('a', 1));
         await pump(tester, locale: locale, theme: appTheme);
         await tester.pumpAndSettle();
+        final opens = MaterialLocalizations.of(
+          tester.element(find.byType(UpcomingMessagesList)),
+        ).formatShortDate(DateTime(2030, 6, 1));
 
         final tab = find.semantics.byPredicate(
-          (node) => node.tooltip == l10n.sealedDetails,
+          (node) => node.tooltip == l10n.sealedDetails(opens),
         );
         expect(
           tab,

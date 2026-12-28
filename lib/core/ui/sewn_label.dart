@@ -26,7 +26,7 @@ class SewnLabel extends StatefulWidget {
   final bool open;
   final VoidCallback onToggle;
 
-  /// What the tab is for.
+  /// What the tab is for, and of which card.
   final String name;
 
   /// What is written on the label, each with its value.

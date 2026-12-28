@@ -361,7 +361,7 @@ class _LabelledTile extends ConsumerWidget {
     return SewnLabel(
       open: open,
       onToggle: onToggle,
-      name: l10n.sealedDetails,
+      name: l10n.sealedDetails(title),
       clearance: _buttonRoom,
       details: [(l10n.sealedOpens, _opensAt(context, openingSoon)), ...details],
       actions: openingSoon ? const [] : actions,

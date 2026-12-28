@@ -53,7 +53,7 @@
   "sealedLoading": "Caricamento dei messaggi sigillati… Intanto puoi iniziarne uno nuovo.",
   "sealedEmpty": "Ancora nessun messaggio sigillato. Tocca Nuovo messaggio per scrivere al te del futuro.",
   "sealedOpeningSoon": "Si apre a breve",
-  "sealedDetails": "Dettagli",
+  "sealedDetails": "Dettagli, {letter}",
   "sealedOpens": "Si apre",
   "sealedOpensAt": "alle {time}",
   "sealedOpensWhenChosen": "quando vuoi tu",

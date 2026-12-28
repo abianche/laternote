@@ -377,11 +377,11 @@ abstract class AppLocalizations {
   /// **'Opening soon'**
   String get sealedOpeningSoon;
 
-  /// Names the button that pulls out a sealed letter's label.
+  /// Names the button that pulls out a sealed letter's label; letter is its date, note or capsule name.
   ///
   /// In en, this message translates to:
-  /// **'Details'**
-  String get sealedDetails;
+  /// **'Details, {letter}'**
+  String sealedDetails(String letter);
 
   /// No description provided for @sealedOpens.
   ///
