@@ -10,17 +10,17 @@ abstract final class YarnNeedle {
   /// The needle lying along the x axis, from its head at zero to its tip at
   /// [length]. The eye is a hole, so what is behind it shows.
   static Path shape(double length) {
-    const head = 5.5;
+    const head = 4.6;
     const tip = 2.0;
     return Path()
       ..fillType = PathFillType.evenOdd
       ..moveTo(head, -head)
-      ..cubicTo(length * 0.45, -head, length * 0.6, -3.5, length - tip, -tip)
+      ..cubicTo(length * 0.45, -head, length * 0.6, -3, length - tip, -tip)
       ..arcToPoint(
         Offset(length - tip, tip),
         radius: const Radius.circular(tip),
       )
-      ..cubicTo(length * 0.6, 3.5, length * 0.45, head, head, head)
+      ..cubicTo(length * 0.6, 3, length * 0.45, head, head, head)
       ..arcToPoint(
         const Offset(head, -head),
         radius: const Radius.circular(head),
@@ -31,9 +31,9 @@ abstract final class YarnNeedle {
           Rect.fromCenter(
             center: const Offset(eye, 0),
             width: 14,
-            height: 5,
+            height: 4.2,
           ),
-          const Radius.circular(2.5),
+          const Radius.circular(2.1),
         ),
       );
   }
