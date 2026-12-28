@@ -80,7 +80,7 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 - Sealed letters hang on a thread that starts at a needle marked "today": the longer the wait between two, the longer the thread, with a coil past a year. Letters that open when the user chooses are pinned below it.
 - A Sealed row stays plain; its details and actions are on a fabric label pulled out from its edge, one at a time. With a date, the label also shows the wait as a scarf that grows until it opens.
 - A voice message is a ball of yarn that unwinds while recording, its thread following the voice; on playback a sewn button moves along an even thread.
-- What a screen is for stays in reach: compose's Voice, Photo, Place and Seal are in a bar at the bottom, above the keyboard.
+- What a screen is for stays in reach: compose's Voice, Photo, Place and Seal are in a bar at the bottom, above the keyboard, and the needle that seals is in a panel at the bottom of review and the capsule's page. Review starts with when the letter opens.
 - Drawn pieces and the `Knit` extension live in `core/ui/` ([Drawn UI](../lib/core/ui/CLAUDE.md)).
 - Animations are skipped when the OS turns them off and never change what is saved or where the app goes.
 
