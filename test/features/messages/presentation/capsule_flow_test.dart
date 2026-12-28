@@ -152,10 +152,12 @@ void main() {
 
     expect(messages.upcoming.map((m) => m.sender), ['Bob', 'Eve']);
     expect(find.text('Wedding'), findsOneWidget);
-    expect(find.text('On our anniversary'), findsOneWidget);
-    expect(find.text('2 letters, tap to open'), findsOneWidget);
+    expect(find.text('2 letters\nOn our anniversary'), findsOneWidget);
+    expect(find.text('tap to open'), findsOneWidget);
+    await tap(tester, find.byTooltip('Details'));
+    expect(find.text('Delete'), findsOneWidget);
+    expect(find.text('Give'), findsNothing);
     expect(find.textContaining('Bob'), findsNothing);
-    expect(find.byTooltip('Give to someone'), findsNothing);
   });
 
   testWidgets('the next guest sees nothing of the letter before', (
@@ -329,9 +331,16 @@ void main() {
       container.read(routerProvider).go(Routes.sealed);
       await tester.pumpAndSettle();
 
-      await tap(tester, find.byTooltip('Delete'));
-      expect(find.textContaining('Its 2 letters'), findsOneWidget);
+      await tap(tester, find.byTooltip('Details'));
       await tap(tester, find.text('Delete'));
+      expect(find.textContaining('Its 2 letters'), findsOneWidget);
+      await tap(
+        tester,
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Delete'),
+        ),
+      );
 
       expect(messages.upcoming, isEmpty);
       expect(find.text('Capsule deleted.'), findsOneWidget);

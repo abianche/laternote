@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/routes.dart';
 import '../../../core/clock.dart';
 import '../../../core/ui/envelope.dart';
+import '../../../core/ui/sewn_label.dart';
 import '../../../core/error_message.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/capsule_bundles.dart';
@@ -15,23 +16,36 @@ import '../application/upcoming_messages.dart';
 import '../data/capsule.dart';
 import '../data/scheduled_message.dart';
 import 'countdown.dart';
-import 'delivery_format.dart';
 import 'envelope_tile.dart';
 import 'give_letter_dialog.dart';
 import 'list_notice.dart';
 
 /// The user's sealed messages, showing only when each opens (or, for one
-/// that opens when the user chooses, its "open when…" note), when it was
-/// sealed and who gave it, for received ones. Pull down to refresh. A
-/// message can be deleted until it starts opening, and the user's own can be
-/// given to someone until then. One that opens when the user chooses opens
-/// on a tap, after a confirmation. A capsule's letters are one row, opened or
-/// deleted together.
-class UpcomingMessagesList extends ConsumerWidget {
+/// that opens when the user chooses, its "open when…" note) and the time
+/// left. Pull down to refresh. The rest is on a label pulled out from the
+/// row, one at a time: the opening time, when it was sealed, who wrote a
+/// received one, and giving (the user's own) and deleting it, until it starts
+/// opening. One that opens when the user chooses opens on a tap, after a
+/// confirmation. A capsule's letters are one row, opened or deleted together.
+class UpcomingMessagesList extends ConsumerStatefulWidget {
   const UpcomingMessagesList({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<UpcomingMessagesList> createState() =>
+      _UpcomingMessagesListState();
+}
+
+/// Room for the floating action button.
+const _buttonRoom = 88.0;
+
+class _UpcomingMessagesListState extends ConsumerState<UpcomingMessagesList> {
+  /// The letter or capsule whose label is pulled out.
+  String? _open;
+
+  void _toggle(String id) => setState(() => _open = _open == id ? null : id);
+
+  @override
+  Widget build(BuildContext context) {
     final messages = ref.watch(upcomingMessagesProvider);
     final l10n = AppLocalizations.of(context);
     // Also keeps the controller alive while a deletion runs.
@@ -91,13 +105,23 @@ class UpcomingMessagesList extends ConsumerWidget {
                   ),
                 )
               : ListView.builder(
-                  // Room for the floating action button.
-                  padding: const EdgeInsets.only(top: 12, bottom: 88),
+                  padding: const EdgeInsets.only(top: 12, bottom: _buttonRoom),
                   itemCount: entries.length,
                   itemBuilder: (_, i) => switch (entries[i]) {
-                    LetterEntry(:final letter) => _MessageTile(letter),
+                    LetterEntry(:final letter) => _MessageTile(
+                      letter,
+                      key: ValueKey(letter.id),
+                      open: _open == letter.id,
+                      onToggle: () => _toggle(letter.id),
+                    ),
                     CapsuleEntry(:final capsule, :final letters) =>
-                      _CapsuleTile(capsule, letters),
+                      _CapsuleTile(
+                        capsule,
+                        letters,
+                        key: ValueKey(capsule.id),
+                        open: _open == capsule.id,
+                        onToggle: () => _toggle(capsule.id),
+                      ),
                   },
                 ),
         );
@@ -124,73 +148,58 @@ class UpcomingMessagesList extends ConsumerWidget {
 }
 
 class _MessageTile extends ConsumerWidget {
-  const _MessageTile(this.message);
+  const _MessageTile(
+    this.message, {
+    super.key,
+    required this.open,
+    required this.onToggle,
+  });
 
   final ScheduledMessage message;
+  final bool open;
+  final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final now = ref.watch(clockProvider)();
-    final sealed = MaterialLocalizations.of(
-      context,
-    ).formatShortDate(message.createdAt);
-    final openingSoon = message.isOpeningSoon(now);
     final deleting = ref.watch(deleteMessageControllerProvider).isLoading;
     final giving = ref.watch(giveLetterProvider).isLoading;
-    final l10n = AppLocalizations.of(context);
     final opening = ref.watch(openNowControllerProvider).isLoading;
-    return EnvelopeTile(
-      envelope: openingSoon
-          ? const _GlowingEnvelope()
-          : const Envelope(width: 56, calm: true),
-      title: switch ((openingSoon, message.scheduledFor)) {
-        (true, _) => l10n.sealedOpeningSoon,
-        (false, null) => message.openWhen!,
-        (false, final at?) => l10n.sealedOpens(
-          formatDelivery(context, at),
-        ),
-      },
-      subtitle: switch (message.sender) {
-        null => l10n.sealedOn(sealed),
-        final sender => l10n.sealedFrom(sender, sealed),
-      },
-      note: switch ((openingSoon, message.scheduledFor)) {
-        (true, _) => null,
-        (false, null) => l10n.sealedTapToOpen,
-        (false, final at?) => l10n.sealedCountdown(
-          formatCountdown(l10n, countdownBetween(now, at)),
-        ),
-      },
+    final l10n = AppLocalizations.of(context);
+    return _LabelledTile(
+      message: message,
+      open: open,
+      onToggle: onToggle,
+      title: _opensOn(context, message, now),
       onTap: message.opensWhenChosen && !opening && !deleting
           ? () => _confirmOpen(context, ref)
           : null,
-      // Past its time the letter can't be given or deleted, so don't offer
-      // it. Only the user's own letters can be given.
-      trailing: openingSoon
-          ? null
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (!message.isReceived)
-                  Builder(
-                    // Own context so the iPad share sheet points at it.
-                    builder: (buttonContext) => IconButton(
-                      icon: const Icon(Icons.card_giftcard_outlined),
-                      tooltip: l10n.sealedGive,
-                      onPressed: giving || deleting
-                          ? null
-                          : () => giveLetter(buttonContext, ref, message),
-                    ),
-                  ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  tooltip: l10n.commonDelete,
-                  onPressed: deleting
-                      ? null
-                      : () => _confirmDelete(context, ref),
-                ),
-              ],
+      details: [
+        (
+          l10n.sealedOn,
+          MaterialLocalizations.of(context).formatShortDate(message.createdAt),
+        ),
+        if (message.sender case final sender?) (l10n.sealedWrittenBy, sender),
+      ],
+      actions: [
+        // Only the user's own letters can be given.
+        if (!message.isReceived)
+          Builder(
+            // Own context so the iPad share sheet points at it.
+            builder: (buttonContext) => SewnLabelAction(
+              icon: Icons.card_giftcard_outlined,
+              text: l10n.sealedGive,
+              onPressed: giving || deleting
+                  ? null
+                  : () => giveLetter(buttonContext, ref, message),
             ),
+          ),
+        SewnLabelAction(
+          icon: Icons.delete_outline,
+          text: l10n.commonDelete,
+          onPressed: deleting ? null : () => _confirmDelete(context, ref),
+        ),
+      ],
     );
   }
 
@@ -224,10 +233,18 @@ class _MessageTile extends ConsumerWidget {
 /// A sealed capsule: its name, when it opens and how many letters it holds,
 /// never who wrote them.
 class _CapsuleTile extends ConsumerWidget {
-  const _CapsuleTile(this.capsule, this.letters);
+  const _CapsuleTile(
+    this.capsule,
+    this.letters, {
+    super.key,
+    required this.open,
+    required this.onToggle,
+  });
 
   final Capsule capsule;
   final List<ScheduledMessage> letters;
+  final bool open;
+  final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -235,35 +252,40 @@ class _CapsuleTile extends ConsumerWidget {
     final now = ref.watch(clockProvider)();
     // They all open at the same time.
     final first = letters.first;
-    final openingSoon = first.isOpeningSoon(now);
     final busy =
         ref.watch(deleteMessageControllerProvider).isLoading ||
         ref.watch(openNowControllerProvider).isLoading;
     final count = l10n.inboxGroupCount(letters.length);
-    return EnvelopeTile(
-      envelope: openingSoon
-          ? const _GlowingEnvelope()
-          : const Envelope(width: 56, calm: true),
+    return _LabelledTile(
+      message: first,
+      open: open,
+      onToggle: onToggle,
       title: capsule.name,
-      subtitle: switch ((openingSoon, first.scheduledFor)) {
-        (true, _) => l10n.sealedOpeningSoon,
-        (false, null) => first.openWhen!,
-        (false, final at?) => l10n.sealedOpens(
-          formatDelivery(context, at),
-        ),
-      },
-      note: first.opensWhenChosen ? l10n.capsuleTapToOpen(count) : count,
+      subtitle: '$count\n${_opensOn(context, first, now)}',
       onTap: first.opensWhenChosen && !busy
           ? () => _confirmOpen(context, ref)
           : null,
-      trailing: openingSoon
-          ? null
-          : IconButton(
-              icon: const Icon(Icons.delete_outline),
-              tooltip: l10n.commonDelete,
-              onPressed: busy ? null : () => _confirmDelete(context, ref),
-            ),
+      details: [(l10n.sealedWrittenOn, _writtenOn(context))],
+      actions: [
+        SewnLabelAction(
+          icon: Icons.delete_outline,
+          text: l10n.commonDelete,
+          onPressed: busy ? null : () => _confirmDelete(context, ref),
+        ),
+      ],
     );
+  }
+
+  /// The day its letters were written, or the first and last one. When the
+  /// capsule was sealed isn't stored.
+  String _writtenOn(BuildContext context) {
+    final written = [for (final letter in letters) letter.createdAt]..sort();
+    final material = MaterialLocalizations.of(context);
+    final first = material.formatShortDate(written.first);
+    final last = material.formatShortDate(written.last);
+    return first == last
+        ? first
+        : AppLocalizations.of(context).sealedDateRange(first, last);
   }
 
   Future<void> _confirmOpen(BuildContext context, WidgetRef ref) async {
@@ -290,6 +312,92 @@ class _CapsuleTile extends ConsumerWidget {
       action: l10n.commonDelete,
     );
     if (confirmed) await controller.deleteCapsule(capsule.id);
+  }
+}
+
+/// The date [message] opens on, its "open when…" note, or that it is opening
+/// soon.
+String _opensOn(BuildContext context, ScheduledMessage message, DateTime now) =>
+    switch (message.scheduledFor) {
+      _ when message.isOpeningSoon(now) => AppLocalizations.of(
+        context,
+      ).sealedOpeningSoon,
+      null => message.openWhen!,
+      final at => MaterialLocalizations.of(context).formatShortDate(at),
+    };
+
+/// A row with its label: the time left on the row, and the opening time on the
+/// label, are those of [message].
+class _LabelledTile extends ConsumerWidget {
+  const _LabelledTile({
+    required this.message,
+    required this.open,
+    required this.onToggle,
+    required this.title,
+    this.subtitle,
+    required this.onTap,
+    required this.details,
+    required this.actions,
+  });
+
+  final ScheduledMessage message;
+  final bool open;
+  final VoidCallback onToggle;
+  final String title;
+  final String? subtitle;
+  final VoidCallback? onTap;
+
+  /// Written on the label after the opening time.
+  final List<(String, String)> details;
+
+  /// Left out once the letter is opening: it can't be given or deleted then.
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final now = ref.watch(clockProvider)();
+    final openingSoon = message.isOpeningSoon(now);
+    return SewnLabel(
+      open: open,
+      onToggle: onToggle,
+      name: l10n.sealedDetails,
+      clearance: _buttonRoom,
+      details: [(l10n.sealedOpens, _opensAt(context, openingSoon)), ...details],
+      actions: openingSoon ? const [] : actions,
+      child: EnvelopeTile(
+        margin: EdgeInsets.zero,
+        envelope: openingSoon
+            ? const _GlowingEnvelope()
+            : const Envelope(width: 56, calm: true),
+        title: title,
+        subtitle: subtitle,
+        note: switch (message.scheduledFor) {
+          _ when openingSoon => null,
+          null => l10n.sealedTapToOpen,
+          final at => l10n.sealedCountdown(
+            formatCountdown(l10n, countdownBetween(now, at)),
+          ),
+        },
+        onTap: onTap,
+        trailing: const SizedBox(width: SewnLabel.tabRoom),
+      ),
+    );
+  }
+
+  /// The opening time, with its date when the row no longer shows it.
+  String _opensAt(BuildContext context, bool openingSoon) {
+    final l10n = AppLocalizations.of(context);
+    final at = message.scheduledFor;
+    if (at == null) return l10n.sealedOpensWhenChosen;
+    final material = MaterialLocalizations.of(context);
+    final time = material.formatTimeOfDay(
+      TimeOfDay.fromDateTime(at),
+      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+    );
+    return openingSoon
+        ? l10n.deliveryDateTime(material.formatShortDate(at), time)
+        : l10n.sealedOpensAt(time);
   }
 }
 
