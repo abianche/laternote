@@ -74,7 +74,7 @@ class _SewnLabelState extends State<SewnLabel>
       _pulled.value = widget.open ? 1 : 0;
     } else {
       unawaited(
-        widget.open ? _pulled.forward() : _pulled.reverse().orCancel,
+        widget.open ? _pulled.forward() : _pulled.reverse(),
       );
     }
   }

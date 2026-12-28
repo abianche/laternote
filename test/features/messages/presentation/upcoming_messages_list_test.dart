@@ -769,6 +769,31 @@ void main() {
       expect(find.text('Dec 2, 2029'), findsNothing);
     });
 
+    testWidgets('can be pulled out again, or go, while it closes', (
+      tester,
+    ) async {
+      repository.upcoming.add(message('a', 1));
+      await pump(tester);
+      await tester.pumpAndSettle();
+      await pullLabel(tester);
+
+      Future<void> startClosing() async {
+        await tester.tap(find.byTooltip('Details'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      await startClosing();
+      await pullLabel(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.text('Dec 1, 2029'), findsOneWidget);
+
+      await startClosing();
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('comes out at once with animations off', (tester) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(disableAnimations: true);
