@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
@@ -47,6 +48,11 @@ class UpcomingMessagesList extends ConsumerWidget {
         bottom: FadeOutBottom.listPadding,
       ),
       itemCount: starts + entries.length,
+      // Keeps a row, and its open sheet, when one above it goes.
+      findChildIndexCallback: (key) {
+        final i = entries.indexWhere((entry) => ValueKey(entry.id) == key);
+        return i < 0 ? null : starts + i;
+      },
       itemBuilder: (context, index) {
         final i = index - starts;
         if (i < 0) {
@@ -178,7 +184,7 @@ class UpcomingMessagesList extends ConsumerWidget {
 }
 
 /// A sealed letter or capsule in the list. A tap opens its sheet.
-class _SealedTile extends ConsumerWidget {
+class _SealedTile extends ConsumerStatefulWidget {
   const _SealedTile(this.entry, {required this.spot});
 
   final ListEntry<ScheduledMessage> entry;
@@ -187,10 +193,24 @@ class _SealedTile extends ConsumerWidget {
   final ThreadSpot? spot;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_SealedTile> createState() => _SealedTileState();
+}
+
+class _SealedTileState extends ConsumerState<_SealedTile> {
+  /// Closes the sheet with this row, e.g. when home is rebuilt on the Inbox.
+  final _gone = Completer<void>();
+
+  @override
+  void dispose() {
+    _gone.complete();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final _SealedTile(:entry, :spot) = widget;
     final now = ref.watch(clockProvider)();
     final (:title, :subtitle, :note) = sealedText(context, entry, now);
-    void onTap() => _showSheet(context, ref);
     // One button to screen readers.
     return MergeSemantics(
       child: Semantics(
@@ -207,7 +227,7 @@ class _SealedTile extends ConsumerWidget {
                   title: title,
                   subtitle: subtitle,
                   note: note,
-                  onTap: onTap,
+                  onTap: _showSheet,
                 ),
                 const Positioned(
                   left: 14,
@@ -226,7 +246,7 @@ class _SealedTile extends ConsumerWidget {
             title: title,
             subtitle: subtitle,
             note: note,
-            onTap: onTap,
+            onTap: _showSheet,
           ),
         },
       ),
@@ -235,14 +255,19 @@ class _SealedTile extends ConsumerWidget {
 
   /// Does what was chosen once the sheet is closed, so that how it went shows
   /// on the list's snack bar.
-  Future<void> _showSheet(BuildContext context, WidgetRef ref) async {
+  Future<void> _showSheet() async {
     // Read before awaiting: this tile may be gone once the sheet closes.
     final delete = ref.read(deleteMessageControllerProvider.notifier);
     final open = ref.read(openNowControllerProvider.notifier);
+    final entry = widget.entry;
     final id = entry.id;
-    final action = await showSealedSheet(context, entry);
+    final action = await showSealedSheet(
+      context,
+      entry,
+      rowGone: _gone.future,
+    );
     if (action == SealedAction.give) {
-      if (context.mounted) await giveLetter(context, ref, entry.first);
+      if (mounted) await giveLetter(context, ref, entry.first);
       return;
     }
     switch ((action, entry)) {

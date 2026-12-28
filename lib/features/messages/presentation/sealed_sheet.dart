@@ -21,11 +21,14 @@ import 'sealed_entry.dart';
 enum SealedAction { give, delete, openNow }
 
 /// Shows the details of a sealed [entry] in a sheet from the bottom. Returns
-/// what to do with it, already confirmed, or null if it was just closed.
+/// what to do with it, already confirmed, or null if it was just closed. It
+/// closes by itself once [rowGone] completes: nothing would be left to act on
+/// the choice.
 Future<SealedAction?> showSealedSheet(
   BuildContext context,
-  ListEntry<ScheduledMessage> entry,
-) {
+  ListEntry<ScheduledMessage> entry, {
+  required Future<void> rowGone,
+}) {
   final colors = Theme.of(context).colorScheme;
   return showModalBottomSheet<SealedAction>(
     context: context,
@@ -43,16 +46,17 @@ Future<SealedAction?> showSealedSheet(
     sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
         ? AnimationStyle.noAnimation
         : null,
-    builder: (_) => _SealedSheet(entry),
+    builder: (_) => _SealedSheet(entry, rowGone),
   );
 }
 
 /// Follows the list: it closes once the letter is no longer sealed, and drops
 /// its actions once the letter is opening soon.
 class _SealedSheet extends ConsumerStatefulWidget {
-  const _SealedSheet(this.entry);
+  const _SealedSheet(this.entry, this.rowGone);
 
   final ListEntry<ScheduledMessage> entry;
+  final Future<void> rowGone;
 
   @override
   ConsumerState<_SealedSheet> createState() => _SealedSheetState();
@@ -62,12 +66,20 @@ class _SealedSheetState extends ConsumerState<_SealedSheet> {
   /// As last seen in the list.
   late ListEntry<ScheduledMessage> _entry = widget.entry;
 
+  /// Asks to confirm the deletion.
+  Route<bool>? _question;
+
   Timer? _opening;
   late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    unawaited(
+      widget.rowGone.then((_) {
+        if (mounted) _close();
+      }),
+    );
     _waitForOpening();
     // The timer may stand still while the device sleeps.
     _lifecycle = AppLifecycleListener(
@@ -97,13 +109,19 @@ class _SealedSheetState extends ConsumerState<_SealedSheet> {
         (m) => m.capsule,
       ).where((entry) => entry.id == widget.entry.id).firstOrNull;
 
-  /// Closes the sheet, with any question asked above it.
+  /// Closes the sheet and the question above it, but not a screen that was
+  /// opened over them, such as a letter from its notification.
   void _close() {
-    final route = ModalRoute.of(context)!;
-    if (!route.isActive) return;
-    Navigator.of(context)
-      ..popUntil((other) => other == route)
-      ..pop();
+    final navigator = Navigator.of(context);
+    final sheet = ModalRoute.of(context)!;
+    if (_question case final question? when question.isActive) {
+      navigator.removeRoute(question);
+    }
+    if (sheet.isCurrent) {
+      navigator.pop();
+    } else if (sheet.isActive) {
+      navigator.removeRoute(sheet);
+    }
   }
 
   Future<void> _confirmDelete() async {
@@ -115,7 +133,7 @@ class _SealedSheetState extends ConsumerState<_SealedSheet> {
         l10n.capsuleDeleteContent(letters.length),
       ),
     };
-    final confirmed = await showDialog<bool>(
+    final question = _question = DialogRoute<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(title),
@@ -132,6 +150,7 @@ class _SealedSheetState extends ConsumerState<_SealedSheet> {
         ],
       ),
     );
+    final confirmed = await Navigator.of(context).push(question);
     if ((confirmed ?? false) && mounted) _choose(SealedAction.delete);
   }
 

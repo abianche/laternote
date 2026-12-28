@@ -1190,7 +1190,70 @@ void main() {
       expect(repository.deleted, isEmpty);
     });
 
-    testWidgets('stays when another letter is gone', (tester) async {
+    for (final asking in [false, true]) {
+      testWidgets('closes with the list, under a letter opened over it, '
+          '${asking ? 'while asking' : 'just open'}', (tester) async {
+        repository.upcoming.add(message('a', 1));
+        // Like the app's: home is rebuilt on the Inbox.
+        final router = GoRouter(
+          initialLocation: '/?tab=sealed',
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, state) => Scaffold(
+                body: state.uri.hasQuery
+                    ? const UpcomingMessagesList()
+                    : const Text('Inbox'),
+              ),
+              routes: [
+                GoRoute(
+                  path: 'messages/:id',
+                  builder: (_, _) => Scaffold(
+                    appBar: AppBar(),
+                    body: const Text('Another letter'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+        await tester.pumpWidget(
+          ProviderScope(
+            retry: (_, _) => null,
+            overrides: [
+              messagesRepositoryProvider.overrideWithValue(repository),
+              clockProvider.overrideWithValue(() => now),
+            ],
+            child: MaterialApp.router(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              routerConfig: router,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await openSheet(tester);
+        if (asking) {
+          await tester.tap(find.text('Delete'));
+          await tester.pumpAndSettle();
+        }
+
+        router.go('/messages/b');
+        await tester.pumpAndSettle();
+        expect(find.text('Another letter'), findsOneWidget);
+
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(find.text('Inbox'), findsOneWidget);
+        expect(sheet, findsNothing);
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(repository.deleted, isEmpty);
+      });
+    }
+
+    testWidgets('stays, and still works, when another letter is gone', (
+      tester,
+    ) async {
       repository.upcoming.addAll([message('a', 1), message('b', 2)]);
       await pump(tester);
       await tester.pumpAndSettle();
@@ -1200,6 +1263,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(inSheet('Jun 2, 2030'), findsOneWidget);
+      FlutterSecureStorage.setMockInitialValues({});
+      await tester.tap(find.text('Give'));
+      await tester.pumpAndSettle();
+      expect(find.text('Give this letter to someone'), findsOneWidget);
     });
 
     testWidgets('drops its actions when the letter becomes ready', (
