@@ -39,6 +39,64 @@ class ButtonSeal extends StatelessWidget {
   }
 }
 
+/// The sewn-on button as something to press, its thread a plus sign.
+class SewnAddButton extends StatelessWidget {
+  const SewnAddButton({
+    super.key,
+    required this.size,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  /// Its diameter; at least 48.
+  final double size;
+
+  /// What it does, also for screen readers.
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    button: true,
+    child: Tooltip(
+      message: tooltip,
+      child: CustomPaint(
+        painter: _AddButtonPainter(Knit.of(context)),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onPressed,
+            customBorder: const CircleBorder(),
+            child: SizedBox.square(dimension: size),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _AddButtonPainter extends CustomPainter {
+  const _AddButtonPainter(this.knit);
+
+  final Knit knit;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = size.shortestSide / 2 - 1;
+    paintButtonSeal(canvas, center, radius, knit, sewn: 0);
+    final arm = radius * 0.42;
+    final thread = _line(knit.thread, radius * 0.13);
+    canvas
+      ..drawLine(center - Offset(arm, 0), center + Offset(arm, 0), thread)
+      ..drawLine(center - Offset(0, arm), center + Offset(0, arm), thread);
+  }
+
+  @override
+  bool shouldRepaint(_AddButtonPainter old) => old.knit != knit;
+}
+
 class ButtonSealPainter extends CustomPainter {
   const ButtonSealPainter(this.knit, {this.undone = 0, this.glow = 0});
 
