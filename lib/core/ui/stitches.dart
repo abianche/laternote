@@ -167,6 +167,38 @@ class _ProgressPainter extends CustomPainter {
       old.direction != direction;
 }
 
+/// A running stitch along the bottom of [child], for something to tap in a
+/// line of text.
+class StitchedUnderline extends StatelessWidget {
+  const StitchedUnderline({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _UnderlinePainter(Knit.of(context).stitch),
+    child: Padding(padding: const EdgeInsets.only(bottom: 4), child: child),
+  );
+}
+
+class _UnderlinePainter extends CustomPainter {
+  const _UnderlinePainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => drawStitches(
+    canvas,
+    Path()
+      ..moveTo(0, size.height)
+      ..lineTo(size.width, size.height),
+    stitchPaint(color),
+  );
+
+  @override
+  bool shouldRepaint(_UnderlinePainter old) => old.color != color;
+}
+
 /// A knitted wool texture behind [child].
 class Woven extends StatelessWidget {
   const Woven({super.key, required this.child});

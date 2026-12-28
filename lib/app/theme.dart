@@ -190,6 +190,17 @@ ThemeData _knitted(ColorScheme scheme, Knit knit) => ThemeData(
     ),
     titleTextStyle: fredoka(600, size: 22).copyWith(color: scheme.onSurface),
   ),
+  // A small patch, like the dialogs.
+  popupMenuTheme: PopupMenuThemeData(
+    color: scheme.surfaceContainerLowest,
+    shadowColor: knit.shadow,
+    shape: StitchedBorder(
+      side: BorderSide(color: scheme.outlineVariant, width: 1.5),
+      radius: 18,
+      stitch: scheme.outlineVariant,
+      inset: 5,
+    ),
+  ),
   snackBarTheme: SnackBarThemeData(
     backgroundColor: scheme.inverseSurface,
     contentTextStyle: fredoka(
