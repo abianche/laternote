@@ -22,6 +22,7 @@ class WheneverCards extends StatelessWidget {
 
   static const _side = 14.0;
   static const _gap = 8.0;
+  static const _shadow = 6.0;
 
   /// The least a card is wide, before the user's text size.
   static const _least = 136.0;
@@ -46,7 +47,7 @@ class WheneverCards extends StatelessWidget {
   Widget build(BuildContext context) {
     final least = MediaQuery.textScalerOf(context).scale(_least);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: const EdgeInsets.only(bottom: 24 - _shadow),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -59,9 +60,13 @@ class WheneverCards extends StatelessWidget {
               // sheet when the last letter with a date goes.
               return SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                // Leaves the cards their shadow.
-                clipBehavior: Clip.none,
-                padding: const EdgeInsets.symmetric(horizontal: _side),
+                // Clipped with room for the cards' shadow.
+                padding: const EdgeInsets.fromLTRB(
+                  _side,
+                  _shadow,
+                  _side,
+                  _shadow,
+                ),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     maxWidth: wraps ? width - 2 * _side : double.infinity,

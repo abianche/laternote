@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/rendering.dart'
+    show RenderAbstractViewport, RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -500,6 +501,39 @@ void main() {
         expect(inSheet('Note 8'), findsOneWidget);
       });
     }
+
+    testWidgets('scrolled away are not drawn over the next tab', (
+      tester,
+    ) async {
+      screen(tester, 393);
+      repository.upcoming.addAll([
+        dated('a', DateTime(2030, 2)),
+        for (var i = 0; i < 9; i++) chosen('$i'),
+      ]);
+      await pump(tester, theme: appTheme);
+      await tester.pumpAndSettle();
+      await tester.drag(cards.first, const Offset(-400, 0));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(cards.first).right, lessThan(0));
+
+      final content = tester.renderObject(
+        find.ancestor(of: cards.first, matching: find.byType(Wrap)),
+      );
+      // The clip of the scroll view, around everything in it.
+      RenderObject child = content;
+      while (child.parent is! RenderAbstractViewport) {
+        child = child.parent!;
+      }
+      final viewport = child.parent! as RenderBox;
+      final clip = viewport.describeApproximatePaintClip(child);
+      expect(clip, isNotNull);
+      final seen = clip!.shift(viewport.localToGlobal(Offset.zero));
+      expect((seen.left, seen.right), (0, 393));
+      // With room for the shadow of a card.
+      final card = tester.getRect(cards.first);
+      expect(seen.top, lessThan(card.top - 2));
+      expect(seen.bottom, greaterThan(card.bottom + 4));
+    });
 
     testWidgets('wrap onto more lines without dated letters', (tester) async {
       screen(tester, 320);
