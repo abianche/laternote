@@ -808,7 +808,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('Europe/Rome'), findsNothing);
-    expect(find.textContaining('Opens '), findsOneWidget);
+    expect(find.text('Jun 1, 2030'), findsOneWidget);
     expect(find.text('Dear me'), findsNothing);
     expect(drafts.stored, isNull);
   });

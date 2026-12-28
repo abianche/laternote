@@ -196,9 +196,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sealedOpeningSoon => 'Si apre a breve';
 
   @override
-  String sealedOpens(String delivery) {
-    return 'Si apre $delivery';
+  String sealedDetails(String letter) {
+    return 'Dettagli, $letter';
   }
+
+  @override
+  String get sealedOpens => 'Si apre';
+
+  @override
+  String sealedOpensAt(String time) {
+    return 'alle $time';
+  }
+
+  @override
+  String get sealedOpensWhenChosen => 'quando vuoi tu';
 
   @override
   String get sealedTapToOpen => 'tocca per aprirla';
@@ -219,8 +230,17 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String sealedOn(String date) {
-    return 'Sigillato il $date';
+  String get sealedOn => 'Sigillato il';
+
+  @override
+  String get sealedWrittenBy => 'Scritto da';
+
+  @override
+  String get sealedWrittenOn => 'Scritto il';
+
+  @override
+  String sealedDateRange(String first, String last) {
+    return '$first – $last';
   }
 
   @override
@@ -927,11 +947,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String sealedFrom(String sender, String date) {
-    return 'Da $sender, sigillato il $date';
-  }
-
-  @override
   String inboxFrom(String sender, String date) {
     return 'Da $sender, scritto il $date';
   }
@@ -947,7 +962,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get sealedGive => 'Manda a qualcuno';
+  String get sealedGive => 'Manda';
 
   @override
   String get giveTitle => 'Manda questa lettera a qualcuno';
@@ -1405,11 +1420,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get capsuleDiscardContent =>
       'Tutte le sue lettere verranno cancellate da questo dispositivo. L\'operazione non può essere annullata.';
-
-  @override
-  String capsuleTapToOpen(String letters) {
-    return '$letters, tocca per aprirla';
-  }
 
   @override
   String get capsuleOpenTitle => 'Aprire questa capsula ora?';

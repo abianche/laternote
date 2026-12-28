@@ -377,11 +377,29 @@ abstract class AppLocalizations {
   /// **'Opening soon'**
   String get sealedOpeningSoon;
 
+  /// Names the button that pulls out a sealed letter's label; letter is its date, note or capsule name.
+  ///
+  /// In en, this message translates to:
+  /// **'Details, {letter}'**
+  String sealedDetails(String letter);
+
   /// No description provided for @sealedOpens.
   ///
   /// In en, this message translates to:
-  /// **'Opens {delivery}'**
-  String sealedOpens(String delivery);
+  /// **'Opens'**
+  String get sealedOpens;
+
+  /// No description provided for @sealedOpensAt.
+  ///
+  /// In en, this message translates to:
+  /// **'at {time}'**
+  String sealedOpensAt(String time);
+
+  /// No description provided for @sealedOpensWhenChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'when you choose'**
+  String get sealedOpensWhenChosen;
 
   /// No description provided for @sealedTapToOpen.
   ///
@@ -416,8 +434,26 @@ abstract class AppLocalizations {
   /// No description provided for @sealedOn.
   ///
   /// In en, this message translates to:
-  /// **'Sealed on {date}'**
-  String sealedOn(String date);
+  /// **'Sealed on'**
+  String get sealedOn;
+
+  /// No description provided for @sealedWrittenBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Written by'**
+  String get sealedWrittenBy;
+
+  /// No description provided for @sealedWrittenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Written on'**
+  String get sealedWrittenOn;
+
+  /// No description provided for @sealedDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} – {last}'**
+  String sealedDateRange(String first, String last);
 
   /// No description provided for @sealedCountdown.
   ///
@@ -1553,12 +1589,6 @@ abstract class AppLocalizations {
   /// **'Keep the name under {max} characters.'**
   String validationSenderTooLong(int max);
 
-  /// No description provided for @sealedFrom.
-  ///
-  /// In en, this message translates to:
-  /// **'From {sender}, sealed on {date}'**
-  String sealedFrom(String sender, String date);
-
   /// No description provided for @inboxFrom.
   ///
   /// In en, this message translates to:
@@ -1580,7 +1610,7 @@ abstract class AppLocalizations {
   /// No description provided for @sealedGive.
   ///
   /// In en, this message translates to:
-  /// **'Give to someone'**
+  /// **'Give'**
   String get sealedGive;
 
   /// No description provided for @giveTitle.
@@ -2293,12 +2323,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All its letters will be deleted from this device. This can\'t be undone.'**
   String get capsuleDiscardContent;
-
-  /// No description provided for @capsuleTapToOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'{letters}, tap to open'**
-  String capsuleTapToOpen(String letters);
 
   /// No description provided for @capsuleOpenTitle.
   ///
