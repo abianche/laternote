@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -300,6 +301,136 @@ void main() {
       }
     }
 
+    Future<void> pumpPage(
+      WidgetTester tester, {
+      HomeTab tab = HomeTab.inbox,
+    }) async {
+      await pump(
+        tester,
+        HomeShell(initialTab: tab),
+        theme: appTheme,
+        messages: letters(1),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Offset words(WidgetTester tester) =>
+        tester.getTopLeft(page) + const Offset(200, 25);
+
+    for (final tab in HomeTab.values) {
+      testWidgets('opens compose on a swipe up, on ${tab.name}', (
+        tester,
+      ) async {
+        await pumpPage(tester, tab: tab);
+        await tester.flingFrom(words(tester), const Offset(0, -60), 1000);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Compose'), findsOneWidget);
+      });
+    }
+
+    testWidgets('opens compose on a swipe up between the pockets', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      await tester.flingFrom(
+        tester.getRect(page).bottomCenter - const Offset(0, 5),
+        const Offset(0, -60),
+        1000,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Compose'), findsOneWidget);
+    });
+
+    testWidgets('opens compose on a long slow pull', (tester) async {
+      await pumpPage(tester);
+      await tester.timedDragFrom(
+        words(tester),
+        const Offset(0, -80),
+        const Duration(seconds: 2),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Compose'), findsOneWidget);
+    });
+
+    for (final (name, offset, duration) in const [
+      ('a short slow drag', Offset(0, -30), Duration(seconds: 1)),
+      ('a swipe down', Offset(0, 60), Duration(milliseconds: 60)),
+      ('a sideways swipe', Offset(-150, 0), Duration(milliseconds: 100)),
+      (
+        'a sideways swipe drifting up',
+        Offset(-150, -60),
+        Duration(milliseconds: 100),
+      ),
+    ]) {
+      testWidgets('stays put on $name', (tester) async {
+        await pumpPage(tester);
+        await tester.timedDragFrom(words(tester), offset, duration);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Compose'), findsNothing);
+      });
+    }
+
+    testWidgets('stays put when pulled up and flicked back down', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      final gesture = await tester.startGesture(words(tester));
+      var time = Duration.zero;
+      for (final dy in [-40.0, -40.0, -40.0, 15.0, 15.0, 15.0, 15.0]) {
+        time += const Duration(milliseconds: 10);
+        await gesture.moveBy(Offset(0, dy), timeStamp: time);
+      }
+      await gesture.up(timeStamp: time);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Compose'), findsNothing);
+    });
+
+    testWidgets('leaves a swipe up from a pocket or envelope alone', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      final pocket = tester.getRect(find.byType(KnitPocket).last);
+      for (final start in [
+        pocket.center,
+        pocket.topCenter + const Offset(0, 14),
+      ]) {
+        await tester.flingFrom(start, const Offset(0, -60), 1000);
+        await tester.pumpAndSettle();
+        expect(find.text('Compose'), findsNothing);
+      }
+    });
+
+    testWidgets('opens once for each swipe or tap', (tester) async {
+      var opened = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: appTheme,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Center(
+            child: SizedBox(
+              height: 100,
+              child: NewLetterPage(onOpen: () => opened++),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.fling(page, const Offset(0, -200), 1000);
+      await tester.pumpAndSettle();
+      expect(opened, 1);
+
+      await tester.tap(page);
+      await tester.pumpAndSettle();
+      expect(opened, 2);
+    });
+
     testWidgets('leaves an envelope to its pocket', (tester) async {
       await pump(
         tester,
@@ -364,6 +495,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.bySemanticsLabel('New message'), findsOneWidget);
+      expect(
+        tester
+            .getSemantics(find.bySemanticsLabel('New message'))
+            .getSemanticsData()
+            .actions,
+        SemanticsAction.tap.index,
+      );
       expect(find.bySemanticsLabel(RegExp('Dear future me')), findsNothing);
       semantics.dispose();
     });

@@ -65,7 +65,7 @@ class PocketBar extends ConsumerWidget {
                       height: head + pockets * 0.5,
                       child: NewLetterPage(
                         flat: flat,
-                        onTap: () => context.go(Routes.compose),
+                        onOpen: () => context.go(Routes.compose),
                       ),
                     ),
                     SizedBox(
