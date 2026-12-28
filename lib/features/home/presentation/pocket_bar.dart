@@ -1,11 +1,8 @@
-import 'dart:math';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
-import '../../../core/ui/button_seal.dart';
 import '../../../core/ui/hint_arrow.dart';
 import '../../../core/ui/knit.dart';
 import '../../../core/ui/knit_pocket.dart';
@@ -14,21 +11,21 @@ import '../../../l10n/app_localizations.dart';
 import '../../tutorial/application/new_message_hint.dart';
 import '../application/pocket_counts.dart';
 import 'home_shell.dart';
+import 'new_letter_page.dart';
 
 /// Home's bottom bar: the Inbox and Sealed pockets, which switch the tab of
-/// the [DefaultTabController] above and follow it, and the New message button
-/// between them. Until compose is first opened, a "Start here" arrow points a
-/// new user at that button.
+/// the [DefaultTabController] above and follow it, and a blank page tucked
+/// behind them that starts a new letter. Until compose is first opened, a
+/// "Start here" arrow points a new user at that page.
 class PocketBar extends ConsumerWidget {
   const PocketBar({super.key});
 
   static const _margin = 8.0;
 
-  /// Between the pockets; the button covers it and a bit of each.
-  static const _gap = 36.0;
+  static const _gap = 10.0;
 
-  /// Room between the list above and the envelopes.
-  static const _top = 6.0;
+  /// Room between the list above and the page.
+  static const _top = 4.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,15 +37,9 @@ class PocketBar extends ConsumerWidget {
 
     // Landscape phones leave little room for the lists.
     final flat = MediaQuery.sizeOf(context).height < 480;
-    final button = flat ? 52.0 : 60.0;
     final pockets = KnitPocket.heightOf(context, flat: flat);
-    final pouch = KnitPocket.pouchHeightOf(context, flat: flat);
-    // The arrow comes down between the cuffs, as far as the button lets it.
-    final arrowBottom = max(pouch - 20, button + 4);
-    final height = max(
-      pockets + _top,
-      hint ? arrowBottom + HintArrow.size.height : 0.0,
-    );
+    final head = NewLetterPage.headHeightOf(context, flat: flat);
+    final arrow = flat ? 40.0 : HintArrow.size.height;
 
     return RepaintBoundary(
       child: CustomPaint(
@@ -61,10 +52,22 @@ class PocketBar extends ConsumerWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
               child: SizedBox(
-                height: height,
+                height: (hint ? arrow : _top) + head + pockets,
                 child: Stack(
                   alignment: Alignment.bottomCenter,
                   children: [
+                    Positioned(
+                      left: 10,
+                      right: 10,
+                      // The words are above the pockets; the page's end shows
+                      // between them.
+                      bottom: pockets * 0.5,
+                      height: head + pockets * 0.5,
+                      child: NewLetterPage(
+                        flat: flat,
+                        onTap: () => context.go(Routes.compose),
+                      ),
+                    ),
                     SizedBox(
                       height: pockets,
                       child: AnimatedBuilder(
@@ -106,20 +109,13 @@ class PocketBar extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    SewnAddButton(
-                      size: button,
-                      tooltip: l10n.homeNewMessage,
-                      onPressed: () => context.go(Routes.compose),
-                    ),
                     if (hint)
                       Positioned(
+                        top: 0,
                         left: 0,
                         right: 0,
-                        bottom: arrowBottom,
-                        child: _StartHere(
-                          wordsHeight:
-                              arrowBottom + HintArrow.size.height - pouch,
-                        ),
+                        height: arrow,
+                        child: const _StartHere(),
                       ),
                   ],
                 ),
@@ -133,43 +129,47 @@ class PocketBar extends ConsumerWidget {
 }
 
 /// "Start here", handwritten beside the arrow, whose tip is in the middle.
-/// Screen readers skip it: the button says what it does. The words shrink to
-/// [wordsHeight] and the room beside the arrow, so large text covers nothing.
+/// Screen readers skip it: the page says what it does. The arrow is as high as
+/// this, and large words shrink to fit beside it.
 class _StartHere extends StatelessWidget {
-  const _StartHere({required this.wordsHeight});
-
-  final double wordsHeight;
+  const _StartHere();
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
     child: ExcludeSemantics(
       child: LayoutBuilder(
-        builder: (context, constraints) => Padding(
-          padding: EdgeInsets.only(
-            right:
-                constraints.maxWidth / 2 -
-                HintArrow.size.width * (1 - HintArrow.tip),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Flexible(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: wordsHeight),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      AppLocalizations.of(context).homeStartHere,
-                      style: Knit.of(context).letter,
+        builder: (context, constraints) {
+          final arrow =
+              HintArrow.size * (constraints.maxHeight / HintArrow.size.height);
+          return Padding(
+            padding: EdgeInsets.only(
+              right:
+                  constraints.maxWidth / 2 - arrow.width * (1 - HintArrow.tip),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Flexible(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: arrow.height),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        AppLocalizations.of(context).homeStartHere,
+                        style: Knit.of(context).letter,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const HintArrow(),
-            ],
-          ),
-        ),
+                SizedBox.fromSize(
+                  size: arrow,
+                  child: const FittedBox(child: HintArrow()),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     ),
   );

@@ -213,7 +213,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sealedEmpty =>
-      'Nothing sealed yet. Tap the button below to write to your future self.';
+      'Nothing sealed yet. Tap the page below to write to your future self.';
 
   @override
   String get sealedOpeningSoon => 'Opening soon';

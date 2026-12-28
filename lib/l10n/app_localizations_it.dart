@@ -221,7 +221,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sealedEmpty =>
-      'Ancora nessun messaggio sigillato. Tocca il bottone qui sotto per scrivere al te del futuro.';
+      'Ancora nessun messaggio sigillato. Tocca il foglio qui sotto per scrivere al te del futuro.';
 
   @override
   String get sealedOpeningSoon => 'Si apre a breve';

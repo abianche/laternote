@@ -31,7 +31,7 @@ class TutorialRepository {
     }
   }
 
-  /// Whether the arrow pointing at the New message button is gone for good.
+  /// Whether the arrow pointing at the page for a new message is gone for good.
   Future<bool> isNewMessageHintDismissed() async {
     try {
       return await _storage.read(key: _hintKey) != null;
