@@ -95,6 +95,18 @@ void main() {
     );
   });
 
+  test('gives the microphone level from 0 to 1', () async {
+    final levels = <double>[];
+    final listening = repository.levels.listen(levels.add);
+    for (final db in [double.negativeInfinity, -160.0, -30.0, -10.0, 0.0]) {
+      recorder.amplitudes.add(Amplitude(current: db, max: 0));
+    }
+    await pumpEventQueue();
+
+    expect(levels, [0, 0, 0.5, 1, 1]);
+    await listening.cancel();
+  });
+
   test('plays from a file that is deleted on close', () async {
     final playback = await repository.open(audio);
 
@@ -128,6 +140,7 @@ class _FakeRecorder implements AudioRecorder {
   final List<String> log;
   final requests = <bool>[];
   final states = StreamController<RecordState>.broadcast();
+  final amplitudes = StreamController<Amplitude>.broadcast();
   RecordConfig? config;
   File? file;
   Object? error;
@@ -153,7 +166,13 @@ class _FakeRecorder implements AudioRecorder {
   Future<String?> stop() async => file?.path;
 
   @override
-  Future<void> dispose() => states.close();
+  Stream<Amplitude> onAmplitudeChanged(Duration interval) => amplitudes.stream;
+
+  @override
+  Future<void> dispose() async {
+    await states.close();
+    await amplitudes.close();
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

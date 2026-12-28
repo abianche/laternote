@@ -7,6 +7,9 @@ import 'package:laternote/features/messages/data/letter_voice_repository.dart';
 /// [recorded]. Starting and stopping one, and opening one to play, throw
 /// [recordError] / [stopError] / [playError] when set.
 class FakeLetterVoiceRepository implements LetterVoiceRepository {
+  @override
+  Stream<double> levels = const Stream.empty();
+
   final recorded = Uint8List.fromList([1, 2, 3]);
 
   /// Whether the microphone is allowed, and whether the prompt allows it.

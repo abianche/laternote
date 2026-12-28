@@ -157,6 +157,17 @@ class VoiceRecorder extends _$VoiceRecorder {
   }
 }
 
+/// The microphone's latest levels while recording, from 0 to 1 and newest
+/// first: enough for the thread to cross the widest screen.
+@riverpod
+Stream<List<double>> voiceLevels(Ref ref) {
+  var recent = const <double>[];
+  return ref
+      .watch(letterVoiceRepositoryProvider)
+      .levels
+      .map((level) => recent = [level, ...recent.take(159)]);
+}
+
 /// [duration] is null until the voice message is first played.
 typedef VoicePlayerState = ({
   bool playing,

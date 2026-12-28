@@ -77,6 +77,13 @@ class LetterVoiceRepository {
         await _recorder.start(_recordConfig, path: file.path);
       });
 
+  /// How loud the microphone is, from 0 (quiet) to 1, ten times a second while
+  /// recording. A level the recorder can't read is left out.
+  Stream<double> get levels => _recorder
+      .onAmplitudeChanged(const Duration(milliseconds: 100))
+      // From a quiet room to a voice close to the phone, in dBFS.
+      .map((level) => ((level.current + 50) / 40).clamp(0.0, 1.0));
+
   /// Ends the recording and returns it. Throws a [RecordingError] when there
   /// is nothing in it or it is over [maxAudioBytes].
   Future<Uint8List> stopRecording() => _guard(const RecordingError(), () async {

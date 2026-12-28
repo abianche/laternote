@@ -18,10 +18,13 @@ import 'package:laternote/features/messages/data/letter_voice_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/presentation/compose_screen.dart';
 import 'package:laternote/core/limits.dart';
+import 'package:laternote/core/ui/knit_tile.dart';
+import 'package:laternote/core/ui/yarn_ball.dart';
 import 'package:laternote/features/messages/presentation/letter_image.dart';
 import 'package:laternote/features/messages/presentation/letter_place.dart';
 import 'package:laternote/features/messages/presentation/review_screen.dart';
 import 'package:laternote/features/messages/presentation/upcoming_messages_list.dart';
+import 'package:laternote/features/messages/presentation/voice_message.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
 import 'package:laternote/l10n/app_localizations.dart';
 import 'package:laternote/l10n/app_localizations_en.dart';
@@ -154,21 +157,26 @@ void main() {
     expect(find.text('Pick a date and time'), findsOneWidget);
   });
 
-  group('attachments row', () {
+  group('attachment tiles', () {
     const buttons = ['Record a voice message', 'Add an image', 'Add a place'];
 
-    testWidgets('an empty draft shows only the row', (tester) async {
+    testWidgets('an empty draft shows only the tiles', (tester) async {
       await pumpApp(tester);
 
       for (final tooltip in buttons) {
         expect(find.byTooltip(tooltip), findsOneWidget);
+      }
+      for (final text in ['Add to the letter', 'Voice', 'Photo', 'Place']) {
+        expect(find.text(text), findsOneWidget);
       }
       expect(find.byType(LetterImage), findsNothing);
       expect(find.byTooltip('Play voice message'), findsNothing);
       expect(find.text('Where are you writing from?'), findsNothing);
     });
 
-    testWidgets('a restored draft shows its cards and no row', (tester) async {
+    testWidgets('a restored draft shows its cards and no tiles', (
+      tester,
+    ) async {
       drafts
         ..stored = (
           body: 'Hi',
@@ -189,27 +197,34 @@ void main() {
       for (final tooltip in buttons) {
         expect(find.byTooltip(tooltip), findsNothing);
       }
+      expect(find.text('Add to the letter'), findsNothing);
     });
 
-    testWidgets('fits a narrow screen at large text in Italian', (
-      tester,
-    ) async {
-      tester.view
-        ..physicalSize = const Size(320, 640)
-        ..devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await pumpApp(tester, locale: const Locale('it'), textScale: 2);
+    for (final (scale, side) in [(1.0, 'side by side'), (2.0, 'stacked')]) {
+      testWidgets('are $side on a narrow screen at ${scale}x text', (
+        tester,
+      ) async {
+        tester.view
+          ..physicalSize = const Size(320, 640)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await pumpApp(tester, locale: const Locale('it'), textScale: scale);
 
-      expect(tester.takeException(), isNull);
-      final rects = [
-        'Registra un messaggio vocale',
-        "Aggiungi un'immagine",
-        'Aggiungi un luogo',
-      ].map((tooltip) => tester.getRect(find.byTooltip(tooltip))).toList();
-      // One row, inside the screen.
-      expect(rects.map((r) => r.top).toSet(), hasLength(1));
-      expect(rects.last.right, lessThanOrEqualTo(320));
-    });
+        expect(tester.takeException(), isNull);
+        final rects = [
+          for (final tile in find.byType(KnitTile).evaluate())
+            tester.getRect(find.byWidget(tile.widget)),
+        ];
+        expect(rects, hasLength(3));
+        final (rows, columns) = scale == 1 ? (1, 3) : (3, 1);
+        expect(rects.map((r) => r.top).toSet(), hasLength(rows));
+        expect(rects.map((r) => r.left).toSet(), hasLength(columns));
+        for (final rect in rects) {
+          expect(rect.right, lessThanOrEqualTo(320));
+          expect(rect.shortestSide, greaterThanOrEqualTo(48));
+        }
+      });
+    }
   });
 
   group('image', () {
@@ -346,7 +361,9 @@ void main() {
 
   group('voice message', () {
     final play = find.byTooltip('Play voice message');
-    final stop = find.byTooltip('Stop recording');
+    final stop = find.text('Cut');
+    double ball(WidgetTester tester) =>
+        tester.widget<RecordingYarn>(find.byType(RecordingYarn)).left;
 
     Future<void> record(WidgetTester tester) async {
       await tapTooltip(tester, 'Record a voice message');
@@ -358,7 +375,8 @@ void main() {
 
       await record(tester);
       await tester.pump(const Duration(seconds: 3));
-      expect(find.text('0:03 / 2:00'), findsOneWidget);
+      expect(find.text('0:03'), findsOneWidget);
+      expect(find.text('1:57 of yarn left'), findsOneWidget);
 
       await tester.tap(stop);
       await tester.pumpAndSettle();
@@ -374,6 +392,113 @@ void main() {
       expect(voice.playback!.closed, isTrue);
       expect(find.byTooltip('Record a voice message'), findsOneWidget);
     });
+
+    testWidgets('the ball unwinds in 2 minutes, then it stops and is kept', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.ensureVisible(find.text('Voice'));
+      await tester.tap(find.text('Voice'));
+      await tester.pump();
+      await tester.pump();
+      expect(ball(tester), 1);
+      expect(find.text('2:00 of yarn left'), findsOneWidget);
+
+      await tester.pump(const Duration(minutes: 1));
+      expect(ball(tester), 0.5);
+      expect(find.text('1:00'), findsOneWidget);
+      expect(find.text('1:00 of yarn left'), findsOneWidget);
+
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pumpAndSettle();
+      expect(find.byType(RecordingYarn), findsNothing);
+      expect(voice.recording, isFalse);
+      expect(drafts.audio, voice.recorded);
+      expect(play, findsOneWidget);
+    });
+
+    for (final animations in [true, false]) {
+      testWidgets(
+        'the thread ${animations ? 'follows' : 'does not follow'} the '
+        'microphone with animations ${animations ? 'on' : 'off'}',
+        (tester) async {
+          final levels = StreamController<double>.broadcast();
+          addTearDown(levels.close);
+          voice.levels = levels.stream;
+          await pumpApp(tester, animations: animations);
+          await record(tester);
+
+          expect(levels.hasListener, animations);
+          levels
+            ..add(0.2)
+            ..add(0.8);
+          await tester.pumpAndSettle();
+          expect(
+            tester.widget<RecordingYarn>(find.byType(RecordingYarn)).levels,
+            animations ? [0.8, 0.2] : null,
+          );
+
+          await tester.tap(stop);
+          await tester.pumpAndSettle();
+          expect(levels.hasListener, isFalse);
+        },
+      );
+    }
+
+    for (final (locale, tile, used, cut) in [
+      (
+        const Locale('en'),
+        'Voice',
+        '0:00 recorded',
+        'Cut: stop and keep the recording',
+      ),
+      (
+        const Locale('it'),
+        'Voce',
+        '0:00 registrati',
+        'Taglia: ferma e conserva la registrazione',
+      ),
+    ]) {
+      testWidgets('works with a screen reader and large text in $locale', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        tester.view
+          ..physicalSize = const Size(320, 640)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await pumpApp(tester, locale: locale, textScale: 2);
+        Future<void> act(FinderBase<SemanticsNode> node) async {
+          tester.semantics.tap(node);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        }
+
+        await tester.ensureVisible(find.text(tile));
+        await tester.pumpAndSettle();
+        await act(find.semantics.byLabel(tile));
+        expect(voice.recording, isTrue);
+        expect(find.bySemanticsLabel(RegExp(used)), findsOneWidget);
+
+        final button = find.widgetWithText(
+          FilledButton,
+          locale.languageCode == 'it' ? 'Taglia' : 'Cut',
+        );
+        await tester.ensureVisible(button);
+        await tester.pumpAndSettle();
+        expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+        await act(find.semantics.byLabel(cut));
+        expect(drafts.audio, voice.recorded);
+
+        await tester.ensureVisible(find.byType(VoiceButton));
+        await tester.tap(find.byType(VoiceButton));
+        await tester.pumpAndSettle();
+        expect(voice.playback!.playing, isTrue);
+        expect(find.text('0:00 / 1:05'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        semantics.dispose();
+      });
+    }
 
     testWidgets('recording again keeps the old one until it ends', (
       tester,

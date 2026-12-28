@@ -124,6 +124,19 @@ void main() {
     expect(drafts.audio, isNull);
   });
 
+  test('levels come newest first, also when they repeat', () async {
+    voice.levels = Stream.fromIterable([0.5, for (var i = 0; i < 200; i++) 0]);
+    final seen = <List<double>>[];
+    container.listen(voiceLevelsProvider, (_, next) {
+      if (next.value case final levels?) seen.add(levels);
+    });
+    await pumpEventQueue();
+
+    expect(seen, hasLength(201));
+    expect(seen[1], [0, 0.5]);
+    expect(seen.last, hasLength(160));
+  });
+
   test('cancelling while it is being saved drops it', () async {
     await start();
     voice.gate = Completer();

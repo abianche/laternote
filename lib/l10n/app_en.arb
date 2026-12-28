@@ -181,6 +181,10 @@
   "composePickDateTime": "Pick a date and time",
   "composeSeal": "Seal…",
   "composePlaceHint": "Where are you writing from?",
+  "composeAddToLetter": "Add to the letter",
+  "composeVoice": "Voice",
+  "composePhoto": "Photo",
+  "composePlace": "Place",
   "composeAddImage": "Add an image",
   "composeAddingImage": "Adding the image…",
   "composeAddPlace": "Add a place",
@@ -190,15 +194,36 @@
   "voicePause": "Pause voice message",
   "voiceProgress": "{position} / {duration}",
   "@voiceProgress": {
-    "description": "How far a voice message is and how long it can be or is, e.g. '0:12 / 1:30'.",
+    "description": "How far a voice message is and how long it is, e.g. '0:12 / 1:30'.",
     "placeholders": {
       "position": { "type": "String" },
       "duration": { "type": "String" }
     }
   },
   "voiceRecord": "Record a voice message",
-  "voiceRecording": "Recording…",
-  "voiceStopRecording": "Stop recording",
+  "voiceListening": "Listening",
+  "voiceTimeLeft": "{time} of yarn left",
+  "@voiceTimeLeft": {
+    "description": "How much longer a voice message can be, drawn as a ball of yarn that unwinds, e.g. '1:13 of yarn left'.",
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "voiceTimeUsed": "{time} recorded",
+  "@voiceTimeUsed": {
+    "description": "For screen readers: how long the recording is so far, e.g. '0:47 recorded'.",
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "voiceCut": "Cut",
+  "@voiceCut": {
+    "description": "Button that cuts the yarn: it stops the recording and keeps it."
+  },
+  "voiceCutLabel": "Cut: stop and keep the recording",
+  "@voiceCutLabel": {
+    "description": "The same button for screen readers; starts with its visible text."
+  },
   "voiceRecordAgain": "Record again",
   "voiceRemove": "Remove recording",
   "microphoneExplainTitle": "Record your voice",

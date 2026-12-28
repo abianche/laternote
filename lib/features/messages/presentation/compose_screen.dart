@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/routes.dart';
 import '../../../core/error_message.dart';
 import '../../../core/limits.dart';
+import '../../../core/ui/knit_tile.dart';
 import '../../../core/ui/letter_paper.dart';
 import '../../../core/ui/stitches.dart';
 import '../../../core/ui/knit.dart';
@@ -97,7 +98,7 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
   late final TextEditingController _placeController;
   late final AppLifecycleListener _lifecycle;
 
-  /// Whether the place card is shown: opened from its button or restored
+  /// Whether the place card is shown: opened from its tile or restored
   /// with the draft. Only leaving it blank closes it, so clearing it while
   /// typing doesn't.
   late bool _placeOpen;
@@ -129,7 +130,7 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
     super.dispose();
   }
 
-  /// Turns a place card left blank back into its button.
+  /// Turns a place card left blank back into its tile.
   void _closePlace() {
     if (_placeController.text.isNotEmpty) {
       _placeController.clear();
@@ -237,8 +238,8 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
               ),
             ),
             const SizedBox(height: 16),
-            // Each card shows once its item is added; until then its button
-            // is in the row below.
+            // Each card shows once its item is added; until then its tile
+            // is below.
             const VoiceRecorderCard(),
             if (hasVoice) const SizedBox(height: 16),
             if (draft.image case final image?) ...[
@@ -255,7 +256,7 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
             if (placeShown) ...[
               _PlaceCard(
                 controller: _placeController,
-                // Shown blank only when opened from its button.
+                // Shown blank only when opened from its tile.
                 autofocus: draft.sealedPlace == null,
                 onLeftBlank: _closePlace,
               ),
@@ -264,26 +265,14 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
             if (!hasVoice ||
                 draft.image == null && !attaching.isLoading ||
                 !placeShown) ...[
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  if (!hasVoice) const VoiceRecordButton(),
-                  if (draft.image == null && !attaching.isLoading)
-                    IconButton.outlined(
-                      tooltip: l10n.composeAddImage,
-                      icon: const Icon(Icons.add_photo_alternate_outlined),
-                      onPressed: ref
-                          .read(attachImageControllerProvider.notifier)
-                          .pick,
-                    ),
-                  if (!placeShown)
-                    IconButton.outlined(
-                      tooltip: l10n.composeAddPlace,
-                      icon: const Icon(Icons.place_outlined),
-                      onPressed: () => setState(() => _placeOpen = true),
-                    ),
-                ],
+              _AttachmentTiles(
+                voice: !hasVoice,
+                onAddImage: draft.image == null && !attaching.isLoading
+                    ? ref.read(attachImageControllerProvider.notifier).pick
+                    : null,
+                onAddPlace: placeShown
+                    ? null
+                    : () => setState(() => _placeOpen = true),
               ),
               const SizedBox(height: 16),
             ],
@@ -317,6 +306,71 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A tile for each thing the letter doesn't have yet: the voice message if
+/// [voice], the image and the place unless their callback is null. Side by
+/// side, each a third wide, or below each other with large text.
+class _AttachmentTiles extends StatelessWidget {
+  const _AttachmentTiles({
+    required this.voice,
+    required this.onAddImage,
+    required this.onAddPlace,
+  });
+
+  final bool voice;
+  final VoidCallback? onAddImage;
+  final VoidCallback? onAddPlace;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final wide = MediaQuery.textScalerOf(context).scale(14) > 14 * 1.3;
+    final tiles = [
+      if (voice) VoiceRecordTile(wide: wide),
+      if (onAddImage case final onAddImage?)
+        KnitTile(
+          drawing: TileDrawing.photo,
+          label: l10n.composePhoto,
+          tooltip: l10n.composeAddImage,
+          onPressed: onAddImage,
+          wide: wide,
+        ),
+      if (onAddPlace case final onAddPlace?)
+        KnitTile(
+          drawing: TileDrawing.place,
+          label: l10n.composePlace,
+          tooltip: l10n.composeAddPlace,
+          onPressed: onAddPlace,
+          wide: wide,
+        ),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+            child: Text(
+              l10n.composeAddToLetter,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+          ),
+        ),
+        if (wide)
+          Column(spacing: 8, children: tiles)
+        else
+          Row(
+            spacing: 8,
+            children: [
+              for (final tile in tiles) Expanded(child: tile),
+              for (var i = tiles.length; i < 3; i++) const Spacer(),
+            ],
+          ),
+      ],
     );
   }
 }

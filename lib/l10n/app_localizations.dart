@@ -797,6 +797,30 @@ abstract class AppLocalizations {
   /// **'Where are you writing from?'**
   String get composePlaceHint;
 
+  /// No description provided for @composeAddToLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the letter'**
+  String get composeAddToLetter;
+
+  /// No description provided for @composeVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get composeVoice;
+
+  /// No description provided for @composePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get composePhoto;
+
+  /// No description provided for @composePlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get composePlace;
+
   /// No description provided for @composeAddImage.
   ///
   /// In en, this message translates to:
@@ -839,7 +863,7 @@ abstract class AppLocalizations {
   /// **'Pause voice message'**
   String get voicePause;
 
-  /// How far a voice message is and how long it can be or is, e.g. '0:12 / 1:30'.
+  /// How far a voice message is and how long it is, e.g. '0:12 / 1:30'.
   ///
   /// In en, this message translates to:
   /// **'{position} / {duration}'**
@@ -851,17 +875,35 @@ abstract class AppLocalizations {
   /// **'Record a voice message'**
   String get voiceRecord;
 
-  /// No description provided for @voiceRecording.
+  /// No description provided for @voiceListening.
   ///
   /// In en, this message translates to:
-  /// **'Recording…'**
-  String get voiceRecording;
+  /// **'Listening'**
+  String get voiceListening;
 
-  /// No description provided for @voiceStopRecording.
+  /// How much longer a voice message can be, drawn as a ball of yarn that unwinds, e.g. '1:13 of yarn left'.
   ///
   /// In en, this message translates to:
-  /// **'Stop recording'**
-  String get voiceStopRecording;
+  /// **'{time} of yarn left'**
+  String voiceTimeLeft(String time);
+
+  /// For screen readers: how long the recording is so far, e.g. '0:47 recorded'.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} recorded'**
+  String voiceTimeUsed(String time);
+
+  /// Button that cuts the yarn: it stops the recording and keeps it.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut'**
+  String get voiceCut;
+
+  /// The same button for screen readers; starts with its visible text.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut: stop and keep the recording'**
+  String get voiceCutLabel;
 
   /// No description provided for @voiceRecordAgain.
   ///

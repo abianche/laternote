@@ -485,6 +485,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get composePlaceHint => 'Da dove stai scrivendo?';
 
   @override
+  String get composeAddToLetter => 'Aggiungi alla lettera';
+
+  @override
+  String get composeVoice => 'Voce';
+
+  @override
+  String get composePhoto => 'Foto';
+
+  @override
+  String get composePlace => 'Luogo';
+
+  @override
   String get composeAddImage => 'Aggiungi un\'immagine';
 
   @override
@@ -514,10 +526,23 @@ class AppLocalizationsIt extends AppLocalizations {
   String get voiceRecord => 'Registra un messaggio vocale';
 
   @override
-  String get voiceRecording => 'Registrazione in corso…';
+  String get voiceListening => 'Sto ascoltando';
 
   @override
-  String get voiceStopRecording => 'Ferma la registrazione';
+  String voiceTimeLeft(String time) {
+    return '$time di filo rimasto';
+  }
+
+  @override
+  String voiceTimeUsed(String time) {
+    return '$time registrati';
+  }
+
+  @override
+  String get voiceCut => 'Taglia';
+
+  @override
+  String get voiceCutLabel => 'Taglia: ferma e conserva la registrazione';
 
   @override
   String get voiceRecordAgain => 'Registra di nuovo';
