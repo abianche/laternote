@@ -205,9 +205,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sealedOpeningSoon => 'Si apre a breve';
 
   @override
-  String sealedOpens(String delivery) {
-    return 'Si apre $delivery';
+  String sealedDetails(String letter) {
+    return 'Dettagli, $letter';
   }
+
+  @override
+  String get sealedOpens => 'Si apre';
+
+  @override
+  String sealedOpensAt(String time) {
+    return 'alle $time';
+  }
+
+  @override
+  String get sealedOpensWhenChosen => 'quando vuoi tu';
 
   @override
   String get sealedTapToOpen => 'tocca per aprirla';
@@ -228,8 +239,17 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String sealedOn(String date) {
-    return 'Sigillato il $date';
+  String get sealedOn => 'Sigillato il';
+
+  @override
+  String get sealedWrittenBy => 'Scritto da';
+
+  @override
+  String get sealedWrittenOn => 'Scritto il';
+
+  @override
+  String sealedDateRange(String first, String last) {
+    return '$first – $last';
   }
 
   @override
@@ -548,12 +568,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get reviewSealing => 'Sigillatura del messaggio';
 
   @override
+  String get sewToSeal => 'Fai scorrere l\'ago per chiudere';
+
+  @override
   String get reviewSealedHint =>
-      'Una volta sigillato, non potrai leggerlo fino ad allora.';
+      'Se lasci prima della fine, il filo si sfila. Una volta sigillato, non potrai leggerlo finché non si apre.';
 
   @override
   String get reviewSealedWhenChosenHint =>
-      'Una volta sigillato, non potrai leggerlo finché non sceglierai di aprirlo.';
+      'Se lasci prima della fine, il filo si sfila. Una volta sigillato, non potrai leggerlo finché non sceglierai di aprirlo.';
 
   @override
   String get reviewSealButton => 'Sigilla messaggio';
@@ -933,11 +956,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String sealedFrom(String sender, String date) {
-    return 'Da $sender, sigillato il $date';
-  }
-
-  @override
   String inboxFrom(String sender, String date) {
     return 'Da $sender, scritto il $date';
   }
@@ -953,7 +971,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get sealedGive => 'Manda a qualcuno';
+  String get sealedGive => 'Manda';
 
   @override
   String get giveTitle => 'Manda questa lettera a qualcuno';
@@ -1380,17 +1398,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get capsuleSeal => 'Sigilla la capsula';
 
   @override
-  String get capsuleSealTitle => 'Sigillare la capsula?';
-
-  @override
-  String capsuleSealContent(int count) {
+  String capsuleSealHint(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count lettere verranno sigillate insieme.',
       one: '1 lettera verrà sigillata.',
     );
-    return '$_temp0 Nessuno potrà aggiungere lettere o leggerle finché non si apre.';
+    return 'Se lasci prima della fine, il filo si sfila. $_temp0 Nessuno potrà aggiungere lettere o leggerle finché non si apre.';
   }
 
   @override
@@ -1414,11 +1429,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get capsuleDiscardContent =>
       'Tutte le sue lettere verranno cancellate da questo dispositivo. L\'operazione non può essere annullata.';
-
-  @override
-  String capsuleTapToOpen(String letters) {
-    return '$letters, tocca per aprirla';
-  }
 
   @override
   String get capsuleOpenTitle => 'Aprire questa capsula ora?';

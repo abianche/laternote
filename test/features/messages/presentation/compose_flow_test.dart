@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +28,7 @@ import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../notifications/fake_local_notifications_repository.dart';
+import '../../../core/ui/sew.dart';
 import '../fake_draft_repository.dart';
 import '../fake_letter_image_repository.dart';
 import '../fake_letter_voice_repository.dart';
@@ -335,9 +337,7 @@ void main() {
       expect(preview, findsOneWidget);
       expect(find.text('Remove image'), findsNothing);
 
-      // The review list is lazy: scroll the button into the tree first.
-      await tester.scrollUntilVisible(find.text('Seal message'), 200);
-      await tapButton(tester, 'Seal message');
+      await sew(tester);
 
       expect(repository.images.single, png);
       expect(drafts.image, isNull);
@@ -457,8 +457,7 @@ void main() {
       expect(play, findsOneWidget);
       expect(find.text('Remove recording'), findsNothing);
 
-      await tester.scrollUntilVisible(find.text('Seal message'), 200);
-      await tapButton(tester, 'Seal message');
+      await sew(tester);
       expect(repository.audios.single, voice.recorded);
       expect(drafts.audio, isNull);
     });
@@ -532,7 +531,7 @@ void main() {
       expect(find.byType(ReviewScreen), findsOneWidget);
       expect(find.text('On the balcony, Turin'), findsOneWidget);
 
-      await tapButton(tester, 'Seal message');
+      await sew(tester);
 
       expect(repository.places.single, 'On the balcony, Turin');
       expect(find.byType(UpcomingMessagesList), findsOneWidget);
@@ -652,7 +651,7 @@ void main() {
       await tapButton(tester, 'Seal…');
 
       expect(find.byType(LetterPlace), findsNothing);
-      await tapButton(tester, 'Seal message');
+      await sew(tester);
       expect(repository.places.single, isNull);
     });
 
@@ -692,7 +691,7 @@ void main() {
       await toReview(tester);
       expect(find.text('Pick a delivery date and time.'), findsNothing);
 
-      await tapButton(tester, 'Seal message');
+      await sew(tester);
 
       expect(find.text('Pick a delivery date and time.'), findsOneWidget);
       expect(find.byType(ReviewScreen), findsOneWidget);
@@ -707,7 +706,7 @@ void main() {
       container
           .read(composeDraftProvider.notifier)
           .setDeliverAt(now.subtract(const Duration(hours: 1)));
-      await tapButton(tester, 'Seal message');
+      await sew(tester);
 
       expect(find.text('Pick a time in the future.'), findsOneWidget);
       expect(repository.calls, isEmpty);
@@ -796,7 +795,7 @@ void main() {
     expect(find.text('Saturday, June 1, 2030 at 9:00 AM'), findsOneWidget);
     expect(find.textContaining('Europe/Rome'), findsNothing);
 
-    await tapButton(tester, 'Seal message');
+    await sew(tester);
 
     expect(repository.calls.single, (
       body: 'Dear me',
@@ -809,7 +808,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('Europe/Rome'), findsNothing);
-    expect(find.textContaining('Opens '), findsOneWidget);
+    expect(find.text('Jun 1, 2030'), findsOneWidget);
     expect(find.text('Dear me'), findsNothing);
     expect(drafts.stored, isNull);
   });
@@ -823,7 +822,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).first, 'Dear me');
     container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
     await tapButton(tester, 'Seal…');
-    await tapButton(tester, 'Seal message');
+    await sew(tester);
 
     final backup = find.text('Keep a copy of your letters?');
     expect(find.text('Know when it opens'), findsOneWidget);
@@ -837,22 +836,96 @@ void main() {
     expect(find.textContaining('Sealed until'), findsOneWidget);
   });
 
-  testWidgets('sealing tucks the letter into its envelope first', (
-    tester,
-  ) async {
-    await pumpApp(tester);
-    await tester.enterText(find.byType(TextFormField).first, 'Dear me');
-    container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
-    await tapButton(tester, 'Seal…');
-    await tester.tap(find.text('Seal message'));
-    await tester.pump();
+  /// Opens review with a letter that opens on [deliverAt].
+  Future<void> reviewLetter(
+    WidgetTester tester, {
+    Locale locale = const Locale('en'),
+    double textScale = 1,
+  }) async {
+    drafts.stored = (
+      body: 'Dear me',
+      deliverAt: deliverAt,
+      opensWhenChosen: false,
+      openWhen: '',
+      place: null,
+    );
+    await pumpApp(tester, locale: locale, textScale: textScale);
+    await tapButton(tester, lookupAppLocalizations(locale).composeSeal);
+    expect(find.byType(ReviewScreen), findsOneWidget);
+  }
 
-    expect(find.text('Sealing your message'), findsOneWidget);
-    expect(find.text('Dear me'), findsNothing);
+  testWidgets('letting go of the needle at 90% seals nothing', (tester) async {
+    await reviewLetter(tester);
+    await sew(tester, 0.9);
 
-    await tester.pumpAndSettle();
+    expect(repository.calls, isEmpty);
+    expect(drafts.stored?.body, 'Dear me');
+    await tapButton(tester, 'Edit');
+    expect(find.byType(ComposeScreen), findsOneWidget);
+  });
+
+  testWidgets('after a failed seal it can be sewn again', (tester) async {
+    repository.error = const UnexpectedError();
+    await reviewLetter(tester);
+    await sew(tester);
+    final reason = find.text(AppLocalizationsEn().errorUnexpected);
+    expect(reason.hitTestable(), findsOneWidget);
+    expect(find.text('Slide the needle to sew it shut'), findsOneWidget);
+
+    repository.error = null;
+    await sew(tester);
+    expect(repository.upcoming, hasLength(1));
     expect(find.byType(UpcomingMessagesList), findsOneWidget);
   });
+
+  testWidgets('a missing date is scrolled into sight', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(320, 420);
+    addTearDown(tester.view.reset);
+    await pumpApp(tester);
+    await toReview(tester);
+    await sew(tester);
+
+    expect(
+      find.text('Pick a delivery date and time.').hitTestable(),
+      findsOneWidget,
+    );
+  });
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('sews and seals at 2x text size on a small screen, $locale', (
+      tester,
+    ) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(320, 640);
+      addTearDown(tester.view.reset);
+      await reviewLetter(tester, locale: locale, textScale: 2);
+      expect(tester.getSize(sewingStrip).height, greaterThanOrEqualTo(48));
+      expect(tester.takeException(), isNull);
+
+      await sew(tester);
+      expect(repository.calls, hasLength(1));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a screen reader seals with a plain action, $locale', (
+      tester,
+    ) async {
+      await reviewLetter(tester, locale: locale);
+      await tester.ensureVisible(sewingStrip);
+      await tester.pumpAndSettle();
+      tester.semantics.performAction(
+        find.semantics.byLabel(lookupAppLocalizations(locale).reviewSealButton),
+        SemanticsAction.tap,
+      );
+      await tester.pumpAndSettle();
+
+      expect(repository.calls, hasLength(1));
+      expect(find.byType(UpcomingMessagesList), findsOneWidget);
+    });
+  }
 
   testWidgets('with animations off, sealing ends the same way', (
     tester,
@@ -861,7 +934,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).first, 'Dear me');
     container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
     await tapButton(tester, 'Seal…');
-    await tapButton(tester, 'Seal message');
+    await sew(tester);
 
     expect(repository.calls, hasLength(1));
     expect(find.byType(UpcomingMessagesList), findsOneWidget);
@@ -877,7 +950,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).first, 'Dear me');
     container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
     await tapButton(tester, 'Seal…');
-    await tapButton(tester, 'Seal message');
+    await sew(tester);
 
     expect(repository.calls, hasLength(1));
     expect(find.text('Know when it opens'), findsOneWidget);
@@ -902,7 +975,7 @@ void main() {
 
       expect(find.text('Deliver on'), findsNothing);
       await tester.enterText(noteField(), '   ');
-      await tapButton(tester, 'Seal message');
+      await sew(tester);
 
       expect(find.byType(ReviewScreen), findsOneWidget);
       expect(find.text('Write when to open it.'), findsOneWidget);
@@ -919,7 +992,7 @@ void main() {
       await tester.enterText(noteField(), ' Open when you feel sad ');
       expect(find.textContaining('until you choose to open it'), findsOne);
 
-      await tapButton(tester, 'Seal message');
+      await sew(tester);
 
       expect(repository.calls.single, (
         body: 'Dear me',
@@ -947,7 +1020,7 @@ void main() {
       await tapButton(tester, 'When I choose');
       expect(find.text('Open when it snows'), findsOneWidget);
       await tapButton(tester, 'On a date');
-      await tapButton(tester, 'Seal message');
+      await sew(tester);
 
       expect(repository.calls.single.scheduledFor, deliverAt);
       expect(repository.openWhens.single, isNull);
@@ -989,7 +1062,7 @@ void main() {
       await pumpApp(tester);
       await chooseWhenChosen(tester);
       await tester.enterText(noteField(), 'Open when it rains');
-      await tapButton(tester, 'Seal message');
+      await sew(tester);
 
       expect(find.text(AppLocalizationsEn().errorUnexpected), findsOneWidget);
       expect(find.text('Open when it rains'), findsOneWidget);
@@ -1065,7 +1138,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).first, 'Dear me');
     container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
     await tapButton(tester, 'Seal…');
-    await tapButton(tester, 'Seal message');
+    await sew(tester);
 
     expect(find.text(AppLocalizationsEn().errorUnexpected), findsOneWidget);
     expect(find.byType(ReviewScreen), findsOneWidget);
@@ -1075,19 +1148,20 @@ void main() {
     expect(drafts.stored?.body, 'Dear me');
   });
 
-  testWidgets('back is blocked while sealing', (tester) async {
-    await pumpApp(tester);
-    await tester.enterText(find.byType(TextFormField).first, 'Dear me');
-    container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
-    await tapButton(tester, 'Seal…');
-    await tester.tap(find.text('Seal message'));
-    await tester.pump();
-
-    await tester.binding.handlePopRoute();
-    await tester.pump();
-    expect(find.byType(ReviewScreen), findsOneWidget);
+  testWidgets('back and the controls are off while sealing', (tester) async {
+    final sealing = repository.sealGate = Completer<void>();
+    await reviewLetter(tester);
+    await sew(tester);
     expect(find.text('Sealing your message'), findsOneWidget);
 
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(ReviewScreen), findsOneWidget);
+    expect(find.byType(BackButton), findsNothing);
+    expect(find.text('Edit').hitTestable(), findsNothing);
+    expect(find.text('When I choose').hitTestable(), findsNothing);
+
+    sealing.complete();
     await tester.pumpAndSettle();
     expect(find.byType(UpcomingMessagesList), findsOneWidget);
   });
@@ -1098,7 +1172,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).first, 'Dear me');
     container.read(composeDraftProvider.notifier).setDeliverAt(deliverAt);
     await tapButton(tester, 'Seal…');
-    await tapButton(tester, 'Seal message');
+    await sew(tester);
     expect(find.byType(ReviewScreen), findsOneWidget);
 
     await tester.binding.handlePopRoute();

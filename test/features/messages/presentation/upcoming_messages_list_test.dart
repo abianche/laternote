@@ -1,15 +1,17 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:laternote/app/theme.dart';
 import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/clock.dart';
 import 'package:laternote/core/database.dart';
+import 'package:laternote/core/ui/sewn_label.dart';
 import 'package:laternote/features/messages/data/giver_name_repository.dart';
 import 'package:laternote/features/messages/data/letter_file_repository.dart';
 import 'package:laternote/features/messages/data/letters_file.dart';
@@ -17,7 +19,6 @@ import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/application/upcoming_messages.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/data/scheduled_message.dart';
-import 'package:laternote/features/messages/presentation/envelope_tile.dart';
 import 'package:laternote/features/messages/presentation/letter_codes_screen.dart';
 import 'package:laternote/features/messages/presentation/upcoming_messages_list.dart';
 import 'package:laternote/l10n/app_localizations.dart';
@@ -34,6 +35,8 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     List<Override> extra = const [],
+    Locale locale = const Locale('en'),
+    ThemeData? theme,
   }) => tester.pumpWidget(
     ProviderScope(
       retry: (_, _) => null,
@@ -42,12 +45,41 @@ void main() {
         clockProvider.overrideWithValue(() => now),
         ...extra,
       ],
-      child: const MaterialApp(
+      child: MaterialApp(
+        theme: theme,
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: Scaffold(body: UpcomingMessagesList()),
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: UpcomingMessagesList()),
       ),
     ),
   );
+
+  /// Taps the tab of the label of row [index].
+  Future<void> pullLabel(WidgetTester tester, [int index = 0]) async {
+    await tester.tap(find.byTooltip(RegExp('^Details, ')).at(index));
+    await tester.pumpAndSettle();
+  }
+
+  /// What the label that is out says.
+  List<(String, String)> onLabel(WidgetTester tester) => tester
+      .widgetList<SewnLabel>(find.byType(SewnLabel))
+      .singleWhere((label) => label.open)
+      .details;
+
+  Finder inDialog(String text) => find.descendant(
+    of: find.byType(AlertDialog),
+    matching: find.text(text),
+  );
+
+  // The test font is much wider, so less would fit than on a device.
+  setUpAll(() async {
+    for (final family in ['Fredoka', 'Caveat']) {
+      final font = FontLoader(family)
+        ..addFont(rootBundle.load('assets/fonts/$family.ttf'));
+      await font.load();
+    }
+  });
 
   setUp(() => repository = FakeMessagesRepository());
 
@@ -92,16 +124,26 @@ void main() {
     await pump(tester);
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Opens Saturday, June 1, 2030 at 9:00 AM'),
-      findsOneWidget,
-    );
-    expect(find.text('Sealed on Dec 24, 2029'), findsOneWidget);
+    expect(find.text('Jun 1, 2030'), findsOneWidget);
     // Only the one still waiting counts down.
     expect(find.text('in 4 months, 30 days'), findsOneWidget);
     expect(find.textContaining('in '), findsOneWidget);
     expect(find.text('Opening soon'), findsOneWidget);
-    expect(find.text('Sealed on Nov 2, 2029'), findsOneWidget);
+    // The rest is on the label.
+    expect(find.text('Opens'), findsNothing);
+    expect(find.text('Sealed on'), findsNothing);
+
+    await pullLabel(tester, 1);
+    expect(onLabel(tester), [
+      ('Opens', 'at 9:00 AM'),
+      ('Sealed on', 'Dec 24, 2029'),
+    ]);
+
+    await pullLabel(tester);
+    expect(onLabel(tester), [
+      ('Opens', 'Jan 1, 2030 at 11:59 AM'),
+      ('Sealed on', 'Nov 2, 2029'),
+    ]);
   });
 
   testWidgets('list entries show no time zone', (tester) async {
@@ -123,10 +165,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Opens Saturday, June 1, 2030 at 9:00 AM'),
-      findsOneWidget,
-    );
+    await pullLabel(tester);
+    expect(find.text('at 9:00 AM'), findsOneWidget);
     expect(find.textContaining('America/New_York'), findsNothing);
     expect(find.textContaining('Europe/Rome'), findsNothing);
   });
@@ -163,14 +203,15 @@ void main() {
       await pump(tester);
       await tester.pumpAndSettle();
 
-      expect(find.byTooltip('Delete'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.widgetWithText(EnvelopeTile, 'Opening soon'),
-          matching: find.byTooltip('Delete'),
-        ),
-        findsNothing,
-      );
+      expect(find.text('Delete'), findsNothing);
+      await pullLabel(tester, 1);
+      expect(find.text('Give'), findsOneWidget);
+      expect(find.text('Delete'), findsOneWidget);
+
+      await pullLabel(tester);
+      expect(find.text('Sealed on'), findsOneWidget);
+      expect(find.text('Give'), findsNothing);
+      expect(find.text('Delete'), findsNothing);
     });
 
     testWidgets('cancel keeps the message', (tester) async {
@@ -178,7 +219,8 @@ void main() {
       await pump(tester);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Delete'));
+      await pullLabel(tester);
+      await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
       expect(find.text('Delete this sealed message?'), findsOneWidget);
 
@@ -186,7 +228,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repository.deleted, isEmpty);
-      expect(find.textContaining('Opens'), findsOneWidget);
+      expect(find.text('Jun 1, 2030'), findsOneWidget);
     });
 
     testWidgets('confirming removes it from the list', (tester) async {
@@ -194,9 +236,10 @@ void main() {
       await pump(tester);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Delete'));
+      await pullLabel(tester);
+      await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+      await tester.tap(inDialog('Delete'));
       await tester.pumpAndSettle();
 
       expect(repository.deleted, ['m1']);
@@ -208,11 +251,12 @@ void main() {
       repository.upcoming.add(message('m1', DateTime(2030, 6, 1, 9)));
       await pump(tester);
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Delete'));
+      await pullLabel(tester);
+      await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
 
       repository.deleteGate = Completer<void>();
-      await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+      await tester.tap(inDialog('Delete'));
       await tester.pump();
       repository.error = const UnexpectedError();
       repository.deleteGate!.complete();
@@ -271,7 +315,8 @@ void main() {
     }
 
     Future<void> shareAs(WidgetTester tester, String name) async {
-      await tester.tap(find.byTooltip('Give to someone'));
+      await pullLabel(tester);
+      await tester.tap(find.text('Give'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), name);
       await tester.tap(find.text('Share file'));
@@ -282,7 +327,8 @@ void main() {
       tester,
     ) async {
       await pumpGiving(tester);
-      await tester.tap(find.byTooltip('Give to someone'));
+      await pullLabel(tester);
+      await tester.tap(find.text('Give'));
       await tester.pumpAndSettle();
 
       expect(find.text('Give this letter to someone'), findsOneWidget);
@@ -326,7 +372,8 @@ void main() {
         openWhen: const Value('Open when you feel sad'),
       );
       await pumpGiving(tester, openWhen: 'Open when you feel sad');
-      await tester.tap(find.byTooltip('Give to someone'));
+      await pullLabel(tester);
+      await tester.tap(find.text('Give'));
       await tester.pumpAndSettle();
 
       expect(find.textContaining('until they choose to open it'), findsOne);
@@ -358,7 +405,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repository.deleted, isEmpty);
-      expect(find.textContaining('Opens'), findsOneWidget);
+      expect(find.text('Jun 1, 2030'), findsOneWidget);
     });
 
     testWidgets('removing the copy deletes it', (tester) async {
@@ -376,14 +423,16 @@ void main() {
       FlutterSecureStorage.setMockInitialValues({'giver_name': 'Ale'});
       await pumpGiving(tester);
 
-      await tester.tap(find.byTooltip('Give to someone'));
+      await pullLabel(tester);
+      await tester.tap(find.text('Give'));
       await tester.pumpAndSettle();
 
       expect(find.widgetWithText(TextFormField, 'Ale'), findsOneWidget);
     });
 
     Future<void> showCodeAs(WidgetTester tester, String name) async {
-      await tester.tap(find.byTooltip('Give to someone'));
+      await pullLabel(tester);
+      await tester.tap(find.text('Give'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), name);
       await tester.tap(find.text('Show QR code'));
@@ -429,7 +478,8 @@ void main() {
       await pumpGiving(tester);
       final reason = AppLocalizationsEn().validationAttachmentInCode;
 
-      await tester.tap(find.byTooltip('Give to someone'));
+      await pullLabel(tester);
+      await tester.tap(find.text('Give'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), 'Alessio');
 
@@ -463,7 +513,8 @@ void main() {
 
     testWidgets('tapping outside the dialog still cancels', (tester) async {
       await pumpGiving(tester);
-      await tester.tap(find.byTooltip('Give to someone'));
+      await pullLabel(tester);
+      await tester.tap(find.text('Give'));
       await tester.pumpAndSettle();
 
       await tester.tapAt(const Offset(5, 5));
@@ -534,10 +585,17 @@ void main() {
 
       expect(find.text('Open when you feel sad'), findsOneWidget);
       expect(find.text('tap to open'), findsOneWidget);
-      expect(find.textContaining('Opens'), findsNothing);
       expect(find.textContaining(RegExp(r'^in ')), findsNothing);
-      expect(find.byTooltip('Give to someone'), findsOneWidget);
-      expect(find.byTooltip('Delete'), findsOneWidget);
+
+      // The label doesn't open the letter.
+      await pullLabel(tester);
+      expect(find.text('Open this letter now?'), findsNothing);
+      expect(onLabel(tester), [
+        ('Opens', 'when you choose'),
+        ('Sealed on', 'Dec 24, 2029'),
+      ]);
+      expect(find.text('Give'), findsOneWidget);
+      expect(find.text('Delete'), findsOneWidget);
     });
 
     testWidgets('cancelling the confirmation keeps it sealed', (
@@ -591,7 +649,7 @@ void main() {
           ),
         );
       await pumpRouted(tester);
-      await tester.tap(find.textContaining('Opens'));
+      await tester.tap(find.text('Jun 1, 2030'));
       await tester.pumpAndSettle();
 
       expect(find.text('Open this letter now?'), findsNothing);
@@ -613,8 +671,275 @@ void main() {
     await pump(tester);
     await tester.pumpAndSettle();
 
-    expect(find.text('From Alessio, sealed on Dec 24, 2029'), findsOneWidget);
-    expect(find.byTooltip('Give to someone'), findsNothing);
-    expect(find.byTooltip('Delete'), findsOneWidget);
+    expect(find.textContaining('Alessio'), findsNothing);
+    await pullLabel(tester);
+    expect(onLabel(tester), [
+      ('Opens', 'at 9:00 AM'),
+      ('Sealed on', 'Dec 24, 2029'),
+      ('Written by', 'Alessio'),
+    ]);
+    expect(find.text('Give'), findsNothing);
+    expect(find.text('Delete'), findsOneWidget);
+  });
+
+  group('a capsule', () {
+    const capsule = (id: 'wedding', name: 'Wedding');
+    ScheduledMessage guest(String sender, DateTime written, {DateTime? at}) =>
+        ScheduledMessage(
+          id: sender,
+          scheduledFor: at ?? DateTime(2030, 6, 1, 9),
+          timezone: 'Europe/Rome',
+          createdAt: written,
+          sender: sender,
+          capsule: capsule,
+        );
+
+    testWidgets('shows its name, count and date, never who wrote in it', (
+      tester,
+    ) async {
+      repository.upcoming.addAll([
+        guest('Eve', DateTime(2029, 12, 25, 1)),
+        guest('Bob', DateTime(2029, 12, 24, 22)),
+      ]);
+      await pump(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Wedding'), findsOneWidget);
+      expect(find.text('2 letters\nJun 1, 2030'), findsOneWidget);
+      expect(find.text('in 4 months, 30 days'), findsOneWidget);
+
+      await pullLabel(tester);
+      expect(onLabel(tester), [
+        ('Opens', 'at 9:00 AM'),
+        ('Written on', 'Dec 24, 2029 – Dec 25, 2029'),
+      ]);
+      expect(find.text('Give'), findsNothing);
+      expect(find.text('Delete'), findsOneWidget);
+      expect(find.textContaining('Bob'), findsNothing);
+      expect(find.textContaining('Eve'), findsNothing);
+    });
+
+    testWidgets('written in one day shows that day', (tester) async {
+      repository.upcoming.addAll([
+        guest('Bob', DateTime(2029, 12, 24, 20)),
+        guest('Eve', DateTime(2029, 12, 24, 22)),
+      ]);
+      await pump(tester);
+      await tester.pumpAndSettle();
+      await pullLabel(tester);
+
+      expect(onLabel(tester).last, ('Written on', 'Dec 24, 2029'));
+    });
+
+    testWidgets('opening soon has no actions', (tester) async {
+      repository.upcoming.add(
+        guest('Bob', DateTime(2029, 12, 24), at: now),
+      );
+      await pump(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('1 letter\nOpening soon'), findsOneWidget);
+      await pullLabel(tester);
+      expect(find.text('Written on'), findsOneWidget);
+      expect(find.text('Delete'), findsNothing);
+    });
+  });
+
+  group('the label', () {
+    ScheduledMessage message(String id, int day) => ScheduledMessage(
+      id: id,
+      scheduledFor: DateTime(2030, 6, day, 9),
+      timezone: 'Europe/Rome',
+      createdAt: DateTime(2029, 12, day),
+    );
+
+    testWidgets('of a second letter closes the first', (tester) async {
+      repository.upcoming.addAll([message('a', 1), message('b', 2)]);
+      await pump(tester);
+      await tester.pumpAndSettle();
+
+      await pullLabel(tester);
+      expect(find.text('Dec 1, 2029'), findsOneWidget);
+
+      await pullLabel(tester, 1);
+      expect(find.text('Dec 1, 2029'), findsNothing);
+      expect(find.text('Dec 2, 2029'), findsOneWidget);
+
+      await pullLabel(tester, 1);
+      expect(find.text('Dec 2, 2029'), findsNothing);
+    });
+
+    testWidgets('can be pulled out again, or go, while it closes', (
+      tester,
+    ) async {
+      repository.upcoming.add(message('a', 1));
+      await pump(tester);
+      await tester.pumpAndSettle();
+      await pullLabel(tester);
+
+      Future<void> startClosing() async {
+        await tester.tap(find.byTooltip(RegExp('^Details, ')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      await startClosing();
+      await pullLabel(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.text('Dec 1, 2029'), findsOneWidget);
+
+      await startClosing();
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('comes out at once with animations off', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      repository.upcoming.add(message('a', 1));
+      await pump(tester);
+      await tester.pumpAndSettle();
+      final closed = tester.getSize(find.byType(SewnLabel)).height;
+
+      await tester.tap(find.byTooltip(RegExp('^Details, ')));
+      await tester.pump();
+      final open = tester.getSize(find.byType(SewnLabel)).height;
+      expect(open, greaterThan(closed));
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byType(SewnLabel)).height, open);
+    });
+
+    testWidgets('of the last row scrolls clear of the button at home', (
+      tester,
+    ) async {
+      repository.upcoming.addAll([
+        for (var day = 1; day <= 12; day++) message('$day', day),
+      ]);
+      await pump(tester);
+      await tester.pumpAndSettle();
+      final last = find.byKey(const ValueKey('12'));
+      await tester.scrollUntilVisible(last, 200);
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.descendant(
+          of: last,
+          matching: find.byTooltip(RegExp('^Details, ')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getBottomLeft(find.text('Delete')).dy, lessThan(600 - 88));
+    });
+
+    for (final locale in AppLocalizations.supportedLocales) {
+      testWidgets('with long names fits large text, $locale', (tester) async {
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = const Size(320, 640);
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        final l10n = lookupAppLocalizations(locale);
+        // 40 characters, the most a name can have, with nowhere to break.
+        final longName = 'W' * 40;
+        ScheduledMessage from(String id, int day, {bool inCapsule = false}) =>
+            ScheduledMessage(
+              id: id,
+              scheduledFor: DateTime(2030, 6, 1, 9),
+              timezone: 'Europe/Rome',
+              createdAt: DateTime(2029, 12, day),
+              sender: longName,
+              capsule: inCapsule ? (id: 'capsule', name: longName) : null,
+            );
+
+        for (final (letters, last) in [
+          ([from('received', 24)], l10n.sealedWrittenBy),
+          (
+            [
+              from('a', 24, inCapsule: true),
+              from('b', 25, inCapsule: true),
+            ],
+            l10n.sealedWrittenOn,
+          ),
+        ]) {
+          await tester.pumpWidget(const SizedBox());
+          repository.upcoming
+            ..clear()
+            ..addAll(letters);
+          await pump(tester, locale: locale, theme: appTheme);
+          await tester.pumpAndSettle();
+          final tab = find.byTooltip(
+            RegExp('^${RegExp.escape(l10n.sealedDetails(''))}'),
+          );
+          await tester.ensureVisible(tab);
+          await tester.pumpAndSettle();
+          await tester.tap(tab);
+          await tester.pumpAndSettle();
+
+          expect(tester.takeException(), isNull);
+          expect(find.text(last), findsOneWidget);
+          final (_, value) = onLabel(tester).last;
+          final width = tester.getRect(find.text(value).last);
+          expect(width.left, greaterThanOrEqualTo(0));
+          expect(width.right, lessThanOrEqualTo(320));
+        }
+      });
+
+      testWidgets('works with a screen reader and fits large text, $locale', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = const Size(320, 640);
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        final l10n = lookupAppLocalizations(locale);
+        repository.upcoming.add(message('a', 1));
+        await pump(tester, locale: locale, theme: appTheme);
+        await tester.pumpAndSettle();
+        final opens = MaterialLocalizations.of(
+          tester.element(find.byType(UpcomingMessagesList)),
+        ).formatShortDate(DateTime(2030, 6, 1));
+
+        final tab = find.semantics.byPredicate(
+          (node) => node.tooltip == l10n.sealedDetails(opens),
+        );
+        expect(
+          tab,
+          isSemantics(
+            isButton: true,
+            hasTapAction: true,
+            hasExpandedState: true,
+            isExpanded: false,
+          ),
+        );
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+
+        tester.semantics.tap(tab);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(
+          tab,
+          isSemantics(hasExpandedState: true, isExpanded: true),
+        );
+        expect(
+          find.semantics.byLabel(RegExp('^${l10n.sealedOn}\n')),
+          findsOne,
+        );
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+
+        tester.semantics.tap(find.semantics.byLabel(l10n.commonDelete));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.sealedDeleteTitle), findsOneWidget);
+        tester.semantics.tap(find.semantics.byLabel(l10n.commonDelete));
+        await tester.pumpAndSettle();
+        expect(repository.deleted, ['a']);
+        semantics.dispose();
+      });
+    }
   });
 }

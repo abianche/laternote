@@ -203,9 +203,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sealedOpeningSoon => 'Opening soon';
 
   @override
-  String sealedOpens(String delivery) {
-    return 'Opens $delivery';
+  String sealedDetails(String letter) {
+    return 'Details, $letter';
   }
+
+  @override
+  String get sealedOpens => 'Opens';
+
+  @override
+  String sealedOpensAt(String time) {
+    return 'at $time';
+  }
+
+  @override
+  String get sealedOpensWhenChosen => 'when you choose';
 
   @override
   String get sealedTapToOpen => 'tap to open';
@@ -226,8 +237,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String sealedOn(String date) {
-    return 'Sealed on $date';
+  String get sealedOn => 'Sealed on';
+
+  @override
+  String get sealedWrittenBy => 'Written by';
+
+  @override
+  String get sealedWrittenOn => 'Written on';
+
+  @override
+  String sealedDateRange(String first, String last) {
+    return '$first – $last';
   }
 
   @override
@@ -542,11 +562,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewSealing => 'Sealing your message';
 
   @override
-  String get reviewSealedHint => 'Once sealed, you can\'t read it until then.';
+  String get sewToSeal => 'Slide the needle to sew it shut';
+
+  @override
+  String get reviewSealedHint =>
+      'Let go before the end and the thread comes out. Once sealed, you can\'t read it until it opens.';
 
   @override
   String get reviewSealedWhenChosenHint =>
-      'Once sealed, you can\'t read it until you choose to open it.';
+      'Let go before the end and the thread comes out. Once sealed, you can\'t read it until you choose to open it.';
 
   @override
   String get reviewSealButton => 'Seal message';
@@ -924,11 +948,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String sealedFrom(String sender, String date) {
-    return 'From $sender, sealed on $date';
-  }
-
-  @override
   String inboxFrom(String sender, String date) {
     return 'From $sender, written on $date';
   }
@@ -944,7 +963,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sealedGive => 'Give to someone';
+  String get sealedGive => 'Give';
 
   @override
   String get giveTitle => 'Give this letter to someone';
@@ -1363,17 +1382,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get capsuleSeal => 'Seal the capsule';
 
   @override
-  String get capsuleSealTitle => 'Seal the capsule?';
-
-  @override
-  String capsuleSealContent(int count) {
+  String capsuleSealHint(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count letters will be sealed together.',
       one: '1 letter will be sealed.',
     );
-    return '$_temp0 Nobody can add letters or read them until it opens.';
+    return 'Let go before the end and the thread comes out. $_temp0 Nobody can add letters or read them until it opens.';
   }
 
   @override
@@ -1397,11 +1413,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get capsuleDiscardContent =>
       'All its letters will be deleted from this device. This can\'t be undone.';
-
-  @override
-  String capsuleTapToOpen(String letters) {
-    return '$letters, tap to open';
-  }
 
   @override
   String get capsuleOpenTitle => 'Open this capsule now?';

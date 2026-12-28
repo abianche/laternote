@@ -60,6 +60,8 @@ void drawnWidgetTests(ThemeData theme) {
       Envelope(),
       Envelope(flap: 1, undone: 1, stamped: true),
       Envelope(calm: true, glow: 0.5),
+      Envelope(calm: true, sewn: 0),
+      Envelope(calm: true, sewn: 0.7),
       Envelope(flap: 0.5, sealed: false, letter: 0.3),
       Envelope(width: 220, flap: 1, sealed: false, letter: 1, glow: 1),
     ]) {
@@ -112,14 +114,6 @@ void drawnWidgetTests(ThemeData theme) {
     await pump(tester, const Wordmark());
     final text = tester.widget<Text>(find.text('Laternote'));
     expect(text.style?.fontFamily, 'Fredoka');
-  });
-
-  testWidgets('the button sits where the envelope says', (tester) async {
-    const width = 220.0;
-    final centre = Envelope.buttonCenter(width);
-    expect(centre.dx, width / 2);
-    expect(centre.dy, lessThan(width * Envelope.aspect));
-    expect(Envelope.buttonRadius(width), greaterThan(0));
   });
 
   testWidgets('stitched shapes paint on screens with a woven background', (

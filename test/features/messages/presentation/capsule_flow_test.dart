@@ -1,8 +1,12 @@
+import 'dart:async';
+
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/app/router.dart';
 import 'package:laternote/app/routes.dart';
+import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/clock.dart';
 import 'package:laternote/core/ui/quilt_patch.dart';
 import 'package:laternote/features/app_lock/application/app_lock.dart';
@@ -19,9 +23,11 @@ import 'package:laternote/features/messages/presentation/opened_capsule_screen.d
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
 import 'package:laternote/features/tutorial/data/tutorial_repository.dart';
 import 'package:laternote/l10n/app_localizations.dart';
+import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../backup/fake_backup_folder_host.dart';
+import '../../../core/ui/sew.dart';
 import '../../app_lock/fake_app_lock_repository.dart';
 import '../../notifications/fake_local_notifications_repository.dart';
 import '../../tutorial/fake_tutorial_repository.dart';
@@ -145,19 +151,105 @@ void main() {
         matching: find.text('End guest mode'),
       ),
     );
-    await tap(tester, find.widgetWithText(FilledButton, 'Seal the capsule'));
+    expect(find.textContaining('2 letters will be sealed'), findsOneWidget);
+    await sew(tester, 0.9);
     expect(messages.upcoming, isEmpty);
-    await tap(tester, find.widgetWithText(TextButton, 'Seal the capsule'));
+    await sew(tester);
     // The backup folder is offered, as after any seal.
     await tap(tester, find.text('Ask me later'));
 
     expect(messages.upcoming.map((m) => m.sender), ['Bob', 'Eve']);
     expect(find.text('Wedding'), findsOneWidget);
-    expect(find.text('On our anniversary'), findsOneWidget);
-    expect(find.text('2 letters, tap to open'), findsOneWidget);
+    expect(find.text('2 letters\nOn our anniversary'), findsOneWidget);
+    expect(find.text('tap to open'), findsOneWidget);
+    await tap(tester, find.byTooltip('Details, Wedding'));
+    expect(find.text('Delete'), findsOneWidget);
+    expect(find.text('Give'), findsNothing);
     expect(find.textContaining('Bob'), findsNothing);
-    expect(find.byTooltip('Give to someone'), findsNothing);
   });
+
+  /// On the owner's page of a capsule with one letter.
+  Future<void> ownerPage(WidgetTester tester) async {
+    await launch(tester);
+    await start(tester);
+    await write(tester, 'Be happy', 'Bob');
+    container.read(guestModeProvider.notifier).leave();
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a capsule with no letters cannot be sewn', (tester) async {
+    await launch(tester);
+    await start(tester);
+    container.read(guestModeProvider.notifier).leave();
+    await tester.pumpAndSettle();
+
+    await sew(tester);
+    expect(container.read(guestCapsuleProvider).requireValue, isNotNull);
+    expect(messages.upcoming, isEmpty);
+  });
+
+  testWidgets('a capsule that fails to seal says why and can be sewn again', (
+    tester,
+  ) async {
+    messages.error = const UnexpectedError();
+    await ownerPage(tester);
+    await sew(tester);
+    expect(
+      find.text(AppLocalizationsEn().errorUnexpected).hitTestable(),
+      findsOneWidget,
+    );
+    expect(messages.upcoming, isEmpty);
+
+    messages.error = null;
+    await sew(tester);
+    expect(messages.upcoming, hasLength(1));
+  });
+
+  testWidgets('back is off while a capsule is sealing', (tester) async {
+    final sealing = messages.sealCapsuleGate = Completer<void>();
+    await ownerPage(tester);
+    await sew(tester);
+    expect(find.text('Sealing the capsule'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Sealing the capsule'), findsOneWidget);
+    expect(find.text('Discard the capsule').hitTestable(), findsNothing);
+
+    sealing.complete();
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Ask me later'));
+    expect(find.text('Inbox'), findsOneWidget);
+  });
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('a screen reader seals a capsule at 2x text size, $locale', (
+      tester,
+    ) async {
+      // The backup folder was already offered for the last time.
+      FlutterSecureStorage.setMockInitialValues({'backup_offer_seals': '5'});
+      await ownerPage(tester);
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(320, 640);
+      tester.platformDispatcher
+        ..localesTestValue = [locale]
+        ..textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(sewingStrip);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      tester.semantics.performAction(
+        find.semantics.byLabel(lookupAppLocalizations(locale).capsuleSeal),
+        SemanticsAction.tap,
+      );
+      await tester.pumpAndSettle();
+      expect(messages.upcoming, hasLength(1));
+    });
+  }
 
   testWidgets('the next guest sees nothing of the letter before', (
     tester,
@@ -330,9 +422,16 @@ void main() {
       container.read(routerProvider).go(Routes.sealed);
       await tester.pumpAndSettle();
 
-      await tap(tester, find.byTooltip('Delete'));
-      expect(find.textContaining('Its 2 letters'), findsOneWidget);
+      await tap(tester, find.byTooltip('Details, Wedding'));
       await tap(tester, find.text('Delete'));
+      expect(find.textContaining('Its 2 letters'), findsOneWidget);
+      await tap(
+        tester,
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Delete'),
+        ),
+      );
 
       expect(messages.upcoming, isEmpty);
       expect(find.text('Capsule deleted.'), findsOneWidget);

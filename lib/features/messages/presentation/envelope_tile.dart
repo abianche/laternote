@@ -8,18 +8,19 @@ class EnvelopeTile extends StatelessWidget {
     super.key,
     required this.envelope,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     this.note,
     this.trailing,
     this.onTap,
     this.emphasized = false,
+    this.margin,
   });
 
   final Widget envelope;
   final String title;
-  final String subtitle;
+  final String? subtitle;
 
-  /// An extra line under [subtitle], in the letter's ink.
+  /// A last line, in the letter's ink.
   final String? note;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -27,11 +28,16 @@ class EnvelopeTile extends StatelessWidget {
   /// Bold title, for what hasn't been read.
   final bool emphasized;
 
+  /// The theme's card margin if null.
+  final EdgeInsetsGeometry? margin;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final subtitle = this.subtitle;
     final note = this.note;
     return Card(
+      margin: margin,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -51,13 +57,16 @@ class EnvelopeTile extends StatelessWidget {
                         fontWeight: emphasized ? FontWeight.w700 : null,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                    if (subtitle != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          subtitle,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
                       ),
-                    ),
                     if (note != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),

@@ -61,12 +61,14 @@ class ButtonSealPainter extends CustomPainter {
       old.knit != knit || old.undone != undone || old.glow != glow;
 }
 
-/// Paints a button of [radius] sewn on at [center]; shared with `Envelope`.
+/// Paints a button of [radius] at [center]; shared with `Envelope`. [sewn]
+/// (0–1) is how much of the thread through its holes is in place.
 void paintButtonSeal(
   Canvas canvas,
   Offset center,
   double radius,
   Knit k, {
+  double sewn = 1,
   double undone = 0,
   double glow = 0,
 }) {
@@ -142,15 +144,15 @@ void paintButtonSeal(
   for (final h in holes) {
     canvas.drawCircle(h, r * 0.12, hole);
   }
-  for (final (i, alpha) in [
-    (0, 1 - undone / 0.35),
-    (2, 1 - (undone - 0.3) / 0.35),
+  for (final (i, alpha, length) in [
+    (0, 1 - undone / 0.35, sewn * 2),
+    (2, 1 - (undone - 0.3) / 0.35, sewn * 2 - 1),
   ]) {
     final a = alpha.clamp(0.0, 1.0);
-    if (a == 0) continue;
+    if (a == 0 || length <= 0) continue;
     canvas.drawLine(
       holes[i],
-      holes[i + 1],
+      Offset.lerp(holes[i], holes[i + 1], min(length, 1))!,
       _line(k.thread.withValues(alpha: 0.9 * a), r * 0.075),
     );
   }
