@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -22,9 +23,9 @@ import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/application/upcoming_messages.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/data/scheduled_message.dart';
-import 'package:laternote/features/messages/presentation/envelope_tile.dart';
 import 'package:laternote/features/messages/presentation/letter_codes_screen.dart';
 import 'package:laternote/features/messages/presentation/upcoming_messages_list.dart';
+import 'package:laternote/features/messages/presentation/whenever_cards.dart';
 import 'package:laternote/l10n/app_localizations.dart';
 import 'package:laternote/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
@@ -66,7 +67,7 @@ void main() {
   /// Taps letter [index] of the list, which opens its sheet.
   Future<void> openSheet(WidgetTester tester, [int index = 0]) async {
     final letter = find
-        .byWidgetPredicate((w) => w is HungLetter || w is EnvelopeTile)
+        .byWidgetPredicate((w) => w is HungLetter || w is WheneverCard)
         .at(index);
     await tester.ensureVisible(letter);
     await tester.pumpAndSettle();
@@ -294,31 +295,34 @@ void main() {
 
       expect(find.text('today'), findsOneWidget);
       final letters = hung(tester);
-      expect(letters.map((l) => l.days), [0, 5, 90, 1001, 0]);
-      expect(letters.map((l) => l.above), [
-        null,
+      expect(tester.widget<ThreadStart>(find.byType(ThreadStart)).days, 0);
+      expect(letters.map((l) => l.next?.days), [5, 90, 1001, 0, null]);
+      // The next to open is large, then they alternate from the left.
+      const spots = [
         ThreadSpot.middle,
+        ThreadSpot.left,
         ThreadSpot.right,
         ThreadSpot.left,
         ThreadSpot.right,
-      ]);
-      expect(letters.map((l) => l.last), [false, false, false, false, true]);
+      ];
+      expect(letters.map((l) => l.spot), spots);
+      expect(letters.map((l) => l.next?.spot), [...spots.skip(1), null]);
 
-      // Each lower than the one before, and the undated one last.
+      // Each lower than the one before, and the undated one first.
       final tops = [
         for (final text in [
+          'Open whenever you like',
+          'Note chosen',
           'today',
           'Opening soon',
           'Jan 6, 2030',
           'Apr 6, 2030',
           'Party',
           'Jan 1, 2033',
-          'Note chosen',
         ])
           tester.getTopLeft(find.text(text)).dy,
       ];
       expect(tops, [...tops]..sort());
-      expect(find.byType(SafetyPin), findsOneWidget);
     });
 
     testWidgets('draws a capsule as one stack that names no writer', (
@@ -348,7 +352,7 @@ void main() {
 
       expect(find.text('today'), findsNothing);
       expect(find.byType(HungOnThread), findsNothing);
-      expect(find.byType(SafetyPin), findsNWidgets(2));
+      expect(find.byType(WheneverCard), findsNWidgets(2));
       await openSheet(tester, 1);
       expect(inSheet('Note b'), findsOneWidget);
     });
@@ -396,16 +400,17 @@ void main() {
         expect(
           [
             for (final node in tester.semantics.simulatedAccessibilityTraversal(
-              startNode: find.semantics.byLabel(l10n.sealedToday),
+              startNode: find.semantics.byLabel(l10n.sealedWhenever),
             ))
               node.getSemanticsData().label,
           ],
           [
+            l10n.sealedWhenever,
+            contains('Note chosen'),
             l10n.sealedToday,
             allOf(contains(l10n.sealedNext), contains(first)),
             contains(second),
             allOf(contains('Party'), contains(l10n.inboxGroupCount(2))),
-            contains('Note chosen'),
           ],
         );
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
@@ -427,6 +432,232 @@ void main() {
         expect(find.text(l10n.sealedOpenNow), findsOneWidget);
         semantics.dispose();
       });
+    }
+  });
+
+  group('the ones to open whenever', () {
+    const title = 'Open whenever you like';
+    const party = (id: 'party', name: 'Party');
+    final cards = find.byType(WheneverCard);
+    ScheduledMessage chosen(String id, {String? note, Capsule? capsule}) =>
+        ScheduledMessage(
+          id: id,
+          scheduledFor: null,
+          openWhen: note ?? 'Note $id',
+          timezone: 'Europe/Rome',
+          createdAt: DateTime(2029, 12, 24),
+          capsule: capsule,
+        );
+    ScheduledMessage dated(String id, DateTime at) => ScheduledMessage(
+      id: id,
+      scheduledFor: at,
+      timezone: 'Europe/Rome',
+      createdAt: DateTime(2029, 12, 24),
+    );
+    void screen(WidgetTester tester, double width, [double height = 800]) {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = Size(width, height);
+      addTearDown(tester.view.reset);
+    }
+
+    testWidgets('are not there with only dated letters', (tester) async {
+      repository.upcoming.add(dated('a', DateTime(2030, 2)));
+      await pump(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text(title), findsNothing);
+      expect(cards, findsNothing);
+      expect(find.text('today'), findsOneWidget);
+    });
+
+    for (final width in [320.0, 360.0, 393.0, 430.0, 800.0]) {
+      testWidgets('are one row with a card cut at the edge, $width wide', (
+        tester,
+      ) async {
+        screen(tester, width);
+        repository.upcoming.addAll([
+          dated('a', DateTime(2030, 2)),
+          for (var i = 0; i < 9; i++) chosen('$i'),
+        ]);
+        await pump(tester, theme: appTheme);
+        await tester.pumpAndSettle();
+
+        final rects = [for (var i = 0; i < 9; i++) tester.getRect(cards.at(i))];
+        expect(rects.map((r) => r.top).toSet(), hasLength(1));
+        final cut = rects.singleWhere(
+          (r) => r.left < width && r.right > width,
+        );
+        // Enough of it to be seen, with its envelope.
+        expect(width - cut.left, greaterThan(50));
+        expect(cut.right - width, greaterThan(50));
+
+        await tester.drag(cards.first, const Offset(-3000, 0));
+        await tester.pumpAndSettle();
+        expect(tester.getRect(cards.last).right, lessThanOrEqualTo(width));
+        await tester.tap(cards.last);
+        await tester.pumpAndSettle();
+        expect(inSheet('Note 8'), findsOneWidget);
+      });
+    }
+
+    testWidgets('wrap onto more lines without dated letters', (tester) async {
+      screen(tester, 320);
+      repository.upcoming.addAll([for (var i = 0; i < 5; i++) chosen('$i')]);
+      await pump(tester, theme: appTheme);
+      await tester.pumpAndSettle();
+
+      expect(find.text(title), findsOneWidget);
+      expect(find.text('today'), findsNothing);
+      final rects = [for (var i = 0; i < 5; i++) tester.getRect(cards.at(i))];
+      expect(rects.map((r) => r.top).toSet(), hasLength(3));
+      for (final rect in rects) {
+        expect(rect.left, greaterThanOrEqualTo(0));
+        expect(rect.right, lessThanOrEqualTo(320));
+      }
+    });
+
+    testWidgets('show a capsule as a stack with its name and note', (
+      tester,
+    ) async {
+      repository.upcoming.addAll([
+        chosen('p1', note: 'When we meet', capsule: party),
+        chosen('p2', note: 'When we meet', capsule: party),
+        chosen('a'),
+      ]);
+      await pump(tester, theme: appTheme);
+      await tester.pumpAndSettle();
+
+      expect(cards, findsNWidgets(2));
+      Finder inFirst(Finder matching) =>
+          find.descendant(of: cards.first, matching: matching);
+      expect(inFirst(find.byType(EnvelopeStack)), findsOneWidget);
+      expect(inFirst(find.text('Party')), findsOneWidget);
+      expect(inFirst(find.text('When we meet')), findsOneWidget);
+      expect(tester.getSize(cards.first), tester.getSize(cards.last));
+    });
+
+    testWidgets('refresh the list when pulled down', (tester) async {
+      repository.upcoming.addAll([
+        dated('a', DateTime(2030, 2)),
+        chosen('b'),
+      ]);
+      await pump(tester);
+      await tester.pumpAndSettle();
+      repository.upcoming.add(chosen('c'));
+
+      await tester.fling(cards.first, const Offset(0, 400), 1000);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Note c'), findsOneWidget);
+    });
+
+    testWidgets('keep the open sheet when the last dated letter goes', (
+      tester,
+    ) async {
+      repository.upcoming.addAll([
+        dated('a', DateTime(2030, 2)),
+        chosen('b'),
+        chosen('c'),
+      ]);
+      await pump(tester);
+      await tester.pumpAndSettle();
+      await openSheet(tester, 1);
+      repository.upcoming.removeWhere((m) => m.id == 'a');
+      ProviderScope.containerOf(
+        tester.element(find.byType(UpcomingMessagesList)),
+      ).invalidate(upcomingMessagesProvider);
+      await tester.pumpAndSettle();
+
+      expect(find.text('today'), findsNothing);
+      expect(inSheet('Note c'), findsOneWidget);
+    });
+
+    testWidgets('are given from what is seen of the card', (tester) async {
+      FlutterSecureStorage.setMockInitialValues({});
+      screen(tester, 393);
+      final files = FakeLetterFileRepository();
+      const id = '0b7e2c1a-4f3d-4c2b-9a8e-1d2c3b4a5f6e';
+      repository.upcoming.addAll([
+        chosen('a'),
+        chosen('b'),
+        chosen(id),
+        dated('d', DateTime(2030, 2)),
+      ]);
+      repository.letters.add(
+        LetterRow(
+          id: id,
+          body: 'For you',
+          openWhen: 'Note $id',
+          timezone: 'Europe/Rome',
+          createdAt: DateTime(2029, 12, 24),
+        ),
+      );
+      await pump(
+        tester,
+        extra: [letterFileRepositoryProvider.overrideWithValue(files)],
+      );
+      await tester.pumpAndSettle();
+      final card = tester.getRect(cards.at(2));
+      expect(card.right, greaterThan(393));
+
+      await tester.tapAt(card.centerLeft + const Offset(20, 0));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Give'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), 'Alessio');
+      await tester.tap(find.text('Share file'));
+      await tester.pumpAndSettle();
+      expect(
+        files.shareOrigin,
+        Rect.fromLTRB(card.left, card.top, 393, card.bottom),
+      );
+    });
+
+    for (final locale in AppLocalizations.supportedLocales) {
+      for (final theme in [appTheme, appDarkTheme]) {
+        for (final wraps in [false, true]) {
+          testWidgets('shorten a long note but read all of it, in large text, '
+              '$locale, ${theme.brightness.name}, '
+              '${wraps ? 'wrapped' : 'in a row'}', (tester) async {
+            final semantics = tester.ensureSemantics();
+            screen(tester, 320, 1600);
+            tester.platformDispatcher.textScaleFactorTestValue = 2;
+            addTearDown(tester.platformDispatcher.clearAllTestValues);
+            final note = '${'open me ' * 9}when sad';
+            final name = 'W' * 40;
+            repository.upcoming.addAll([
+              chosen('a', note: note),
+              chosen('p', note: note, capsule: (id: 'p', name: name)),
+              if (!wraps) dated('d', DateTime(2030, 2)),
+            ]);
+            await pump(tester, locale: locale, theme: theme);
+            await tester.pumpAndSettle();
+
+            expect(tester.takeException(), isNull);
+            final title = lookupAppLocalizations(locale).sealedWhenever;
+            expect(find.text(title), findsOneWidget);
+            for (final text in tester.renderObjectList<RenderParagraph>(
+              find.descendant(of: cards, matching: find.byType(RichText)),
+            )) {
+              expect(text.didExceedMaxLines, isTrue);
+            }
+            expect(tester.getSize(cards.first), tester.getSize(cards.last));
+            await expectLater(
+              tester,
+              meetsGuideline(androidTapTargetGuideline),
+            );
+            await expectLater(tester, meetsGuideline(textContrastGuideline));
+            expect(find.semantics.byLabel(note), findsOne);
+            expect(find.semantics.byLabel('$name\n$note'), findsOne);
+
+            tester.semantics.tap(find.semantics.byLabel(note));
+            await tester.pumpAndSettle();
+            expect(inSheet(note), findsOneWidget);
+            semantics.dispose();
+          });
+        }
+      }
     }
   });
 

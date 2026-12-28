@@ -238,7 +238,7 @@ void main() {
           expect(tester.takeException(), isNull);
           expect(inbox, isSemantics(isSelected: false));
           expect(sealedPocket, isSemantics(isSelected: true));
-          expect(find.text(l10n.sealedNext), findsOneWidget);
+          expect(find.text(l10n.sealedToday), findsOneWidget);
 
           final button = find.semantics.byLabel(l10n.homeNewMessage);
           expect(button, isSemantics(isButton: true, hasTapAction: true));
