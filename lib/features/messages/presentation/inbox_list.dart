@@ -19,8 +19,9 @@ import 'list_notice.dart';
 import 'memory_quilt.dart';
 
 /// Ready letters: new ones first, the newest of them large, then the read ones
-/// as a [MemoryQuilt]. A new capsule is one row that leads to its letters. Rows show dates only and
-/// build lazily; tapping one opens it. Pull down to refresh.
+/// as a [MemoryQuilt]. A new capsule counts as one letter, large or a row, and
+/// leads to its letters. New letters show dates only; tapping one opens it.
+/// Rows build lazily. Pull down to refresh.
 class InboxList extends ConsumerWidget {
   const InboxList({super.key});
 
