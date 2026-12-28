@@ -29,8 +29,9 @@ void main() {
   });
 
   /// Paints [widget], [width] wide, and returns the whole thread, the first
-  /// thing drawn, with the widget's height and how many paths were drawn.
-  Future<({PathMetric thread, double height, int paths})> draw(
+  /// thing drawn, with its width, the widget's height and how many paths were
+  /// drawn.
+  Future<({PathMetric thread, double thick, double height, int paths})> draw(
     WidgetTester tester,
     double width,
     Widget widget,
@@ -57,11 +58,12 @@ void main() {
     final paths = [
       for (final call in canvas.invocations)
         if (call.invocation.memberName == #drawPath)
-          call.invocation.positionalArguments.first as Path,
+          call.invocation.positionalArguments,
     ];
     return (
       // One line, with no gaps.
-      thread: paths.first.computeMetrics().single,
+      thread: (paths.first[0] as Path).computeMetrics().single,
+      thick: (paths.first[1] as Paint).strokeWidth,
       height: tester.getSize(drawn).height,
       paths: paths.length,
     );
@@ -85,11 +87,22 @@ void main() {
     'right to left': (d) => hung(ThreadSpot.right, ThreadSpot.left, d),
   };
 
+  testWidgets('is slim, so the letters stand out', (tester) async {
+    for (final MapEntry(key: place, value: build) in places().entries) {
+      final (:thick, thread: _, height: _, paths: _) = await draw(
+        tester,
+        390,
+        build(30),
+      );
+      expect(thick, inInclusiveRange(3, 5), reason: place);
+    }
+  });
+
   for (final width in [320.0, 430.0]) {
     for (final days in [0, 7, 30, 90, 366, 367]) {
       testWidgets('bends gently, $days days, $width wide', (tester) async {
         for (final MapEntry(key: place, value: build) in places().entries) {
-          final (:thread, :height, paths: _) = await draw(
+          final (:thread, :height, thick: _, paths: _) = await draw(
             tester,
             width,
             build(days),

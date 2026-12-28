@@ -426,7 +426,7 @@ abstract final class _Coil {
   }
 }
 
-/// Draws [path] as a thick, stitched thread. One that [crosses] itself is then
+/// Draws [path] as a slim, stitched thread. One that [crosses] itself is then
 /// drawn again bit by bit over the whole, so that it passes over what came
 /// before.
 void _drawThread(
@@ -439,9 +439,9 @@ void _drawThread(
     ..color = color
     ..style = PaintingStyle.stroke
     ..strokeWidth = width;
-  final edge = line(knit.buttonDeep, 8);
-  final wool = line(knit.button, 5.5);
-  final stitch = stitchPaint(knit.buttonLight, width: 1.5);
+  final edge = line(knit.buttonDeep, 4.5);
+  final wool = line(knit.button, 3);
+  final stitch = stitchPaint(knit.buttonLight, width: 1);
   const step = 9.0;
   // Shorter than half a turn, and ends between two stitches.
   const bit = 7 * step;
@@ -499,7 +499,7 @@ class _NeedlePainter extends CustomPainter {
       // Below the eye the thread passes over the needle. It already bends to
       // the left there, so less is cut on its right.
       ..clipRect(
-        Rect.fromLTRB(start.dx - 4, eye, start.dx + 2.8, size.height),
+        Rect.fromLTRB(start.dx - 2.5, eye, start.dx + 1.8, size.height),
         clipOp: ClipOp.difference,
       )
       ..translate(start.dx, start.dy)
