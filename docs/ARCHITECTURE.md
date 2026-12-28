@@ -74,6 +74,7 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 - `appTheme` and `appDarkTheme` (`app/theme.dart`) are built by one function from an oat/tomato/sage/mustard `ColorScheme` (light or dark) and a `Knit` set, Fredoka for all UI text, and the component themes (stitched cards, pill buttons and tabs). Presentation widgets take colors and text styles from the theme, never inline values. A test keeps key text colors at WCAG AA contrast in both themes.
 - Fredoka and Caveat (SIL OFL, variable fonts) are bundled in `assets/fonts/` with their licences, which Settings shows with the packages'; fonts are never fetched at runtime.
 - An opening date is chosen by pulling a drawn tape measure; Material's date and time pickers, in the theme's colors, are only for an exact date and time.
+- A Sealed row stays plain; its details and actions are on a fabric label pulled out from its edge, one at a time.
 - Drawn pieces and the `Knit` extension live in `core/ui/` ([Drawn UI](../lib/core/ui/CLAUDE.md)).
 - Animations are skipped when the OS turns them off and never change what is saved or where the app goes.
 
