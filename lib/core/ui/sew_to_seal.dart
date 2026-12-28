@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'envelope.dart';
 import 'knit.dart';
+import 'yarn_needle.dart';
 
 /// A knitted strip with a needle to drag across it, and an envelope at its
 /// end. As the needle moves, the envelope's button is sewn on. Reaching the
@@ -312,36 +313,21 @@ class _StripPainter extends CustomPainter {
     }
     if (done) return;
 
-    final needle = Path()
-      ..moveTo(eye + 5, middle - 5)
-      ..lineTo(eye + needleLength * 0.7, middle - 4.5)
-      ..quadraticBezierTo(
-        eye + needleLength * 0.9,
-        middle - 3.5,
-        eye + needleLength,
-        middle,
-      )
-      ..quadraticBezierTo(
-        eye + needleLength * 0.9,
-        middle + 3.5,
-        eye + needleLength * 0.7,
-        middle + 4.5,
-      )
-      ..lineTo(eye + 5, middle + 5)
-      ..quadraticBezierTo(eye - 2, middle, eye + 5, middle - 5)
-      ..close();
     canvas
-      ..drawPath(needle, Paint()..color = knit.envelopeCalm)
-      ..drawPath(needle, _line(knit.outline, 1.8))
-      ..drawLine(
-        Offset(eye + 7, middle),
-        Offset(eye + 16, middle),
-        _line(knit.outline, 2.5),
-      )
+      ..save()
+      ..translate(eye, middle);
+    YarnNeedle.paint(canvas, knit, needleLength);
+    canvas
+      ..restore()
       ..drawPath(
         Path()
           ..moveTo(last.dx, last.dy)
-          ..quadraticBezierTo(eye - 6, middle - 12, eye + 9, middle),
+          ..quadraticBezierTo(
+            eye - 6,
+            middle - 12,
+            eye + YarnNeedle.eye,
+            middle,
+          ),
         thread,
       );
   }

@@ -1,10 +1,12 @@
 import 'dart:math';
+import 'dart:ui' show ClipOp;
 
 import 'package:material_ui/material_ui.dart';
 
 import 'envelope.dart';
 import 'knit.dart';
 import 'stitches.dart';
+import 'yarn_needle.dart';
 
 /// The thread before a letter, by the days since the one above it (or since
 /// today): it grows evenly between two limits, and a longer wait is a coil.
@@ -477,13 +479,16 @@ class _NeedlePainter extends CustomPainter {
   /// How far down the thread leaves the needle.
   static const eye = 18.0;
 
+  static const _length = 49.0;
+
   @override
   void paint(Canvas canvas, Size size) {
     final x = size.width / 2;
     final start = Offset(x + 14, eye);
     _drawThreadTo(
       canvas,
-      Path()..moveTo(start.dx, start.dy),
+      // From behind the needle's upper edge.
+      Path()..moveTo(start.dx, start.dy - 4),
       knit,
       from: start,
       next: (days: days, spot: ThreadSpot.middle),
@@ -491,30 +496,20 @@ class _NeedlePainter extends CustomPainter {
     );
     canvas
       ..save()
+      // Below the eye the thread passes over the needle. It already bends to
+      // the left there, so less is cut on its right.
+      ..clipRect(
+        Rect.fromLTRB(start.dx - 4, eye, start.dx + 2.8, size.height),
+        clipOp: ClipOp.difference,
+      )
       ..translate(start.dx, start.dy)
-      ..rotate(0.65);
-    final needle = Path()
-      ..moveTo(-5, -4)
-      ..quadraticBezierTo(0, -14, 5, -4)
-      ..lineTo(4, 34)
-      ..quadraticBezierTo(3, 44, 0, 52)
-      ..quadraticBezierTo(-3, 44, -4, 34)
-      ..close();
-    canvas
-      ..drawPath(needle, Paint()..color = knit.envelopeCalm)
-      ..drawPath(needle, _outline(knit, 1.8))
-      ..drawLine(const Offset(0, -4), const Offset(0, 7), _outline(knit, 2.5))
-      ..restore();
+      ..rotate(pi - 0.3)
+      ..translate(-YarnNeedle.eye, 0);
+    YarnNeedle.paint(canvas, knit, _length);
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(_NeedlePainter old) =>
       old.knit != knit || old.days != days;
 }
-
-Paint _outline(Knit knit, double width) => Paint()
-  ..color = knit.outline
-  ..style = PaintingStyle.stroke
-  ..strokeWidth = width
-  ..strokeJoin = StrokeJoin.round
-  ..strokeCap = StrokeCap.round;
