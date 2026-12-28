@@ -82,6 +82,7 @@
   "sealedEmpty": "Nothing sealed yet. Tap the button below to write to your future self.",
   "sealedOpeningSoon": "Opening soon",
   "sealedNext": "Next to open",
+  "sealedToday": "today",
   "sealedDetails": "Details, {letter}",
   "@sealedDetails": {"description": "Names the button that pulls out a sealed letter's label; letter is its date, note or capsule name.", "placeholders": {"letter": {"type": "String"}}},
   "sealedOpens": "Opens",

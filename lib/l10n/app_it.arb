@@ -61,6 +61,7 @@
   "sealedEmpty": "Ancora nessun messaggio sigillato. Tocca il bottone qui sotto per scrivere al te del futuro.",
   "sealedOpeningSoon": "Si apre a breve",
   "sealedNext": "La prossima ad aprirsi",
+  "sealedToday": "oggi",
   "sealedDetails": "Dettagli, {letter}",
   "sealedOpens": "Si apre",
   "sealedOpensAt": "alle {time}",

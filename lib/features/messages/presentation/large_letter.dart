@@ -10,7 +10,6 @@ class LargeLetter extends StatelessWidget {
     super.key,
     required this.envelope,
     required this.title,
-    this.heading,
     this.note,
     this.subtitle,
     this.hint,
@@ -22,8 +21,6 @@ class LargeLetter extends StatelessWidget {
 
   final Widget envelope;
 
-  /// A small line above everything.
-  final String? heading;
   final String title;
 
   /// Handwritten.
@@ -46,29 +43,14 @@ class LargeLetter extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (heading case final heading?)
-            Text(
-              heading,
-              textAlign: TextAlign.center,
-              style: knit.label.copyWith(color: theme.colorScheme.secondary),
-            ),
           Text(
             title,
             textAlign: TextAlign.center,
             style: theme.textTheme.titleLarge,
           ),
           const SizedBox(height: 14),
-          // Without the drawing's room for an open flap.
           Center(
-            child: SizedBox(
-              width: width,
-              height: width * Envelope.body,
-              child: OverflowBox(
-                alignment: Alignment.bottomCenter,
-                maxHeight: width * Envelope.aspect,
-                child: envelope,
-              ),
-            ),
+            child: ShutEnvelope(width: width, child: envelope),
           ),
           const SizedBox(height: 12),
           if (note case final note?)

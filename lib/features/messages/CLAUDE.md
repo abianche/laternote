@@ -44,7 +44,8 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 - The capsule in progress is kept in the device's secure storage like the draft, so it isn't in backups, and home marks its button while there is one. Unlike the draft, one that can't be read is kept until the user discards it, because it holds other people's letters.
 - A capsule's letters are sealed all or none. Each has its ID before sealing, so sealing again, after a capsule that couldn't be deleted, adds nothing.
 - A sealed capsule is one row, deleted or opened whole, and one row in the Inbox while new, then one patch, that leads to its letters. Once opened, its letters are ordinary read letters, deleted one by one from their own screens. They have a sender, so they can't be given on.
-- The first letter of each list is shown large instead of as a row: the newest new one in the Inbox, and in Sealed the next to open, which keeps its label. A capsule can be the large one. Letters that open when chosen are never next to open, so with only those Sealed has no large letter; one opening soon can be.
+- The first letter of each list is shown large: the newest new one in the Inbox, and in Sealed the next to open, which keeps its label. A capsule can be the large one. Letters that open when chosen are never next to open, so with only those Sealed has no large letter; one opening soon can be.
+- Sealed letters with a date hang on a thread that starts today, soonest first, and the thread before each is as long as the days since the one above it, between two limits ([Drawn UI](../../core/ui/CLAUDE.md)); one opening soon hangs right below the needle. Letters that open when chosen are pinned below the thread; with only those there is no thread. A capsule is a stack of envelopes.
 - A Sealed row shows only its opening date or "open when…" note and the time left, and for a capsule its name and letter count. Its label holds the rest, and one label is out at a time. The label's tab is named after its row, so screen readers tell them apart. A capsule's label says when its letters were written, as a day or the first and last one, because when it was sealed isn't stored; it never says who wrote them.
 - A sealed letter can't be edited. It can be deleted only before it is ready; past its time the Sealed entry shows "opening soon", with the full opening date and no Give or Delete on its label, until the next refresh moves it to the inbox. A ready letter can be deleted only once it has been opened, and only from its own screen; a letter whose first open failed to be recorded is refused until it is opened again.
 - Once the insert succeeds the letter counts as sealed even if deleting the draft fails, so it is never sealed twice. A failed notification never fails a seal.
@@ -106,7 +107,7 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 
 - [Notifications](../notifications/CLAUDE.md): synced after sealing, deleting and importing; offered after a seal.
 - [App](../../app/CLAUDE.md): routes, and opening a letter from a notification.
-- [Drawn UI](../../core/ui/CLAUDE.md): envelopes, letter paper, date patches, the tape measure, the needle that seals, the sewn label and the sewn button.
+- [Drawn UI](../../core/ui/CLAUDE.md): envelopes, letter paper, date patches, the tape measure, the needle that seals, the sewn label, the thread of time and the sewn button.
 - [App lock](../app_lock/CLAUDE.md): confirms the owner when guest mode ends.
 - [Settings](../settings/CLAUDE.md): hosts the Writing prompts, Export, Import, Open a letter file and Scan a letter rows.
 - [Backup](../backup/CLAUDE.md): backs up every letter in the export format after each change, and adds the letters of a backup found in a picked folder.

@@ -11,7 +11,9 @@ import 'package:laternote/app/theme.dart';
 import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/clock.dart';
 import 'package:laternote/core/database.dart';
+import 'package:laternote/core/ui/envelope.dart';
 import 'package:laternote/core/ui/sewn_label.dart';
+import 'package:laternote/core/ui/thread_of_time.dart';
 import 'package:laternote/features/messages/data/giver_name_repository.dart';
 import 'package:laternote/features/messages/data/letter_file_repository.dart';
 import 'package:laternote/features/messages/data/letters_file.dart';
@@ -20,7 +22,6 @@ import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/application/upcoming_messages.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/data/scheduled_message.dart';
-import 'package:laternote/features/messages/presentation/large_letter.dart';
 import 'package:laternote/features/messages/presentation/letter_codes_screen.dart';
 import 'package:laternote/features/messages/presentation/upcoming_messages_list.dart';
 import 'package:laternote/l10n/app_localizations.dart';
@@ -149,6 +150,9 @@ void main() {
   });
 
   group('the next to open', () {
+    final large = find.byWidgetPredicate(
+      (widget) => widget is HungLetter && widget.spot == ThreadSpot.middle,
+    );
     ScheduledMessage sealed(String id, DateTime? at, {Capsule? capsule}) =>
         ScheduledMessage(
           id: id,
@@ -159,7 +163,7 @@ void main() {
           capsule: capsule,
         );
     Finder inLarge(String text) => find.descendant(
-      of: find.byType(LargeLetter),
+      of: large,
       matching: find.text(text),
     );
 
@@ -171,7 +175,7 @@ void main() {
       await pump(tester);
       await tester.pumpAndSettle();
 
-      expect(find.byType(LargeLetter), findsOneWidget);
+      expect(large, findsOneWidget);
       expect(inLarge('Next to open'), findsOneWidget);
       expect(inLarge('Feb 1, 2030'), findsOneWidget);
       expect(find.text('Feb 1, 2030'), findsOneWidget);
@@ -215,9 +219,178 @@ void main() {
       await pump(tester);
       await tester.pumpAndSettle();
 
-      expect(find.byType(LargeLetter), findsNothing);
+      expect(large, findsNothing);
       expect(find.text('Open when sad'), findsOneWidget);
     });
+  });
+
+  group('the thread', () {
+    const party = (id: 'party', name: 'Party');
+    ScheduledMessage sealed(String id, DateTime? at, {Capsule? capsule}) =>
+        ScheduledMessage(
+          id: id,
+          scheduledFor: at,
+          openWhen: at == null ? 'Note $id' : null,
+          timezone: 'Europe/Rome',
+          createdAt: DateTime(2029, 12, 24),
+          sender: capsule == null ? null : 'Guest $id',
+          capsule: capsule,
+        );
+    List<HungOnThread> hung(WidgetTester tester) =>
+        tester.widgetList<HungOnThread>(find.byType(HungOnThread)).toList();
+
+    void tall(WidgetTester tester) {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(390, 2000);
+      addTearDown(tester.view.reset);
+    }
+
+    testWidgets('starts today, soonest first, as long as each wait', (
+      tester,
+    ) async {
+      tall(tester);
+      repository.upcoming.addAll([
+        sealed('late', now.subtract(const Duration(days: 2))),
+        sealed('week', DateTime(2030, 1, 6)),
+        sealed('spring', DateTime(2030, 4, 6)),
+        sealed('p1', DateTime(2033), capsule: party),
+        sealed('p2', DateTime(2033), capsule: party),
+        sealed('same', DateTime(2033)),
+        sealed('chosen', null),
+      ]);
+      await pump(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('today'), findsOneWidget);
+      final letters = hung(tester);
+      expect(letters.map((l) => l.days), [0, 5, 90, 1001, 0]);
+      expect(letters.map((l) => l.above), [
+        null,
+        ThreadSpot.middle,
+        ThreadSpot.right,
+        ThreadSpot.left,
+        ThreadSpot.right,
+      ]);
+      expect(letters.map((l) => l.last), [false, false, false, false, true]);
+
+      // Each lower than the one before, and the undated one last.
+      final tops = [
+        for (final text in [
+          'today',
+          'Opening soon',
+          'Jan 6, 2030',
+          'Apr 6, 2030',
+          'Party',
+          'Jan 1, 2033',
+          'Note chosen',
+        ])
+          tester.getTopLeft(find.text(text)).dy,
+      ];
+      expect(tops, [...tops]..sort());
+      expect(find.byType(SafetyPin), findsOneWidget);
+    });
+
+    testWidgets('draws a capsule as one stack that names no writer', (
+      tester,
+    ) async {
+      tall(tester);
+      repository.upcoming.addAll([
+        sealed('a', DateTime(2030, 2)),
+        sealed('p1', DateTime(2030, 3), capsule: party),
+        sealed('p2', DateTime(2030, 3), capsule: party),
+      ]);
+      await pump(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(EnvelopeStack), findsOneWidget);
+      expect(find.text('Party'), findsOneWidget);
+      expect(find.textContaining('2 letters'), findsOneWidget);
+      expect(find.textContaining('Guest'), findsNothing);
+    });
+
+    testWidgets('is not there with only letters that open when chosen', (
+      tester,
+    ) async {
+      repository.upcoming.addAll([sealed('a', null), sealed('b', null)]);
+      await pump(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('today'), findsNothing);
+      expect(find.byType(HungOnThread), findsNothing);
+      expect(find.byType(SafetyPin), findsNWidgets(2));
+      await tester.tap(find.text('Note b'));
+      await tester.pumpAndSettle();
+      expect(find.text('Open this letter now?'), findsOneWidget);
+    });
+
+    testWidgets('refreshes when pulled down', (tester) async {
+      repository.upcoming.add(sealed('a', DateTime(2030, 2)));
+      await pump(tester);
+      await tester.pumpAndSettle();
+      repository.upcoming.add(sealed('b', DateTime(2030, 3)));
+
+      await tester.fling(find.text('today'), const Offset(0, 400), 1000);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Mar 1, 2030'), findsOneWidget);
+    });
+
+    for (final locale in AppLocalizations.supportedLocales) {
+      testWidgets('is read in order and fits large text, $locale', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = const Size(320, 4000);
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        final l10n = lookupAppLocalizations(locale);
+        repository.upcoming.addAll([
+          sealed('a', DateTime(2030, 2)),
+          sealed('b', DateTime(2030, 3)),
+          sealed('p1', DateTime(2033), capsule: party),
+          sealed('p2', DateTime(2033), capsule: party),
+          sealed('chosen', null),
+        ]);
+        await pump(tester, locale: locale, theme: appTheme);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        final material = MaterialLocalizations.of(
+          tester.element(find.byType(UpcomingMessagesList)),
+        );
+        final first = material.formatShortDate(DateTime(2030, 2));
+        final second = material.formatShortDate(DateTime(2030, 3));
+        expect(
+          [
+            for (final node in tester.semantics.simulatedAccessibilityTraversal(
+              startNode: find.semantics.byLabel(l10n.sealedToday),
+            ))
+              node.label.isEmpty ? node.tooltip : node.label,
+          ],
+          [
+            l10n.sealedToday,
+            allOf(contains(l10n.sealedNext), contains(first)),
+            l10n.sealedDetails(first),
+            contains(second),
+            l10n.sealedDetails(second),
+            allOf(contains('Party'), contains(l10n.inboxGroupCount(2))),
+            l10n.sealedDetails('Party'),
+            contains('Note chosen'),
+            l10n.sealedDetails('Note chosen'),
+          ],
+        );
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+
+        tester.semantics.tap(find.semantics.byLabel(RegExp('Note chosen')));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.sealedOpenTitle), findsOneWidget);
+        semantics.dispose();
+      });
+    }
   });
 
   testWidgets('list entries show no time zone', (tester) async {
