@@ -850,6 +850,19 @@ void main() {
       expect(drafts.stored?.place, isNull);
     });
 
+    testWidgets('add place takes the focus from the letter', (tester) async {
+      await pumpApp(tester);
+      await tester.showKeyboard(find.byType(TextFormField).first);
+
+      await tapTooltip(tester, 'Add a place');
+      expect(placeFocused(tester), isTrue);
+      tester.testTextInput.enterText('Turin');
+      await tester.pump(draftSaveDelay);
+
+      expect(drafts.stored?.place, 'Turin');
+      expect(drafts.stored?.body, isEmpty);
+    });
+
     testWidgets('a tap on the card edits the place', (tester) async {
       await pumpApp(tester);
       await tapTooltip(tester, 'Add a place');

@@ -359,6 +359,8 @@ class _PlaceCard extends ConsumerStatefulWidget {
   });
 
   final TextEditingController controller;
+
+  /// Takes the focus when it appears, also from the letter.
   final bool autofocus;
   final VoidCallback onLeftBlank;
 
@@ -373,6 +375,8 @@ class _PlaceCardState extends ConsumerState<_PlaceCard> {
   void initState() {
     super.initState();
     _focus.addListener(_onFocusChange);
+    // A field's own autofocus does nothing while another has the focus.
+    if (widget.autofocus) _focus.requestFocus();
   }
 
   void _onFocusChange() {
@@ -409,7 +413,6 @@ class _PlaceCardState extends ConsumerState<_PlaceCard> {
                 child: TextFormField(
                   controller: widget.controller,
                   focusNode: _focus,
-                  autofocus: widget.autofocus,
                   style: text,
                   decoration: InputDecoration(
                     hintText: l10n.composePlaceHint,
