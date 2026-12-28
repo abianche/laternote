@@ -114,6 +114,23 @@ void main() {
     appLock = FakeAppLockRepository();
   });
 
+  for (final (locale, tooltip, hint) in [
+    ('en', 'Guest-book capsule', 'A special day'),
+    ('it', 'Capsula degli ospiti', 'Un giorno speciale'),
+  ]) {
+    testWidgets('the capsule name has a generic placeholder in $locale', (
+      tester,
+    ) async {
+      tester.platformDispatcher.localesTestValue = [Locale(locale)];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      await launch(tester);
+      await tap(tester, find.byTooltip(tooltip));
+      await tap(tester, find.byType(TextFormField).first);
+
+      expect(find.text(hint), findsOneWidget);
+    });
+  }
+
   testWidgets('a capsule gets its date from the tape measure screen', (
     tester,
   ) async {

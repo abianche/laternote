@@ -2297,7 +2297,7 @@ abstract class AppLocalizations {
   /// No description provided for @capsuleNameHint.
   ///
   /// In en, this message translates to:
-  /// **'Anna and Luca\'s wedding'**
+  /// **'A special day'**
   String get capsuleNameHint;
 
   /// No description provided for @capsuleStart.
