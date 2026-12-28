@@ -179,6 +179,59 @@ void main() {
       expect(pocket(tester, 'Sealed').selected, isTrue);
     });
 
+    for (final (tab, from, to, direction) in [
+      (HomeTab.inbox, 'Inbox', 'Sealed', -1.0),
+      (HomeTab.sealed, 'Sealed', 'Inbox', 1.0),
+    ]) {
+      testWidgets('follow the finger past the middle, from $from', (
+        tester,
+      ) async {
+        await pump(tester, HomeShell(initialTab: tab));
+        await tester.pumpAndSettle();
+        final lists = tester.getRect(find.byType(TabBarView));
+        void expectSelected(String name) {
+          expect(pocket(tester, from).selected, name == from);
+          expect(pocket(tester, to).selected, name == to);
+        }
+
+        final gesture = await tester.startGesture(lists.center);
+        // The first move only starts the drag.
+        await gesture.moveBy(Offset(direction * 30, 0));
+        await gesture.moveBy(Offset(direction * lists.width * 0.4, 0));
+        await tester.pump();
+        expectSelected(from);
+
+        await gesture.moveBy(Offset(direction * lists.width * 0.2, 0));
+        await tester.pump();
+        expectSelected(to);
+
+        await gesture.moveBy(Offset(-direction * lists.width * 0.3, 0));
+        await tester.pump();
+        expectSelected(from);
+
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expectSelected(from);
+      });
+    }
+
+    testWidgets('are selected at once on a tap', (tester) async {
+      await pump(tester, const HomeShell());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Sealed'));
+      await tester.pump();
+      // Until the lists settle, both show and the choice doesn't flip back.
+      for (var frame = 0; frame < 5; frame++) {
+        expect(pocket(tester, 'Inbox').selected, isFalse);
+        expect(pocket(tester, 'Sealed').selected, isTrue);
+        expect(tester.hasRunningAnimations, isTrue);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await tester.pumpAndSettle();
+      expect(pocket(tester, 'Sealed').selected, isTrue);
+    });
+
     testWidgets('switch at once with OS animations off', (tester) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(disableAnimations: true);

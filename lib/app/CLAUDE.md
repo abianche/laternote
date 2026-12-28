@@ -13,7 +13,7 @@ Starts the app and wires it together: routes, opening letters from notifications
 ## Rules and edge cases
 
 - Routes nest under home, so each screen's back button leads to its parent.
-- Home can open on either tab; after sealing it opens on Sealed. A tap on a pocket or a sideways swipe switches; with OS animations off a tap switches at once.
+- Home can open on either tab; after sealing it opens on Sealed. A tap on a pocket or a sideways swipe switches. A tap selects the pocket at once; a swipe selects it once its list passes the middle, before the lists settle, and dragging back selects the first again. With OS animations off a tap switches at once.
 - The pockets count new letters (Inbox) and sealed ones (Sealed), with a capsule as one. While a list first loads, or after it fails, its pocket shows no count and no envelopes.
 - The pockets and the page are always visible below the lists and never cover them; snack bars show above them. The lists fade out just above, and end with room to scroll the last row clear of the fade.
 - Tapping anything that shows of the page opens compose, also between the pockets and beside their envelopes; an envelope belongs to its pocket. The page's words are compose's own hint, always above the pockets and envelopes. Large words shrink to fit the line. Screen readers hear one button, "New message", without the words.
