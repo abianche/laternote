@@ -237,15 +237,23 @@ class _SealedSheetState extends ConsumerState<_SealedSheet> {
     );
   }
 
-  Widget _action(IconData icon, String text, VoidCallback? onPressed) =>
-      OutlinedButton.icon(
-        style: OutlinedButton.styleFrom(
-          iconColor: Theme.of(context).colorScheme.primary,
+  Widget _action(IconData icon, String text, VoidCallback? onPressed) {
+    final colors = Theme.of(context).colorScheme;
+    return OutlinedButton.icon(
+      style: OutlinedButton.styleFrom(
+        iconColor: colors.primary,
+        // A pill with a seam inside its outline.
+        shape: StitchedBorder(
+          radius: 999,
+          stitch: colors.outlineVariant,
+          inset: 7,
         ),
-        onPressed: onPressed,
-        icon: Icon(icon),
-        label: Text(text),
-      );
+      ),
+      onPressed: onPressed,
+      icon: Icon(icon),
+      label: Text(text),
+    );
+  }
 
   /// When the wait started. When a capsule was sealed isn't stored; its last
   /// letter is the closest to it.
