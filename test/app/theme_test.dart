@@ -75,6 +75,16 @@ void themeTests(ThemeData appTheme, Knit knit) {
       appTheme.filledButtonTheme.style?.shape?.resolve({}),
       isA<StitchedBorder>(),
     );
+    for (final theme in [appTheme, appDarkTheme]) {
+      expect(
+        theme.outlinedButtonTheme.style?.shape?.resolve({}),
+        isA<StitchedBorder>().having(
+          (border) => border.stitch,
+          'stitch',
+          theme.colorScheme.outlineVariant,
+        ),
+      );
+    }
     expect(appTheme.extension<Knit>(), knit);
   });
 
