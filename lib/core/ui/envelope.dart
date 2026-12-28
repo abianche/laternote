@@ -14,6 +14,7 @@ class Envelope extends StatelessWidget {
     this.width = 64,
     this.flap = 0,
     this.sealed = true,
+    this.sewn = 1,
     this.undone = 0,
     this.glow = 0,
     this.stamped = false,
@@ -24,12 +25,6 @@ class Envelope extends StatelessWidget {
 
   static const aspect = _bodyRatio * (1 + _headroom);
 
-  /// Where the button sits on a closed envelope of [width], from its top
-  /// left corner, and the button's radius.
-  static Offset buttonCenter(double width) =>
-      Offset(width / 2, width * _bodyRatio * (_headroom + _tipDepth));
-  static double buttonRadius(double width) => width * _bodyRatio * _buttonRatio;
-
   final double width;
 
   /// 0 closed, 1 fully open.
@@ -37,6 +32,9 @@ class Envelope extends StatelessWidget {
 
   /// Whether a button holds the flap shut.
   final bool sealed;
+
+  /// How much of the button's thread is sewn, 0–1.
+  final double sewn;
 
   /// How far the button has come undone, 0–1.
   final double undone;
@@ -64,6 +62,7 @@ class Envelope extends StatelessWidget {
         Knit.of(context),
         flap: flap,
         sealed: sealed,
+        sewn: sewn,
         undone: undone,
         glow: glow,
         stamped: stamped,
@@ -88,6 +87,7 @@ class EnvelopePainter extends CustomPainter {
     this.k, {
     required this.flap,
     required this.sealed,
+    this.sewn = 1,
     required this.undone,
     required this.glow,
     required this.stamped,
@@ -98,6 +98,7 @@ class EnvelopePainter extends CustomPainter {
   final Knit k;
   final double flap;
   final bool sealed;
+  final double sewn;
   final double undone;
   final double glow;
   final bool stamped;
@@ -232,6 +233,7 @@ class EnvelopePainter extends CustomPainter {
         apex,
         h * _buttonRatio,
         k,
+        sewn: sewn,
         undone: undone,
         glow: glow,
       );
@@ -278,6 +280,7 @@ class EnvelopePainter extends CustomPainter {
       old.k != k ||
       old.flap != flap ||
       old.sealed != sealed ||
+      old.sewn != sewn ||
       old.undone != undone ||
       old.glow != glow ||
       old.stamped != stamped ||

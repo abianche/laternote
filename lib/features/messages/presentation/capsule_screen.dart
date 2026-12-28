@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,8 +10,8 @@ import '../../../core/app_error.dart';
 import '../../../core/clock.dart';
 import '../../../core/error_message.dart';
 import '../../../core/limits.dart';
-import '../../../core/ui/envelope.dart';
 import '../../../core/ui/form_widgets.dart';
+import '../../../core/ui/sew_to_seal.dart';
 import '../../../core/ui/stitches.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../app_lock/application/app_lock.dart';
@@ -25,67 +26,72 @@ import 'delivery_format.dart';
 import 'guest_pages.dart';
 import 'list_notice.dart';
 import 'opening_fields.dart';
+import 'sealing_scope.dart';
 
 /// The guest-book capsule: starting one, the owner's page of the one in
 /// progress, and, in guest mode, the pages guests write their letters on.
-class CapsuleScreen extends ConsumerWidget {
+class CapsuleScreen extends ConsumerStatefulWidget {
   const CapsuleScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CapsuleScreen> createState() => _CapsuleScreenState();
+}
+
+class _CapsuleScreenState extends ConsumerState<CapsuleScreen> {
+  /// The capsule being sealed, still shown once the stored one is deleted.
+  CapsuleDraft? _sealing;
+
+  Future<bool> _seal(CapsuleDraft draft) async {
+    setState(() => _sealing = draft);
+    await ref.read(sealCapsuleControllerProvider.notifier).seal();
+    if (!mounted) return false;
+    if (!ref.read(sealCapsuleControllerProvider).hasError) return true;
+    setState(() => _sealing = null);
+    return false;
+  }
+
+  Future<void> _sealed() async {
+    final deliverAt = _sealing!.opening.sealedDeliverAt;
+    unawaited(HapticFeedback.heavyImpact());
+    // One that opens when chosen never notifies.
+    if (deliverAt != null) {
+      await offerNotifications(context, ref);
+      if (!mounted) return;
+    }
+    await offerBackup(context, ref);
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          deliverAt == null
+              ? l10n.capsuleSealedWhenChosen
+              : l10n.capsuleSealedUntil(formatDelivery(context, deliverAt)),
+        ),
+      ),
+    );
+    context.go(Routes.sealed);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final capsule = ref.watch(guestCapsuleProvider);
-    final sealing = ref.watch(sealCapsuleControllerProvider);
     final l10n = AppLocalizations.of(context);
 
-    ref.listen(sealCapsuleControllerProvider, (_, next) async {
-      final LetterOpening opening;
-      if (next case AsyncData(:final value?)) {
-        opening = value;
-      } else {
-        return;
-      }
-      // One that opens when chosen never notifies.
-      if (opening.sealedDeliverAt != null) {
-        await offerNotifications(context, ref);
-        if (!context.mounted) return;
-      }
-      await offerBackup(context, ref);
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(switch (opening.sealedDeliverAt) {
-            null => l10n.capsuleSealedWhenChosen,
-            final at => l10n.capsuleSealedUntil(
-              formatDelivery(context, at),
-            ),
-          }),
-        ),
-      );
-      context.go(Routes.sealed);
-    });
-
-    // Once sealed the capsule is gone, until the listener above moves on.
-    if (sealing.isLoading || sealing.value != null) {
-      return PopScope(
-        canPop: false,
+    final guests = ref.watch(guestModeProvider);
+    if (_sealing ?? capsule.value case final draft? when !guests) {
+      return SealingScope(
+        sealing: _sealing != null,
         child: _CapsuleScaffold(
-          leading: false,
-          child: ListNotice(
-            illustration: const Envelope(width: 120),
-            text: l10n.capsuleSealing,
-          ),
+          title: draft.capsule.name,
+          leading: _sealing == null,
+          child: _OwnerPage(draft, onSeal: _seal, onSealed: _sealed),
         ),
       );
     }
     return switch (capsule) {
       AsyncData(value: null) => const _CapsuleScaffold(child: _StartForm()),
-      AsyncData(value: final draft?) =>
-        ref.watch(guestModeProvider)
-            ? GuestPages(draft)
-            : _CapsuleScaffold(
-                title: draft.capsule.name,
-                child: _OwnerPage(draft),
-              ),
+      AsyncData(value: final draft?) => GuestPages(draft),
       AsyncError() when !capsule.isLoading => _CapsuleScaffold(
         child: ListNotice(
           icon: Icons.error_outline,
@@ -271,12 +277,21 @@ class _StartFormState extends ConsumerState<_StartForm> {
 }
 
 /// The owner's page of the capsule in progress: hand the phone to guests,
-/// change when it opens, seal it or discard it. It says how many letters
+/// change when it opens, sew it shut or discard it. It says how many letters
 /// there are, never who wrote them or what they say.
 class _OwnerPage extends ConsumerStatefulWidget {
-  const _OwnerPage(this.draft);
+  const _OwnerPage(
+    this.draft, {
+    required this.onSeal,
+    required this.onSealed,
+  });
 
   final CapsuleDraft draft;
+
+  /// Seals the capsule once when it opens is checked, and returns whether it
+  /// did.
+  final Future<bool> Function(CapsuleDraft draft) onSeal;
+  final VoidCallback onSealed;
 
   @override
   ConsumerState<_OwnerPage> createState() => _OwnerPageState();
@@ -284,6 +299,8 @@ class _OwnerPage extends ConsumerStatefulWidget {
 
 class _OwnerPageState extends ConsumerState<_OwnerPage> {
   final _formKey = GlobalKey<FormState>();
+  final _openingKey = GlobalKey();
+  final _errorKey = GlobalKey();
   bool _showErrors = false;
 
   Future<void> _save(Future<void> saving) async {
@@ -294,35 +311,20 @@ class _OwnerPageState extends ConsumerState<_OwnerPage> {
     }
   }
 
-  Future<void> _seal() async {
+  Future<bool> _seal() async {
     final fieldsValid = _formKey.currentState!.validate();
     setState(() => _showErrors = true);
     // Read now: the note's last keystroke may not be built yet.
     final draft = ref.read(guestCapsuleProvider).requireValue!;
     if (!fieldsValid ||
         validateOpening(draft.opening, ref.read(clockProvider)()) != null) {
-      return;
+      unawaited(revealAfterBuild(_openingKey));
+      return false;
     }
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.capsuleSealTitle),
-        content: Text(l10n.capsuleSealContent(draft.letters.length)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.commonCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.capsuleSeal),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    unawaited(ref.read(sealCapsuleControllerProvider.notifier).seal());
+    FocusManager.instance.primaryFocus?.unfocus();
+    final sealed = await widget.onSeal(draft);
+    if (!sealed) unawaited(revealAfterBuild(_errorKey));
+    return sealed;
   }
 
   @override
@@ -333,48 +335,66 @@ class _OwnerPageState extends ConsumerState<_OwnerPage> {
     final count = widget.draft.letters.length;
     return Form(
       key: _formKey,
-      child: ListView(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-        children: [
-          Text(
-            l10n.capsuleLettersSoFar(count),
-            style: theme.textTheme.titleMedium,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.capsuleNotSealedYet,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.capsuleLettersSoFar(count),
+              style: theme.textTheme.titleMedium,
             ),
-          ),
-          const SizedBox(height: 16),
-          FilledButton.tonal(
-            onPressed: ref.read(guestModeProvider.notifier).enter,
-            child: Text(l10n.capsuleHandToGuests),
-          ),
-          const SizedBox(height: 24),
-          OpeningFields(
-            opening: widget.draft.opening,
-            showErrors: _showErrors,
-            onDeliverAt: (at) => _save(capsule.setOpening(deliverAt: at)),
-            onOpensWhenChosen: (chosen) =>
-                _save(capsule.setOpening(opensWhenChosen: chosen)),
-            onOpenWhen: (note) => _save(capsule.setOpening(openWhen: note)),
-          ),
-          FormErrorText(
-            errorMessage(context, ref.watch(sealCapsuleControllerProvider)),
-          ),
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: count == 0 ? null : _seal,
-            child: Text(l10n.capsuleSeal),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: () => _discard(context, ref),
-            child: Text(l10n.capsuleDiscard),
-          ),
-        ],
+            const SizedBox(height: 4),
+            Text(
+              l10n.capsuleNotSealedYet,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 16),
+            FilledButton.tonal(
+              onPressed: ref.read(guestModeProvider.notifier).enter,
+              child: Text(l10n.capsuleHandToGuests),
+            ),
+            const SizedBox(height: 24),
+            OpeningFields(
+              key: _openingKey,
+              opening: widget.draft.opening,
+              showErrors: _showErrors,
+              onDeliverAt: (at) => _save(capsule.setOpening(deliverAt: at)),
+              onOpensWhenChosen: (chosen) =>
+                  _save(capsule.setOpening(opensWhenChosen: chosen)),
+              onOpenWhen: (note) => _save(capsule.setOpening(openWhen: note)),
+            ),
+            const SizedBox(height: 24),
+            SewToSeal(
+              label: l10n.capsuleSeal,
+              instruction: l10n.sewToSeal,
+              sealingLabel: l10n.capsuleSealing,
+              onSewn: count == 0 ? null : _seal,
+              onSealed: widget.onSealed,
+            ),
+            FormErrorText(
+              key: _errorKey,
+              errorMessage(context, ref.watch(sealCapsuleControllerProvider)),
+            ),
+            if (count > 0) ...[
+              const SizedBox(height: 16),
+              Text(
+                l10n.capsuleSealHint(count),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+            const SizedBox(height: 16),
+            OutlinedButton(
+              onPressed: () => _discard(context, ref),
+              child: Text(l10n.capsuleDiscard),
+            ),
+          ],
+        ),
       ),
     );
   }

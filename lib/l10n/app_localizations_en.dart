@@ -553,11 +553,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewSealing => 'Sealing your message';
 
   @override
-  String get reviewSealedHint => 'Once sealed, you can\'t read it until then.';
+  String get sewToSeal => 'Slide the needle to sew it shut';
+
+  @override
+  String get reviewSealedHint =>
+      'Let go before the end and the thread comes out. Once sealed, you can\'t read it until it opens.';
 
   @override
   String get reviewSealedWhenChosenHint =>
-      'Once sealed, you can\'t read it until you choose to open it.';
+      'Let go before the end and the thread comes out. Once sealed, you can\'t read it until you choose to open it.';
 
   @override
   String get reviewSealButton => 'Seal message';
@@ -1369,17 +1373,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get capsuleSeal => 'Seal the capsule';
 
   @override
-  String get capsuleSealTitle => 'Seal the capsule?';
-
-  @override
-  String capsuleSealContent(int count) {
+  String capsuleSealHint(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count letters will be sealed together.',
       one: '1 letter will be sealed.',
     );
-    return '$_temp0 Nobody can add letters or read them until it opens.';
+    return 'Let go before the end and the thread comes out. $_temp0 Nobody can add letters or read them until it opens.';
   }
 
   @override
