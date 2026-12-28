@@ -7,6 +7,7 @@ import '../calendar.dart';
 import 'id_hash.dart';
 import 'knit.dart';
 import 'stitches.dart';
+import 'yarn_ball.dart';
 
 /// How far the wait from [sealed] to [opens] has got at [now].
 class ScarfWait {
@@ -223,37 +224,8 @@ class _ScarfPainter extends CustomPainter {
       );
     canvas
       ..drawPath(thread, _outline(4.5))
-      ..drawPath(thread, stitchPaint(color, width: 2.5))
-      ..drawCircle(
-        center.translate(0, 2),
-        radius,
-        Paint()..color = knit.shadow,
-      )
-      ..drawCircle(center, radius, Paint()..color = color)
-      ..save()
-      ..clipPath(
-        Path()..addOval(Rect.fromCircle(center: center, radius: radius)),
-      );
-    final wound = stitchPaint(
-      knit.thread.withValues(alpha: 0.7),
-      width: radius / _ball,
-    );
-    for (var i = -1; i <= 1; i++) {
-      canvas
-        ..drawCircle(
-          center.translate(-radius, i * radius * 0.5),
-          radius * 1.1,
-          wound,
-        )
-        ..drawCircle(
-          center.translate(i * radius * 0.5, radius),
-          radius * 1.1,
-          wound,
-        );
-    }
-    canvas
-      ..restore()
-      ..drawCircle(center, radius, _outline(1.5));
+      ..drawPath(thread, stitchPaint(color, width: 2.5));
+    paintYarnBall(canvas, center, radius, color, knit);
   }
 
   void _paintNeedle(Canvas canvas, double x) {
