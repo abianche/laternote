@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/routes.dart';
 import '../../../core/error_message.dart';
 import '../../../core/ui/envelope.dart';
+import '../../../core/ui/fade_out_bottom.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/capsule_bundles.dart';
 import '../application/inbox.dart';
@@ -77,7 +78,7 @@ class InboxList extends ConsumerWidget {
                 MemoryQuilt(groups),
               ],
               const SliverPadding(
-                padding: EdgeInsets.only(bottom: 16),
+                padding: EdgeInsets.only(bottom: FadeOutBottom.listPadding),
               ),
             ],
           ),

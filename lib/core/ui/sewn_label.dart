@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'fade_out_bottom.dart';
 import 'knit.dart';
 import 'stitches.dart';
 
@@ -94,7 +95,12 @@ class _SewnLabelState extends State<SewnLabel>
     // Once laid out at its full size, it may reach below the screen.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !widget.open) return;
-      context.findRenderObject()!.showOnScreen(
+      final box = context.findRenderObject()! as RenderBox;
+      box.showOnScreen(
+        // Clear of the fade at the end of home's lists.
+        rect:
+            Offset.zero &
+            Size(box.size.width, box.size.height + FadeOutBottom.height),
         duration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
             : const Duration(milliseconds: 200),
