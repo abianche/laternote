@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/routes.dart';
 import '../../../core/app_error.dart';
 import '../../../core/error_message.dart';
+import '../../../core/ui/fade_out_bottom.dart';
 import '../../../core/ui/knit.dart';
 import '../../../core/ui/quilt_patch.dart';
 import '../../../core/ui/stitches.dart';
@@ -181,7 +182,7 @@ class _MemoryQuiltState extends State<MemoryQuilt> {
         0,
         -2 * _patchSize,
         details.size.width,
-        details.size.height,
+        details.size.height + FadeOutBottom.height,
       ),
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero

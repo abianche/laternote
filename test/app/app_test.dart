@@ -13,6 +13,7 @@ import 'package:laternote/features/app_lock/data/app_lock_repository.dart';
 import 'package:laternote/features/backup/application/automatic_backup.dart';
 import 'package:laternote/features/backup/data/backup_folder_repository.dart';
 import 'package:laternote/features/home/presentation/home_shell.dart';
+import 'package:laternote/features/home/presentation/new_letter_page.dart';
 import 'package:laternote/features/messages/data/draft_repository.dart';
 import 'package:laternote/features/messages/data/letter_image_repository.dart';
 import 'package:laternote/features/messages/data/letter_voice_repository.dart';
@@ -199,7 +200,7 @@ void main() {
     await tap(tester, find.text('Skip'));
     expect(find.byType(HintArrow), findsOneWidget);
 
-    await tap(tester, find.byTooltip('New message'));
+    await tap(tester, find.byType(NewLetterPage));
     await tap(tester, find.byType(BackButton));
     expect(find.text('Inbox'), findsOneWidget);
     expect(find.byType(HintArrow), findsNothing);
@@ -214,7 +215,7 @@ void main() {
     await launch(tester, tutorial: FakeTutorialRepository(failSave: true));
     await tap(tester, find.text('Skip'));
 
-    await tap(tester, find.byTooltip('New message'));
+    await tap(tester, find.byType(NewLetterPage));
     await tap(tester, find.byType(BackButton));
 
     expect(find.byType(HintArrow), findsNothing);
@@ -319,7 +320,7 @@ void main() {
 
     expect(find.text('Inbox'), findsOneWidget);
     expect(find.textContaining('Nothing has opened yet'), findsOneWidget);
-    expect(find.byTooltip('New message'), findsOneWidget);
+    expect(find.byType(NewLetterPage), findsOneWidget);
   });
 
   testWidgets('follows the OS light/dark setting', (tester) async {
@@ -625,7 +626,7 @@ void main() {
     testWidgets('coming back after a minute locks before anything is drawn, '
         'and unlocking goes on where it was', (tester) async {
       await launch(tester, appLock: appLock, clock: () => now);
-      await tap(tester, find.byTooltip('New message'));
+      await tap(tester, find.byType(NewLetterPage));
       await tester.enterText(find.byType(TextField).first, 'A secret');
 
       appLock.result = UnlockResult.cancelled;
@@ -674,7 +675,7 @@ void main() {
         ),
       );
       await launch(tester, appLock: appLock, clock: () => now);
-      await tap(tester, find.byTooltip('New message'));
+      await tap(tester, find.byType(NewLetterPage));
       expect(handlesBack.last, isTrue);
 
       appLock.result = UnlockResult.cancelled;

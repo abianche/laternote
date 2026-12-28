@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
+import '../../../core/ui/fade_out_bottom.dart';
 import '../../../core/ui/stitches.dart';
 import '../../../core/ui/wordmark.dart';
 import '../../../l10n/app_localizations.dart';
@@ -15,8 +16,8 @@ import 'pocket_bar.dart';
 enum HomeTab { inbox, sealed }
 
 /// Landing page: the inbox of released messages and the list of
-/// sealed ones, switched with the two pockets below them or a swipe. The app
-/// bar leads to the guest-book capsule and marks one still collecting letters.
+/// sealed ones, switched with the two pockets below them or a swipe, with a
+/// blank page behind the pockets for a new letter. The app bar leads to the guest-book capsule and marks one still collecting letters.
 class HomeShell extends ConsumerWidget {
   const HomeShell({super.key, this.initialTab = HomeTab.inbox});
 
@@ -55,7 +56,9 @@ class HomeShell extends ConsumerWidget {
           ],
         ),
         body: const Woven(
-          child: TabBarView(children: [InboxList(), UpcomingMessagesList()]),
+          child: FadeOutBottom(
+            child: TabBarView(children: [InboxList(), UpcomingMessagesList()]),
+          ),
         ),
         bottomNavigationBar: const PocketBar(),
       ),

@@ -109,7 +109,7 @@ void main() {
     await pump(tester);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Tap the button below'), findsOneWidget);
+    expect(find.textContaining('Tap the page below'), findsOneWidget);
   });
 
   testWidgets('shows delivery and sealed dates, never content', (
@@ -434,7 +434,7 @@ void main() {
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Tap the button below'), findsOneWidget);
+    expect(find.textContaining('Tap the page below'), findsOneWidget);
   });
 
   group('delete', () {
@@ -496,7 +496,7 @@ void main() {
 
       expect(repository.deleted, ['m1']);
       expect(find.text('Message deleted.'), findsOneWidget);
-      expect(find.textContaining('Tap the button below'), findsOneWidget);
+      expect(find.textContaining('Tap the page below'), findsOneWidget);
     });
 
     testWidgets('a failed delete is explained', (tester) async {

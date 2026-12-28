@@ -410,7 +410,7 @@ abstract class AppLocalizations {
   /// No description provided for @sealedEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Nothing sealed yet. Tap the button below to write to your future self.'**
+  /// **'Nothing sealed yet. Tap the page below to write to your future self.'**
   String get sealedEmpty;
 
   /// No description provided for @sealedOpeningSoon.

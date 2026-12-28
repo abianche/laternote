@@ -8,6 +8,7 @@ import '../../../app/routes.dart';
 import '../../../core/calendar.dart';
 import '../../../core/clock.dart';
 import '../../../core/ui/envelope.dart';
+import '../../../core/ui/fade_out_bottom.dart';
 import '../../../core/ui/growing_scarf.dart';
 import '../../../core/ui/sewn_label.dart';
 import '../../../core/ui/thread_of_time.dart';
@@ -59,7 +60,10 @@ class _UpcomingMessagesListState extends ConsumerState<UpcomingMessagesList> {
         .length;
     final starts = hung > 0 ? 1 : 0;
     return ListView.builder(
-      padding: const EdgeInsets.only(top: 12, bottom: 16),
+      padding: const EdgeInsets.only(
+        top: 12,
+        bottom: FadeOutBottom.listPadding,
+      ),
       itemCount: starts + entries.length,
       itemBuilder: (context, index) {
         final i = index - starts;

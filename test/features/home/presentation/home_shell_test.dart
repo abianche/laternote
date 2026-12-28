@@ -4,15 +4,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:laternote/app/theme.dart';
 import 'package:laternote/core/app_error.dart';
-import 'package:laternote/core/ui/button_seal.dart';
+import 'package:laternote/core/ui/fade_out_bottom.dart';
 import 'package:laternote/core/ui/hint_arrow.dart';
 import 'package:laternote/core/ui/knit_pocket.dart';
+import 'package:laternote/core/ui/sewn_label.dart';
 import 'package:laternote/features/home/presentation/home_shell.dart';
+import 'package:laternote/features/home/presentation/new_letter_page.dart';
 import 'package:laternote/features/messages/data/capsule.dart';
 import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/data/inbox_grouping_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/data/scheduled_message.dart';
+import 'package:laternote/features/messages/presentation/envelope_tile.dart';
 import 'package:laternote/features/tutorial/data/tutorial_repository.dart';
 import 'package:laternote/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -194,9 +197,13 @@ void main() {
     });
 
     for (final locale in AppLocalizations.supportedLocales) {
-      for (final size in const [Size(320, 568), Size(568, 320)]) {
+      for (final (size, theme) in [
+        (const Size(320, 568), appTheme),
+        (const Size(320, 568), appDarkTheme),
+        (const Size(568, 320), appTheme),
+      ]) {
         testWidgets('work with a screen reader and fit large text, $locale, '
-            '$size', (tester) async {
+            '$size, ${theme.brightness}', (tester) async {
           final semantics = tester.ensureSemantics();
           tester.view.physicalSize = size;
           tester.view.devicePixelRatio = 1;
@@ -207,7 +214,7 @@ void main() {
           await pump(
             tester,
             const HomeShell(),
-            theme: appTheme,
+            theme: theme,
             locale: locale,
             messages: FakeMessagesRepository()
               ..available.addAll([released('a'), released('b')])
@@ -233,9 +240,7 @@ void main() {
           expect(sealedPocket, isSemantics(isSelected: true));
           expect(find.text(l10n.sealedNext), findsOneWidget);
 
-          final button = find.semantics.byPredicate(
-            (node) => node.tooltip == l10n.homeNewMessage,
-          );
+          final button = find.semantics.byLabel(l10n.homeNewMessage);
           expect(button, isSemantics(isButton: true, hasTapAction: true));
           tester.semantics.tap(button);
           await tester.pumpAndSettle();
@@ -244,6 +249,192 @@ void main() {
         });
       }
     }
+  });
+
+  group('the blank page', () {
+    final page = find.byType(NewLetterPage);
+
+    FakeMessagesRepository letters(int count) {
+      final messages = FakeMessagesRepository();
+      for (var i = 0; i < count; i++) {
+        messages.available.add(released('new$i'));
+        messages.upcoming.add(sealed('sealed$i'));
+      }
+      return messages;
+    }
+
+    for (final tab in HomeTab.values) {
+      // On the words, beside an envelope and between the pockets.
+      for (final (name, spot) in [
+        (
+          'its words',
+          (Rect page, Rect pocket) => page.topLeft + const Offset(40, 25),
+        ),
+        (
+          'beside an envelope',
+          (Rect page, Rect pocket) => pocket.topLeft + const Offset(20, 10),
+        ),
+        (
+          'between the pockets',
+          (Rect page, Rect pocket) => page.bottomCenter - const Offset(0, 5),
+        ),
+      ]) {
+        testWidgets('opens compose from $name, on ${tab.name}', (tester) async {
+          await pump(
+            tester,
+            HomeShell(initialTab: tab),
+            theme: appTheme,
+            messages: letters(1),
+          );
+          await tester.pumpAndSettle();
+
+          await tester.tapAt(
+            spot(
+              tester.getRect(page),
+              tester.getRect(find.byType(KnitPocket).first),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(find.text('Compose'), findsOneWidget);
+        });
+      }
+    }
+
+    testWidgets('leaves an envelope to its pocket', (tester) async {
+      await pump(
+        tester,
+        const HomeShell(),
+        theme: appTheme,
+        messages: letters(1),
+      );
+      await tester.pumpAndSettle();
+      final pocket = tester.getRect(find.byType(KnitPocket).last);
+      await tester.tapAt(pocket.topCenter + const Offset(0, 14));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Compose'), findsNothing);
+      expect(find.text('Next to open'), findsOneWidget);
+    });
+
+    for (final locale in AppLocalizations.supportedLocales) {
+      for (final size in const [Size(320, 568), Size(568, 320)]) {
+        for (final count in [0, 1, 5]) {
+          testWidgets(
+            'shows its words above $count envelopes, $locale, $size',
+            (
+              tester,
+            ) async {
+              tester.view.physicalSize = size;
+              tester.view.devicePixelRatio = 1;
+              addTearDown(tester.view.reset);
+              await pump(
+                tester,
+                const HomeShell(),
+                theme: appTheme,
+                locale: locale,
+                messages: letters(count),
+              );
+              await tester.pumpAndSettle();
+
+              final words = tester.getRect(
+                find.text(lookupAppLocalizations(locale).composeBodyHint),
+              );
+              // A pocket is as high as its envelopes reach.
+              for (final pocket in [
+                find.byType(KnitPocket).first,
+                find.byType(KnitPocket).last,
+              ]) {
+                expect(words.bottom, lessThan(tester.getRect(pocket).top));
+              }
+              expect(
+                words.top,
+                greaterThan(tester.getRect(find.byType(TabBarView)).bottom),
+              );
+            },
+          );
+        }
+      }
+    }
+
+    testWidgets('is one button to screen readers, without its words', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester, const HomeShell(), theme: appTheme);
+      await tester.pumpAndSettle();
+
+      expect(find.bySemanticsLabel('New message'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Dear future me')), findsNothing);
+      semantics.dispose();
+    });
+  });
+
+  for (final tab in HomeTab.values) {
+    testWidgets('the last row of ${tab.name} scrolls clear of the fade', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final messages = FakeMessagesRepository();
+      for (var i = 0; i < 9; i++) {
+        messages.available.add(released('new$i'));
+        messages.upcoming.add(sealed('sealed$i'));
+      }
+      await pump(
+        tester,
+        HomeShell(initialTab: tab),
+        theme: appTheme,
+        messages: messages,
+      );
+      await tester.pumpAndSettle();
+      await tester.fling(find.byType(TabBarView), const Offset(0, -3000), 5000);
+      await tester.pumpAndSettle();
+
+      final lists = tester.getRect(find.byType(FadeOutBottom));
+      expect(
+        tester
+            .getRect(
+              find.byType(tab == HomeTab.inbox ? EnvelopeTile : SewnLabel).last,
+            )
+            .bottom,
+        lessThanOrEqualTo(lists.bottom - FadeOutBottom.height),
+      );
+    });
+  }
+
+  testWidgets('a label pulled out near the bottom is clear of the fade', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final messages = FakeMessagesRepository();
+    for (var i = 0; i < 5; i++) {
+      messages.upcoming.add(sealed('sealed$i'));
+    }
+    await pump(
+      tester,
+      const HomeShell(initialTab: HomeTab.sealed),
+      theme: appTheme,
+      messages: messages,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(RegExp('^Details')).hitTestable().last);
+    await tester.pumpAndSettle();
+
+    final lists = tester.getRect(find.byType(FadeOutBottom));
+    expect(
+      tester
+          .getRect(
+            find.ancestor(
+              of: find.text('Delete'),
+              matching: find.byType(SewnLabel),
+            ),
+          )
+          .bottom,
+      lessThan(lists.bottom - FadeOutBottom.height + 0.01),
+    );
   });
 
   group('the New message arrow', () {
@@ -302,7 +493,7 @@ void main() {
       expect(arrow, findsNothing);
     });
 
-    testWidgets('nudges toward the button, and rests', (tester) async {
+    testWidgets('nudges toward the page, and rests', (tester) async {
       await pump(tester, const HomeShell(), tutorial: FakeTutorialRepository());
       await tester.pump();
       await tester.pump();
@@ -337,7 +528,7 @@ void main() {
     });
 
     for (final size in const [Size(320, 568), Size(568, 320)]) {
-      testWidgets('leaves the lists and the button free on $size at large '
+      testWidgets('leaves the lists and the page free on $size at large '
           'text', (tester) async {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
@@ -362,10 +553,10 @@ void main() {
           expect(lists.bottom, lessThan(words.top + 0.01));
           expect(words.left, greaterThanOrEqualTo(0));
           expect(words.right, lessThan(tester.getRect(arrow).left + 0.01));
-          final button = find.byType(SewnAddButton);
+          final button = find.byType(NewLetterPage);
           expect(
             tester.getRect(arrow).bottom,
-            lessThan(tester.getRect(button).top),
+            lessThan(tester.getRect(button).top + 0.01),
           );
           expect(button.hitTestable(), findsOneWidget);
           // The words stay above the pockets' cuffs.

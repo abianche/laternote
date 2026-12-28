@@ -8,17 +8,17 @@ part of 'new_message_hint.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Whether the arrow pointing at the New message button is gone for good.
+/// Whether the arrow pointing at the page for a new message is gone for good.
 /// A flag that can't be read counts as dismissed, so home works as usual.
 
 @ProviderFor(NewMessageHintDismissed)
 final newMessageHintDismissedProvider = NewMessageHintDismissedProvider._();
 
-/// Whether the arrow pointing at the New message button is gone for good.
+/// Whether the arrow pointing at the page for a new message is gone for good.
 /// A flag that can't be read counts as dismissed, so home works as usual.
 final class NewMessageHintDismissedProvider
     extends $AsyncNotifierProvider<NewMessageHintDismissed, bool> {
-  /// Whether the arrow pointing at the New message button is gone for good.
+  /// Whether the arrow pointing at the page for a new message is gone for good.
   /// A flag that can't be read counts as dismissed, so home works as usual.
   NewMessageHintDismissedProvider._()
     : super(
@@ -42,7 +42,7 @@ final class NewMessageHintDismissedProvider
 String _$newMessageHintDismissedHash() =>
     r'28166cc99cb3cbcaf96f390e3189582e0e950c31';
 
-/// Whether the arrow pointing at the New message button is gone for good.
+/// Whether the arrow pointing at the page for a new message is gone for good.
 /// A flag that can't be read counts as dismissed, so home works as usual.
 
 abstract class _$NewMessageHintDismissed extends $AsyncNotifier<bool> {
@@ -63,7 +63,7 @@ abstract class _$NewMessageHintDismissed extends $AsyncNotifier<bool> {
   }
 }
 
-/// Whether home points at the New message button: until compose is first
+/// Whether home points at the page for a new message: until compose is first
 /// opened, and only while both lists are known to be empty. Not before they
 /// first load or after one fails; a reload keeps the arrow as it was, so home
 /// doesn't jump.
@@ -71,7 +71,7 @@ abstract class _$NewMessageHintDismissed extends $AsyncNotifier<bool> {
 @ProviderFor(showNewMessageHint)
 final showNewMessageHintProvider = ShowNewMessageHintProvider._();
 
-/// Whether home points at the New message button: until compose is first
+/// Whether home points at the page for a new message: until compose is first
 /// opened, and only while both lists are known to be empty. Not before they
 /// first load or after one fails; a reload keeps the arrow as it was, so home
 /// doesn't jump.
@@ -79,7 +79,7 @@ final showNewMessageHintProvider = ShowNewMessageHintProvider._();
 final class ShowNewMessageHintProvider
     extends $FunctionalProvider<bool, bool, bool>
     with $Provider<bool> {
-  /// Whether home points at the New message button: until compose is first
+  /// Whether home points at the page for a new message: until compose is first
   /// opened, and only while both lists are known to be empty. Not before they
   /// first load or after one fails; a reload keeps the arrow as it was, so home
   /// doesn't jump.

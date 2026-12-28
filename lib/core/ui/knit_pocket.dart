@@ -10,6 +10,9 @@ import 'stitches.dart';
 /// peeking out for each of [count], up to [maxEnvelopes]. A selected pocket
 /// has a mustard label and sits a little higher.
 ///
+/// Only what is drawn takes taps, so something behind it can be tapped beside
+/// the envelopes.
+///
 /// To screen readers it is one button that reads its label and says whether
 /// it is selected.
 class KnitPocket extends StatelessWidget {
@@ -43,27 +46,23 @@ class KnitPocket extends StatelessWidget {
   static const maxEnvelopes = 5;
 
   /// How much higher it sits when selected.
-  static const _lift = 6.0;
+  static const _lift = 4.0;
 
   /// The height of a pocket, with room for its envelopes. The label grows
   /// with the user's text size up to a point; past it the text shrinks to fit.
   static double heightOf(BuildContext context, {required bool flat}) =>
-      _peek(flat) + pouchHeightOf(context, flat: flat);
+      _peek(flat) + _cuff(flat) + _bodyHeight(context, flat) + _lift;
 
-  /// The same without the envelopes, from the cuff down.
-  static double pouchHeightOf(BuildContext context, {required bool flat}) =>
-      _cuff(flat) + _bodyHeight(context, flat) + _lift;
-
-  static double _peek(bool flat) => flat ? 14 : 34;
-  static double _cuff(bool flat) => flat ? 12 : 18;
-  static double _labelTop(bool flat) => flat ? 5 : 8;
+  static double _peek(bool flat) => flat ? 11 : 18;
+  static double _cuff(bool flat) => flat ? 12 : 15;
+  static double _labelTop(bool flat) => flat ? 4 : 6;
 
   static double _labelHeight(BuildContext context, bool flat) =>
-      (flat ? 30 : 50) *
+      (flat ? 28 : 42) *
       (MediaQuery.textScalerOf(context).scale(16) / 16).clamp(1, 1.4);
 
   static double _bodyHeight(BuildContext context, bool flat) =>
-      _labelTop(flat) + _labelHeight(context, flat) + (flat ? 13 : 17);
+      _labelTop(flat) + _labelHeight(context, flat) + (flat ? 11 : 13);
 
   @override
   Widget build(BuildContext context) {
@@ -99,59 +98,77 @@ class KnitPocket extends StatelessWidget {
                   peek: _peek(flat),
                   cuff: _cuff(flat),
                 ),
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: InkWell(
-                    onTap: onTap,
-                    borderRadius: const BorderRadius.all(Radius.circular(22)),
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        14,
-                        _peek(flat) + _cuff(flat) + _labelTop(flat),
-                        14,
-                        0,
-                      ),
-                      child: Align(
-                        alignment: Alignment.topCenter,
-                        child: Container(
-                          height: _labelHeight(context, flat),
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 5,
-                          ),
-                          decoration: ShapeDecoration(
-                            color: Color.lerp(knit.fabric, knit.patch, lifted),
-                            shape: StitchedBorder(
-                              side: BorderSide(color: knit.outline, width: 1.5),
-                              radius: 9,
-                              stitch: ink!.withValues(alpha: 0.4),
-                              inset: 3.5,
+                child: ClipPath(
+                  clipper: _PocketShape(
+                    envelopes: min(count, maxEnvelopes),
+                    peek: _peek(flat),
+                    cuff: _cuff(flat),
+                  ),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      onTap: onTap,
+                      borderRadius: const BorderRadius.all(Radius.circular(22)),
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          14,
+                          _peek(flat) + _cuff(flat) + _labelTop(flat),
+                          14,
+                          0,
+                        ),
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: Container(
+                            height: _labelHeight(context, flat),
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
                             ),
-                          ),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Flex(
-                              direction: flat ? Axis.horizontal : Axis.vertical,
-                              mainAxisSize: MainAxisSize.min,
-                              spacing: flat ? 10 : 0,
-                              children: [
-                                Text(
-                                  name,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    color: ink,
-                                    height: 1.2,
-                                  ),
+                            decoration: ShapeDecoration(
+                              color: Color.lerp(
+                                knit.fabric,
+                                knit.patch,
+                                lifted,
+                              ),
+                              shape: StitchedBorder(
+                                side: BorderSide(
+                                  color: knit.outline,
+                                  width: 1.5,
                                 ),
-                                if (countText case final text?)
+                                radius: 9,
+                                stitch: ink!.withValues(alpha: 0.4),
+                                inset: 3.5,
+                              ),
+                            ),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Flex(
+                                direction: flat
+                                    ? Axis.horizontal
+                                    : Axis.vertical,
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: flat ? 10 : 0,
+                                children: [
                                   Text(
-                                    text,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: ink,
-                                      height: 1.2,
-                                    ),
+                                    name,
+                                    style: theme.textTheme.titleMedium
+                                        ?.copyWith(
+                                          color: ink,
+                                          height: 1.2,
+                                        ),
                                   ),
-                              ],
+                                  if (countText case final text?)
+                                    Text(
+                                      text,
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                            color: ink,
+                                            height: 1.2,
+                                          ),
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -166,6 +183,83 @@ class KnitPocket extends StatelessWidget {
       },
     );
   }
+}
+
+/// Where the envelopes of a pocket of [size] peek out, those in front last.
+/// Each is placed by the middle of its closed top edge.
+Iterable<({Offset top, double angle})> _fan(Size size, int count, double peek) {
+  final width = _envelopeWidth(size);
+  final spread = min((size.width - width) / 2 - 8, width * 0.55);
+  final places = [
+    for (var i = 0; i < count; i++) count == 1 ? 0.0 : i / (count - 1) * 2 - 1,
+  ]..sort((a, b) => b.abs().compareTo(a.abs()));
+  return places.map(
+    (place) => (
+      top: Offset(
+        size.width / 2 + place * spread,
+        3 + (peek / 4) * place.abs(),
+      ),
+      angle: count == 1 ? -0.04 : place * 0.09,
+    ),
+  );
+}
+
+double _envelopeWidth(Size size) => min(size.width * 0.55, 88);
+
+/// The knitted part below the cuff, and the cuff.
+RRect _bodyShape(Size size, double peek, double cuff) =>
+    RRect.fromLTRBAndCorners(
+      5,
+      peek + cuff / 2,
+      size.width - 5,
+      size.height - _PocketPainter._shadow - 1,
+      bottomLeft: const Radius.circular(22),
+      bottomRight: const Radius.circular(22),
+    );
+
+RRect _cuffShape(Size size, double peek, double cuff) => RRect.fromLTRBR(
+  1,
+  peek,
+  size.width - 1,
+  peek + cuff,
+  Radius.circular(min(8, cuff / 2)),
+);
+
+/// The outline of a pocket and its envelopes, which takes the taps.
+class _PocketShape extends CustomClipper<Path> {
+  const _PocketShape({
+    required this.envelopes,
+    required this.peek,
+    required this.cuff,
+  });
+
+  final int envelopes;
+  final double peek;
+  final double cuff;
+
+  @override
+  Path getClip(Size size) {
+    final path = Path()
+      ..addRRect(_bodyShape(size, peek, cuff))
+      ..addRRect(_cuffShape(size, peek, cuff));
+    final width = _envelopeWidth(size);
+    for (final (:top, :angle) in _fan(size, envelopes, peek)) {
+      path.addPath(
+        Path()..addRect(Rect.fromLTWH(-width / 2, 0, width, peek)),
+        Offset.zero,
+        matrix4: (Matrix4.translationValues(
+          top.dx,
+          top.dy,
+          0,
+        )..rotateZ(angle)).storage,
+      );
+    }
+    return path;
+  }
+
+  @override
+  bool shouldReclip(_PocketShape old) =>
+      old.envelopes != envelopes || old.peek != peek || old.cuff != cuff;
 }
 
 class _PocketPainter extends CustomPainter {
@@ -187,6 +281,10 @@ class _PocketPainter extends CustomPainter {
 
   static const _shadow = 3.0;
 
+  // The shape inside takes the taps.
+  @override
+  bool hitTest(Offset position) => false;
+
   @override
   void paint(Canvas canvas, Size size) {
     final wool = calm ? knit.stitchCalm : knit.button;
@@ -194,21 +292,8 @@ class _PocketPainter extends CustomPainter {
       ..color = knit.outline
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
-    final cuffShape = RRect.fromLTRBR(
-      1,
-      peek,
-      size.width - 1,
-      peek + cuff,
-      Radius.circular(min(8, cuff / 2)),
-    );
-    final body = RRect.fromLTRBAndCorners(
-      5,
-      peek + cuff / 2,
-      size.width - 5,
-      size.height - _shadow - 1,
-      bottomLeft: const Radius.circular(22),
-      bottomRight: const Radius.circular(22),
-    );
+    final cuffShape = _cuffShape(size, peek, cuff);
+    final body = _bodyShape(size, peek, cuff);
 
     _paintEnvelopes(canvas, size);
 
@@ -274,8 +359,7 @@ class _PocketPainter extends CustomPainter {
   /// A fan of envelopes, the middle one in front.
   void _paintEnvelopes(Canvas canvas, Size size) {
     if (envelopes == 0) return;
-    final width = min(size.width * 0.55, 88.0);
-    final spread = min((size.width - width) / 2 - 8, width * 0.55);
+    final width = _envelopeWidth(size);
     final painter = EnvelopePainter(
       knit,
       flap: 0,
@@ -286,21 +370,14 @@ class _PocketPainter extends CustomPainter {
       calm: calm,
       letter: null,
     );
-    final places = [
-      for (var i = 0; i < envelopes; i++)
-        envelopes == 1 ? 0.0 : i / (envelopes - 1) * 2 - 1,
-    ]..sort((a, b) => b.abs().compareTo(a.abs()));
     canvas
       ..save()
       ..clipRect(Rect.fromLTRB(0, 0, size.width, peek + cuff / 2));
-    for (final place in places) {
+    for (final (:top, :angle) in _fan(size, envelopes, peek)) {
       canvas
         ..save()
-        ..translate(
-          size.width / 2 + place * spread,
-          3 + (peek / 4) * place.abs(),
-        )
-        ..rotate(envelopes == 1 ? -0.04 : place * 0.09)
+        ..translate(top.dx, top.dy)
+        ..rotate(angle)
         // The drawing starts with room for an open flap.
         ..translate(-width / 2, -width * (Envelope.aspect - Envelope.body));
       painter.paint(canvas, Size(width, width * Envelope.aspect));

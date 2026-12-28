@@ -7,7 +7,7 @@ import '../data/tutorial_repository.dart';
 
 part 'new_message_hint.g.dart';
 
-/// Whether the arrow pointing at the New message button is gone for good.
+/// Whether the arrow pointing at the page for a new message is gone for good.
 /// A flag that can't be read counts as dismissed, so home works as usual.
 @Riverpod(keepAlive: true)
 class NewMessageHintDismissed extends _$NewMessageHintDismissed {
@@ -35,7 +35,7 @@ class NewMessageHintDismissed extends _$NewMessageHintDismissed {
   }
 }
 
-/// Whether home points at the New message button: until compose is first
+/// Whether home points at the page for a new message: until compose is first
 /// opened, and only while both lists are known to be empty. Not before they
 /// first load or after one fails; a reload keeps the arrow as it was, so home
 /// doesn't jump.
