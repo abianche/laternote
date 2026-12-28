@@ -2,11 +2,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/core/app_error.dart';
 import 'package:laternote/features/messages/application/inbox_grouping.dart';
+import 'package:laternote/features/messages/application/inbox_groups.dart';
 import 'package:laternote/features/messages/data/inbox_grouping_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 
 import '../fake_inbox_grouping_repository.dart';
 import '../fake_messages_repository.dart';
+
+/// What [g] is named after: a year, a place, or null for no place.
+Object? nameOf(InboxGroup g) => switch (g.label) {
+  YearGroupLabel(:final year) => year,
+  PlaceGroupLabel(:final place) => place,
+  NoPlaceGroupLabel() => null,
+};
 
 void main() {
   ProviderContainer container(
@@ -85,7 +93,7 @@ void main() {
       final sections = await c.read(inboxSectionsProvider.future);
 
       expect([for (final m in sections.fresh) m.id], ['new']);
-      expect([for (final g in sections.groups) g.key], ['place:rome']);
+      expect([for (final g in sections.groups) nameOf(g)], ['Rome']);
     });
 
     test('regroups when the grouping changes', () async {
@@ -94,8 +102,8 @@ void main() {
       final c = container(FakeInboxGroupingRepository(), messages: messages);
       c.listen(inboxSectionsProvider, (_, _) {});
       expect(
-        (await c.read(inboxSectionsProvider.future)).groups.single.key,
-        'written:2029',
+        nameOf((await c.read(inboxSectionsProvider.future)).groups.single),
+        2029,
       );
 
       await c
@@ -103,8 +111,8 @@ void main() {
           .choose(InboxGrouping.yearOpened);
 
       expect(
-        (await c.read(inboxSectionsProvider.future)).groups.single.key,
-        'opened:2030',
+        nameOf((await c.read(inboxSectionsProvider.future)).groups.single),
+        2030,
       );
     });
   });

@@ -30,6 +30,13 @@ String rowId(InboxRow row) => switch (row) {
 
 List<String> ids(InboxGroup g) => [for (final row in g.rows) rowId(row)];
 
+/// What [g] is named after: a year, a place, or null for no place.
+Object? nameOf(InboxGroup g) => switch (g.label) {
+  YearGroupLabel(:final year) => year,
+  PlaceGroupLabel(:final place) => place,
+  NoPlaceGroupLabel() => null,
+};
+
 void main() {
   group('by year written', () {
     test('years newest first, letters newest first in each', () {
@@ -41,15 +48,14 @@ void main() {
       ], InboxGrouping.yearWritten);
 
       expect(
-        [for (final g in groups) g.key],
+        [for (final g in groups) nameOf(g)],
         [
-          'written:2025',
-          'written:2024',
-          'written:2023',
+          2025,
+          2024,
+          2023,
         ],
       );
       expect(ids(groups[1]), ['b', 'd']);
-      expect((groups[1].label as YearGroupLabel).year, 2024);
     });
   });
 
@@ -59,7 +65,7 @@ void main() {
       item('b', written: DateTime(2024), opened: DateTime(2024, 12, 31, 23)),
     ], InboxGrouping.yearOpened);
 
-    expect([for (final g in groups) g.key], ['opened:2025', 'opened:2024']);
+    expect([for (final g in groups) nameOf(g)], [2025, 2024]);
     expect(ids(groups.first), ['a']);
   });
 
@@ -71,8 +77,7 @@ void main() {
         item('new', place: 'Rome ', arrived: DateTime(2025)),
       ], InboxGrouping.place);
 
-      expect(groups.single.key, 'place:rome');
-      expect((groups.single.label as PlaceGroupLabel).place, 'Rome');
+      expect(nameOf(groups.single), 'Rome');
       expect(ids(groups.single), ['new', 'old']);
     });
 
@@ -84,14 +89,13 @@ void main() {
       ], InboxGrouping.place);
 
       expect(
-        [for (final g in groups) g.key],
+        [for (final g in groups) nameOf(g)],
         [
-          'place:rome',
-          'place:paris',
-          'place:',
+          'Rome',
+          'Paris',
+          null,
         ],
       );
-      expect(groups.last.label, isA<NoPlaceGroupLabel>());
     });
   });
 
@@ -106,7 +110,7 @@ void main() {
         item('later', written: DateTime(2025, 2)),
       ], InboxGrouping.yearWritten);
 
-      expect([for (final g in groups) g.key], ['written:2025', 'written:2024']);
+      expect([for (final g in groups) nameOf(g)], [2025, 2024]);
       expect(ids(groups.first), ['later', 'party:ba']);
       expect(groups.first.letterCount, 3);
       expect(ids(groups.last), ['own']);
