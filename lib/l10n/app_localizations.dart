@@ -437,6 +437,12 @@ abstract class AppLocalizations {
   /// **'today'**
   String get sealedToday;
 
+  /// No description provided for @sealedWhenever.
+  ///
+  /// In en, this message translates to:
+  /// **'Open whenever you like'**
+  String get sealedWhenever;
+
   /// No description provided for @sealedOpens.
   ///
   /// In en, this message translates to:

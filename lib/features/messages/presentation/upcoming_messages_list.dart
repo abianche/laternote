@@ -19,16 +19,16 @@ import '../application/give_letter.dart';
 import '../application/open_now_controller.dart';
 import '../application/upcoming_messages.dart';
 import '../data/scheduled_message.dart';
-import 'envelope_tile.dart';
 import 'give_letter_dialog.dart';
 import 'list_notice.dart';
 import 'sealed_entry.dart';
 import 'sealed_sheet.dart';
+import 'whenever_cards.dart';
 
-/// The user's sealed messages. Those with a date hang on a thread that starts
+/// The user's sealed messages. Those that open when the user chooses are cards
+/// in a row at the top. Those with a date hang below on a thread that starts
 /// today, soonest first: the longer the wait between two, the longer the
-/// thread, and the next to open is large. Those that open when the user
-/// chooses are pinned below it. Pull down to refresh.
+/// thread, and the next to open is large. Pull down to refresh.
 ///
 /// Each shows only when it opens (or its "open when…" note) and the time left;
 /// a tap opens a sheet with the rest and what can be done with it. A capsule's
@@ -36,66 +36,82 @@ import 'sealed_sheet.dart';
 class UpcomingMessagesList extends ConsumerWidget {
   const UpcomingMessagesList({super.key});
 
-  /// The thread's needle, the letters on it, then the pinned ones.
+  /// The cards, then the thread's needle and the letters on it.
   Widget _list(WidgetRef ref, List<ListEntry<ScheduledMessage>> entries) {
     final now = ref.watch(clockProvider)();
-    // The ones that open when chosen are sorted last.
-    final hung = entries.where((entry) => !entry.first.opensWhenChosen).length;
-    final starts = hung > 0 ? 1 : 0;
+    final cards = [
+      for (final entry in entries)
+        if (entry.first.opensWhenChosen) entry,
+    ];
+    final hung = [
+      for (final entry in entries)
+        if (!entry.first.opensWhenChosen) entry,
+    ];
+    // One opening soon hangs right below what is above it.
+    int days(int i) {
+      final above = i == 0 ? now : hung[i - 1].first.scheduledFor!;
+      return max(
+        0,
+        daysBetween(
+          above.isBefore(now) ? now : above,
+          hung[i].first.scheduledFor!,
+        ),
+      );
+    }
+
+    // Everything above the letters on the thread.
+    final starts = (cards.isEmpty ? 0 : 1) + (hung.isEmpty ? 0 : 1);
     return ListView.builder(
       padding: const EdgeInsets.only(
         top: 12,
         bottom: FadeOutBottom.listPadding,
       ),
-      itemCount: starts + entries.length,
+      itemCount: starts + hung.length,
       // Keeps a row, and its open sheet, when one above it goes.
       findChildIndexCallback: (key) {
-        final i = entries.indexWhere((entry) => ValueKey(entry.id) == key);
+        if (key == _cardsKey) return cards.isEmpty ? null : 0;
+        final i = hung.indexWhere((entry) => ValueKey(entry.id) == key);
         return i < 0 ? null : starts + i;
       },
       itemBuilder: (context, index) {
-        final i = index - starts;
-        if (i < 0) {
-          return ThreadStart(AppLocalizations.of(context).sealedToday);
-        }
-        final entry = entries[i];
-        final spot = i < hung ? _spot(i) : null;
-        final tile = _SealedTile(entry, spot: spot);
-        final key = ValueKey(entry.id);
-        if (spot == null) {
-          return Padding(
-            key: key,
-            // The first is clear of the thread's last letter.
-            padding: EdgeInsets.only(top: i == hung && hung > 0 ? 28 : 6),
-            child: tile,
+        if (index == 0 && cards.isNotEmpty) {
+          return WheneverCards(
+            key: _cardsKey,
+            wraps: hung.isEmpty,
+            children: [
+              for (final entry in cards)
+                _SealedTile(key: ValueKey(entry.id), entry, spot: null),
+            ],
           );
         }
-        final above = i == 0 ? now : entries[i - 1].first.scheduledFor!;
+        final i = index - starts;
+        if (i < 0) {
+          return ThreadStart(
+            AppLocalizations.of(context).sealedToday,
+            days: days(0),
+          );
+        }
+        final entry = hung[i];
         return HungOnThread(
-          key: key,
-          // One opening soon hangs right below the needle.
-          days: max(
-            0,
-            daysBetween(
-              above.isBefore(now) ? now : above,
-              entry.first.scheduledFor!,
-            ),
-          ),
-          above: i == 0 ? null : _spot(i - 1),
-          spot: spot,
-          last: i == hung - 1,
-          child: tile,
+          key: ValueKey(entry.id),
+          spot: _spot(i),
+          next: i + 1 < hung.length
+              ? (days: days(i + 1), spot: _spot(i + 1))
+              : null,
+          child: _SealedTile(entry, spot: _spot(i)),
         );
       },
     );
   }
 
+  static const _cardsKey = ValueKey('whenever');
+
   /// The next to open hangs in the middle, the others on alternating sides.
   ThreadSpot _spot(int i) => i == 0
       ? ThreadSpot.middle
       : i.isOdd
-      ? ThreadSpot.right
-      : ThreadSpot.left;
+      ? ThreadSpot.left
+      : ThreadSpot.right;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -185,11 +201,11 @@ class UpcomingMessagesList extends ConsumerWidget {
 
 /// A sealed letter or capsule in the list. A tap opens its sheet.
 class _SealedTile extends ConsumerStatefulWidget {
-  const _SealedTile(this.entry, {required this.spot});
+  const _SealedTile(this.entry, {super.key, required this.spot});
 
   final ListEntry<ScheduledMessage> entry;
 
-  /// Where it hangs on the thread; null if pinned below it.
+  /// Where it hangs on the thread; null for a card above it.
   final ThreadSpot? spot;
 
   @override
@@ -225,27 +241,7 @@ class _SealedTileState extends ConsumerState<_SealedTile>
       child: Semantics(
         button: true,
         child: switch (spot) {
-          null => Padding(
-            padding: HungLetter.margin,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                EnvelopeTile(
-                  margin: EdgeInsets.zero,
-                  envelope: SealedEnvelope(entry, width: 56),
-                  title: title,
-                  subtitle: subtitle,
-                  note: note,
-                  onTap: _onTap,
-                ),
-                const Positioned(
-                  left: 14,
-                  top: -8,
-                  child: IgnorePointer(child: SafetyPin()),
-                ),
-              ],
-            ),
-          ),
+          null => WheneverCard(entry, onTap: _onTap),
           final spot => HungLetter(
             spot: spot,
             envelope: SealedEnvelope(entry, width: HungLetter.widthAt(spot)),
@@ -282,7 +278,7 @@ class _SealedTileState extends ConsumerState<_SealedTile>
     }
 
     final row = rectOf(context);
-    final list = rectOf(Scrollable.of(context).context);
+    final list = rectOf(Scrollable.of(context, axis: Axis.vertical).context);
     return row.isFinite && row.overlaps(list) ? row.intersect(list) : list;
   }
 

@@ -161,7 +161,7 @@ void main() {
 
     expect(messages.upcoming.map((m) => m.sender), ['Bob', 'Eve']);
     expect(find.text('Wedding'), findsOneWidget);
-    expect(find.text('2 letters\nOn our anniversary'), findsOneWidget);
+    expect(find.text('On our anniversary'), findsOneWidget);
     await tap(tester, find.text('Wedding'));
     expect(find.text('Delete'), findsOneWidget);
     expect(find.text('Give'), findsNothing);

@@ -13,7 +13,6 @@ class EnvelopeTile extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.emphasized = false,
-    this.margin,
   });
 
   final Widget envelope;
@@ -28,16 +27,12 @@ class EnvelopeTile extends StatelessWidget {
   /// Bold title, for what hasn't been read.
   final bool emphasized;
 
-  /// The theme's card margin if null.
-  final EdgeInsetsGeometry? margin;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final subtitle = this.subtitle;
     final note = this.note;
     return Card(
-      margin: margin,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,

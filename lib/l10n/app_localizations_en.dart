@@ -228,6 +228,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sealedToday => 'today';
 
   @override
+  String get sealedWhenever => 'Open whenever you like';
+
+  @override
   String get sealedOpens => 'Opens';
 
   @override

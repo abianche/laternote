@@ -9,7 +9,7 @@ import 'stitches.dart';
 /// The thread before a letter, by the days since the one above it (or since
 /// today): it grows evenly between two limits, and a longer wait is a coil.
 abstract final class ThreadLength {
-  static const min = 24.0;
+  static const min = 64.0;
   static const max = 160.0;
 
   /// Up to this many days the thread is [min] long.
@@ -41,24 +41,30 @@ enum ThreadSpot {
   };
 }
 
-/// Where the thread starts: a threaded needle, marked with [label].
+/// The wait before the next letter on the thread, in days, and where it hangs.
+typedef NextOnThread = ({int days, ThreadSpot spot});
+
+/// Where the thread starts: a threaded needle, marked with [label], [days]
+/// before the large letter below it.
 class ThreadStart extends StatelessWidget {
-  const ThreadStart(this.label, {super.key});
+  const ThreadStart(this.label, {super.key, required this.days});
 
   final String label;
-
-  static const _height = 76.0;
+  final int days;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return CustomPaint(
-      painter: _NeedlePainter(Knit.of(context)),
+      painter: _NeedlePainter(Knit.of(context), days),
       child: LayoutBuilder(
         builder: (context, constraints) => Container(
-          constraints: const BoxConstraints(minHeight: _height),
-          alignment: Alignment.centerLeft,
+          constraints: BoxConstraints(
+            minHeight: _NeedlePainter.eye + ThreadLength.of(days),
+          ),
+          alignment: Alignment.topLeft,
           padding: EdgeInsets.only(
+            top: 6,
             left: constraints.maxWidth / 2 + 32,
             right: 16,
           ),
@@ -74,41 +80,38 @@ class ThreadStart extends StatelessWidget {
   }
 }
 
-/// [child], a [HungLetter], hung on the thread [days]
-/// after what is above it. The thread is drawn behind it and goes on to the
-/// next one unless it is the [last].
+/// [child], a [HungLetter], with the thread that goes on to the [next] one,
+/// null for the last. The thread starts behind this envelope and ends behind
+/// the next, so it is one line wherever it can be seen.
 class HungOnThread extends StatelessWidget {
   const HungOnThread({
     super.key,
-    required this.days,
-    required this.above,
     required this.spot,
-    required this.last,
+    required this.next,
     required this.child,
   });
 
-  final int days;
-
-  /// Where the letter above hangs; null below the needle.
-  final ThreadSpot? above;
   final ThreadSpot spot;
-  final bool last;
+  final NextOnThread? next;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: _ThreadPainter(
-      Knit.of(context),
-      days: days,
-      above: above,
-      spot: spot,
-      last: last,
-    ),
-    child: Padding(
-      padding: EdgeInsets.only(top: ThreadLength.of(days)),
-      child: child,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final next = this.next;
+    // The same widgets also for the last, so that [child] keeps its state when
+    // it becomes the last or stops being it.
+    return CustomPaint(
+      painter: next == null
+          ? null
+          : _ThreadPainter(Knit.of(context), spot: spot, next: next),
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: next == null ? 0 : ThreadLength.of(next.days),
+        ),
+        child: child,
+      ),
+    );
+  }
 }
 
 /// A letter on the thread: its envelope, then what is known about it, beside
@@ -139,8 +142,8 @@ class HungLetter extends StatelessWidget {
   final String? note;
   final VoidCallback onTap;
 
-  /// The room around it.
-  static const margin = EdgeInsets.symmetric(horizontal: 16, vertical: 7);
+  /// The room around it; none above, where the thread reaches its envelope.
+  static const margin = EdgeInsets.fromLTRB(16, 0, 16, 7);
 
   static const envelopeWidth = 84.0;
   static const largeWidth = 168.0;
@@ -252,117 +255,184 @@ class HungLetter extends StatelessWidget {
   }
 }
 
-/// A safety pin, lying on its side. Decorative.
-class SafetyPin extends StatelessWidget {
-  const SafetyPin({super.key});
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: const Size(48, 18),
-    painter: _PinPainter(Knit.of(context)),
-  );
-}
-
 /// The large letter's thread leaves it at the side, clear of the text below.
 const _lane = 28.0;
 
 class _ThreadPainter extends CustomPainter {
-  const _ThreadPainter(
-    this.knit, {
-    required this.days,
-    required this.above,
-    required this.spot,
-    required this.last,
-  });
+  const _ThreadPainter(this.knit, {required this.spot, required this.next});
 
   final Knit knit;
-  final int days;
-  final ThreadSpot? above;
   final ThreadSpot spot;
-  final bool last;
+  final NextOnThread next;
+
+  /// How round the thread turns from the large letter into its [_lane].
+  static const _turn = 40.0;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final from = switch (above) {
-      null => ThreadSpot.middle._x(size.width),
-      ThreadSpot.middle => _lane,
-      final above => above._x(size.width),
-    };
-    final to = spot._x(size.width);
-    final top = ThreadLength.of(days) + HungLetter.margin.top;
-    final envelope = HungLetter.widthAt(spot) * Envelope.body;
-    final middle = top + envelope / 2;
-
-    // From just above, so it joins the thread there without a seam.
-    final path = Path()..moveTo(from, -1);
-    if (ThreadLength.coils(days)) {
-      _coil(path, Offset(from, 0), Offset(to, top));
-    } else {
-      path.cubicTo(from, top * 0.6, to, top * 0.4, to, top);
+    final x = spot._x(size.width);
+    final middle = HungLetter.widthAt(spot) * Envelope.body / 2;
+    final path = Path()..moveTo(x, middle);
+    if (spot == ThreadSpot.middle) {
+      path
+        ..lineTo(_lane + _turn, middle)
+        ..arcToPoint(
+          const Offset(_lane, _turn).translate(0, middle),
+          radius: const Radius.circular(_turn),
+          clockwise: false,
+        );
     }
-    path.lineTo(to, middle);
-    if (!last) {
-      if (spot == ThreadSpot.middle) {
-        path.quadraticBezierTo(_lane, middle, _lane, top + envelope);
-        path.lineTo(_lane, size.height);
-      } else {
-        path.lineTo(to, size.height);
-      }
-    }
-    _drawThread(canvas, path, knit);
-  }
-
-  static const _turns = 2;
-  static const _radius = Size(34, 15);
-
-  /// How much lower each turn of the coil is.
-  static const _drop = 16.0;
-
-  /// Two turns halfway from [from] to [to].
-  static void _coil(Path path, Offset from, Offset to) {
-    final way = to.dx < from.dx ? -1 : 1;
-    final center = Offset.lerp(from, to, 0.5)!;
-    Offset at(double turns) => center.translate(
-      way * _radius.width * sin(2 * pi * turns),
-      -_radius.height * cos(2 * pi * turns) + _drop * (turns - _turns / 2),
-    );
-    final start = at(0);
-    path.cubicTo(
-      from.dx,
-      start.dy * 0.7,
-      start.dx - way * 40,
-      start.dy,
-      start.dx,
-      start.dy,
-    );
-    const steps = 40;
-    for (var i = 1; i <= _turns * steps; i++) {
-      final point = at(i / steps);
-      path.lineTo(point.dx, point.dy);
-    }
-    final end = at(_turns.toDouble());
-    path.cubicTo(
-      end.dx + way * 40,
-      end.dy,
-      to.dx,
-      end.dy + (to.dy - end.dy) * 0.3,
-      to.dx,
-      to.dy,
+    _drawThreadTo(
+      canvas,
+      path,
+      knit,
+      from: Offset(
+        spot == ThreadSpot.middle ? _lane : x,
+        size.height - ThreadLength.of(next.days),
+      ),
+      next: next,
+      width: size.width,
     );
   }
 
   @override
   bool shouldRepaint(_ThreadPainter old) =>
-      old.knit != knit ||
-      old.days != days ||
-      old.above != above ||
-      old.spot != spot ||
-      old.last != last;
+      old.knit != knit || old.spot != spot || old.next != next;
 }
 
-/// Draws [path] as a thick, stitched thread, bit by bit so that it passes over
-/// itself where it crosses.
-void _drawThread(Canvas canvas, Path path, Knit knit) {
+/// Continues [path] down to [from], along the wait and to behind the [next]
+/// envelope, then draws it.
+void _drawThreadTo(
+  Canvas canvas,
+  Path path,
+  Knit knit, {
+  required Offset from,
+  required NextOnThread next,
+  required double width,
+}) {
+  final (:days, :spot) = next;
+  final to = Offset(spot._x(width), from.dy + ThreadLength.of(days));
+  path.lineTo(from.dx, from.dy);
+  final coils = ThreadLength.coils(days);
+  if (!coils) {
+    _bend(path, from, to);
+  } else if ((to.dx - from.dx).abs() < 2 * _Coil.wide) {
+    _Coil.beside(path, from, to);
+  } else {
+    _Coil.between(path, from, to);
+  }
+  path.lineTo(to.dx, to.dy + HungLetter.widthAt(spot) * Envelope.body / 2);
+  _drawThread(canvas, path, knit, crosses: coils);
+}
+
+/// Down from [from] and down into [to]: two arcs of the same radius with a
+/// straight line between them, so that no point bends more than the arcs.
+void _bend(Path path, Offset from, Offset to) {
+  final height = to.dy - from.dy;
+  final across = (to.dx - from.dx).abs();
+  if (across > 0) {
+    final right = to.dx > from.dx;
+    // Up to half the height would fit; less leaves the line a slope.
+    final radius = height * 0.42;
+    // The line touches both circles, passing between their centers.
+    final centers = Offset(across - 2 * radius, height);
+    final turn =
+        pi / 2 - centers.direction + asin(2 * radius / centers.distance);
+    final arc = Offset(
+      (right ? 1 : -1) * radius * (1 - cos(turn)),
+      radius * sin(turn),
+    );
+    final start = from + arc;
+    final end = to - arc;
+    path
+      ..arcToPoint(start, radius: Radius.circular(radius), clockwise: !right)
+      ..lineTo(end.dx, end.dy)
+      ..arcToPoint(to, radius: Radius.circular(radius), clockwise: right);
+  }
+}
+
+/// The coil of a long wait. Its half turns down are wider than those back up,
+/// so each turn is lower than the one before.
+abstract final class _Coil {
+  static const _down = 30.0;
+  static const _up = 22.0;
+
+  /// The height of the first turn and what the second adds.
+  static const _height = 2 * (2 * _down - _up);
+
+  /// From twice this far apart the coil fits between two letters.
+  static const wide = (ThreadLength.max - _height) / 2;
+
+  /// The least the thread bends into and out of the coil when [beside].
+  static const _reach = 26.0;
+
+  /// A half turn from [at], the top or the bottom of the coil.
+  static Offset _half(
+    Path path,
+    Offset at, {
+    required bool down,
+    required bool clockwise,
+  }) {
+    final radius = down ? _down : _up;
+    final end = at.translate(0, down ? 2 * radius : -2 * radius);
+    path.arcToPoint(
+      end,
+      radius: Radius.circular(radius),
+      clockwise: clockwise,
+    );
+    return end;
+  }
+
+  /// Two turns halfway across.
+  static void between(Path path, Offset from, Offset to) {
+    final right = to.dx > from.dx;
+    final way = right ? 1 : -1;
+    var at = Offset((from.dx + to.dx) / 2, from.dy + wide);
+    path
+      ..arcToPoint(
+        Offset(from.dx + way * wide, at.dy),
+        radius: const Radius.circular(wide),
+        clockwise: !right,
+      )
+      ..lineTo(at.dx, at.dy);
+    for (final down in [true, false, true, false]) {
+      at = _half(path, at, down: down, clockwise: right);
+    }
+    final out = min(60.0, (to.dx - at.dx).abs());
+    path
+      ..lineTo(to.dx - way * out, at.dy)
+      ..arcToPoint(
+        Offset(to.dx, at.dy + out),
+        radius: Radius.circular(out),
+        clockwise: right,
+      );
+  }
+
+  /// A turn and a half on the right, when [to] is nearly below [from].
+  static void beside(Path path, Offset from, Offset to) {
+    final x = max(from.dx, to.dx) + _reach;
+    final into = x - from.dx;
+    final out = x - to.dx;
+    var at = Offset(x, to.dy - out - _height);
+    path
+      ..lineTo(from.dx, at.dy - into)
+      ..arcToPoint(at, radius: Radius.circular(into), clockwise: false);
+    for (final down in [true, false, true]) {
+      at = _half(path, at, down: down, clockwise: true);
+    }
+    path.arcToPoint(to, radius: Radius.circular(out), clockwise: false);
+  }
+}
+
+/// Draws [path] as a thick, stitched thread. One that [crosses] itself is then
+/// drawn again bit by bit over the whole, so that it passes over what came
+/// before.
+void _drawThread(
+  Canvas canvas,
+  Path path,
+  Knit knit, {
+  required bool crosses,
+}) {
   Paint line(Color color, double width) => Paint()
     ..color = color
     ..style = PaintingStyle.stroke
@@ -370,38 +440,58 @@ void _drawThread(Canvas canvas, Path path, Knit knit) {
   final edge = line(knit.buttonDeep, 8);
   final wool = line(knit.button, 5.5);
   final stitch = stitchPaint(knit.buttonLight, width: 1.5);
-  const bit = 9.0;
-  for (final metric in path.computeMetrics()) {
-    for (var d = 0.0; d < metric.length; d += bit) {
-      final end = min(d + bit, metric.length);
-      canvas
-        ..drawPath(metric.extractPath(d, end), edge)
-        // Over the edge of the bit before, to hide where they join.
-        ..drawPath(metric.extractPath(max(0, d - 1), end), wool)
-        ..drawPath(metric.extractPath(d + 1.5, min(d + 6.5, end)), stitch);
+  const step = 9.0;
+  // Shorter than half a turn, and ends between two stitches.
+  const bit = 7 * step;
+  final metric = path.computeMetrics().single;
+  void stitches(double start, double end) {
+    for (var d = start; d < end; d += step) {
+      canvas.drawPath(
+        metric.extractPath(d + 2, min(d + 7, metric.length)),
+        stitch,
+      );
     }
+  }
+
+  canvas
+    ..drawPath(path, edge)
+    ..drawPath(path, wool);
+  stitches(0, metric.length);
+  if (!crosses) return;
+  for (var d = 0.0; d < metric.length; d += bit) {
+    final end = min(d + bit, metric.length);
+    canvas
+      ..drawPath(metric.extractPath(d, end), edge)
+      // Over the ends of the edge, which would show as a line across.
+      ..drawPath(metric.extractPath(max(0, d - 1), end + 1), wool);
+    stitches(d, end);
   }
 }
 
 class _NeedlePainter extends CustomPainter {
-  const _NeedlePainter(this.knit);
+  const _NeedlePainter(this.knit, this.days);
 
   final Knit knit;
+  final int days;
+
+  /// How far down the thread leaves the needle.
+  static const eye = 18.0;
 
   @override
   void paint(Canvas canvas, Size size) {
     final x = size.width / 2;
-    final eye = Offset(x + 14, 18);
-    _drawThread(
+    final start = Offset(x + 14, eye);
+    _drawThreadTo(
       canvas,
-      Path()
-        ..moveTo(eye.dx, eye.dy)
-        ..cubicTo(x + 18, 40, x, 44, x, size.height),
+      Path()..moveTo(start.dx, start.dy),
       knit,
+      from: start,
+      next: (days: days, spot: ThreadSpot.middle),
+      width: size.width,
     );
     canvas
       ..save()
-      ..translate(eye.dx, eye.dy)
+      ..translate(start.dx, start.dy)
       ..rotate(0.65);
     final needle = Path()
       ..moveTo(-5, -4)
@@ -418,34 +508,8 @@ class _NeedlePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_NeedlePainter old) => old.knit != knit;
-}
-
-class _PinPainter extends CustomPainter {
-  const _PinPainter(this.knit);
-
-  final Knit knit;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final head = Offset(8, size.height / 2);
-    final wire = Path()
-      ..moveTo(head.dx, head.dy - 4)
-      ..lineTo(size.width - 8, head.dy - 5)
-      ..arcToPoint(
-        Offset(size.width - 8, head.dy + 5),
-        radius: const Radius.circular(5),
-      )
-      ..lineTo(head.dx, head.dy + 4);
-    canvas
-      ..drawPath(wire, _outline(knit, 4.5))
-      ..drawPath(wire, _outline(knit, 1.5)..color = knit.envelopeCalm)
-      ..drawCircle(head, 7, Paint()..color = knit.glow)
-      ..drawCircle(head, 7, _outline(knit, 1.8));
-  }
-
-  @override
-  bool shouldRepaint(_PinPainter old) => old.knit != knit;
+  bool shouldRepaint(_NeedlePainter old) =>
+      old.knit != knit || old.days != days;
 }
 
 Paint _outline(Knit knit, double width) => Paint()

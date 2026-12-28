@@ -85,6 +85,7 @@
   "sealedOpeningSoon": "Opening soon",
   "sealedNext": "Next to open",
   "sealedToday": "today",
+  "sealedWhenever": "Open whenever you like",
   "sealedOpens": "Opens",
   "sealedOpensAt": "at {time}",
   "@sealedOpensAt": {"placeholders": {"time": {"type": "String"}}},
