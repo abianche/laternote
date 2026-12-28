@@ -78,7 +78,7 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 - Read letters are the patches of a quilt, each in a fabric that comes from its ID and never changes.
 - A letter or capsule is sealed by dragging a needle that sews its envelope shut; the gesture is the confirmation, so no dialog asks.
 - Sealed letters hang on a thread that starts at a needle marked "today": the longer the wait between two, the longer the thread, with a coil past a year. Letters that open when the user chooses are pinned below it.
-- A Sealed row stays plain; its details and actions are on a fabric label pulled out from its edge, one at a time.
+- A Sealed row stays plain; its details and actions are on a fabric label pulled out from its edge, one at a time. With a date, the label also shows the wait as a scarf that grows until it opens.
 - Drawn pieces and the `Knit` extension live in `core/ui/` ([Drawn UI](../lib/core/ui/CLAUDE.md)).
 - Animations are skipped when the OS turns them off and never change what is saved or where the app goes.
 

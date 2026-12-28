@@ -7,7 +7,7 @@ import 'stitches.dart';
 
 /// Something with a fabric label sewn to its side, such as a card or a letter
 /// on a thread: a tab sticks out at its edge, and tapping it pulls the label
-/// out below, with [details] and [actions] on it.
+/// out below, with an optional [drawing], [details] and [actions] on it.
 ///
 /// To screen readers the tab is a button that says whether it is expanded.
 /// The label shows nothing, also to them, until it is pulled out.
@@ -17,6 +17,7 @@ class SewnLabel extends StatefulWidget {
     required this.open,
     required this.onToggle,
     required this.name,
+    this.drawing,
     required this.details,
     required this.actions,
     required this.child,
@@ -27,6 +28,9 @@ class SewnLabel extends StatefulWidget {
 
   /// What the tab is for, and of which letter.
   final String name;
+
+  /// Shown at the top of the label. Decorative.
+  final Widget? drawing;
 
   /// What is written on the label, each with its value.
   final List<(String, String)> details;
@@ -158,7 +162,7 @@ class _SewnLabelState extends State<SewnLabel>
               ignoring: !widget.open,
               child: ExcludeSemantics(
                 excluding: !widget.open,
-                child: _Label(widget.details, widget.actions),
+                child: _Label(widget.drawing, widget.details, widget.actions),
               ),
             ),
           ),
@@ -198,8 +202,9 @@ class SewnLabelAction extends StatelessWidget {
 }
 
 class _Label extends StatelessWidget {
-  const _Label(this.details, this.actions);
+  const _Label(this.drawing, this.details, this.actions);
 
+  final Widget? drawing;
   final List<(String, String)> details;
   final List<Widget> actions;
 
@@ -221,6 +226,11 @@ class _Label extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (drawing case final drawing?)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: drawing,
+                ),
               for (final (name, value) in details)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),

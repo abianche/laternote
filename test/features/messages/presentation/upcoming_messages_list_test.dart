@@ -12,6 +12,7 @@ import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/clock.dart';
 import 'package:laternote/core/database.dart';
 import 'package:laternote/core/ui/envelope.dart';
+import 'package:laternote/core/ui/growing_scarf.dart';
 import 'package:laternote/core/ui/sewn_label.dart';
 import 'package:laternote/core/ui/thread_of_time.dart';
 import 'package:laternote/features/messages/data/giver_name_repository.dart';
@@ -60,7 +61,11 @@ void main() {
 
   /// Taps the tab of the label of row [index].
   Future<void> pullLabel(WidgetTester tester, [int index = 0]) async {
-    await tester.tap(find.byTooltip(RegExp('^Details, ')).at(index));
+    final tab = find.byTooltip(RegExp('^Details, ')).at(index);
+    // A label that is out may have pushed it off the screen.
+    await tester.ensureVisible(tab);
+    await tester.pumpAndSettle();
+    await tester.tap(tab);
     await tester.pumpAndSettle();
   }
 
@@ -992,6 +997,78 @@ void main() {
     });
   });
 
+  group('the scarf', () {
+    const capsule = (id: 'wedding', name: 'Wedding');
+    ScheduledMessage letter(
+      String id,
+      DateTime? opens,
+      DateTime written, {
+      Capsule? capsule,
+    }) => ScheduledMessage(
+      id: id,
+      scheduledFor: opens,
+      openWhen: opens == null ? 'Open when sad' : null,
+      timezone: 'Europe/Rome',
+      createdAt: written,
+      capsule: capsule,
+    );
+    GrowingScarf scarf(WidgetTester tester) =>
+        tester.widget(find.byType(GrowingScarf));
+
+    testWidgets('is on the label, with the time left still on the row', (
+      tester,
+    ) async {
+      repository.upcoming.add(
+        letter('a', DateTime(2030, 1, 3, 12), DateTime(2029, 12, 30, 12)),
+      );
+      await pump(tester);
+      await tester.pumpAndSettle();
+      expect(find.byType(GrowingScarf), findsNothing);
+
+      await pullLabel(tester);
+      expect(scarf(tester).wait.knitted, 0.5);
+      expect(find.text('in 2 days'), findsOneWidget);
+    });
+
+    testWidgets('is finished when opening soon', (tester) async {
+      repository.upcoming.add(letter('a', now, DateTime(2029, 12, 30)));
+      await pump(tester);
+      await tester.pumpAndSettle();
+      await pullLabel(tester);
+
+      expect(scarf(tester).wait.knitted, 1);
+    });
+
+    testWidgets('of a capsule starts at its last letter', (tester) async {
+      final opens = DateTime(2030, 1, 3, 12);
+      final last = DateTime(2029, 12, 30, 12);
+      repository.upcoming.addAll([
+        letter('b', opens, last, capsule: capsule),
+        letter('a', opens, DateTime(2029, 12, 1), capsule: capsule),
+      ]);
+      await pump(tester);
+      await tester.pumpAndSettle();
+      await pullLabel(tester);
+
+      expect(scarf(tester).wait.sealed, last);
+      expect(scarf(tester).yarn, ScarfYarn.of(capsule.id));
+    });
+
+    testWidgets('is not there without a date', (tester) async {
+      repository.upcoming.addAll([
+        letter('a', null, DateTime(2029, 12, 30)),
+        letter('b', null, DateTime(2029, 12, 30), capsule: capsule),
+      ]);
+      await pump(tester);
+      await tester.pumpAndSettle();
+      for (final row in [0, 1]) {
+        await pullLabel(tester, row);
+        expect(find.text('Opens'), findsOneWidget);
+        expect(find.byType(GrowingScarf), findsNothing);
+      }
+    });
+  });
+
   group('the label', () {
     ScheduledMessage message(String id, int day) => ScheduledMessage(
       id: id,
@@ -1179,6 +1256,14 @@ void main() {
         expect(
           find.semantics.byLabel(RegExp('^${l10n.sealedOn}\n')),
           findsOne,
+        );
+        // The scarf fits and is silent.
+        final scarf = find.byType(GrowingScarf);
+        expect(tester.getSize(scarf).width, greaterThan(150));
+        expect(tester.getRect(scarf).right, lessThan(320));
+        expect(
+          find.descendant(of: scarf, matching: find.byType(ExcludeSemantics)),
+          findsOneWidget,
         );
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
 

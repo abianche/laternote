@@ -8,6 +8,7 @@ import '../../../app/routes.dart';
 import '../../../core/calendar.dart';
 import '../../../core/clock.dart';
 import '../../../core/ui/envelope.dart';
+import '../../../core/ui/growing_scarf.dart';
 import '../../../core/ui/sewn_label.dart';
 import '../../../core/ui/thread_of_time.dart';
 import '../../../core/error_message.dart';
@@ -31,8 +32,8 @@ import 'list_notice.dart';
 /// down to refresh.
 ///
 /// Each shows only when it opens (or its "open when…" note) and the time left.
-/// The rest is on a label pulled out from its side, one at a time: the opening
-/// time, when it was sealed, who wrote a received one, and giving (the user's
+/// The rest is on a label pulled out from its side, one at a time: the wait as
+/// a growing scarf (only with a date), the opening time, when it was sealed, who wrote a received one, and giving (the user's
 /// own) and deleting it, until it starts opening. A capsule's letters are a
 /// stack, opened or deleted together.
 class UpcomingMessagesList extends ConsumerStatefulWidget {
@@ -240,7 +241,9 @@ class _MessageTile extends ConsumerWidget {
     final opening = ref.watch(openNowControllerProvider).isLoading;
     final l10n = AppLocalizations.of(context);
     return _LabelledTile(
+      id: message.id,
       message: message,
+      sealed: message.createdAt,
       spot: spot,
       open: open,
       onToggle: onToggle,
@@ -333,8 +336,12 @@ class _CapsuleTile extends ConsumerWidget {
         ref.watch(deleteMessageControllerProvider).isLoading ||
         ref.watch(openNowControllerProvider).isLoading;
     final count = l10n.inboxGroupCount(letters.length);
+    final written = [for (final letter in letters) letter.createdAt]..sort();
     return _LabelledTile(
+      id: capsule.id,
       message: first,
+      // When the capsule was sealed isn't stored; this is the closest to it.
+      sealed: written.last,
       spot: spot,
       stacked: true,
       open: open,
@@ -344,7 +351,7 @@ class _CapsuleTile extends ConsumerWidget {
       onTap: first.opensWhenChosen && !busy
           ? () => _confirmOpen(context, ref)
           : null,
-      details: [(l10n.sealedWrittenOn, _writtenOn(context))],
+      details: [(l10n.sealedWrittenOn, _writtenOn(context, written))],
       actions: [
         SewnLabelAction(
           icon: Icons.delete_outline,
@@ -355,10 +362,8 @@ class _CapsuleTile extends ConsumerWidget {
     );
   }
 
-  /// The day its letters were written, or the first and last one. When the
-  /// capsule was sealed isn't stored.
-  String _writtenOn(BuildContext context) {
-    final written = [for (final letter in letters) letter.createdAt]..sort();
+  /// The day its letters were [written], or the first and last one.
+  String _writtenOn(BuildContext context, List<DateTime> written) {
     final material = MaterialLocalizations.of(context);
     final first = material.formatShortDate(written.first);
     final last = material.formatShortDate(written.last);
@@ -409,7 +414,9 @@ String _opensOn(BuildContext context, ScheduledMessage message, DateTime now) =>
 /// label, are those of [message].
 class _LabelledTile extends ConsumerWidget {
   const _LabelledTile({
+    required this.id,
     required this.message,
+    required this.sealed,
     required this.spot,
     this.stacked = false,
     required this.open,
@@ -421,7 +428,12 @@ class _LabelledTile extends ConsumerWidget {
     required this.actions,
   });
 
+  /// The letter's or capsule's, which picks its scarf's yarn.
+  final String id;
   final ScheduledMessage message;
+
+  /// When its wait started.
+  final DateTime sealed;
 
   /// Where it hangs on the thread; null if pinned below it.
   final ThreadSpot? spot;
@@ -465,6 +477,13 @@ class _LabelledTile extends ConsumerWidget {
       open: open,
       onToggle: onToggle,
       name: l10n.sealedDetails(title),
+      drawing: switch (message.scheduledFor) {
+        null => null,
+        final opens => GrowingScarf(
+          yarn: ScarfYarn.of(id),
+          wait: ScarfWait(sealed: sealed, opens: opens, now: now),
+        ),
+      },
       details: [(l10n.sealedOpens, _opensAt(context, openingSoon)), ...details],
       actions: openingSoon ? const [] : actions,
       child: spot == null

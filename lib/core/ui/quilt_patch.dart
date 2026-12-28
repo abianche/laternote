@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'id_hash.dart';
 import 'knit.dart';
 import 'stitches.dart';
 
@@ -22,15 +23,8 @@ enum QuiltFabric {
 
   const QuiltFabric(this._weave);
 
-  /// The fabric for [id]: always the same one, on every device and launch,
-  /// so the hash is spelled out here (32-bit FNV-1a) and must not change.
-  factory QuiltFabric.of(String id) {
-    var hash = 0x811c9dc5;
-    for (final unit in id.codeUnits) {
-      hash = ((hash ^ unit) * 0x01000193) & 0xffffffff;
-    }
-    return values[hash % values.length];
-  }
+  /// The fabric for [id]: always the same one, so the order must not change.
+  factory QuiltFabric.of(String id) => values[idHash(id) % values.length];
 
   final _Weave _weave;
 
