@@ -27,6 +27,14 @@ class PocketBar extends ConsumerWidget {
   /// Room between the list above and the page.
   static const _top = 4.0;
 
+  /// A tap selects its tab at once. During a swipe it's the tab that fills
+  /// most of the width, since [TabController.index] changes only when the
+  /// lists settle.
+  static HomeTab _selected(TabController tabs) =>
+      HomeTab.values[tabs.indexIsChanging
+          ? tabs.index
+          : tabs.animation!.value.round()];
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -71,7 +79,7 @@ class PocketBar extends ConsumerWidget {
                     SizedBox(
                       height: pockets,
                       child: AnimatedBuilder(
-                        animation: tabs,
+                        animation: Listenable.merge([tabs, tabs.animation]),
                         builder: (context, _) => Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           spacing: _gap,
@@ -84,7 +92,7 @@ class PocketBar extends ConsumerWidget {
                                   null => null,
                                   final count => l10n.homeNewCount(count),
                                 },
-                                selected: tabs.index == HomeTab.inbox.index,
+                                selected: _selected(tabs) == HomeTab.inbox,
                                 onTap: () =>
                                     tabs.animateTo(HomeTab.inbox.index),
                                 flat: flat,
@@ -98,7 +106,7 @@ class PocketBar extends ConsumerWidget {
                                   null => null,
                                   final count => l10n.homeSealedCount(count),
                                 },
-                                selected: tabs.index == HomeTab.sealed.index,
+                                selected: _selected(tabs) == HomeTab.sealed,
                                 onTap: () =>
                                     tabs.animateTo(HomeTab.sealed.index),
                                 calm: true,
