@@ -72,9 +72,11 @@ class InboxList extends ConsumerWidget {
               ],
               if (groups.isNotEmpty) ...[
                 SliverToBoxAdapter(
-                  child: EnvelopeGroupHeader(l10n.inboxReadHeader),
+                  child: EnvelopeGroupHeader(
+                    l10n.inboxReadHeader,
+                    trailing: const GroupingChoice(),
+                  ),
                 ),
-                const SliverToBoxAdapter(child: GroupingChoice()),
                 MemoryQuilt(groups),
               ],
               const SliverPadding(

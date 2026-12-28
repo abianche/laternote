@@ -70,6 +70,8 @@
     "placeholders": { "count": { "type": "int" } }
   },
   "inboxNoPlace": "No place",
+  "inboxGroupingLabel": "Group read letters",
+  "@inboxGroupingLabel": {"description": "Screen reader name of the menu that chooses how read letters are grouped; the current choice is read after it."},
   "inboxGroupingYearWritten": "By year written",
   "inboxGroupingYearOpened": "By year opened",
   "inboxGroupingPlace": "By place",

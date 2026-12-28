@@ -93,18 +93,42 @@ class EnvelopeTile extends StatelessWidget {
 
 /// Header above a group of envelopes.
 class EnvelopeGroupHeader extends StatelessWidget {
-  const EnvelopeGroupHeader(this.text, {super.key});
+  const EnvelopeGroupHeader(this.text, {super.key, this.trailing});
 
   final String text;
 
+  /// A control at the end of the line, or below [text] if both don't fit.
+  final Widget? trailing;
+
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 20, 20, 6),
-    child: Text(
+  Widget build(BuildContext context) {
+    final label = Text(
       text,
       style: Knit.of(
         context,
       ).label.copyWith(color: Theme.of(context).colorScheme.secondary),
-    ),
-  );
+    );
+    final trailing = this.trailing;
+    if (trailing == null) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 6),
+        child: label,
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          // In line with the control's text when that is below.
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: label,
+          ),
+          trailing,
+        ],
+      ),
+    );
+  }
 }

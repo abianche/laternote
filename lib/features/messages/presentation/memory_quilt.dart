@@ -19,68 +19,76 @@ import '../application/inbox_groups.dart';
 import '../data/inbox_grouping_repository.dart';
 import 'inbox_text.dart';
 
-/// How the quilt is grouped: one stitched button for each way.
+/// How the quilt is grouped, as a stitched line that opens a menu with every
+/// way. For the end of the quilt's header.
 class GroupingChoice extends ConsumerWidget {
   const GroupingChoice({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final knit = Knit.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final current = ref.watch(inboxGroupingControllerProvider).value;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        spacing: 8,
-        runSpacing: 4,
-        children: [
+    final theme = Theme.of(context);
+    // The quilt is shown only once the grouping is known.
+    final current = ref.watch(inboxGroupingControllerProvider).requireValue;
+    return Semantics(
+      container: true,
+      label: l10n.inboxGroupingLabel,
+      value: _name(l10n, current),
+      child: PopupMenuButton<InboxGrouping>(
+        // The label above says it.
+        tooltip: '',
+        position: PopupMenuPosition.under,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
+        popUpAnimationStyle: MediaQuery.disableAnimationsOf(context)
+            ? AnimationStyle.noAnimation
+            : null,
+        onSelected: (grouping) => _choose(context, ref, grouping),
+        itemBuilder: (_) => [
           for (final grouping in InboxGrouping.values)
-            MergeSemantics(
-              child: Semantics(
-                selected: grouping == current,
-                inMutuallyExclusiveGroup: true,
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(48, 48),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 12,
+            CheckedPopupMenuItem(
+              value: grouping,
+              checked: grouping == current,
+              child: Text(_name(l10n, grouping)),
+            ),
+        ],
+        child: ExcludeSemantics(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              child: StitchedUnderline(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        _name(l10n, current),
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
                     ),
-                    // A mustard patch with ink text, like the selected pocket.
-                    backgroundColor: grouping == current
-                        ? knit.patch
-                        : knit.fabric,
-                    foregroundColor: grouping == current
-                        ? knit.outline
-                        : scheme.onSurface,
-                    side: BorderSide(color: knit.outline, width: 2),
-                    shape: StitchedBorder(
-                      radius: 14,
-                      stitch: grouping == current
-                          ? knit.outline.withValues(alpha: 0.5)
-                          : scheme.outlineVariant,
-                      inset: 5,
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.expand_more,
+                      color: theme.colorScheme.onSurface,
                     ),
-                  ),
-                  onPressed: () => _choose(context, ref, grouping),
-                  child: Text(
-                    switch (grouping) {
-                      InboxGrouping.yearWritten =>
-                        l10n.inboxGroupingYearWritten,
-                      InboxGrouping.yearOpened => l10n.inboxGroupingYearOpened,
-                      InboxGrouping.place => l10n.inboxGroupingPlace,
-                    },
-                    textAlign: TextAlign.center,
-                  ),
+                  ],
                 ),
               ),
             ),
-        ],
+          ),
+        ),
       ),
     );
   }
+
+  String _name(AppLocalizations l10n, InboxGrouping grouping) =>
+      switch (grouping) {
+        InboxGrouping.yearWritten => l10n.inboxGroupingYearWritten,
+        InboxGrouping.yearOpened => l10n.inboxGroupingYearOpened,
+        InboxGrouping.place => l10n.inboxGroupingPlace,
+      };
 
   /// If saving fails the choice still applies, and a snack bar says it
   /// wasn't saved.

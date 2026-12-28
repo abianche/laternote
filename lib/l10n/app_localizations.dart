@@ -359,6 +359,12 @@ abstract class AppLocalizations {
   /// **'No place'**
   String get inboxNoPlace;
 
+  /// Screen reader name of the menu that chooses how read letters are grouped; the current choice is read after it.
+  ///
+  /// In en, this message translates to:
+  /// **'Group read letters'**
+  String get inboxGroupingLabel;
+
   /// No description provided for @inboxGroupingYearWritten.
   ///
   /// In en, this message translates to:

@@ -195,6 +195,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get inboxNoPlace => 'Nessun luogo';
 
   @override
+  String get inboxGroupingLabel => 'Raggruppa le lettere lette';
+
+  @override
   String get inboxGroupingYearWritten => 'Per anno di scrittura';
 
   @override
