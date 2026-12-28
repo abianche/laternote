@@ -437,12 +437,6 @@ abstract class AppLocalizations {
   /// **'today'**
   String get sealedToday;
 
-  /// Names the button that pulls out a sealed letter's label; letter is its date, note or capsule name.
-  ///
-  /// In en, this message translates to:
-  /// **'Details, {letter}'**
-  String sealedDetails(String letter);
-
   /// No description provided for @sealedOpens.
   ///
   /// In en, this message translates to:
@@ -461,29 +455,17 @@ abstract class AppLocalizations {
   /// **'when you choose'**
   String get sealedOpensWhenChosen;
 
-  /// No description provided for @sealedTapToOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'tap to open'**
-  String get sealedTapToOpen;
-
-  /// No description provided for @sealedOpenTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Open this letter now?'**
-  String get sealedOpenTitle;
-
   /// No description provided for @sealedOpenContent.
   ///
   /// In en, this message translates to:
-  /// **'It moves to your Inbox and can\'t be sealed again.'**
+  /// **'It moves to your Inbox. This can\'t be undone.'**
   String get sealedOpenContent;
 
-  /// No description provided for @sealedOpen.
+  /// No description provided for @sealedOpenNow.
   ///
   /// In en, this message translates to:
-  /// **'Open'**
-  String get sealedOpen;
+  /// **'Open now'**
+  String get sealedOpenNow;
 
   /// Read by screen readers for the place a letter was written, which is shown on its own.
   ///
@@ -2456,16 +2438,10 @@ abstract class AppLocalizations {
   /// **'All its letters will be deleted from this device. This can\'t be undone.'**
   String get capsuleDiscardContent;
 
-  /// No description provided for @capsuleOpenTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Open this capsule now?'**
-  String get capsuleOpenTitle;
-
   /// No description provided for @capsuleOpenContent.
   ///
   /// In en, this message translates to:
-  /// **'All its letters move to your Inbox and can\'t be sealed again.'**
+  /// **'All its letters move to your Inbox. This can\'t be undone.'**
   String get capsuleOpenContent;
 
   /// No description provided for @capsuleDeleteTitle.
