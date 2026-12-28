@@ -1,18 +1,21 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:laternote/app/routes.dart';
+import 'package:laternote/app/theme.dart';
 import 'package:laternote/core/app_error.dart';
-import 'package:laternote/core/clock.dart';
+import 'package:laternote/core/ui/quilt_patch.dart';
 import 'package:laternote/features/messages/application/inbox.dart';
 import 'package:laternote/features/messages/data/available_message.dart';
 import 'package:laternote/features/messages/data/inbox_grouping_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
-import 'package:laternote/features/messages/presentation/envelope_tile.dart';
 import 'package:laternote/features/messages/presentation/inbox_list.dart';
+import 'package:laternote/features/messages/presentation/memory_quilt.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
 import 'package:laternote/features/notifications/presentation/ready_notification_text.dart';
 import 'package:laternote/l10n/app_localizations.dart';
@@ -30,6 +33,8 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     List<Override> extra = const [],
+    Locale? locale,
+    ThemeData? theme,
   }) => tester.pumpWidget(
     ProviderScope(
       retry: (_, _) => null,
@@ -45,6 +50,9 @@ void main() {
         ...extra,
       ],
       child: MaterialApp.router(
+        locale: locale,
+        theme: theme,
+        supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         routerConfig: GoRouter(
           routes: [
@@ -56,6 +64,11 @@ void main() {
               path: '/messages/:id',
               builder: (_, state) =>
                   Text('Opened ${state.pathParameters['id']}'),
+            ),
+            GoRoute(
+              path: Routes.openedCapsule(':id'),
+              builder: (_, state) =>
+                  Text('Capsule ${state.pathParameters['id']}'),
             ),
           ],
         ),
@@ -109,12 +122,13 @@ void main() {
     final newHeader = tester.getTopLeft(find.text('New')).dy;
     final readHeader = tester.getTopLeft(find.text('Read')).dy;
     final newItem = tester.getTopLeft(find.text('Arrived Mar 1, 2030')).dy;
-    final readItem = tester.getTopLeft(find.text('Arrived Jan 1, 2030')).dy;
+    final readItem = tester.getTopLeft(find.byType(QuiltPatch)).dy;
     expect(newHeader, lessThan(newItem));
     expect(newItem, lessThan(readHeader));
     expect(readHeader, lessThan(readItem));
     expect(find.text('Written on Jul 4, 2029'), findsOneWidget);
     expect(find.textContaining('secret'), findsNothing);
+    expect(find.textContaining('Body of'), findsNothing);
   });
 
   testWidgets('only read messages show no New section', (tester) async {
@@ -173,125 +187,233 @@ void main() {
     expect(find.textContaining('Nothing has opened yet'), findsOneWidget);
   });
 
-  group('groups', () {
-    /// Pins "now" to mid-2030.
-    final in2030 = clockProvider.overrideWithValue(() => DateTime(2030, 6, 1));
-
+  group('quilt', () {
     AvailableMessage read(
       String id, {
       required DateTime written,
       DateTime? opened,
       String? place,
+      Uint8List? image,
+      Uint8List? audio,
     }) => AvailableMessage(
       id: id,
-      body: 'Body of $id',
+      body: 'Body of $id\nMore',
       scheduledFor: opened ?? DateTime(2030, 1, 1, 9),
       timezone: 'Europe/Rome',
       createdAt: written,
       openedAt: opened ?? DateTime(2030, 1, 1, 9),
       place: place,
+      image: image,
+      audio: audio,
     );
+
+    /// The patch of letter or capsule [id].
+    Finder patch(String id) => find.byKey(ValueKey(id));
+
+    QuiltFabric fabricOf(WidgetTester tester, String id) => tester
+        .widget<QuiltPatch>(
+          find.descendant(of: patch(id), matching: find.byType(QuiltPatch)),
+        )
+        .fabric;
+
+    Future<void> tap(WidgetTester tester, Finder finder) async {
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
 
     setUp(
       () => repository.available.addAll([
         read('this', written: DateTime(2030, 1, 2), place: 'Rome'),
-        read('last', written: DateTime(2029, 4, 3)),
+        read(
+          'last',
+          written: DateTime(2029, 4, 3),
+          image: Uint8List(1),
+          audio: Uint8List(1),
+        ),
         read('last2', written: DateTime(2029, 5, 3), place: 'rome'),
       ]),
     );
 
-    testWidgets('by year written, this year open and older ones closed', (
+    testWidgets('has every letter by year written, with nothing to open', (
       tester,
     ) async {
-      await pump(tester, extra: [in2030]);
+      await pump(tester);
       await tester.pumpAndSettle();
 
       expect(find.text('2030'), findsOneWidget);
       expect(find.text('1 letter'), findsOneWidget);
       expect(find.text('2029'), findsOneWidget);
       expect(find.text('2 letters'), findsOneWidget);
+      expect(find.byType(QuiltPatch), findsNWidgets(3));
+      expect(find.textContaining('Body of'), findsNothing);
+      expect(find.byTooltip('Delete'), findsNothing);
+    });
+
+    testWidgets('a patch tells about its letter, one at a time', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tester.pumpAndSettle();
+
+      await tap(tester, patch('this'));
       expect(find.text('Written on Jan 2, 2030'), findsOneWidget);
-      expect(find.text('Written on Apr 3, 2029'), findsNothing);
-    });
+      expect(find.text('Arrived Jan 1, 2030'), findsOneWidget);
+      expect(find.text('Rome'), findsOneWidget);
+      expect(find.text('Body of this'), findsOneWidget);
+      expect(find.textContaining('with a'), findsNothing);
 
-    testWidgets('a header opens and closes its group, and remembers it', (
-      tester,
-    ) async {
-      await pump(tester, extra: [in2030]);
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('2029'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('2030'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Written on Apr 3, 2029'), findsOneWidget);
-      expect(find.text('Written on Jan 2, 2030'), findsNothing);
-      expect(grouping.expanded, {'written:2029': true, 'written:2030': false});
-
-      // A restart on the same device.
-      await tester.pumpWidget(const SizedBox());
-      await pump(tester, extra: [in2030]);
-      await tester.pumpAndSettle();
-
-      expect(find.text('Written on Apr 3, 2029'), findsOneWidget);
-      expect(find.text('Written on Jan 2, 2030'), findsNothing);
-    });
-
-    testWidgets('a header that cannot be saved still toggles, and says so', (
-      tester,
-    ) async {
-      grouping.failSave = true;
-      await pump(tester, extra: [in2030]);
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('2029'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Written on Apr 3, 2029'), findsOneWidget);
-      expect(find.text(AppLocalizationsEn().errorUnexpected), findsOneWidget);
-    });
-
-    testWidgets('headers are headings with their count and state', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      await pump(tester, extra: [in2030]);
-      await tester.pumpAndSettle();
-
+      await tap(tester, patch('last'));
+      expect(find.text('Body of this'), findsNothing);
+      expect(find.text('Body of last'), findsOneWidget);
       expect(
-        tester.getSemantics(find.text('2030')),
-        isSemantics(
-          label: '2030\n1 letter',
-          isHeader: true,
+        find.text('with a photo\nwith a voice message'),
+        findsOneWidget,
+      );
+
+      await tap(tester, patch('last'));
+      expect(find.text('Body of last'), findsNothing);
+      expect(repository.getCalls, 0);
+    });
+
+    testWidgets('Read again opens the letter', (tester) async {
+      await pump(tester);
+      await tester.pumpAndSettle();
+
+      await tap(tester, patch('this'));
+      await tap(tester, find.text('Read again'));
+
+      expect(find.text('Opened this'), findsOneWidget);
+    });
+
+    testWidgets('marks a photo, a voice message and a capsule', (tester) async {
+      const party = (id: 'party', name: 'Party');
+      repository.available.addAll([
+        for (final id in ['a', 'b'])
+          released(
+            id,
+            sender: 'Bob',
+            place: 'Turin',
+            openedAt: DateTime(2030, 1, 5),
+            capsule: party,
+          ),
+      ]);
+      await pump(tester);
+      await tester.pumpAndSettle();
+
+      List<IconData?> marks(String id) => [
+        for (final icon in tester.widgetList<Icon>(
+          find.descendant(of: patch(id), matching: find.byType(Icon)),
+        ))
+          icon.icon,
+      ];
+      expect(marks('this'), isEmpty);
+      expect(marks('last'), [Icons.image_outlined, Icons.graphic_eq]);
+      expect(marks('party'), [Icons.favorite_border]);
+      expect(find.byType(QuiltPatch), findsNWidgets(4));
+
+      await tap(tester, patch('party'));
+      expect(find.text('Party'), findsOneWidget);
+      expect(find.text('2 letters'), findsOneWidget);
+      expect(find.textContaining('Body of'), findsNothing);
+      expect(find.textContaining('Bob'), findsNothing);
+      expect(find.text('Turin'), findsNothing);
+
+      await tap(tester, find.text('Read again'));
+      expect(find.text('Capsule party'), findsOneWidget);
+    });
+
+    for (final (locale, label, readAgain) in [
+      (
+        const Locale('en'),
+        'Written on Apr 3, 2029, with a photo, with a voice message',
+        'Read again',
+      ),
+      (
+        const Locale('it'),
+        'Scritto il 3 apr 2029, con una foto, con un messaggio vocale',
+        'Rileggi',
+      ),
+    ]) {
+      testWidgets('screen readers hear a date and can read again, in $locale', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        await pump(tester, locale: locale);
+        await tester.pumpAndSettle();
+
+        final node = find.semantics.byLabel(label);
+        Matcher announced({required bool expanded}) => isSemantics(
+          label: label,
           isButton: true,
           hasExpandedState: true,
-          isExpanded: true,
+          isExpanded: expanded,
           hasTapAction: true,
-        ),
-      );
+          customActions: [CustomSemanticsAction(label: readAgain)],
+        );
+        expect(node.evaluate().single, announced(expanded: false));
+
+        tester.semantics.tap(node);
+        await tester.pumpAndSettle();
+        expect(node.evaluate().single, announced(expanded: true));
+        expect(find.text('Body of last'), findsOneWidget);
+
+        tester.semantics.customAction(
+          node,
+          CustomSemanticsAction(label: readAgain),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Opened last'), findsOneWidget);
+        semantics.dispose();
+      });
+
+      testWidgets('fits a small screen with large text, in $locale', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pump(tester, locale: locale, theme: appTheme);
+        await tester.pumpAndSettle();
+
+        await tester.scrollUntilVisible(patch('last'), 100);
+        await tester.pumpAndSettle();
+        final size = tester.getSize(patch('last'));
+        expect(size.width, greaterThanOrEqualTo(48));
+        expect(size.height, greaterThanOrEqualTo(48));
+
+        await tap(tester, patch('last'));
+        expect(tester.takeException(), isNull);
+        final button = find.text(readAgain);
+        await tester.ensureVisible(button);
+        await tester.pumpAndSettle();
+        await tap(tester, button);
+        expect(find.text('Opened last'), findsOneWidget);
+      });
+    }
+
+    testWidgets('a group name is a heading with its count', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester);
+      await tester.pumpAndSettle();
+
       expect(
         tester.getSemantics(find.text('2029')),
-        isSemantics(
-          label: '2029\n2 letters',
-          isHeader: true,
-          hasExpandedState: true,
-          isExpanded: false,
-        ),
+        isSemantics(label: '2029\n2 letters', isHeader: true),
       );
       semantics.dispose();
     });
 
-    testWidgets('switches to places, with one group for no place', (
-      tester,
-    ) async {
-      await pump(tester, extra: [in2030]);
+    testWidgets('switches to places, keeping each fabric, also after a '
+        'restart', (tester) async {
+      await pump(tester);
       await tester.pumpAndSettle();
+      final fabrics = {
+        for (final id in ['this', 'last', 'last2']) id: fabricOf(tester, id),
+      };
 
-      await tester.tap(find.byTooltip('Group letters'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('By place'));
-      await tester.pumpAndSettle();
+      await tap(tester, find.text('By place'));
 
       expect(grouping.grouping, InboxGrouping.place);
       expect(find.text('2030'), findsNothing);
@@ -299,19 +421,24 @@ void main() {
       expect(find.text('Rome'), findsOneWidget);
       expect(find.text('2 letters'), findsOneWidget);
       expect(find.text('No place'), findsOneWidget);
+      fabrics.forEach((id, f) => expect(fabricOf(tester, id), f));
+
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('No place'), findsOneWidget);
+      fabrics.forEach((id, f) => expect(fabricOf(tester, id), f));
     });
 
     testWidgets('switches to year opened', (tester) async {
       repository.available.add(
         read('early', written: DateTime(2020), opened: DateTime(2028, 3, 3)),
       );
-      await pump(tester, extra: [in2030]);
+      await pump(tester);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Group letters'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('By year opened'));
-      await tester.pumpAndSettle();
+      await tap(tester, find.text('By year opened'));
 
       expect(find.text('2030'), findsOneWidget);
       expect(find.text('3 letters'), findsOneWidget);
@@ -319,120 +446,115 @@ void main() {
       expect(find.text('2020'), findsNothing);
     });
 
-    testWidgets('a long year is split into months', (tester) async {
-      repository.available.addAll([
-        for (var i = 0; i < 21; i++)
-          read('m$i', written: DateTime(2030, 1 + i % 2, 1 + i)),
-      ]);
-      await pump(tester, extra: [in2030]);
+    testWidgets('a grouping that cannot be saved still applies, and says so', (
+      tester,
+    ) async {
+      grouping.failSave = true;
+      await pump(tester);
       await tester.pumpAndSettle();
 
-      expect(find.text('February 2030'), findsOneWidget);
-      expect(
-        tester.getTopLeft(find.text('February 2030')).dy,
-        lessThan(tester.getTopLeft(find.text('Written on Feb 20, 2030')).dy),
-      );
+      await tap(tester, find.text('By place'));
+
+      expect(find.text('No place'), findsOneWidget);
+      expect(find.text(AppLocalizationsEn().errorUnexpected), findsOneWidget);
     });
 
-    testWidgets('500 letters build lazily, without their text or images', (
+    testWidgets('500 letters build only the patches near the screen', (
       tester,
     ) async {
       repository.available
         ..clear()
         ..addAll([
           for (var i = 0; i < 500; i++)
+            // A place each, so by place every letter has its own group.
             released(
               'r$i',
               openedAt: DateTime(2030, 1, 5),
               image: Uint8List(1),
+              place: 'Place $i',
             ),
         ]);
       await pump(tester);
       await tester.pumpAndSettle();
 
+      int built() =>
+          find.byType(QuiltPatch, skipOffstage: false).evaluate().length;
       expect(find.text('500 letters'), findsOneWidget);
-      final built = find
-          .byType(EnvelopeTile, skipOffstage: false)
-          .evaluate()
-          .length;
-      expect(built, inExclusiveRange(1, 50));
+      // 13 to a strip on the 800 wide test screen.
+      expect(built(), inExclusiveRange(1, 250));
+      await tap(tester, find.text('By place'));
+      expect(built(), inExclusiveRange(1, 50));
       expect(repository.getCalls, 0);
       expect(find.byType(Image), findsNothing);
     });
-  });
 
-  group('delete', () {
-    setUp(
-      () => repository.available.addAll([
-        released('read', openedAt: DateTime(2030, 1, 5)),
-        AvailableMessage(
-          id: 'new',
-          body: 'Unread',
-          scheduledFor: DateTime(2030, 3, 1, 9),
-          timezone: 'Europe/Rome',
-          createdAt: DateTime(2029, 7, 4),
-          openedAt: null,
-        ),
-      ]),
-    );
+    testWidgets('details that close above keep the tapped patch in place, and '
+        'new ones are scrolled into view', (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      repository.available
+        ..clear()
+        ..addAll([
+          for (var i = 0; i < 200; i++)
+            read('r$i', written: DateTime(2029, 12, 31 - i)),
+        ]);
+      await pump(tester, theme: appTheme);
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(InboxList), const Offset(0, -600));
+      await tester.pumpAndSettle();
 
-    Future<void> tapDelete(WidgetTester tester) async {
+      Finder visibleAt(double y) => find.byWidgetPredicate((w) {
+        if (w is! QuiltPatch) return false;
+        final box = tester.getRect(find.byWidget(w));
+        return box.left < 60 && box.top <= y && box.bottom > y;
+      });
+      await tap(tester, visibleAt(150));
+      final next = visibleAt(560);
+      final before = tester.getTopLeft(next).dy;
+      await tester.tap(next);
+      await tester.pump();
+      final row = find.byWidgetPredicate(
+        (w) => w is QuiltPatch && w.lifted,
+      );
+      expect(tester.getTopLeft(row).dy, closeTo(before, 12));
+
+      await tester.pumpAndSettle();
+      // Clear of the New message button.
+      expect(
+        tester.getRect(find.text('Read again')).bottom,
+        lessThanOrEqualTo(640 - newMessageButtonRoom),
+      );
+      expect(tester.getRect(row).top, greaterThanOrEqualTo(0));
+    });
+
+    testWidgets('with animations off a patch lifts at once', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
       await pump(tester);
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Delete'));
+
+      await tester.tap(patch('this'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Body of this'), findsOneWidget);
+      double scale() => tester
+          .widget<ScaleTransition>(
+            find.descendant(
+              of: patch('this'),
+              matching: find.byType(ScaleTransition),
+            ),
+          )
+          .scale
+          .value;
+      expect(scale(), greaterThan(1));
+      final lifted = scale();
       await tester.pumpAndSettle();
-    }
-
-    testWidgets('only read messages offer it', (tester) async {
-      await pump(tester);
-      await tester.pumpAndSettle();
-
-      expect(find.byTooltip('Delete'), findsOneWidget);
-      final button = tester.getTopLeft(find.byTooltip('Delete')).dy;
-      expect(
-        button,
-        greaterThan(tester.getTopLeft(find.text('Read')).dy),
-      );
-    });
-
-    testWidgets('deletes a read message once confirmed', (tester) async {
-      await tapDelete(tester);
-      expect(find.text('Delete this letter?'), findsOneWidget);
-      expect(find.textContaining("can't be undone"), findsOneWidget);
-
-      await tester.tap(find.widgetWithText(TextButton, 'Delete'));
-      await tester.pumpAndSettle();
-
-      expect(repository.deleted, ['read']);
-      expect(find.text('Letter deleted.'), findsOneWidget);
-      expect(find.text('Read'), findsNothing);
-      expect(find.text('Arrived Mar 1, 2030'), findsOneWidget);
-    });
-
-    testWidgets('cancel keeps the message', (tester) async {
-      await tapDelete(tester);
-
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
-
-      expect(repository.deleted, isEmpty);
-      expect(find.text('Arrived Jan 1, 2030'), findsOneWidget);
-    });
-
-    testWidgets('a failure keeps the message and says why', (tester) async {
-      await tapDelete(tester);
-      repository.deleteOpenedError = const ValidationError(
-        ValidationProblem.notOpenedYet,
-      );
-
-      await tester.tap(find.widgetWithText(TextButton, 'Delete'));
-      await tester.pumpAndSettle();
-
-      expect(
-        find.text(AppLocalizationsEn().validationNotOpenedYet),
-        findsOneWidget,
-      );
-      expect(find.text('Arrived Jan 1, 2030'), findsOneWidget);
+      expect(scale(), lifted);
     });
   });
 

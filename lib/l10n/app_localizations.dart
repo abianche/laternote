@@ -335,12 +335,6 @@ abstract class AppLocalizations {
   /// **'No place'**
   String get inboxNoPlace;
 
-  /// No description provided for @inboxGroupingTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Group letters'**
-  String get inboxGroupingTooltip;
-
   /// No description provided for @inboxGroupingYearWritten.
   ///
   /// In en, this message translates to:
@@ -358,6 +352,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'By place'**
   String get inboxGroupingPlace;
+
+  /// No description provided for @inboxWithPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'with a photo'**
+  String get inboxWithPhoto;
+
+  /// No description provided for @inboxWithVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'with a voice message'**
+  String get inboxWithVoice;
+
+  /// No description provided for @inboxCapsule.
+  ///
+  /// In en, this message translates to:
+  /// **'Capsule'**
+  String get inboxCapsule;
+
+  /// No description provided for @inboxReadAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Read again'**
+  String get inboxReadAgain;
 
   /// No description provided for @sealedLoading.
   ///

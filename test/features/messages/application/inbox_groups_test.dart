@@ -50,48 +50,6 @@ void main() {
       );
       expect(ids(groups[1]), ['b', 'd']);
       expect((groups[1].label as YearGroupLabel).year, 2024);
-      expect(groups[1].months, isNull);
-    });
-
-    test('a year with many letters is split into months, newest first', () {
-      final letters = [
-        for (var i = 0; i <= monthSplitThreshold; i++)
-          item(
-            'l$i',
-            // Spread over January to March, ending on a month boundary.
-            written: DateTime(2024, 1 + i % 3, 1).add(Duration(hours: i)),
-          ),
-        item('edge', written: DateTime(2024, 3, 31, 23, 59)),
-      ];
-
-      final group = groupOpened(
-        letters,
-        InboxGrouping.yearWritten,
-      ).single;
-
-      final months = group.months!;
-      expect(
-        [for (final m in months) m.month],
-        [
-          DateTime(2024, 3),
-          DateTime(2024, 2),
-          DateTime(2024, 1),
-        ],
-      );
-      expect(rowId(months.first.rows.first), 'edge');
-      expect(
-        months.fold(0, (n, m) => n + m.rows.length),
-        group.rows.length,
-      );
-    });
-
-    test('a year at the threshold is not split', () {
-      final group = groupOpened([
-        for (var i = 0; i < monthSplitThreshold; i++)
-          item('l$i', written: DateTime(2024, 1 + i % 12)),
-      ], InboxGrouping.yearWritten).single;
-
-      expect(group.months, isNull);
     });
   });
 
@@ -116,7 +74,6 @@ void main() {
       expect(groups.single.key, 'place:rome');
       expect((groups.single.label as PlaceGroupLabel).place, 'Rome');
       expect(ids(groups.single), ['new', 'old']);
-      expect(groups.single.year, 2025);
     });
 
     test('orders places by their newest letter, with no place last', () {
@@ -135,8 +92,6 @@ void main() {
         ],
       );
       expect(groups.last.label, isA<NoPlaceGroupLabel>());
-      expect(groups.last.year, 2026);
-      expect(groups.last.months, isNull);
     });
   });
 
@@ -169,25 +124,6 @@ void main() {
         expect(group.letterCount, 3);
       }
     });
-
-    test('counts as one row when splitting a year into months', () {
-      final group = groupOpened([
-        for (var i = 0; i <= monthSplitThreshold; i++)
-          item('l$i', capsule: party),
-      ], InboxGrouping.yearWritten).single;
-
-      expect(group.months, isNull);
-      expect(group.letterCount, monthSplitThreshold + 1);
-    });
-  });
-
-  test('groups from the current year on start expanded', () {
-    final groups = groupOpened([
-      item('a', written: DateTime(2025)),
-      item('b', written: DateTime(2024)),
-    ], InboxGrouping.yearWritten);
-
-    expect([for (final g in groups) g.expandedByDefault(2025)], [true, false]);
   });
 
   test('nothing opened gives no groups', () {

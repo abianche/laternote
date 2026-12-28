@@ -27,7 +27,7 @@ void main() {
       '4-review': ['fresh pasta', 'November 28, 2027', 'Seal message'],
       '5-sealed': ['Nov 8, 2026', 'From Grandma', 'Open when you miss home'],
       '6-capsule': ['Anna and Luca’s wedding', 'From Grandma', 'From Tom'],
-      '7-inbox': ['Arrived Nov 27, 2026', 'Arrived Nov 25, 2026'],
+      '7-inbox': ['Arrived Nov 27, 2026', 'By year written'],
       '8-dark': ['Nov 8, 2026', 'From Grandma', 'Open when you miss home'],
     },
     'it': {
@@ -39,7 +39,7 @@ void main() {
       '6-capsule': ['Matrimonio di Anna e Luca', 'Da Nonna', 'Da Tommaso'],
       '7-inbox': [
         'Arrivato il 27 nov 2026',
-        'Arrivato il 25 nov 2026',
+        'Per anno di scrittura',
       ],
       '8-dark': ['8 nov 2026', 'Da Nonna', 'Apri quando ti manca casa'],
     },

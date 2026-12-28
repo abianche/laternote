@@ -171,9 +171,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inboxNoPlace => 'No place';
 
   @override
-  String get inboxGroupingTooltip => 'Group letters';
-
-  @override
   String get inboxGroupingYearWritten => 'By year written';
 
   @override
@@ -181,6 +178,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inboxGroupingPlace => 'By place';
+
+  @override
+  String get inboxWithPhoto => 'with a photo';
+
+  @override
+  String get inboxWithVoice => 'with a voice message';
+
+  @override
+  String get inboxCapsule => 'Capsule';
+
+  @override
+  String get inboxReadAgain => 'Read again';
 
   @override
   String get sealedLoading =>

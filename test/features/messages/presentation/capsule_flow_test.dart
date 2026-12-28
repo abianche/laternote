@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/app/router.dart';
 import 'package:laternote/app/routes.dart';
 import 'package:laternote/core/clock.dart';
+import 'package:laternote/core/ui/quilt_patch.dart';
 import 'package:laternote/features/app_lock/application/app_lock.dart';
 import 'package:laternote/features/app_lock/data/app_lock_repository.dart';
 import 'package:laternote/features/backup/data/backup_folder_repository.dart';
@@ -354,21 +355,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('New'), findsNothing);
-    // Written last year, so its group starts closed.
-    await tap(tester, find.text('2029'));
+    // One patch; its details never say who wrote in it.
+    await tap(tester, find.byType(QuiltPatch));
     expect(find.text('Wedding'), findsOneWidget);
     expect(find.textContaining('Bob'), findsNothing);
     // On the group's header and on the capsule.
     expect(find.text('2 letters'), findsNWidgets(2));
     expect(find.byTooltip('Delete'), findsNothing);
 
-    await tap(tester, find.text('Wedding'));
+    await tap(tester, find.text('Read again'));
+    // Back from it, the patch is still chosen.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Read again'));
     await tap(tester, find.text('From Bob'));
     await tap(tester, find.byTooltip('Delete'));
     await tap(tester, find.text('Delete'));
 
     // Back home, the capsule keeps its other letter.
     expect(messages.available.single.id, 'b');
+    await tap(tester, find.byType(QuiltPatch));
     expect(find.text('Wedding'), findsOneWidget);
     expect(find.text('1 letter'), findsNWidgets(2));
   });
