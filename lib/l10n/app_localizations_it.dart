@@ -113,10 +113,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get homeSettingsTooltip => 'Impostazioni';
 
   @override
-  String get homeInboxTab => 'In arrivo';
+  String get homeInboxTab => 'Arrivate';
 
   @override
-  String get homeSealedTab => 'Sigillati';
+  String get homeSealedTab => 'Sigillate';
 
   @override
   String get quickActionSealLetter => 'Sigilla una lettera';
@@ -147,7 +147,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get inboxLoading => 'Caricamento dei messaggi in arrivo…';
+  String get inboxLoading => 'Caricamento delle lettere arrivate…';
 
   @override
   String get inboxEmpty =>
@@ -251,7 +251,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sealedOpenContent =>
-      'Passerà in arrivo. L\'operazione non può essere annullata.';
+      'Passerà in Arrivate. L\'operazione non può essere annullata.';
 
   @override
   String get sealedOpenNow => 'Apri ora';
@@ -900,7 +900,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tutorialOpenBody =>
-      'Quando è il suo momento, arriva tra i messaggi in arrivo. Attiva le notifiche per saperlo.';
+      'Quando è il suo momento, lo trovi in Arrivate. Attiva le notifiche per saperlo.';
 
   @override
   String get tutorialDeviceTitle => 'Resta su questo dispositivo';
@@ -1088,7 +1088,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get giveKeepBody =>
-      'Tienila tra i sigillati per vederla aprirsi anche per te, oppure rimuovila da questo dispositivo. La lettera che hai mandato resta com\'è.';
+      'Tienila in Sigillate per vederla aprirsi anche per te, oppure rimuovila da questo dispositivo. La lettera che hai mandato resta com\'è.';
 
   @override
   String get giveKeep => 'Tieni';
@@ -1497,7 +1497,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get capsuleOpenContent =>
-      'Tutte le sue lettere passeranno in arrivo. L\'operazione non può essere annullata.';
+      'Tutte le sue lettere passeranno in Arrivate. L\'operazione non può essere annullata.';
 
   @override
   String get capsuleDeleteTitle => 'Eliminare questa capsula sigillata?';
