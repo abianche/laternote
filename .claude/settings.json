@@ -3,12 +3,36 @@
   "agent": "engineer",
   "permissions": {
     "allow": [
-      "Bash(flutter pub get)",
+      "Bash(flutter pub get:*)",
       "Bash(flutter analyze:*)",
       "Bash(flutter test:*)",
       "Bash(dart format:*)",
       "Bash(dart analyze:*)",
+      "Bash(dart run build_runner build:*)",
+      "Bash(dart run drift_dev make-migrations:*)",
+      "Bash(git fetch:*)",
+      "Bash(git switch:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push -u origin:*)",
+      "Bash(gh issue view:*)",
+      "Bash(gh issue comment:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr diff:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr comment:*)",
       "Bash(gh pr review:*)"
+    ],
+    "deny": [
+      "Bash(git push --force*)",
+      "Bash(git push * --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * +*)",
+      "Bash(git push * main)",
+      "Bash(git push *:main)",
+      "Bash(gh pr merge*)"
     ]
   },
   "sandbox": {

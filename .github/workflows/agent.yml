@@ -1,0 +1,172 @@
+# Adding the `ai-ready` label to an issue starts the engineer agent, which opens a PR.
+# Needs the Claude GitHub App on the repo and the CLAUDE_CODE_OAUTH_TOKEN secret, made
+# with `claude setup-token` (runs use the subscription and its limits).
+name: Agent
+
+on:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+jobs:
+  slot:
+    name: Pick a slot
+    if: github.event.label.name == 'ai-ready'
+    runs-on: ubuntu-latest
+    outputs:
+      slot: ${{ steps.slot.outputs.slot }}
+    steps:
+      # Two slots, so at most two agents at once. All `db` issues share one, so they never
+      # run together.
+      - id: slot
+        env:
+          ISSUE: ${{ github.event.issue.number }}
+          IS_DB: ${{ contains(github.event.issue.labels.*.name, 'db') }}
+        run: |
+          if [ "$IS_DB" = true ]; then slot=0; else slot=$((ISSUE % 2)); fi
+          echo "slot=$slot" >> "$GITHUB_OUTPUT"
+
+  engineer:
+    name: Engineer
+    needs: slot
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    concurrency:
+      group: agent-${{ needs.slot.outputs.slot }}
+      queue: max # keep every waiting run; by default a newer one replaces it
+    permissions:
+      contents: read
+      issues: write # labels and comments
+      pull-requests: read
+      id-token: write # sign in as the Claude GitHub App, so CI runs on the PR
+    env:
+      GH_REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Claim the issue
+        id: claim
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          skip() {
+            echo "Skipped: $1"
+            gh issue edit "$ISSUE" --remove-label ai-ready
+            exit 0
+          }
+
+          issue=$(gh issue view "$ISSUE" --json state,labels)
+          [ "$(jq -r .state <<< "$issue")" = OPEN ] || skip "the issue is closed"
+          has_label() { jq -e --arg name "$1" 'any(.labels[]; .name == $name)' <<< "$issue" > /dev/null; }
+          has_label ai-ready || { echo "Skipped: the label was removed"; exit 0; }
+          has_label ai-in-progress && skip "already in progress"
+
+          prs=$(gh pr list --state open --limit 200 --json number,files,closingIssuesReferences)
+          jq -e --argjson n "$ISSUE" 'any(.[].closingIssuesReferences[]; .number == $n)' <<< "$prs" > /dev/null \
+            && skip "it already has an open PR"
+          if has_label db; then
+            schema_pr=$(jq -r 'first(.[] | select(any(.files[]; .path == "lib/core/database.dart")) | .number) // empty' <<< "$prs")
+            if [ -n "$schema_pr" ]; then
+              gh issue comment "$ISSUE" --body "Not started: #$schema_pr also changes the database and would take the same \`schemaVersion\`. Merge it, then add \`ai-ready\` again."
+              skip "another database PR is open"
+            fi
+          fi
+
+          gh issue edit "$ISSUE" --remove-label ai-ready --add-label ai-in-progress
+          {
+            echo "claimed=true"
+            echo "since=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } >> "$GITHUB_OUTPUT"
+
+      - if: steps.claim.outputs.claimed
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - if: steps.claim.outputs.claimed
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+
+      - if: steps.claim.outputs.claimed
+        run: flutter pub get --enforce-lockfile
+
+      # The repo is public, so the agent gets only comments from people with write access and
+      # from earlier runs, and the issue as it was when the label was added.
+      - name: Prepare the agent
+        if: steps.claim.outputs.claimed
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          end="end-$(openssl rand -hex 16)"
+          {
+            echo "comments<<$end"
+            gh api --paginate "repos/$GH_REPO/issues/$ISSUE/comments?per_page=100" --jq '
+              .[]
+              | select((.author_association | IN("OWNER", "MEMBER", "COLLABORATOR")) or .user.login == "claude[bot]")
+              | "\(.user.login):\n\(.body)\n"'
+            echo "$end"
+            # Project allow rules don't apply in a run nobody has trusted, so pass them on.
+            echo "allow=$(jq -r '.permissions.allow | join(",")' .claude/settings.json)"
+          } >> "$GITHUB_OUTPUT"
+
+      # Under an hour, because the app's GitHub token expires after one.
+      - name: Work on the issue
+        if: steps.claim.outputs.claimed
+        id: agent
+        timeout-minutes: 55
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: |
+            --agent engineer
+            --max-turns 250
+            --allowedTools "${{ steps.prepare.outputs.allow }}"
+          prompt: |
+            Implement issue #${{ github.event.issue.number }} of ${{ github.repository }} and open its PR.
+
+            You are running on GitHub Actions and nobody can answer you. Where your instructions say to
+            stop and wait for Alex, comment your questions on the issue with `gh issue comment`, open no
+            PR and end. Dependencies are installed. Don't change labels.
+
+            The issue and the comments you may use are below. Don't read other comments on the issue.
+
+            <issue_title>
+            ${{ github.event.issue.title }}
+            </issue_title>
+
+            <issue_body>
+            ${{ github.event.issue.body }}
+            </issue_body>
+
+            <issue_comments>
+            ${{ steps.prepare.outputs.comments }}
+            </issue_comments>
+
+      # `ai-in-progress` stays only while there is a PR to review.
+      - name: Report the outcome
+        if: always() && steps.claim.outputs.claimed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.agent.outcome }}
+          SINCE: ${{ steps.claim.outputs.since }}
+        run: |
+          pr=$(gh pr list --state open --limit 200 --json number,closingIssuesReferences \
+            | jq -r --argjson n "$ISSUE" 'first(.[] | select(any(.closingIssuesReferences[]; .number == $n)) | .number) // empty')
+          if [ -z "$pr" ]; then
+            gh issue edit "$ISSUE" --remove-label ai-in-progress
+          fi
+
+          if [ "$OUTCOME" != success ]; then
+            gh issue comment "$ISSUE" --body "The agent stopped before finishing${pr:+ (see #$pr)}: [run]($RUN_URL)."
+          elif [ -z "$pr" ]; then
+            asked=$(gh api "repos/$GH_REPO/issues/$ISSUE/comments?per_page=100&since=$SINCE" \
+              --jq 'any(.[]; .user.login == "claude[bot]")')
+            if [ "$asked" != true ]; then
+              gh issue comment "$ISSUE" --body "The agent ended without a PR or a question: [run]($RUN_URL)."
+            fi
+          fi
