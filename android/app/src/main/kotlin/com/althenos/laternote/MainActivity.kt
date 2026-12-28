@@ -1,6 +1,7 @@
 package com.althenos.laternote
 
 import android.app.Activity
+import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -78,6 +79,7 @@ private class OpenedFiles(private val activity: Activity) : OpenedFilesHostApi {
 
     override fun takeOpenedFile(maxBytes: Long): ByteArray? {
         val uri = synchronized(this) { pending.also { pending = null } } ?: return null
+        refusePrivate(uri)
         try {
             val stream = activity.contentResolver.openInputStream(uri)
                 ?: throw FlutterError("unreadable", null, null)
@@ -96,6 +98,25 @@ private class OpenedFiles(private val activity: Activity) : OpenedFilesHostApi {
             throw e
         } catch (e: Exception) {
             throw FlutterError("unreadable", e.message, null)
+        }
+    }
+
+    /**
+     * Fails if [uri] could reach the app's own storage. It is read with the
+     * app's access, not that of the app that sent it, so a `file` address or
+     * one of the app's own providers (plugins add some) would let any app
+     * choose a private file to read.
+     */
+    private fun refusePrivate(uri: Uri) {
+        // Android ignores a user ID before the "@" when it looks up a provider.
+        val authority = uri.authority?.substringAfterLast('@')
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT || authority == null) {
+            throw FlutterError("refused_address", null, null)
+        }
+        // Null for providers of apps that Android hides from this one.
+        val provider = activity.packageManager.resolveContentProvider(authority, 0)
+        if (provider?.packageName == activity.packageName) {
+            throw FlutterError("own_file", null, null)
         }
     }
 }

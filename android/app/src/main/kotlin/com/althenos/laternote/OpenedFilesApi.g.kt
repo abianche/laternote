@@ -73,7 +73,9 @@ interface OpenedFilesHostApi {
    * The content of the file most recently opened with the app, which it
    * then forgets, or null when there is none. A file over [maxBytes]
    * fails with the code `too_large`, one that can't be read with
-   * `unreadable`. Runs off the main thread, since it reads the file.
+   * `unreadable`. On Android one that isn't at a `content` address fails
+   * with `refused_address`, and one served by Laternote itself with
+   * `own_file`, both unread. Runs off the main thread, since it reads the file.
    */
   fun takeOpenedFile(maxBytes: Long): ByteArray?
 

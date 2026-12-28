@@ -992,6 +992,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This isn\'t a Laternote letter, or it\'s damaged. Nothing was added.';
 
   @override
+  String get errorOwnLetterFile =>
+      'This file comes from Laternote itself, so it wasn\'t added. To give the letter, share it with another app.';
+
+  @override
   String get validationSenderEmpty => 'Write who the letter is from.';
 
   @override

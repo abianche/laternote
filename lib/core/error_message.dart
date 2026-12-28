@@ -25,6 +25,7 @@ String appErrorText(AppLocalizations l10n, AppError error) => switch (error) {
   ValidationError(:final problem) => validationText(l10n, problem),
   InvalidFileError() => l10n.errorInvalidFile,
   InvalidLetterFileError() => l10n.errorInvalidLetterFile,
+  OwnLetterFileError() => l10n.errorOwnLetterFile,
   ImageError() => l10n.errorImage,
   MicrophoneDeniedError() => l10n.errorMicrophoneDenied,
   CameraDeniedError() => l10n.errorCameraDenied,

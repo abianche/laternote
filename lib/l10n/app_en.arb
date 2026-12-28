@@ -385,6 +385,7 @@
   "notificationReadyBody": "Tap to open it.",
   "notificationChannelName": "Ready messages",
   "errorInvalidLetterFile": "This isn't a Laternote letter, or it's damaged. Nothing was added.",
+  "errorOwnLetterFile": "This file comes from Laternote itself, so it wasn't added. To give the letter, share it with another app.",
   "validationSenderEmpty": "Write who the letter is from.",
   "validationSenderTooLong": "Keep the name under {max} characters.",
   "@validationSenderTooLong": {"placeholders": {"max": {"type": "int", "format": "decimalPattern"}}},
