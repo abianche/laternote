@@ -5,9 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'knit.dart';
 import 'stitches.dart';
 
-/// A card with a fabric label sewn to its side: a tab sticks out at the
-/// card's edge, and tapping it pulls the label out from under the card, with
-/// [details] and [actions] on it.
+/// Something with a fabric label sewn to its side, such as a card or a letter
+/// on a thread: a tab sticks out at its edge, and tapping it pulls the label
+/// out below, with [details] and [actions] on it.
 ///
 /// To screen readers the tab is a button that says whether it is expanded.
 /// The label shows nothing, also to them, until it is pulled out.
@@ -25,7 +25,7 @@ class SewnLabel extends StatefulWidget {
   final bool open;
   final VoidCallback onToggle;
 
-  /// What the tab is for, and of which card.
+  /// What the tab is for, and of which letter.
   final String name;
 
   /// What is written on the label, each with its value.
@@ -34,15 +34,18 @@ class SewnLabel extends StatefulWidget {
   /// Usually [SewnLabelAction]s; may be empty.
   final List<Widget> actions;
 
-  /// The card, with no margin and [tabRoom] left free at its end.
+  /// What it is sewn to, with no margin and [tabRoom] left free at its end.
   final Widget child;
 
   static const tabSize = 48.0;
 
-  /// How far the tab sticks out of the card.
+  /// The room around it all.
+  static const margin = EdgeInsets.fromLTRB(16, 7, 8, 7);
+
+  /// How far the tab sticks out of [child].
   static const _overhang = 16.0;
 
-  /// How much of the card's end the tab covers.
+  /// How much of the end of [child] the tab covers.
   static const tabRoom = tabSize - _overhang;
 
   @override
@@ -101,7 +104,7 @@ class _SewnLabelState extends State<SewnLabel>
     final knit = Knit.of(context);
     final ink = Theme.of(context).colorScheme.onSurface;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 7, 8, 7),
+      padding: SewnLabel.margin,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -144,7 +147,7 @@ class _SewnLabelState extends State<SewnLabel>
             builder: (context, label) => _pulled.isDismissed
                 ? const SizedBox.shrink()
                 : ClipRect(
-                    // Its lower end comes out first, from under the card.
+                    // Its lower end comes out first.
                     child: Align(
                       alignment: Alignment.bottomCenter,
                       heightFactor: _curve.value,
@@ -311,7 +314,7 @@ class _TabPainter extends CustomPainter {
       old.pulled != pulled || old.knit != knit || old.ink != ink;
 }
 
-/// The label's fabric, open at the top, where it comes out of the card.
+/// The label's fabric.
 class _LabelPainter extends CustomPainter {
   const _LabelPainter(this.knit);
 
@@ -330,7 +333,8 @@ class _LabelPainter extends CustomPainter {
       ..arcToPoint(Offset(9, bottom), radius: corner, clockwise: false)
       ..lineTo(right - 8, bottom)
       ..arcToPoint(Offset(right, bottom - 8), radius: corner, clockwise: false)
-      ..lineTo(right, 0);
+      ..lineTo(right, 0)
+      ..close();
     canvas
       ..drawPath(
         shape.shift(const Offset(0, shadow)),

@@ -1,11 +1,15 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
+import '../../../core/calendar.dart';
 import '../../../core/clock.dart';
 import '../../../core/ui/envelope.dart';
 import '../../../core/ui/sewn_label.dart';
+import '../../../core/ui/thread_of_time.dart';
 import '../../../core/error_message.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/capsule_bundles.dart';
@@ -18,17 +22,19 @@ import '../data/scheduled_message.dart';
 import 'countdown.dart';
 import 'envelope_tile.dart';
 import 'give_letter_dialog.dart';
-import 'large_letter.dart';
 import 'list_notice.dart';
 
-/// The user's sealed messages, showing only when each opens (or, for one
-/// that opens when the user chooses, its "open when…" note) and the time
-/// left. Pull down to refresh. The rest is on a label pulled out from the
-/// row, one at a time: the opening time, when it was sealed, who wrote a
-/// received one, and giving (the user's own) and deleting it, until it starts
-/// opening. One that opens when the user chooses opens on a tap, after a
-/// confirmation. A capsule's letters are one row, opened or deleted together.
-/// The next to open is shown large, with the same label.
+/// The user's sealed messages. Those with a date hang on a thread that starts
+/// today, soonest first: the longer the wait between two, the longer the
+/// thread, and the next to open is large. Those that open when the user
+/// chooses are pinned below it, and open on a tap, after a confirmation. Pull
+/// down to refresh.
+///
+/// Each shows only when it opens (or its "open when…" note) and the time left.
+/// The rest is on a label pulled out from its side, one at a time: the opening
+/// time, when it was sealed, who wrote a received one, and giving (the user's
+/// own) and deleting it, until it starts opening. A capsule's letters are a
+/// stack, opened or deleted together.
 class UpcomingMessagesList extends ConsumerStatefulWidget {
   const UpcomingMessagesList({super.key});
 
@@ -43,14 +49,80 @@ class _UpcomingMessagesListState extends ConsumerState<UpcomingMessagesList> {
 
   void _toggle(String id) => setState(() => _open = _open == id ? null : id);
 
-  /// Whether entry [i] is the next to open: the first one, since they are
-  /// sorted, unless it waits for the user to choose.
-  bool _isNext(List<ListEntry<ScheduledMessage>> entries, int i) =>
-      i == 0 &&
-      switch (entries.first) {
-        LetterEntry(:final letter) => !letter.opensWhenChosen,
-        CapsuleEntry(:final letters) => !letters.first.opensWhenChosen,
-      };
+  /// The thread's needle, the letters on it, then the pinned ones.
+  Widget _list(List<ListEntry<ScheduledMessage>> entries) {
+    final now = ref.watch(clockProvider)();
+    // The ones that open when chosen are sorted last.
+    final hung = entries
+        .where((entry) => !_messageOf(entry).opensWhenChosen)
+        .length;
+    final starts = hung > 0 ? 1 : 0;
+    return ListView.builder(
+      padding: const EdgeInsets.only(top: 12, bottom: 16),
+      itemCount: starts + entries.length,
+      itemBuilder: (context, index) {
+        final i = index - starts;
+        if (i < 0) {
+          return ThreadStart(AppLocalizations.of(context).sealedToday);
+        }
+        final entry = entries[i];
+        final spot = i < hung ? _spot(i) : null;
+        final (id, tile) = switch (entry) {
+          LetterEntry(:final letter) => (
+            letter.id,
+            _MessageTile(
+              letter,
+              spot: spot,
+              open: _open == letter.id,
+              onToggle: () => _toggle(letter.id),
+            ),
+          ),
+          CapsuleEntry(:final capsule, :final letters) => (
+            capsule.id,
+            _CapsuleTile(
+              capsule,
+              letters,
+              spot: spot,
+              open: _open == capsule.id,
+              onToggle: () => _toggle(capsule.id),
+            ),
+          ),
+        };
+        final key = ValueKey(id);
+        if (spot == null) {
+          return Padding(
+            key: key,
+            // The first is clear of the thread's last letter.
+            padding: EdgeInsets.only(top: i == hung && hung > 0 ? 28 : 6),
+            child: tile,
+          );
+        }
+        final above = i == 0 ? now : _messageOf(entries[i - 1]).scheduledFor!;
+        return HungOnThread(
+          key: key,
+          // One opening soon hangs right below the needle.
+          days: max(
+            0,
+            daysBetween(
+              above.isBefore(now) ? now : above,
+              _messageOf(entry).scheduledFor!,
+            ),
+          ),
+          above: i == 0 ? null : _spot(i - 1),
+          spot: spot,
+          last: i == hung - 1,
+          child: tile,
+        );
+      },
+    );
+  }
+
+  /// The next to open hangs in the middle, the others on alternating sides.
+  ThreadSpot _spot(int i) => i == 0
+      ? ThreadSpot.middle
+      : i.isOdd
+      ? ThreadSpot.right
+      : ThreadSpot.left;
 
   @override
   Widget build(BuildContext context) {
@@ -114,28 +186,7 @@ class _UpcomingMessagesListState extends ConsumerState<UpcomingMessagesList> {
                     text: l10n.sealedEmpty,
                   ),
                 )
-              : ListView.builder(
-                  padding: const EdgeInsets.only(top: 12, bottom: 16),
-                  itemCount: entries.length,
-                  itemBuilder: (_, i) => switch (entries[i]) {
-                    LetterEntry(:final letter) => _MessageTile(
-                      letter,
-                      large: _isNext(entries, i),
-                      key: ValueKey(letter.id),
-                      open: _open == letter.id,
-                      onToggle: () => _toggle(letter.id),
-                    ),
-                    CapsuleEntry(:final capsule, :final letters) =>
-                      _CapsuleTile(
-                        capsule,
-                        letters,
-                        large: _isNext(entries, i),
-                        key: ValueKey(capsule.id),
-                        open: _open == capsule.id,
-                        onToggle: () => _toggle(capsule.id),
-                      ),
-                  },
-                ),
+              : _list(entries),
         );
       },
       // A refresh after an error keeps the error; show progress instead.
@@ -159,17 +210,25 @@ class _UpcomingMessagesListState extends ConsumerState<UpcomingMessagesList> {
   }
 }
 
+/// The letter that says when [entry] opens: a capsule's all open together.
+ScheduledMessage _messageOf(ListEntry<ScheduledMessage> entry) =>
+    switch (entry) {
+      LetterEntry(:final letter) => letter,
+      CapsuleEntry(:final letters) => letters.first,
+    };
+
 class _MessageTile extends ConsumerWidget {
   const _MessageTile(
     this.message, {
-    super.key,
-    required this.large,
+    required this.spot,
     required this.open,
     required this.onToggle,
   });
 
   final ScheduledMessage message;
-  final bool large;
+
+  /// Where it hangs on the thread; null if pinned below it.
+  final ThreadSpot? spot;
   final bool open;
   final VoidCallback onToggle;
 
@@ -182,7 +241,7 @@ class _MessageTile extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     return _LabelledTile(
       message: message,
-      large: large,
+      spot: spot,
       open: open,
       onToggle: onToggle,
       title: _opensOn(context, message, now),
@@ -251,15 +310,16 @@ class _CapsuleTile extends ConsumerWidget {
   const _CapsuleTile(
     this.capsule,
     this.letters, {
-    super.key,
-    required this.large,
+    required this.spot,
     required this.open,
     required this.onToggle,
   });
 
   final Capsule capsule;
   final List<ScheduledMessage> letters;
-  final bool large;
+
+  /// Where it hangs on the thread; null if pinned below it.
+  final ThreadSpot? spot;
   final bool open;
   final VoidCallback onToggle;
 
@@ -275,7 +335,8 @@ class _CapsuleTile extends ConsumerWidget {
     final count = l10n.inboxGroupCount(letters.length);
     return _LabelledTile(
       message: first,
-      large: large,
+      spot: spot,
+      stacked: true,
       open: open,
       onToggle: onToggle,
       title: capsule.name,
@@ -349,7 +410,8 @@ String _opensOn(BuildContext context, ScheduledMessage message, DateTime now) =>
 class _LabelledTile extends ConsumerWidget {
   const _LabelledTile({
     required this.message,
-    required this.large,
+    required this.spot,
+    this.stacked = false,
     required this.open,
     required this.onToggle,
     required this.title,
@@ -360,7 +422,12 @@ class _LabelledTile extends ConsumerWidget {
   });
 
   final ScheduledMessage message;
-  final bool large;
+
+  /// Where it hangs on the thread; null if pinned below it.
+  final ThreadSpot? spot;
+
+  /// Drawn as several envelopes.
+  final bool stacked;
   final bool open;
   final VoidCallback onToggle;
   final String title;
@@ -378,10 +445,15 @@ class _LabelledTile extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final now = ref.watch(clockProvider)();
     final openingSoon = message.isOpeningSoon(now);
-    final width = large ? LargeLetter.width : 56.0;
-    final envelope = openingSoon
-        ? _GlowingEnvelope(width)
-        : Envelope(width: width, calm: true);
+    final spot = this.spot;
+    final width = spot == null ? 56.0 : HungLetter.widthAt(spot);
+    final front = stacked ? EnvelopeStack.frontWidth(width) : width;
+    final single = openingSoon
+        ? _GlowingEnvelope(front)
+        : Envelope(width: front, calm: true);
+    final envelope = stacked
+        ? EnvelopeStack(width: width, front: single)
+        : single;
     final note = switch (message.scheduledFor) {
       _ when openingSoon => null,
       null => l10n.sealedTapToOpen,
@@ -395,30 +467,33 @@ class _LabelledTile extends ConsumerWidget {
       name: l10n.sealedDetails(title),
       details: [(l10n.sealedOpens, _opensAt(context, openingSoon)), ...details],
       actions: openingSoon ? const [] : actions,
-      child: large
-          ? Card(
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: SewnLabel.tabRoom,
-                ),
-                child: LargeLetter(
+      child: spot == null
+          ? Stack(
+              clipBehavior: Clip.none,
+              children: [
+                EnvelopeTile(
+                  margin: EdgeInsets.zero,
                   envelope: envelope,
-                  heading: l10n.sealedNext,
                   title: title,
-                  note: note,
                   subtitle: subtitle,
+                  note: note,
+                  onTap: onTap,
+                  trailing: const SizedBox(width: SewnLabel.tabRoom),
                 ),
-              ),
+                const Positioned(
+                  left: 14,
+                  top: -8,
+                  child: IgnorePointer(child: SafetyPin()),
+                ),
+              ],
             )
-          : EnvelopeTile(
-              margin: EdgeInsets.zero,
+          : HungLetter(
+              spot: spot,
               envelope: envelope,
+              heading: spot == ThreadSpot.middle ? l10n.sealedNext : null,
               title: title,
               subtitle: subtitle,
               note: note,
-              onTap: onTap,
-              trailing: const SizedBox(width: SewnLabel.tabRoom),
             ),
     );
   }

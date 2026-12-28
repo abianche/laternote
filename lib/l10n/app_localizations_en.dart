@@ -222,6 +222,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sealedNext => 'Next to open';
 
   @override
+  String get sealedToday => 'today';
+
+  @override
   String sealedDetails(String letter) {
     return 'Details, $letter';
   }

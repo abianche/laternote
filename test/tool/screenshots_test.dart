@@ -19,29 +19,30 @@ void main() {
     }
   });
 
+  // The sealed letter without a date is below the fold on the shortest size.
   const shown = {
     'en': {
       '1-message': ['On the balcony', 'Be proud of how far', 'Voice message'],
       '2-reply': ['Did it survive', 'Replied 1 year later', 'for nothing'],
       '3-compose': ['fresh pasta', 'Grandma’s kitchen'],
       '4-review': ['fresh pasta', 'November 28, 2027', 'Slide the needle'],
-      '5-sealed': ['Dec 10, 2026', 'May 5, 2027', 'Open when you miss home'],
+      '5-sealed': ['Dec 10, 2026', 'May 5, 2027'],
       '6-capsule': ['Anna and Luca’s wedding', 'From Grandma', 'From Tom'],
       '7-inbox': ['Arrived Nov 27, 2026', 'By year written'],
-      '8-dark': ['Dec 10, 2026', 'May 5, 2027', 'Open when you miss home'],
+      '8-dark': ['Dec 10, 2026', 'May 5, 2027'],
     },
     'it': {
       '1-message': ['Sul balcone', 'Guarda quanta strada', 'Messaggio vocale'],
       '2-reply': ['sopravvissuto', 'scritta 1 anno dopo', 'per niente'],
       '3-compose': ['pasta fresca', 'La cucina della nonna'],
       '4-review': ['pasta fresca', '28 novembre 2027', 'Fai scorrere'],
-      '5-sealed': ['10 dic 2026', '5 mag 2027', 'Apri quando ti manca casa'],
+      '5-sealed': ['10 dic 2026', '5 mag 2027'],
       '6-capsule': ['Matrimonio di Anna e Luca', 'Da Nonna', 'Da Tommaso'],
       '7-inbox': [
         'Arrivato il 27 nov 2026',
         'Per anno di scrittura',
       ],
-      '8-dark': ['10 dic 2026', '5 mag 2027', 'Apri quando ti manca casa'],
+      '8-dark': ['10 dic 2026', '5 mag 2027'],
     },
   };
 

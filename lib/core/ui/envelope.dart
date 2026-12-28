@@ -80,6 +80,63 @@ class Envelope extends StatelessWidget {
   }
 }
 
+/// An [Envelope] [width] wide without the room above it, for one that stays
+/// closed.
+class ShutEnvelope extends StatelessWidget {
+  const ShutEnvelope({super.key, required this.width, required this.child});
+
+  final double width;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    height: width * Envelope.body,
+    child: OverflowBox(
+      alignment: Alignment.bottomCenter,
+      maxHeight: width * Envelope.aspect,
+      child: child,
+    ),
+  );
+}
+
+/// [front], an [Envelope] [frontWidth] wide, on top of two more: letters that
+/// belong together. As large as one envelope of [width].
+class EnvelopeStack extends StatelessWidget {
+  const EnvelopeStack({super.key, required this.width, required this.front});
+
+  final double width;
+  final Widget front;
+
+  static double frontWidth(double width) => width * 0.82;
+
+  @override
+  Widget build(BuildContext context) {
+    final inner = frontWidth(width);
+    Widget behind(double angle, {required bool calm}) => Transform.translate(
+      offset: Offset(width * angle * 0.4, -width * 0.07),
+      child: Transform.rotate(
+        angle: angle,
+        // Around the middle of the envelope, below its headroom.
+        alignment: const Alignment(0, 1 - 1 / (1 + _headroom)),
+        child: Envelope(width: inner, sealed: false, calm: calm),
+      ),
+    );
+    return SizedBox(
+      width: width,
+      height: width * Envelope.aspect,
+      child: Stack(
+        alignment: Alignment.bottomCenter,
+        children: [
+          behind(-0.17, calm: true),
+          behind(0.15, calm: false),
+          front,
+        ],
+      ),
+    );
+  }
+}
+
 const _bodyRatio = 0.64;
 const _headroom = 0.55;
 const _tipDepth = 0.56;

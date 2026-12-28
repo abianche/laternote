@@ -425,6 +425,12 @@ abstract class AppLocalizations {
   /// **'Next to open'**
   String get sealedNext;
 
+  /// No description provided for @sealedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get sealedToday;
+
   /// Names the button that pulls out a sealed letter's label; letter is its date, note or capsule name.
   ///
   /// In en, this message translates to:
