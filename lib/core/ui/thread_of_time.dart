@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'envelope.dart';
 import 'knit.dart';
-import 'sewn_label.dart';
 import 'stitches.dart';
 
 /// The thread before a letter, by the days since the one above it (or since
@@ -37,13 +36,8 @@ enum ThreadSpot {
 
   double _x(double width) => switch (this) {
     middle => width / 2,
-    left => SewnLabel.margin.left + _side,
-    right =>
-      width -
-          SewnLabel.margin.right -
-          SewnLabel.tabSize -
-          HungLetter.tabGap -
-          _side,
+    left => HungLetter.margin.left + _side,
+    right => width - HungLetter.margin.right - _side,
   };
 }
 
@@ -80,7 +74,7 @@ class ThreadStart extends StatelessWidget {
   }
 }
 
-/// [child], a [SewnLabel] around a [HungLetter], hung on the thread [days]
+/// [child], a [HungLetter], hung on the thread [days]
 /// after what is above it. The thread is drawn behind it and goes on to the
 /// next one unless it is the [last].
 class HungOnThread extends StatelessWidget {
@@ -118,8 +112,7 @@ class HungOnThread extends StatelessWidget {
 }
 
 /// A letter on the thread: its envelope, then what is known about it, beside
-/// it or, for the large one in the middle, below. Read as one by screen
-/// readers.
+/// it or, for the large one in the middle, below. All of it takes a tap.
 class HungLetter extends StatelessWidget {
   const HungLetter({
     super.key,
@@ -129,6 +122,7 @@ class HungLetter extends StatelessWidget {
     this.heading,
     this.subtitle,
     this.note,
+    required this.onTap,
   });
 
   final ThreadSpot spot;
@@ -143,12 +137,13 @@ class HungLetter extends StatelessWidget {
 
   /// Handwritten.
   final String? note;
+  final VoidCallback onTap;
+
+  /// The room around it.
+  static const margin = EdgeInsets.symmetric(horizontal: 16, vertical: 7);
 
   static const envelopeWidth = 84.0;
   static const largeWidth = 168.0;
-
-  /// Between an envelope on the right and the label's tab.
-  static const tabGap = 8.0;
 
   static double widthAt(ThreadSpot spot) =>
       spot == ThreadSpot.middle ? largeWidth : envelopeWidth;
@@ -210,24 +205,33 @@ class HungLetter extends StatelessWidget {
       },
       child: ShutEnvelope(width: widthAt(spot), child: envelope),
     );
-    if (large) {
-      return MergeSemantics(
-        child: Padding(
-          // Centered on the screen, clear of the thread at its side.
-          padding: const EdgeInsets.only(left: 40, right: SewnLabel.tabRoom),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(child: tilted),
-              const SizedBox(height: 14),
-              text,
-            ],
-          ),
+    return Padding(
+      padding: margin,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: large ? _below(tilted, text) : _beside(tilted, text),
         ),
-      );
-    }
-    // The envelope stays at the top, where the thread reaches it, also next
-    // to tall text.
+      ),
+    );
+  }
+
+  Widget _below(Widget envelope, Widget text) => Padding(
+    // Clear of the thread at its side.
+    padding: const EdgeInsets.symmetric(horizontal: 40),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(child: envelope),
+        const SizedBox(height: 14),
+        text,
+      ],
+    ),
+  );
+
+  Widget _beside(Widget envelope, Widget text) {
     final beside = Expanded(
       child: ConstrainedBox(
         constraints: const BoxConstraints(
@@ -236,21 +240,14 @@ class HungLetter extends StatelessWidget {
         child: text,
       ),
     );
-    return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.only(
-          right: SewnLabel.tabRoom + tabGap,
-          // Keeps the tilted envelope clear of a label pulled out below.
-          bottom: 5,
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 14,
-          children: spot == ThreadSpot.left
-              ? [tilted, beside]
-              : [beside, tilted],
-        ),
-      ),
+    return Row(
+      // The envelope stays at the top, where the thread reaches it, also next
+      // to tall text.
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 14,
+      children: spot == ThreadSpot.left
+          ? [envelope, beside]
+          : [beside, envelope],
     );
   }
 }
@@ -292,7 +289,7 @@ class _ThreadPainter extends CustomPainter {
       final above => above._x(size.width),
     };
     final to = spot._x(size.width);
-    final top = ThreadLength.of(days) + SewnLabel.margin.top;
+    final top = ThreadLength.of(days) + HungLetter.margin.top;
     final envelope = HungLetter.widthAt(spot) * Envelope.body;
     final middle = top + envelope / 2;
 

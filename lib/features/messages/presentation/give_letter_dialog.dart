@@ -12,20 +12,18 @@ import 'store_links.dart';
 
 /// Gives [message] to someone: asks who it is from and how to give it, opens
 /// the share sheet with the letter file or shows its QR codes, then asks whether to keep the user's own copy.
-/// [context] is the row the share sheet points at on iPad. Failures are
-/// shown by whoever listens to [giveLetterProvider].
+/// The share sheet points at [origin] on iPad. Failures are shown by whoever listens to [giveLetterProvider].
 Future<void> giveLetter(
   BuildContext context,
   WidgetRef ref,
-  ScheduledMessage message,
-) async {
+  ScheduledMessage message, {
+  required Rect origin,
+}) async {
   // Read before awaiting: the row may be gone once a dialog closes.
   final give = ref.read(giveLetterProvider.notifier);
   final delete = ref.read(deleteMessageControllerProvider.notifier);
   final l10n = AppLocalizations.of(context);
   final material = MaterialLocalizations.of(context);
-  final box = context.findRenderObject() as RenderBox?;
-  final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
   final suggested = await ref.read(giverNameProvider.future);
   final codeProblem = await ref.read(codeProblemProvider(message.id).future);
   if (!context.mounted) return;
@@ -87,7 +85,7 @@ Future<bool> _share(
   String sender,
   AppLocalizations l10n,
   MaterialLocalizations material,
-  Rect? origin,
+  Rect origin,
 ) {
   // The share text never carries the "open when…" note, like the text.
   final opens = message.scheduledFor;

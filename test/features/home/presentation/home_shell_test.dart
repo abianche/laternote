@@ -7,7 +7,7 @@ import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/ui/fade_out_bottom.dart';
 import 'package:laternote/core/ui/hint_arrow.dart';
 import 'package:laternote/core/ui/knit_pocket.dart';
-import 'package:laternote/core/ui/sewn_label.dart';
+import 'package:laternote/core/ui/thread_of_time.dart';
 import 'package:laternote/features/home/presentation/home_shell.dart';
 import 'package:laternote/features/home/presentation/new_letter_page.dart';
 import 'package:laternote/features/messages/data/capsule.dart';
@@ -395,47 +395,15 @@ void main() {
       expect(
         tester
             .getRect(
-              find.byType(tab == HomeTab.inbox ? EnvelopeTile : SewnLabel).last,
+              find
+                  .byType(tab == HomeTab.inbox ? EnvelopeTile : HungLetter)
+                  .last,
             )
             .bottom,
         lessThanOrEqualTo(lists.bottom - FadeOutBottom.height),
       );
     });
   }
-
-  testWidgets('a label pulled out near the bottom is clear of the fade', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(393, 852);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final messages = FakeMessagesRepository();
-    for (var i = 0; i < 5; i++) {
-      messages.upcoming.add(sealed('sealed$i'));
-    }
-    await pump(
-      tester,
-      const HomeShell(initialTab: HomeTab.sealed),
-      theme: appTheme,
-      messages: messages,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip(RegExp('^Details')).hitTestable().last);
-    await tester.pumpAndSettle();
-
-    final lists = tester.getRect(find.byType(FadeOutBottom));
-    expect(
-      tester
-          .getRect(
-            find.ancestor(
-              of: find.text('Delete'),
-              matching: find.byType(SewnLabel),
-            ),
-          )
-          .bottom,
-      lessThan(lists.bottom - FadeOutBottom.height + 0.01),
-    );
-  });
 
   group('the New message arrow', () {
     final arrow = find.byType(HintArrow);

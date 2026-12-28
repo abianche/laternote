@@ -9,6 +9,9 @@ import 'package:laternote/features/messages/data/letter_file_repository.dart';
 class FakeLetterFileRepository implements LetterFileRepository {
   final shared =
       <({Uint8List bytes, String name, LetterFileType type, String? text})>[];
+
+  /// Where the last share sheet pointed.
+  Rect? shareOrigin;
   final saved = <({Uint8List bytes, String name, LetterFileType type})>[];
   bool cancelSave = false;
   Uint8List? toPick;
@@ -23,6 +26,7 @@ class FakeLetterFileRepository implements LetterFileRepository {
     String? text,
   }) async {
     if (error case final error?) throw error;
+    shareOrigin = origin;
     shared.add((bytes: bytes, name: name, type: type, text: text));
   }
 

@@ -228,11 +228,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sealedToday => 'today';
 
   @override
-  String sealedDetails(String letter) {
-    return 'Details, $letter';
-  }
-
-  @override
   String get sealedOpens => 'Opens';
 
   @override
@@ -244,17 +239,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sealedOpensWhenChosen => 'when you choose';
 
   @override
-  String get sealedTapToOpen => 'tap to open';
-
-  @override
-  String get sealedOpenTitle => 'Open this letter now?';
-
-  @override
   String get sealedOpenContent =>
-      'It moves to your Inbox and can\'t be sealed again.';
+      'It moves to your Inbox. This can\'t be undone.';
 
   @override
-  String get sealedOpen => 'Open';
+  String get sealedOpenNow => 'Open now';
 
   @override
   String messagePlace(String place) {
@@ -1482,11 +1471,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'All its letters will be deleted from this device. This can\'t be undone.';
 
   @override
-  String get capsuleOpenTitle => 'Open this capsule now?';
-
-  @override
   String get capsuleOpenContent =>
-      'All its letters move to your Inbox and can\'t be sealed again.';
+      'All its letters move to your Inbox. This can\'t be undone.';
 
   @override
   String get capsuleDeleteTitle => 'Delete this sealed capsule?';

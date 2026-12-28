@@ -26,6 +26,22 @@ void drawnWidgetTests(ThemeData theme) {
     ),
   );
 
+  test('a stitched border with an open bottom goes on below its box', () {
+    const box = Rect.fromLTWH(0, 0, 200, 100);
+    const closed = StitchedBorder(radius: 28);
+    const open = StitchedBorder(radius: 28, openBottom: true);
+
+    // Rounded above, square down to the lower edge.
+    for (final border in [closed, open]) {
+      expect(border.getOuterPath(box).contains(const Offset(1, 1)), isFalse);
+    }
+    const corner = Offset(1, 99);
+    expect(closed.getOuterPath(box).contains(corner), isFalse);
+    expect(open.getOuterPath(box).contains(corner), isTrue);
+    expect(open.copyWith(), open);
+    expect(open, isNot(closed));
+  });
+
   testWidgets('a hint arrow paints at its size and settles', (tester) async {
     await pump(tester, const HintArrow());
     await tester.pumpAndSettle();

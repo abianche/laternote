@@ -148,7 +148,12 @@ ThemeData _knitted(ColorScheme scheme, Knit knit) => ThemeData(
       textStyle: _buttonText,
       foregroundColor: scheme.onSurface,
       side: BorderSide(color: scheme.onSurface, width: 2),
-      shape: const StitchedBorder(radius: _pill),
+      shape: StitchedBorder(
+        radius: _pill,
+        stitch: scheme.outlineVariant,
+        // Clear of the outline.
+        inset: 7,
+      ),
     ),
   ),
   textButtonTheme: TextButtonThemeData(

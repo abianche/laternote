@@ -30,21 +30,26 @@ Paint stitchPaint(Color color, {double width = 1.6}) => Paint()
 
 /// A rounded shape with a running stitch [inset] inside its edge, like a
 /// sewn patch. [radius] is capped at half the shortest side, so a large
-/// radius gives a pill.
+/// radius gives a pill. An [openBottom] one has no lower edge: it goes on below
+/// its box, for a sheet that ends with the screen.
 class StitchedBorder extends OutlinedBorder {
   const StitchedBorder({
     super.side,
     this.radius = 20,
     this.stitch = const Color(0x00000000),
     this.inset = 6,
+    this.openBottom = false,
   });
 
   final double radius;
   final Color stitch;
   final double inset;
+  final bool openBottom;
 
   RRect _rrect(Rect rect) => RRect.fromRectAndRadius(
-    rect,
+    openBottom
+        ? Rect.fromLTRB(rect.left, rect.top, rect.right, rect.bottom + radius)
+        : rect,
     Radius.circular(min(radius, rect.shortestSide / 2)),
   );
 
@@ -82,6 +87,7 @@ class StitchedBorder extends OutlinedBorder {
     radius: radius,
     stitch: stitch,
     inset: inset,
+    openBottom: openBottom,
   );
 
   @override
@@ -90,6 +96,7 @@ class StitchedBorder extends OutlinedBorder {
     radius: radius * t,
     stitch: stitch,
     inset: inset * t,
+    openBottom: openBottom,
   );
 
   @override
@@ -98,10 +105,11 @@ class StitchedBorder extends OutlinedBorder {
       other.side == side &&
       other.radius == radius &&
       other.stitch == stitch &&
-      other.inset == inset;
+      other.inset == inset &&
+      other.openBottom == openBottom;
 
   @override
-  int get hashCode => Object.hash(side, radius, stitch, inset);
+  int get hashCode => Object.hash(side, radius, stitch, inset, openBottom);
 }
 
 /// A seam sewn from start to end: bold up to [value] (0 to 1), faint after.

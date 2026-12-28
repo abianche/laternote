@@ -236,11 +236,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sealedToday => 'oggi';
 
   @override
-  String sealedDetails(String letter) {
-    return 'Dettagli, $letter';
-  }
-
-  @override
   String get sealedOpens => 'Si apre';
 
   @override
@@ -252,17 +247,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sealedOpensWhenChosen => 'quando vuoi tu';
 
   @override
-  String get sealedTapToOpen => 'tocca per aprirla';
-
-  @override
-  String get sealedOpenTitle => 'Aprire questa lettera ora?';
-
-  @override
   String get sealedOpenContent =>
-      'Passerà in arrivo e non potrà essere sigillata di nuovo.';
+      'Passerà in arrivo. L\'operazione non può essere annullata.';
 
   @override
-  String get sealedOpen => 'Apri';
+  String get sealedOpenNow => 'Apri ora';
 
   @override
   String messagePlace(String place) {
@@ -1504,11 +1493,8 @@ class AppLocalizationsIt extends AppLocalizations {
       'Tutte le sue lettere verranno cancellate da questo dispositivo. L\'operazione non può essere annullata.';
 
   @override
-  String get capsuleOpenTitle => 'Aprire questa capsula ora?';
-
-  @override
   String get capsuleOpenContent =>
-      'Tutte le sue lettere passeranno in arrivo e non potranno essere sigillate di nuovo.';
+      'Tutte le sue lettere passeranno in arrivo. L\'operazione non può essere annullata.';
 
   @override
   String get capsuleDeleteTitle => 'Eliminare questa capsula sigillata?';
