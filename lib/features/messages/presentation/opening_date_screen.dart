@@ -340,14 +340,19 @@ class _TimeOfDayButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(label),
-              Text(
-                MaterialLocalizations.of(context).formatTimeOfDay(
-                  time,
-                  alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(
-                    context,
+              Builder(
+                builder: (context) => Text(
+                  MaterialLocalizations.of(context).formatTimeOfDay(
+                    time,
+                    alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(
+                      context,
+                    ),
+                  ),
+                  // In the button's color, which says if it is selected or off.
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: DefaultTextStyle.of(context).style.color,
                   ),
                 ),
-                style: fredoka(400, size: 14),
               ),
             ],
           ),
