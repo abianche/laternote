@@ -1374,7 +1374,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get capsuleNameLabel => 'Capsule name';
 
   @override
-  String get capsuleNameHint => 'Anna and Luca\'s wedding';
+  String get capsuleNameHint => 'A special day';
 
   @override
   String get capsuleStart => 'Start the capsule';
