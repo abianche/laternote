@@ -7,9 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import 'envelope.dart';
 import 'knit.dart';
 
-/// An envelope over a knitted strip with a needle to drag across it. As the
-/// needle moves, the envelope's button is sewn on. Reaching the end calls
-/// [onSewn]; letting go earlier pulls the thread out.
+/// A knitted strip with a needle to drag across it, and an envelope at its
+/// end. As the needle moves, the envelope's button is sewn on. Reaching the
+/// end calls [onSewn]; letting go earlier pulls the thread out.
 ///
 /// To screen readers and a hardware keyboard it is a button that sews all
 /// the way.
@@ -26,10 +26,10 @@ class SewToSeal extends StatefulWidget {
   /// The button's name, to screen readers.
   final String label;
 
-  /// Written above the strip.
-  final String instruction;
+  /// Written above the strip, if not null.
+  final String? instruction;
 
-  /// Takes the place of [instruction] once the needle reached the end.
+  /// Written there instead once the needle reached the end.
   final String sealingLabel;
 
   /// Seals, and returns whether it did; if not, the thread comes out. Null
@@ -129,76 +129,92 @@ class _SewToSealState extends State<SewToSeal>
   @override
   Widget build(BuildContext context) {
     final knit = Knit.of(context);
+    final text = _sealing ? widget.sealingLabel : widget.instruction;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: Alignment.bottomCenter,
-          // Closed, it doesn't need the room for an open flap.
-          heightFactor: 0.7,
-          child: AnimatedBuilder(
-            animation: _sewn,
-            builder: (_, _) =>
-                Envelope(width: 160, calm: true, sewn: _sewn.value),
-          ),
-        ),
-        const SizedBox(height: 16),
         // The button below says it to screen readers, until it is sealing.
         ExcludeSemantics(
           excluding: !_sealing,
-          child: Semantics(
-            liveRegion: true,
-            child: Text(
-              _sealing ? widget.sealingLabel : widget.instruction,
-              style: Theme.of(context).textTheme.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-          ),
+          child: text == null
+              ? const SizedBox.shrink()
+              : Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      text,
+                      style: Theme.of(context).textTheme.titleMedium,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
         ),
-        const SizedBox(height: 12),
-        Semantics(
-          container: true,
-          button: true,
-          enabled: _enabled,
-          label: widget.label,
-          onTap: _enabled ? _seal : null,
-          child: FocusableActionDetector(
-            enabled: _enabled,
-            onShowFocusHighlight: (focused) =>
-                setState(() => _focused = focused),
-            actions: {
-              ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (_) => unawaited(_seal()),
-              ),
-            },
-            child: LayoutBuilder(
-              builder: (context, constraints) => GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                excludeFromSemantics: true,
-                // Keeps the needle under the finger from the first touch.
-                dragStartBehavior: DragStartBehavior.down,
-                onTap: _enabled ? _nudge : null,
-                onHorizontalDragStart: _enabled
-                    ? (_) {
-                        // Also while the thread is still coming out, so every
-                        // seal takes the whole drag.
-                        _sewn.value = 0;
-                        _held = true;
-                      }
-                    : null,
-                onHorizontalDragUpdate: (details) =>
-                    _drag(details, constraints.maxWidth),
-                onHorizontalDragEnd: (_) => _letGo(),
-                child: Opacity(
-                  opacity: widget.onSewn == null ? 0.5 : 1,
-                  child: CustomPaint(
-                    size: const Size(double.infinity, _StripPainter.height),
-                    painter: _StripPainter(_sewn, knit, focused: _focused),
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                container: true,
+                button: true,
+                enabled: _enabled,
+                label: widget.label,
+                onTap: _enabled ? _seal : null,
+                child: FocusableActionDetector(
+                  enabled: _enabled,
+                  onShowFocusHighlight: (focused) =>
+                      setState(() => _focused = focused),
+                  actions: {
+                    ActivateIntent: CallbackAction<ActivateIntent>(
+                      onInvoke: (_) => unawaited(_seal()),
+                    ),
+                  },
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      excludeFromSemantics: true,
+                      // Keeps the needle under the finger from the first touch.
+                      dragStartBehavior: DragStartBehavior.down,
+                      onTap: _enabled ? _nudge : null,
+                      onHorizontalDragStart: _enabled
+                          ? (_) {
+                              // Also while the thread is still coming out,
+                              // so every seal takes the whole drag.
+                              _sewn.value = 0;
+                              _held = true;
+                            }
+                          : null,
+                      onHorizontalDragUpdate: (details) =>
+                          _drag(details, constraints.maxWidth),
+                      onHorizontalDragEnd: (_) => _letGo(),
+                      child: Opacity(
+                        opacity: widget.onSewn == null ? 0.5 : 1,
+                        child: CustomPaint(
+                          size: const Size(
+                            double.infinity,
+                            _StripPainter.height,
+                          ),
+                          painter: _StripPainter(
+                            _sewn,
+                            knit,
+                            focused: _focused,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
+            const SizedBox(width: 8),
+            ShutEnvelope(
+              width: 76,
+              child: AnimatedBuilder(
+                animation: _sewn,
+                builder: (_, _) =>
+                    Envelope(width: 76, calm: true, sewn: _sewn.value),
+              ),
+            ),
+          ],
         ),
       ],
     );

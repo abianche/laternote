@@ -8,6 +8,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:laternote/app/routes.dart';
+import 'package:laternote/app/theme.dart';
 import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/clock.dart';
 import 'package:laternote/features/messages/application/compose_controllers.dart';
@@ -19,11 +20,14 @@ import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/presentation/compose_bar.dart';
 import 'package:laternote/features/messages/presentation/compose_screen.dart';
 import 'package:laternote/core/limits.dart';
+import 'package:laternote/core/ui/letter_paper.dart';
 import 'package:laternote/core/ui/stitches.dart';
 import 'package:laternote/core/ui/yarn_ball.dart';
 import 'package:laternote/features/messages/presentation/letter_image.dart';
 import 'package:laternote/features/messages/presentation/letter_place.dart';
+import 'package:laternote/features/messages/presentation/opening_fields.dart';
 import 'package:laternote/features/messages/presentation/review_screen.dart';
+import 'package:laternote/features/messages/presentation/seal_panel.dart';
 import 'package:laternote/features/messages/presentation/upcoming_messages_list.dart';
 import 'package:laternote/features/messages/presentation/voice_message.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
@@ -53,6 +57,7 @@ void main() {
     bool animations = true,
     Locale? locale,
     double textScale = 1,
+    ThemeData? theme,
   }) async {
     final router = GoRouter(
       initialLocation: Routes.compose,
@@ -80,6 +85,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp.router(
+          theme: theme ?? appTheme,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: locale,
@@ -1214,38 +1220,225 @@ void main() {
     expect(find.byType(UpcomingMessagesList), findsOneWidget);
   });
 
-  testWidgets('a missing date is scrolled into sight', (tester) async {
-    tester.view
-      ..devicePixelRatio = 1
-      ..physicalSize = const Size(320, 420);
-    addTearDown(tester.view.reset);
-    await pumpApp(tester);
-    await toReview(tester);
-    await sew(tester);
-
-    expect(
-      find.text('Pick a delivery date and time.').hitTestable(),
-      findsOneWidget,
+  group('the needle', () {
+    final photo = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
     );
-  });
 
-  for (final locale in AppLocalizations.supportedLocales) {
-    testWidgets('sews and seals at 2x text size on a small screen, $locale', (
-      tester,
-    ) async {
+    /// Opens review with a long letter, a photo and a voice message.
+    Future<void> reviewLong(
+      WidgetTester tester, {
+      DateTime? deliverAt,
+      String? openWhen,
+      Size size = const Size(320, 568),
+      double textScale = 1,
+      Locale locale = const Locale('en'),
+      ThemeData? theme,
+    }) async {
       tester.view
         ..devicePixelRatio = 1
-        ..physicalSize = const Size(320, 640);
+        ..physicalSize = size;
       addTearDown(tester.view.reset);
-      await reviewLetter(tester, locale: locale, textScale: 2);
-      expect(tester.getSize(sewingStrip).height, greaterThanOrEqualTo(48));
-      expect(tester.takeException(), isNull);
+      drafts
+        ..stored = (
+          body: 'Line\n' * 60,
+          deliverAt: deliverAt,
+          opensWhenChosen: openWhen != null,
+          openWhen: openWhen ?? '',
+          place: 'Turin',
+        )
+        ..image = photo
+        ..audio = Uint8List.fromList([1]);
+      await pumpApp(tester, textScale: textScale, locale: locale, theme: theme);
+      await tester.tap(find.text(lookupAppLocalizations(locale).composeSeal));
+      await tester.pumpAndSettle();
+      expect(find.byType(ReviewScreen), findsOneWidget);
+    }
+
+    ScrollPosition page(WidgetTester tester) => tester
+        .state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(Form),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        )
+        .position;
+
+    testWidgets('is in reach of a long letter and seals it once', (
+      tester,
+    ) async {
+      await reviewLong(tester, deliverAt: deliverAt);
+      final tops = [
+        find.byType(OpeningFields),
+        find.byType(LetterPaper),
+        find.byType(LetterPlace),
+        find.byType(VoiceMessage),
+        find.byType(LetterImage),
+        find.text('Edit'),
+      ].map((part) => tester.getTopLeft(part).dy).toList();
+      expect(tops, [...tops]..sort());
+
+      expect(sewingStrip.hitTestable(), findsOneWidget);
+      final strip = tester.getRect(sewingStrip);
+      page(tester).jumpTo(page(tester).maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(sewingStrip), strip);
+      expect(find.text('Edit').hitTestable(), findsOneWidget);
 
       await sew(tester);
       expect(repository.calls, hasLength(1));
-      expect(tester.takeException(), isNull);
     });
 
+    for (final (name, openWhen, error) in [
+      ('date', null, 'Pick a delivery date and time.'),
+      ('note', '', AppLocalizationsEn().validationOpenWhenEmpty),
+    ]) {
+      testWidgets('scrolls to a missing $name', (tester) async {
+        await reviewLong(tester, openWhen: openWhen);
+        page(tester).jumpTo(page(tester).maxScrollExtent);
+        await tester.pumpAndSettle();
+        await sew(tester);
+
+        expect(find.text(error).hitTestable(), findsOneWidget);
+        expect(repository.calls, isEmpty);
+      });
+    }
+
+    testWidgets('has the reason of a failed seal in its panel', (tester) async {
+      repository.error = const UnexpectedError();
+      await reviewLong(tester, deliverAt: deliverAt);
+      await sew(tester);
+      expect(
+        find
+            .descendant(
+              of: find.byType(SealPanel),
+              matching: find.text(AppLocalizationsEn().errorUnexpected),
+            )
+            .hitTestable(),
+        findsOneWidget,
+      );
+
+      repository.error = null;
+      await sew(tester);
+      expect(repository.upcoming, hasLength(1));
+    });
+
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('leaves room for the note over a keyboard at ${scale}x', (
+        tester,
+      ) async {
+        await reviewLong(tester, openWhen: 'You miss me', textScale: scale);
+        final hint = find.text(AppLocalizationsEn().reviewSealedWhenChosenHint);
+        expect(hint, findsOneWidget);
+        final note = find.widgetWithText(TextFormField, 'You miss me');
+        await tester.ensureVisible(note);
+        await tester.tap(note);
+        tester.view.viewInsets = const FakeViewPadding(bottom: 253);
+        await tester.pumpAndSettle();
+
+        expect(hint, findsNothing);
+        final strip = tester.getRect(sewingStrip);
+        expect(strip.bottom, lessThanOrEqualTo(568 - 253));
+        final caret = tester.getRect(
+          find.descendant(of: note, matching: find.byType(EditableText)),
+        );
+        expect(caret.top, greaterThanOrEqualTo(kToolbarHeight));
+        expect(
+          caret.bottom,
+          lessThanOrEqualTo(tester.getRect(find.byType(SealPanel)).top),
+        );
+        expect(tester.takeException(), isNull);
+
+        tester.view.viewInsets = FakeViewPadding.zero;
+        await tester.pumpAndSettle();
+        expect(hint, findsOneWidget);
+      });
+    }
+
+    for (final (size, statusBar, scale) in [
+      (const Size(800, 360), 24.0, 1.0),
+      (const Size(667, 375), 0.0, 2.0),
+    ]) {
+      testWidgets('gives its room to the note in landscape, $size', (
+        tester,
+      ) async {
+        tester.view.padding = FakeViewPadding(top: statusBar);
+        await reviewLong(
+          tester,
+          openWhen: 'You miss me',
+          size: size,
+          textScale: scale,
+        );
+        final note = find.widgetWithText(TextFormField, 'You miss me');
+        await tester.ensureVisible(note);
+        await tester.pumpAndSettle();
+        await tester.tap(note);
+        tester.view.viewInsets = const FakeViewPadding(bottom: 200);
+        await tester.pumpAndSettle();
+
+        final line = tester.getRect(
+          find.descendant(of: note, matching: find.byType(EditableText)),
+        );
+        expect(line.top, greaterThanOrEqualTo(statusBar + kToolbarHeight));
+        expect(line.bottom, lessThanOrEqualTo(size.height - 200));
+        expect(
+          line.bottom,
+          lessThanOrEqualTo(tester.getRect(find.byType(SealPanel)).top),
+        );
+        expect(tester.takeException(), isNull);
+
+        tester.view.viewInsets = FakeViewPadding.zero;
+        await tester.pumpAndSettle();
+        expect(sewingStrip.hitTestable(), findsOneWidget);
+      });
+    }
+
+    testWidgets('is clear of the gesture area at the bottom', (tester) async {
+      tester.view
+        ..systemGestureInsets = const FakeViewPadding(bottom: 48)
+        ..padding = const FakeViewPadding(bottom: 24);
+      await reviewLong(tester, deliverAt: deliverAt);
+      final hint = find.text(AppLocalizationsEn().reviewSealedHint);
+      expect(tester.getRect(hint).bottom, lessThanOrEqualTo(568 - 48));
+      expect(
+        tester.getRect(sewingStrip).bottom,
+        lessThan(tester.getRect(hint).top),
+      );
+    });
+
+    for (final locale in AppLocalizations.supportedLocales) {
+      for (final (mode, theme) in [
+        ('light', appTheme),
+        ('dark', appDarkTheme),
+      ]) {
+        testWidgets('fits a small screen at 2x text size, $locale, $mode', (
+          tester,
+        ) async {
+          await reviewLong(
+            tester,
+            deliverAt: deliverAt,
+            textScale: 2,
+            locale: locale,
+            theme: theme,
+          );
+          expect(sewingStrip.hitTestable(), findsOneWidget);
+          expect(
+            tester.getSize(sewingStrip).height,
+            greaterThanOrEqualTo(48),
+          );
+          expect(tester.takeException(), isNull);
+
+          await sew(tester);
+          expect(repository.calls, hasLength(1));
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  });
+
+  for (final locale in AppLocalizations.supportedLocales) {
     testWidgets('a screen reader seals with a plain action, $locale', (
       tester,
     ) async {

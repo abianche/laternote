@@ -11,7 +11,6 @@ import '../../../core/clock.dart';
 import '../../../core/error_message.dart';
 import '../../../core/limits.dart';
 import '../../../core/ui/form_widgets.dart';
-import '../../../core/ui/sew_to_seal.dart';
 import '../../../core/ui/stitches.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../app_lock/application/app_lock.dart';
@@ -26,6 +25,7 @@ import 'delivery_format.dart';
 import 'guest_pages.dart';
 import 'list_notice.dart';
 import 'opening_fields.dart';
+import 'seal_panel.dart';
 import 'sealing_scope.dart';
 
 /// The guest-book capsule: starting one, the owner's page of the one in
@@ -82,10 +82,11 @@ class _CapsuleScreenState extends ConsumerState<CapsuleScreen> {
     if (_sealing ?? capsule.value case final draft? when !guests) {
       return SealingScope(
         sealing: _sealing != null,
-        child: _CapsuleScaffold(
-          title: draft.capsule.name,
-          leading: _sealing == null,
-          child: _OwnerPage(draft, onSeal: _seal, onSealed: _sealed),
+        child: _OwnerPage(
+          draft,
+          sealing: _sealing != null,
+          onSeal: _seal,
+          onSealed: _sealed,
         ),
       );
     }
@@ -121,6 +122,7 @@ class _CapsuleScaffold extends StatelessWidget {
   const _CapsuleScaffold({
     this.title,
     this.leading = true,
+    this.bottom,
     required this.child,
   });
 
@@ -128,6 +130,9 @@ class _CapsuleScaffold extends StatelessWidget {
 
   /// Whether there is a back button.
   final bool leading;
+
+  /// Stays below [child].
+  final Widget? bottom;
   final Widget child;
 
   @override
@@ -137,6 +142,7 @@ class _CapsuleScaffold extends StatelessWidget {
       automaticallyImplyLeading: leading,
     ),
     body: Woven(child: child),
+    bottomNavigationBar: bottom,
   );
 }
 
@@ -282,11 +288,13 @@ class _StartFormState extends ConsumerState<_StartForm> {
 class _OwnerPage extends ConsumerStatefulWidget {
   const _OwnerPage(
     this.draft, {
+    required this.sealing,
     required this.onSeal,
     required this.onSealed,
   });
 
   final CapsuleDraft draft;
+  final bool sealing;
 
   /// Seals the capsule once when it opens is checked, and returns whether it
   /// did.
@@ -300,7 +308,6 @@ class _OwnerPage extends ConsumerStatefulWidget {
 class _OwnerPageState extends ConsumerState<_OwnerPage> {
   final _formKey = GlobalKey<FormState>();
   final _openingKey = GlobalKey();
-  final _errorKey = GlobalKey();
   bool _showErrors = false;
 
   Future<void> _save(Future<void> saving) async {
@@ -318,13 +325,12 @@ class _OwnerPageState extends ConsumerState<_OwnerPage> {
     final draft = ref.read(guestCapsuleProvider).requireValue!;
     if (!fieldsValid ||
         validateOpening(draft.opening, ref.read(clockProvider)()) != null) {
-      unawaited(revealAfterBuild(_openingKey));
+      // The error is below the field.
+      unawaited(revealAfterBuild(_openingKey, end: true));
       return false;
     }
     FocusManager.instance.primaryFocus?.unfocus();
-    final sealed = await widget.onSeal(draft);
-    if (!sealed) unawaited(revealAfterBuild(_errorKey));
-    return sealed;
+    return widget.onSeal(draft);
   }
 
   @override
@@ -333,67 +339,57 @@ class _OwnerPageState extends ConsumerState<_OwnerPage> {
     final theme = Theme.of(context);
     final capsule = ref.read(guestCapsuleProvider.notifier);
     final count = widget.draft.letters.length;
-    return Form(
-      key: _formKey,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.capsuleLettersSoFar(count),
-              style: theme.textTheme.titleMedium,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              l10n.capsuleNotSealedYet,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 16),
-            FilledButton.tonal(
-              onPressed: ref.read(guestModeProvider.notifier).enter,
-              child: Text(l10n.capsuleHandToGuests),
-            ),
-            const SizedBox(height: 24),
-            OpeningFields(
-              key: _openingKey,
-              opening: widget.draft.opening,
-              showErrors: _showErrors,
-              onDeliverAt: (at) => _save(capsule.setOpening(deliverAt: at)),
-              onOpensWhenChosen: (chosen) =>
-                  _save(capsule.setOpening(opensWhenChosen: chosen)),
-              onOpenWhen: (note) => _save(capsule.setOpening(openWhen: note)),
-            ),
-            const SizedBox(height: 24),
-            SewToSeal(
-              label: l10n.capsuleSeal,
-              instruction: l10n.sewToSeal,
-              sealingLabel: l10n.capsuleSealing,
-              onSewn: count == 0 ? null : _seal,
-              onSealed: widget.onSealed,
-            ),
-            FormErrorText(
-              key: _errorKey,
-              errorMessage(context, ref.watch(sealCapsuleControllerProvider)),
-            ),
-            if (count > 0) ...[
-              const SizedBox(height: 16),
+    return _CapsuleScaffold(
+      title: widget.draft.capsule.name,
+      leading: !widget.sealing,
+      bottom: SealPanel(
+        label: l10n.capsuleSeal,
+        sealingLabel: l10n.capsuleSealing,
+        hint: l10n.capsuleSealHint(count),
+        error: errorMessage(context, ref.watch(sealCapsuleControllerProvider)),
+        onSewn: count == 0 ? null : _seal,
+        onSealed: widget.onSealed,
+      ),
+      child: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Text(
-                l10n.capsuleSealHint(count),
+                l10n.capsuleLettersSoFar(count),
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.capsuleNotSealedYet,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
-                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              FilledButton.tonal(
+                onPressed: ref.read(guestModeProvider.notifier).enter,
+                child: Text(l10n.capsuleHandToGuests),
+              ),
+              const SizedBox(height: 24),
+              OpeningFields(
+                key: _openingKey,
+                opening: widget.draft.opening,
+                showErrors: _showErrors,
+                onDeliverAt: (at) => _save(capsule.setOpening(deliverAt: at)),
+                onOpensWhenChosen: (chosen) =>
+                    _save(capsule.setOpening(opensWhenChosen: chosen)),
+                onOpenWhen: (note) => _save(capsule.setOpening(openWhen: note)),
+              ),
+              const SizedBox(height: 24),
+              OutlinedButton(
+                onPressed: () => _discard(context, ref),
+                child: Text(l10n.capsuleDiscard),
               ),
             ],
-            const SizedBox(height: 16),
-            OutlinedButton(
-              onPressed: () => _discard(context, ref),
-              child: Text(l10n.capsuleDiscard),
-            ),
-          ],
+          ),
         ),
       ),
     );
