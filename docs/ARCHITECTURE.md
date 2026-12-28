@@ -71,8 +71,9 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 
 - "Knitted": warm, soft and homemade. A message is a letter on stitched cream fabric, in a felt envelope kept shut by a sewn-on button that comes undone when it opens.
 - Light and dark: `MaterialApp` has `theme` and `darkTheme` and follows the OS setting unless the user picks Light or Dark in [Settings](../lib/features/settings/CLAUDE.md). The launch screen is native and always follows the OS. Dark mode is deep bark-brown wool with brighter tomato/sage/mustard.
-- `appTheme` and `appDarkTheme` (`app/theme.dart`) are built by one function from an oat/tomato/sage/mustard `ColorScheme` (light or dark) and a `Knit` set, Fredoka for all UI text, and the component themes (stitched cards, pill buttons and tabs). Presentation widgets take colors and text styles from the theme, never inline values. A test keeps key text colors at WCAG AA contrast in both themes.
+- `appTheme` and `appDarkTheme` (`app/theme.dart`) are built by one function from an oat/tomato/sage/mustard `ColorScheme` (light or dark) and a `Knit` set, Fredoka for all UI text, and the component themes (stitched cards and pill buttons). Presentation widgets take colors and text styles from the theme, never inline values. A test keeps key text colors at WCAG AA contrast in both themes.
 - Fredoka and Caveat (SIL OFL, variable fonts) are bundled in `assets/fonts/` with their licences, which Settings shows with the packages'; fonts are never fetched at runtime.
+- Home's Inbox and Sealed are two knitted pockets at the bottom, with an envelope peeking out for each new or sealed letter and a sewn button between them for a new one. The newest new letter, or the next to open, is shown large.
 - An opening date is chosen by pulling a drawn tape measure; Material's date and time pickers, in the theme's colors, are only for an exact date and time.
 - Read letters are the patches of a quilt, each in a fabric that comes from its ID and never changes.
 - A letter or capsule is sealed by dragging a needle that sews its envelope shut; the gesture is the confirmation, so no dialog asks.

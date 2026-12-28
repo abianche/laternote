@@ -25,6 +25,9 @@ class Envelope extends StatelessWidget {
 
   static const aspect = _bodyRatio * (1 + _headroom);
 
+  /// The part of [aspect] below that room: the closed envelope itself.
+  static const body = _bodyRatio;
+
   final double width;
 
   /// 0 closed, 1 fully open.

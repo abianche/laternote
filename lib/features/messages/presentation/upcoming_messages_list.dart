@@ -18,6 +18,7 @@ import '../data/scheduled_message.dart';
 import 'countdown.dart';
 import 'envelope_tile.dart';
 import 'give_letter_dialog.dart';
+import 'large_letter.dart';
 import 'list_notice.dart';
 
 /// The user's sealed messages, showing only when each opens (or, for one
@@ -27,6 +28,7 @@ import 'list_notice.dart';
 /// received one, and giving (the user's own) and deleting it, until it starts
 /// opening. One that opens when the user chooses opens on a tap, after a
 /// confirmation. A capsule's letters are one row, opened or deleted together.
+/// The next to open is shown large, with the same label.
 class UpcomingMessagesList extends ConsumerStatefulWidget {
   const UpcomingMessagesList({super.key});
 
@@ -35,14 +37,20 @@ class UpcomingMessagesList extends ConsumerStatefulWidget {
       _UpcomingMessagesListState();
 }
 
-/// Room for the floating action button.
-const _buttonRoom = 88.0;
-
 class _UpcomingMessagesListState extends ConsumerState<UpcomingMessagesList> {
   /// The letter or capsule whose label is pulled out.
   String? _open;
 
   void _toggle(String id) => setState(() => _open = _open == id ? null : id);
+
+  /// Whether entry [i] is the next to open: the first one, since they are
+  /// sorted, unless it waits for the user to choose.
+  bool _isNext(List<ListEntry<ScheduledMessage>> entries, int i) =>
+      i == 0 &&
+      switch (entries.first) {
+        LetterEntry(:final letter) => !letter.opensWhenChosen,
+        CapsuleEntry(:final letters) => !letters.first.opensWhenChosen,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +92,9 @@ class _UpcomingMessagesListState extends ConsumerState<UpcomingMessagesList> {
     });
     Future<void> refresh() => ref.refresh(upcomingMessagesProvider.future);
 
-    final loading = ListNotice(progress: true, text: l10n.sealedLoading);
+    final loading = FillScroll(
+      child: ListNotice(progress: true, text: l10n.sealedLoading),
+    );
 
     return messages.when(
       data: (list) {
@@ -105,11 +115,12 @@ class _UpcomingMessagesListState extends ConsumerState<UpcomingMessagesList> {
                   ),
                 )
               : ListView.builder(
-                  padding: const EdgeInsets.only(top: 12, bottom: _buttonRoom),
+                  padding: const EdgeInsets.only(top: 12, bottom: 16),
                   itemCount: entries.length,
                   itemBuilder: (_, i) => switch (entries[i]) {
                     LetterEntry(:final letter) => _MessageTile(
                       letter,
+                      large: _isNext(entries, i),
                       key: ValueKey(letter.id),
                       open: _open == letter.id,
                       onToggle: () => _toggle(letter.id),
@@ -118,6 +129,7 @@ class _UpcomingMessagesListState extends ConsumerState<UpcomingMessagesList> {
                       _CapsuleTile(
                         capsule,
                         letters,
+                        large: _isNext(entries, i),
                         key: ValueKey(capsule.id),
                         open: _open == capsule.id,
                         onToggle: () => _toggle(capsule.id),
@@ -151,11 +163,13 @@ class _MessageTile extends ConsumerWidget {
   const _MessageTile(
     this.message, {
     super.key,
+    required this.large,
     required this.open,
     required this.onToggle,
   });
 
   final ScheduledMessage message;
+  final bool large;
   final bool open;
   final VoidCallback onToggle;
 
@@ -168,6 +182,7 @@ class _MessageTile extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     return _LabelledTile(
       message: message,
+      large: large,
       open: open,
       onToggle: onToggle,
       title: _opensOn(context, message, now),
@@ -237,12 +252,14 @@ class _CapsuleTile extends ConsumerWidget {
     this.capsule,
     this.letters, {
     super.key,
+    required this.large,
     required this.open,
     required this.onToggle,
   });
 
   final Capsule capsule;
   final List<ScheduledMessage> letters;
+  final bool large;
   final bool open;
   final VoidCallback onToggle;
 
@@ -258,6 +275,7 @@ class _CapsuleTile extends ConsumerWidget {
     final count = l10n.inboxGroupCount(letters.length);
     return _LabelledTile(
       message: first,
+      large: large,
       open: open,
       onToggle: onToggle,
       title: capsule.name,
@@ -331,6 +349,7 @@ String _opensOn(BuildContext context, ScheduledMessage message, DateTime now) =>
 class _LabelledTile extends ConsumerWidget {
   const _LabelledTile({
     required this.message,
+    required this.large,
     required this.open,
     required this.onToggle,
     required this.title,
@@ -341,6 +360,7 @@ class _LabelledTile extends ConsumerWidget {
   });
 
   final ScheduledMessage message;
+  final bool large;
   final bool open;
   final VoidCallback onToggle;
   final String title;
@@ -358,30 +378,48 @@ class _LabelledTile extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final now = ref.watch(clockProvider)();
     final openingSoon = message.isOpeningSoon(now);
+    final width = large ? LargeLetter.width : 56.0;
+    final envelope = openingSoon
+        ? _GlowingEnvelope(width)
+        : Envelope(width: width, calm: true);
+    final note = switch (message.scheduledFor) {
+      _ when openingSoon => null,
+      null => l10n.sealedTapToOpen,
+      final at => l10n.sealedCountdown(
+        formatCountdown(l10n, countdownBetween(now, at)),
+      ),
+    };
     return SewnLabel(
       open: open,
       onToggle: onToggle,
       name: l10n.sealedDetails(title),
-      clearance: _buttonRoom,
       details: [(l10n.sealedOpens, _opensAt(context, openingSoon)), ...details],
       actions: openingSoon ? const [] : actions,
-      child: EnvelopeTile(
-        margin: EdgeInsets.zero,
-        envelope: openingSoon
-            ? const _GlowingEnvelope()
-            : const Envelope(width: 56, calm: true),
-        title: title,
-        subtitle: subtitle,
-        note: switch (message.scheduledFor) {
-          _ when openingSoon => null,
-          null => l10n.sealedTapToOpen,
-          final at => l10n.sealedCountdown(
-            formatCountdown(l10n, countdownBetween(now, at)),
-          ),
-        },
-        onTap: onTap,
-        trailing: const SizedBox(width: SewnLabel.tabRoom),
-      ),
+      child: large
+          ? Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SewnLabel.tabRoom,
+                ),
+                child: LargeLetter(
+                  envelope: envelope,
+                  heading: l10n.sealedNext,
+                  title: title,
+                  note: note,
+                  subtitle: subtitle,
+                ),
+              ),
+            )
+          : EnvelopeTile(
+              margin: EdgeInsets.zero,
+              envelope: envelope,
+              title: title,
+              subtitle: subtitle,
+              note: note,
+              onTap: onTap,
+              trailing: const SizedBox(width: SewnLabel.tabRoom),
+            ),
     );
   }
 
@@ -429,7 +467,9 @@ Future<bool> _confirm(
 
 /// An envelope about to open: its button glows a few times, then stays warm.
 class _GlowingEnvelope extends StatefulWidget {
-  const _GlowingEnvelope();
+  const _GlowingEnvelope(this.width);
+
+  final double width;
 
   @override
   State<_GlowingEnvelope> createState() => _GlowingEnvelopeState();
@@ -465,7 +505,7 @@ class _GlowingEnvelopeState extends State<_GlowingEnvelope>
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _pulse,
     builder: (context, _) => Envelope(
-      width: 56,
+      width: widget.width,
       glow: 0.35 + 0.65 * Curves.easeInOut.transform(_pulse.value),
     ),
   );

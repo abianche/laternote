@@ -129,6 +129,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeStartHere => 'Start here';
 
   @override
+  String homeNewCount(int count) {
+    return '$count new';
+  }
+
+  @override
+  String homeSealedCount(int count) {
+    return '$count waiting';
+  }
+
+  @override
   String get inboxLoading => 'Loading your inbox…';
 
   @override
@@ -137,6 +147,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inboxNewHeader => 'New';
+
+  @override
+  String get inboxForYou => 'A letter for you';
+
+  @override
+  String get inboxTapToOpen => 'Tap the envelope to open it';
 
   @override
   String get inboxReadHeader => 'Read';
@@ -197,10 +213,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sealedEmpty =>
-      'Nothing sealed yet. Tap New message to write to your future self.';
+      'Nothing sealed yet. Tap the button below to write to your future self.';
 
   @override
   String get sealedOpeningSoon => 'Opening soon';
+
+  @override
+  String get sealedNext => 'Next to open';
 
   @override
   String sealedDetails(String letter) {

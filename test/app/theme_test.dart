@@ -43,7 +43,7 @@ void themeTests(ThemeData appTheme, Knit knit) {
       'snackbar': (scheme.onInverseSurface, scheme.inverseSurface),
       'snackbar action': (scheme.inversePrimary, scheme.inverseSurface),
       'letter/paper': (knit.letter.color!, knit.fabric),
-      'tab label/indicator': (knit.outline, knit.glow),
+      'pocket label': (scheme.onSurface, knit.fabric),
       'wordmark/surface': (knit.wordmark.color!, scheme.surface),
       'date patch': (knit.outline, knit.patch),
     };
@@ -75,7 +75,6 @@ void themeTests(ThemeData appTheme, Knit knit) {
       appTheme.filledButtonTheme.style?.shape?.resolve({}),
       isA<StitchedBorder>(),
     );
-    expect(appTheme.tabBarTheme.indicator, isA<StitchedPill>());
     expect(appTheme.extension<Knit>(), knit);
   });
 

@@ -167,53 +167,6 @@ class _ProgressPainter extends CustomPainter {
       old.direction != direction;
 }
 
-/// A stitched pill behind the selected tab, inset from the tab's edges.
-class StitchedPill extends Decoration {
-  const StitchedPill({
-    required this.color,
-    required this.outline,
-    required this.stitch,
-  });
-
-  final Color color;
-  final Color outline;
-  final Color stitch;
-
-  @override
-  BoxPainter createBoxPainter([VoidCallback? onChanged]) => _PillPainter(this);
-
-  @override
-  bool operator ==(Object other) =>
-      other is StitchedPill &&
-      other.color == color &&
-      other.outline == outline &&
-      other.stitch == stitch;
-
-  @override
-  int get hashCode => Object.hash(color, outline, stitch);
-}
-
-class _PillPainter extends BoxPainter {
-  _PillPainter(this.pill);
-
-  final StitchedPill pill;
-
-  @override
-  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
-    final size = configuration.size;
-    if (size == null) return;
-    final rect = (offset & size).deflate(6);
-    final border = StitchedBorder(
-      side: BorderSide(color: pill.outline, width: 2),
-      radius: 999,
-      stitch: pill.stitch,
-      inset: 4.5,
-    );
-    canvas.drawPath(border.getOuterPath(rect), Paint()..color = pill.color);
-    border.paint(canvas, rect);
-  }
-}
-
 /// A knitted wool texture behind [child].
 class Woven extends StatelessWidget {
   const Woven({super.key, required this.child});

@@ -199,7 +199,7 @@ void main() {
     await tap(tester, find.text('Skip'));
     expect(find.byType(HintArrow), findsOneWidget);
 
-    await tap(tester, find.text('New message'));
+    await tap(tester, find.byTooltip('New message'));
     await tap(tester, find.byType(BackButton));
     expect(find.text('Inbox'), findsOneWidget);
     expect(find.byType(HintArrow), findsNothing);
@@ -214,7 +214,7 @@ void main() {
     await launch(tester, tutorial: FakeTutorialRepository(failSave: true));
     await tap(tester, find.text('Skip'));
 
-    await tap(tester, find.text('New message'));
+    await tap(tester, find.byTooltip('New message'));
     await tap(tester, find.byType(BackButton));
 
     expect(find.byType(HintArrow), findsNothing);
@@ -319,7 +319,7 @@ void main() {
 
     expect(find.text('Inbox'), findsOneWidget);
     expect(find.textContaining('Nothing has opened yet'), findsOneWidget);
-    expect(find.text('New message'), findsOneWidget);
+    expect(find.byTooltip('New message'), findsOneWidget);
   });
 
   testWidgets('follows the OS light/dark setting', (tester) async {
@@ -625,7 +625,7 @@ void main() {
     testWidgets('coming back after a minute locks before anything is drawn, '
         'and unlocking goes on where it was', (tester) async {
       await launch(tester, appLock: appLock, clock: () => now);
-      await tap(tester, find.text('New message'));
+      await tap(tester, find.byTooltip('New message'));
       await tester.enterText(find.byType(TextField).first, 'A secret');
 
       appLock.result = UnlockResult.cancelled;
@@ -674,7 +674,7 @@ void main() {
         ),
       );
       await launch(tester, appLock: appLock, clock: () => now);
-      await tap(tester, find.text('New message'));
+      await tap(tester, find.byTooltip('New message'));
       expect(handlesBack.last, isTrue);
 
       appLock.result = UnlockResult.cancelled;

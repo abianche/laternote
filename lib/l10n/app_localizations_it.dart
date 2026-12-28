@@ -131,6 +131,22 @@ class AppLocalizationsIt extends AppLocalizations {
   String get homeStartHere => 'Inizia qui';
 
   @override
+  String homeNewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nuove',
+      one: '1 nuova',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeSealedCount(int count) {
+    return '$count in attesa';
+  }
+
+  @override
   String get inboxLoading => 'Caricamento dei messaggi in arrivo…';
 
   @override
@@ -139,6 +155,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get inboxNewHeader => 'Nuovi';
+
+  @override
+  String get inboxForYou => 'Una lettera per te';
+
+  @override
+  String get inboxTapToOpen => 'Tocca la busta per aprirla';
 
   @override
   String get inboxReadHeader => 'Letti';
@@ -199,10 +221,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sealedEmpty =>
-      'Ancora nessun messaggio sigillato. Tocca Nuovo messaggio per scrivere al te del futuro.';
+      'Ancora nessun messaggio sigillato. Tocca il bottone qui sotto per scrivere al te del futuro.';
 
   @override
   String get sealedOpeningSoon => 'Si apre a breve';
+
+  @override
+  String get sealedNext => 'La prossima ad aprirsi';
 
   @override
   String sealedDetails(String letter) {

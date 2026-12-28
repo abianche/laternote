@@ -3,13 +3,16 @@ import 'package:material_ui/material_ui.dart';
 import 'knit.dart';
 import 'stitches.dart';
 
-/// A stitched arrow curving down to whatever sits below its right side,
+/// A stitched arrow curving down to whatever sits below its [tip],
 /// nudging toward it a few times. Still when the OS turns animations off;
 /// decorative and never takes taps.
 class HintArrow extends StatefulWidget {
   const HintArrow({super.key});
 
   static const size = Size(72, 64);
+
+  /// Where its tip is across its width, 0 to 1.
+  static const tip = 0.62;
 
   /// Times it moves down and back before it rests.
   static const _nudges = 4;
@@ -80,7 +83,7 @@ class _ArrowPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     canvas.translate(0, nudge * 6);
-    final tip = Offset(w * 0.62, h * 0.86);
+    final tip = Offset(w * HintArrow.tip, h * 0.86);
     final thread = Path()
       ..moveTo(w * 0.08, h * 0.24)
       ..cubicTo(w * 0.45, h * 0.16, w * 0.66, h * 0.4, tip.dx, tip.dy);

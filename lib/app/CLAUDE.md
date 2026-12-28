@@ -1,6 +1,6 @@
 # App
 
-Starts the app and wires it together: routes, opening letters from notifications, theme and localization setup. Home itself is a two-tab shell (Inbox, Sealed) in `features/home/`.
+Starts the app and wires it together: routes, opening letters from notifications, theme and localization setup. Home itself, in `features/home/`, is a shell with two knitted pockets at the bottom (Inbox, Sealed) and a sewn button between them to write a new letter.
 
 ## Flows
 
@@ -13,7 +13,9 @@ Starts the app and wires it together: routes, opening letters from notifications
 ## Rules and edge cases
 
 - Routes nest under home, so each screen's back button leads to its parent.
-- Home can open on either tab; after sealing it opens on Sealed.
+- Home can open on either tab; after sealing it opens on Sealed. A tap on a pocket or a sideways swipe switches; with OS animations off a tap switches at once.
+- The pockets count new letters (Inbox) and sealed ones (Sealed), with a capsule as one. While a list first loads, or after it fails, its pocket shows no count and no envelopes.
+- The pockets are always visible below the lists and never cover them; snack bars show above them.
 - Every route is behind the [app lock](../features/app_lock/CLAUDE.md). While it is locked, notification taps, quick actions and notices wait for the unlock. A letter file opened meanwhile is added straight away, so a second one can't replace it, but is shown and told only after the unlock.
 - While guests have the phone to write letters for a capsule ([messages](../features/messages/CLAUDE.md)), notification taps, quick actions, notices and showing a received letter wait too, until the owner takes it back.
 - Only home is behind the tutorial gate; a letter opened from a notification isn't.

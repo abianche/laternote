@@ -15,7 +15,7 @@ import 'package:laternote/features/messages/data/available_message.dart';
 import 'package:laternote/features/messages/data/inbox_grouping_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/presentation/inbox_list.dart';
-import 'package:laternote/features/messages/presentation/memory_quilt.dart';
+import 'package:laternote/features/messages/presentation/large_letter.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
 import 'package:laternote/features/notifications/presentation/ready_notification_text.dart';
 import 'package:laternote/l10n/app_localizations.dart';
@@ -119,7 +119,7 @@ void main() {
     await pump(tester);
     await tester.pumpAndSettle();
 
-    final newHeader = tester.getTopLeft(find.text('New')).dy;
+    final newHeader = tester.getTopLeft(find.text('A letter for you')).dy;
     final readHeader = tester.getTopLeft(find.text('Read')).dy;
     final newItem = tester.getTopLeft(find.text('Arrived Mar 1, 2030')).dy;
     final readItem = tester.getTopLeft(find.byType(QuiltPatch)).dy;
@@ -136,6 +136,7 @@ void main() {
     await pump(tester);
     await tester.pumpAndSettle();
 
+    expect(find.byType(LargeLetter), findsNothing);
     expect(find.text('New'), findsNothing);
     expect(find.text('Read'), findsOneWidget);
   });
@@ -172,6 +173,69 @@ void main() {
 
     expect(find.text('Opened m1'), findsOneWidget);
   });
+
+  testWidgets('only the newest new message is large, once', (tester) async {
+    repository.available.addAll([
+      released('newest', sender: 'Ada'),
+      released('older', sender: 'Bob'),
+    ]);
+    await pump(tester);
+    await tester.pumpAndSettle();
+
+    final large = find.byType(LargeLetter);
+    expect(large, findsOneWidget);
+    expect(find.textContaining('Ada'), findsOneWidget);
+    expect(
+      find.descendant(of: large, matching: find.textContaining('Ada')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: large, matching: find.textContaining('Bob')),
+      findsNothing,
+    );
+    expect(find.text('New'), findsOneWidget);
+    expect(find.textContaining('Bob'), findsOneWidget);
+  });
+
+  testWidgets('a new capsule can be the large one', (tester) async {
+    const party = (id: 'party', name: 'Party');
+    repository.available.addAll([
+      released('a', sender: 'Ada', capsule: party),
+      released('b', sender: 'Bob', capsule: party),
+    ]);
+    await pump(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 letters'), findsOneWidget);
+    expect(find.textContaining('Ada'), findsNothing);
+    await tester.tap(find.text('Party'));
+    await tester.pumpAndSettle();
+    expect(find.text('Capsule party'), findsOneWidget);
+  });
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('the large message opens with a screen reader and fits large '
+        'text, $locale', (tester) async {
+      final semantics = tester.ensureSemantics();
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final l10n = lookupAppLocalizations(locale);
+      repository.available.add(released('m1'));
+      await pump(tester, locale: locale, theme: appTheme);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      final letter = find.semantics.byLabel(RegExp('^${l10n.inboxForYou}\n'));
+      expect(letter, isSemantics(isButton: true, hasTapAction: true));
+      tester.semantics.tap(letter);
+      await tester.pumpAndSettle();
+      expect(find.text('Opened m1'), findsOneWidget);
+      semantics.dispose();
+    });
+  }
 
   testWidgets('an error offers retry', (tester) async {
     repository.error = const UnexpectedError();
@@ -568,10 +632,9 @@ void main() {
       expect(tester.getTopLeft(row).dy, closeTo(before, 12));
 
       await tester.pumpAndSettle();
-      // Clear of the New message button.
       expect(
         tester.getRect(find.text('Read again')).bottom,
-        lessThanOrEqualTo(640 - newMessageButtonRoom),
+        lessThanOrEqualTo(640),
       );
       expect(tester.getRect(row).top, greaterThanOrEqualTo(0));
     });

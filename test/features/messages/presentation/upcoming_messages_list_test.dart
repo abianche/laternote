@@ -15,10 +15,12 @@ import 'package:laternote/core/ui/sewn_label.dart';
 import 'package:laternote/features/messages/data/giver_name_repository.dart';
 import 'package:laternote/features/messages/data/letter_file_repository.dart';
 import 'package:laternote/features/messages/data/letters_file.dart';
+import 'package:laternote/features/messages/data/capsule.dart';
 import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/application/upcoming_messages.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/data/scheduled_message.dart';
+import 'package:laternote/features/messages/presentation/large_letter.dart';
 import 'package:laternote/features/messages/presentation/letter_codes_screen.dart';
 import 'package:laternote/features/messages/presentation/upcoming_messages_list.dart';
 import 'package:laternote/l10n/app_localizations.dart';
@@ -97,11 +99,11 @@ void main() {
     expect(find.textContaining('start a new one'), findsOneWidget);
   });
 
-  testWidgets('empty list points to New message', (tester) async {
+  testWidgets('empty list points to the button', (tester) async {
     await pump(tester);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Tap New message'), findsOneWidget);
+    expect(find.textContaining('Tap the button below'), findsOneWidget);
   });
 
   testWidgets('shows delivery and sealed dates, never content', (
@@ -146,6 +148,78 @@ void main() {
     ]);
   });
 
+  group('the next to open', () {
+    ScheduledMessage sealed(String id, DateTime? at, {Capsule? capsule}) =>
+        ScheduledMessage(
+          id: id,
+          scheduledFor: at,
+          openWhen: at == null ? 'Open when sad' : null,
+          timezone: 'Europe/Rome',
+          createdAt: DateTime(2029, 12, 24),
+          capsule: capsule,
+        );
+    Finder inLarge(String text) => find.descendant(
+      of: find.byType(LargeLetter),
+      matching: find.text(text),
+    );
+
+    testWidgets('is large, once, and keeps its label', (tester) async {
+      repository.upcoming.addAll([
+        sealed('a', DateTime(2030, 2)),
+        sealed('b', DateTime(2030, 3)),
+      ]);
+      await pump(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LargeLetter), findsOneWidget);
+      expect(inLarge('Next to open'), findsOneWidget);
+      expect(inLarge('Feb 1, 2030'), findsOneWidget);
+      expect(find.text('Feb 1, 2030'), findsOneWidget);
+      expect(find.text('Mar 1, 2030'), findsOneWidget);
+
+      await pullLabel(tester);
+      expect(find.text('Give'), findsOneWidget);
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      await tester.tap(inDialog('Delete'));
+      await tester.pumpAndSettle();
+      expect(repository.deleted, ['a']);
+      expect(inLarge('Mar 1, 2030'), findsOneWidget);
+    });
+
+    testWidgets('can be one opening soon', (tester) async {
+      repository.upcoming.add(
+        sealed('a', now.subtract(const Duration(minutes: 1))),
+      );
+      await pump(tester);
+      await tester.pumpAndSettle();
+
+      expect(inLarge('Opening soon'), findsOneWidget);
+    });
+
+    testWidgets('can be a capsule', (tester) async {
+      const party = (id: 'party', name: 'Party');
+      repository.upcoming.addAll([
+        sealed('a', DateTime(2030, 2), capsule: party),
+        sealed('b', DateTime(2030, 2), capsule: party),
+      ]);
+      await pump(tester);
+      await tester.pumpAndSettle();
+
+      expect(inLarge('Party'), findsOneWidget);
+      expect(inLarge('2 letters\nFeb 1, 2030'), findsOneWidget);
+    });
+
+    testWidgets('is none of the ones that open when chosen', (tester) async {
+      repository.upcoming.add(sealed('a', null));
+      await pump(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LargeLetter), findsNothing);
+      expect(find.text('Open when sad'), findsOneWidget);
+    });
+  });
+
   testWidgets('list entries show no time zone', (tester) async {
     repository.upcoming.add(
       ScheduledMessage(
@@ -182,7 +256,7 @@ void main() {
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Tap New message'), findsOneWidget);
+    expect(find.textContaining('Tap the button below'), findsOneWidget);
   });
 
   group('delete', () {
@@ -244,7 +318,7 @@ void main() {
 
       expect(repository.deleted, ['m1']);
       expect(find.text('Message deleted.'), findsOneWidget);
-      expect(find.textContaining('Tap New message'), findsOneWidget);
+      expect(find.textContaining('Tap the button below'), findsOneWidget);
     });
 
     testWidgets('a failed delete is explained', (tester) async {
@@ -811,7 +885,7 @@ void main() {
       expect(tester.getSize(find.byType(SewnLabel)).height, open);
     });
 
-    testWidgets('of the last row scrolls clear of the button at home', (
+    testWidgets('of the last row scrolls into view', (
       tester,
     ) async {
       repository.upcoming.addAll([
@@ -830,7 +904,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(tester.getBottomLeft(find.text('Delete')).dy, lessThan(600 - 88));
+      expect(
+        tester.getBottomLeft(find.text('Delete')).dy,
+        lessThanOrEqualTo(600),
+      );
     });
 
     for (final locale in AppLocalizations.supportedLocales) {

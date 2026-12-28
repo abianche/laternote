@@ -181,31 +181,6 @@ ThemeData _knitted(ColorScheme scheme, Knit knit) => ThemeData(
       inset: 7,
     ),
   ),
-  // A mustard patch with ink text, in both modes.
-  tabBarTheme: TabBarThemeData(
-    indicator: StitchedPill(
-      color: knit.glow,
-      outline: knit.outline,
-      stitch: knit.outline.withValues(alpha: 0.6),
-    ),
-    indicatorSize: TabBarIndicatorSize.tab,
-    labelColor: knit.outline,
-    unselectedLabelColor: scheme.onSurfaceVariant,
-    dividerColor: Colors.transparent,
-    labelStyle: fredoka(600, size: 15),
-    unselectedLabelStyle: fredoka(500, size: 15),
-  ),
-  floatingActionButtonTheme: FloatingActionButtonThemeData(
-    backgroundColor: scheme.primary,
-    foregroundColor: scheme.onPrimary,
-    extendedTextStyle: _buttonText,
-    elevation: 3,
-    shape: StitchedBorder(
-      radius: 24,
-      stitch: scheme.onPrimary.withValues(alpha: 0.8),
-      inset: 6,
-    ),
-  ),
   dialogTheme: DialogThemeData(
     backgroundColor: scheme.surfaceContainerLowest,
     shape: StitchedBorder(
