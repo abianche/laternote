@@ -89,6 +89,18 @@ void main() {
     expect(find.textContaining('Nothing sealed yet'), findsOneWidget);
   });
 
+  testWidgets('names both tabs after letters in Italian', (tester) async {
+    await pump(tester, const HomeShell(), locale: const Locale('it'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Arrivate'), findsOneWidget);
+    expect(find.text('Sigillate'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Arrivate')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Sigillate')), findsOneWidget);
+    expect(find.text('In arrivo'), findsNothing);
+    expect(find.text('Sigillati'), findsNothing);
+  });
+
   testWidgets('can open on the sealed tab', (tester) async {
     await pump(tester, const HomeShell(initialTab: HomeTab.sealed));
     await tester.pumpAndSettle();
