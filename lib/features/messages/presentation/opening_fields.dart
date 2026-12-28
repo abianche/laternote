@@ -10,6 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import '../application/message_draft.dart';
 import '../data/letter_opening.dart';
 import 'delivery_format.dart';
+import 'opening_date_screen.dart';
 
 /// When a letter or capsule opens, as chosen in [opening]: "On a date" with its date and time, or "When I
 /// choose" with an "open when…" note. Both are kept in [opening] while the
@@ -56,26 +57,19 @@ class _OpeningFieldsState extends ConsumerState<OpeningFields> {
   }
 
   Future<void> _pickDelivery() async {
-    // Closing a dialog refocuses the field that had focus, reopening the
+    // Closing a route refocuses the field that had focus, reopening the
     // keyboard over the screen.
     FocusManager.instance.primaryFocus?.unfocus();
-    final now = ref.read(clockProvider)();
-    final current = widget.opening.deliverAt;
-    final date = await showDatePicker(
-      context: context,
-      initialDate: current ?? now.add(const Duration(days: 1)),
-      firstDate: DateUtils.dateOnly(now),
-      lastDate: DateTime(now.year + 100),
+    final at = await Navigator.push(
+      context,
+      MaterialPageRoute<DateTime>(
+        // Without iOS's swipe back, which would fight with the tape.
+        fullscreenDialog: true,
+        builder: (_) => OpeningDateScreen(widget.opening.deliverAt),
+      ),
     );
-    if (date == null || !mounted) return;
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(current ?? now),
-    );
-    if (time == null || !mounted) return;
-    widget.onDeliverAt(
-      DateTime(date.year, date.month, date.day, time.hour, time.minute),
-    );
+    if (at == null || !mounted) return;
+    widget.onDeliverAt(at);
     setState(() => _picked = true);
   }
 

@@ -106,6 +106,24 @@ void main() {
     appLock = FakeAppLockRepository();
   });
 
+  testWidgets('a capsule gets its date from the tape measure screen', (
+    tester,
+  ) async {
+    await launch(tester);
+    await tap(tester, find.byTooltip('Guest-book capsule'));
+    await tester.enterText(find.byType(TextFormField).first, 'Wedding');
+    await tap(tester, find.text('Pick a date and time'));
+    await tap(tester, find.text('5 years'));
+    await tap(tester, find.text('Evening'));
+    await tap(tester, find.text('Done'));
+    await tap(tester, find.text('Start the capsule'));
+
+    expect(
+      container.read(guestCapsuleProvider).requireValue!.opening.deliverAt,
+      DateTime(2035, 1, 1, 21),
+    );
+  });
+
   testWidgets('guests write in turn, then all is sealed as one row', (
     tester,
   ) async {
