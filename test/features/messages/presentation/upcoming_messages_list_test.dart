@@ -632,6 +632,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final file = files.shared.single;
+      expect(files.shareOrigin, tester.getRect(find.byType(HungLetter)));
       expect(file.type, LetterFileType.letter);
       expect(file.name, 'Letter from Alessio.laternote');
       expect(
@@ -1250,6 +1251,53 @@ void main() {
         expect(repository.deleted, isEmpty);
       });
     }
+
+    testWidgets('stays when the device is turned, and can still give', (
+      tester,
+    ) async {
+      FlutterSecureStorage.setMockInitialValues({});
+      final files = FakeLetterFileRepository();
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(400, 1400);
+      addTearDown(tester.view.reset);
+      const id = '0b7e2c1a-4f3d-4c2b-9a8e-1d2c3b4a5f6e';
+      repository.upcoming.addAll([
+        for (var day = 1; day <= 6; day++) message('$day', day),
+        message(id, 7),
+      ]);
+      repository.letters.add(
+        LetterRow(
+          id: id,
+          body: 'For you',
+          scheduledFor: DateTime(2030, 6, 7, 9),
+          timezone: 'Europe/Rome',
+          createdAt: DateTime(2029, 12, 7),
+        ),
+      );
+      await pump(
+        tester,
+        extra: [letterFileRepositoryProvider.overrideWithValue(files)],
+      );
+      await tester.pumpAndSettle();
+      await openSheet(tester, 6);
+
+      tester.view.physicalSize = const Size(1400, 400);
+      await tester.pumpAndSettle();
+      // The row itself is far below the screen.
+      expect(find.text('Jun 7, 2030'), findsOneWidget);
+      expect(inSheet('Jun 7, 2030'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Give'));
+      await tester.tap(find.text('Give'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), 'Alessio');
+      await tester.ensureVisible(find.text('Share file'));
+      await tester.tap(find.text('Share file'));
+      await tester.pumpAndSettle();
+      expect(files.shared, hasLength(1));
+      expect(files.shareOrigin, const Rect.fromLTWH(0, 0, 1400, 400));
+    });
 
     testWidgets('stays, and still works, when another letter is gone', (
       tester,

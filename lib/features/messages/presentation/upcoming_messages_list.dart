@@ -196,7 +196,15 @@ class _SealedTile extends ConsumerStatefulWidget {
   ConsumerState<_SealedTile> createState() => _SealedTileState();
 }
 
-class _SealedTileState extends ConsumerState<_SealedTile> {
+class _SealedTileState extends ConsumerState<_SealedTile>
+    with AutomaticKeepAliveClientMixin {
+  /// While its sheet is open, or what was chosen there runs, the row stays
+  /// even if it ends up off the screen, as when the device is turned.
+  bool _busy = false;
+
+  @override
+  bool get wantKeepAlive => _busy;
+
   /// Closes the sheet with this row, e.g. when home is rebuilt on the Inbox.
   final _gone = Completer<void>();
 
@@ -208,6 +216,7 @@ class _SealedTileState extends ConsumerState<_SealedTile> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final _SealedTile(:entry, :spot) = widget;
     final now = ref.watch(clockProvider)();
     final (:title, :subtitle, :note) = sealedText(context, entry, now);
@@ -227,7 +236,7 @@ class _SealedTileState extends ConsumerState<_SealedTile> {
                   title: title,
                   subtitle: subtitle,
                   note: note,
-                  onTap: _showSheet,
+                  onTap: _onTap,
                 ),
                 const Positioned(
                   left: 14,
@@ -246,11 +255,35 @@ class _SealedTileState extends ConsumerState<_SealedTile> {
             title: title,
             subtitle: subtitle,
             note: note,
-            onTap: _showSheet,
+            onTap: _onTap,
           ),
         },
       ),
     );
+  }
+
+  Future<void> _onTap() async {
+    _busy = true;
+    updateKeepAlive();
+    try {
+      await _showSheet();
+    } finally {
+      _busy = false;
+      if (mounted) updateKeepAlive();
+    }
+  }
+
+  /// What is seen of the row, or the list when the row is off the screen,
+  /// where it has no position.
+  Rect _shareOrigin() {
+    Rect rectOf(BuildContext context) {
+      final box = context.findRenderObject()! as RenderBox;
+      return box.localToGlobal(Offset.zero) & box.size;
+    }
+
+    final row = rectOf(context);
+    final list = rectOf(Scrollable.of(context).context);
+    return row.isFinite && row.overlaps(list) ? row.intersect(list) : list;
   }
 
   /// Does what was chosen once the sheet is closed, so that how it went shows
@@ -267,7 +300,9 @@ class _SealedTileState extends ConsumerState<_SealedTile> {
       rowGone: _gone.future,
     );
     if (action == SealedAction.give) {
-      if (mounted) await giveLetter(context, ref, entry.first);
+      if (mounted) {
+        await giveLetter(context, ref, entry.first, origin: _shareOrigin());
+      }
       return;
     }
     switch ((action, entry)) {
