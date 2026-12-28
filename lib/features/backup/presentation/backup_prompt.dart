@@ -34,6 +34,8 @@ Future<bool> _ask(BuildContext context, BackupOffer offer) async {
   final choose = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
+      // Large text on a small screen doesn't fit otherwise.
+      scrollable: true,
       icon: const Icon(Icons.folder_outlined),
       title: Text(l10n.backupPromptTitle),
       content: Text(
