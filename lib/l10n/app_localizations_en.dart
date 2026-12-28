@@ -475,6 +475,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composePlaceHint => 'Where are you writing from?';
 
   @override
+  String get composeAddToLetter => 'Add to the letter';
+
+  @override
+  String get composeVoice => 'Voice';
+
+  @override
+  String get composePhoto => 'Photo';
+
+  @override
+  String get composePlace => 'Place';
+
+  @override
   String get composeAddImage => 'Add an image';
 
   @override
@@ -504,10 +516,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voiceRecord => 'Record a voice message';
 
   @override
-  String get voiceRecording => 'Recording…';
+  String get voiceListening => 'Listening';
 
   @override
-  String get voiceStopRecording => 'Stop recording';
+  String voiceTimeLeft(String time) {
+    return '$time of yarn left';
+  }
+
+  @override
+  String voiceTimeUsed(String time) {
+    return '$time recorded';
+  }
+
+  @override
+  String get voiceCut => 'Cut';
+
+  @override
+  String get voiceCutLabel => 'Cut: stop and keep the recording';
 
   @override
   String get voiceRecordAgain => 'Record again';

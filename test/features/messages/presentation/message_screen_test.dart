@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/ui/envelope.dart';
+import 'package:laternote/core/ui/yarn_ball.dart';
 import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/application/inbox.dart';
 import 'package:laternote/features/messages/data/available_message.dart';
@@ -165,6 +166,10 @@ void main() {
       playback.positionEvents.add(const Duration(seconds: 12));
       await tester.pumpAndSettle();
       expect(find.text('0:12 / 1:05'), findsOneWidget);
+      expect(
+        tester.widget<PlaybackYarn>(find.byType(PlaybackYarn)).value,
+        12 / 65,
+      );
 
       await tester.tap(find.byTooltip('Pause voice message'));
       await tester.pumpAndSettle();

@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/app_error.dart';
 import '../../../core/error_message.dart';
 import '../../../core/limits.dart';
+import '../../../core/ui/knit_tile.dart';
+import '../../../core/ui/yarn_ball.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/compose_controllers.dart';
 import '../application/voice_controllers.dart';
@@ -11,7 +13,7 @@ import 'voice_message.dart';
 
 /// The draft's voice message while it is recorded, then played back with
 /// buttons to record it again or remove it. Shows nothing while there is
-/// none; [VoiceRecordButton] starts one. Reports recording failures, so it
+/// none; [VoiceRecordTile] starts one. Reports recording failures, so it
 /// stays in the tree while compose is shown.
 class VoiceRecorderCard extends ConsumerWidget {
   const VoiceRecorderCard({super.key});
@@ -32,19 +34,9 @@ class VoiceRecorderCard extends ConsumerWidget {
         );
       }
     });
-    final notifier = ref.read(voiceRecorderProvider.notifier);
     final idle = recorder.phase == RecorderPhase.idle;
     if (recorder.phase == RecorderPhase.recording) {
-      return VoiceCard(
-        button: VoiceButton(
-          icon: Icons.stop,
-          tooltip: l10n.voiceStopRecording,
-          onPressed: notifier.stop,
-        ),
-        title: l10n.voiceRecording,
-        position: recorder.elapsed,
-        duration: maxVoiceDuration,
-      );
+      return _RecordingCard(recorder.elapsed);
     }
     // Not while busy: its player has to close before recording starts.
     if (audio != null && idle) {
@@ -69,20 +61,91 @@ class VoiceRecorderCard extends ConsumerWidget {
   }
 }
 
-/// Starts recording the draft's voice message. Off while the recorder is
-/// busy.
-class VoiceRecordButton extends ConsumerWidget {
-  const VoiceRecordButton({super.key});
+/// A ball of yarn that unwinds until [maxVoiceDuration], its thread following
+/// the microphone, and a button to cut it, which keeps the recording. The
+/// times aren't announced as they change: the microphone would pick it up.
+class _RecordingCard extends ConsumerWidget {
+  const _RecordingCard(this.elapsed);
+
+  final Duration elapsed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final left = maxVoiceDuration - elapsed;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.voiceListening, style: theme.textTheme.titleMedium),
+            Text(
+              l10n.voiceTimeLeft(voiceTime(left)),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Consumer(
+              builder: (context, ref, _) => RecordingYarn(
+                left: left.inMilliseconds / maxVoiceDuration.inMilliseconds,
+                levels: MediaQuery.disableAnimationsOf(context)
+                    ? null
+                    : ref.watch(voiceLevelsProvider).value ?? const [],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 8,
+              children: [
+                Text(
+                  voiceTime(elapsed),
+                  semanticsLabel: l10n.voiceTimeUsed(voiceTime(elapsed)),
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+                FilledButton(
+                  onPressed: ref.read(voiceRecorderProvider.notifier).stop,
+                  child: Text(
+                    l10n.voiceCut,
+                    semanticsLabel: l10n.voiceCutLabel,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Starts recording the draft's voice message. Off while the recorder is
+/// busy.
+class VoiceRecordTile extends ConsumerWidget {
+  const VoiceRecordTile({super.key, required this.wide});
+
+  final bool wide;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final idle = ref.watch(
       voiceRecorderProvider.select((r) => r.phase == RecorderPhase.idle),
     );
-    return IconButton.outlined(
-      tooltip: AppLocalizations.of(context).voiceRecord,
-      icon: const Icon(Icons.mic_none),
+    return KnitTile(
+      drawing: TileDrawing.yarn,
+      label: l10n.composeVoice,
+      tooltip: l10n.voiceRecord,
       onPressed: idle ? () => _record(context, ref) : null,
+      wide: wide,
     );
   }
 }

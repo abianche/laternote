@@ -6,11 +6,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/error_message.dart';
 import '../../../core/ui/knit.dart';
 import '../../../core/ui/stitches.dart';
+import '../../../core/ui/yarn_ball.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/voice_controllers.dart';
 
-/// A letter's voice message in a stitched card: a play button and a seam that
-/// is sewn as it plays. Pauses when the app goes to the background. [actions]
+/// A letter's voice message in a stitched card: a play button and a
+/// thread that a sewn button moves along. Pauses when the app goes to the background. [actions]
 /// go below, e.g. to take it off the draft.
 class VoiceMessage extends ConsumerStatefulWidget {
   const VoiceMessage(this.audio, {super.key, this.actions = const []});
@@ -59,45 +60,8 @@ class _VoiceMessageState extends ConsumerState<VoiceMessage>
         ..showSnackBar(SnackBar(content: Text(appErrorText(l10n, error))));
     });
     final notifier = ref.read(provider.notifier);
-    final duration = player.duration;
-    return VoiceCard(
-      button: VoiceButton(
-        icon: player.playing ? Icons.pause : Icons.play_arrow,
-        tooltip: player.playing ? l10n.voicePause : l10n.voicePlay,
-        onPressed: player.playing ? notifier.pause : notifier.play,
-      ),
-      title: l10n.voiceTitle,
-      position: player.position,
-      duration: duration,
-      actions: widget.actions,
-    );
-  }
-}
-
-/// The card shared by playing and recording a voice message. The seam is sewn
-/// up to [position] out of [duration], and neither is written out while
-/// [duration] is null.
-class VoiceCard extends StatelessWidget {
-  const VoiceCard({
-    super.key,
-    required this.button,
-    required this.title,
-    required this.position,
-    required this.duration,
-    this.actions = const [],
-  });
-
-  final Widget button;
-  final String title;
-  final Duration position;
-  final Duration? duration;
-  final List<Widget> actions;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final duration = this.duration;
+    final duration = player.duration;
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -107,35 +71,51 @@ class VoiceCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                button,
+                VoiceButton(
+                  icon: player.playing ? Icons.pause : Icons.play_arrow,
+                  tooltip: player.playing ? l10n.voicePause : l10n.voicePlay,
+                  onPressed: player.playing ? notifier.pause : notifier.play,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(title, style: theme.textTheme.bodyLarge),
-                      const SizedBox(height: 8),
-                      StitchedProgress(
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 12,
+                        children: [
+                          Text(
+                            l10n.voiceTitle,
+                            style: theme.textTheme.bodyLarge,
+                          ),
+                          if (duration != null)
+                            Text(
+                              l10n.voiceProgress(
+                                voiceTime(player.position),
+                                voiceTime(duration),
+                              ),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      PlaybackYarn(
                         duration == null || duration == Duration.zero
                             ? 0
-                            : position.inMilliseconds / duration.inMilliseconds,
+                            : player.position.inMilliseconds /
+                                  duration.inMilliseconds,
                       ),
-                      if (duration != null) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          l10n.voiceProgress(_time(position), _time(duration)),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
                     ],
                   ),
                 ),
               ],
             ),
-            if (actions.isNotEmpty)
-              Wrap(alignment: WrapAlignment.end, children: actions),
+            if (widget.actions.isNotEmpty)
+              Wrap(alignment: WrapAlignment.end, children: widget.actions),
           ],
         ),
       ),
@@ -173,5 +153,5 @@ class VoiceButton extends StatelessWidget {
 }
 
 /// Minutes and seconds, e.g. 1:05.
-String _time(Duration d) =>
+String voiceTime(Duration d) =>
     '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
