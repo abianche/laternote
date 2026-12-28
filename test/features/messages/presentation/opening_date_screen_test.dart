@@ -19,10 +19,6 @@ void main() {
     result = null;
   });
 
-  /// "January 5,", as English full dates write it.
-  String monthDay(DateTime date) =>
-      '${['January', 'February', 'March'][date.month - 1]} ${date.day},';
-
   Future<void> open(
     WidgetTester tester, {
     DateTime? initial,
@@ -272,28 +268,57 @@ void main() {
           .setMockMethodCallHandler(SystemChannels.platform, null),
     );
 
-    testWidgets('moves day by day and vibrates at each month', (tester) async {
-      await open(tester);
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.byType(TapeMeasure)),
-      );
-      await gesture.moveBy(const Offset(-30, 0));
-      vibrations = 0;
-      for (var day = 1; day <= 60; day++) {
-        await gesture.moveBy(const Offset(-TapeMeasure.dayWidth, 0));
-        await tester.pump();
-        expect(
-          find.textContaining(
-            monthDay(addDays(now, day)),
-          ),
-          findsWidgets,
+    for (final (locale, fromNow) in [
+      (
+        const Locale('en'),
+        {
+          1: 'in 1 day',
+          30: 'in 30 days',
+          31: 'in 1 month',
+          45: 'in 1 month, 14 days',
+          59: 'in 2 months',
+        },
+      ),
+      (
+        const Locale('it'),
+        {
+          1: 'tra 1 giorno',
+          30: 'tra 30 giorni',
+          31: 'tra 1 mese',
+          45: 'tra 1 mese, 14 giorni',
+          59: 'tra 2 mesi',
+        },
+      ),
+    ]) {
+      testWidgets('moves day by day and vibrates at each month in $locale', (
+        tester,
+      ) async {
+        await open(tester, locale: locale);
+        final material = MaterialLocalizations.of(
+          tester.element(find.byType(TapeMeasure)),
         );
-      }
-      // February 1 and March 1.
-      expect(vibrations, 2);
-      await gesture.up();
-      await tester.pumpAndSettle();
-    });
+        final gesture = await tester.startGesture(
+          tester.getCenter(find.byType(TapeMeasure)),
+        );
+        await gesture.moveBy(const Offset(-30, 0));
+        vibrations = 0;
+        for (var day = 1; day <= 60; day++) {
+          await gesture.moveBy(const Offset(-TapeMeasure.dayWidth, 0));
+          await tester.pump();
+          expect(
+            find.textContaining(material.formatFullDate(addDays(now, day))),
+            findsOneWidget,
+          );
+          if (fromNow[day] case final text?) {
+            expect(find.text(text), findsOneWidget);
+          }
+        }
+        // February 1 and March 1.
+        expect(vibrations, 2);
+        await gesture.up();
+        await tester.pumpAndSettle();
+      });
+    }
 
     testWidgets('pulled the wrong way chooses nothing', (tester) async {
       await open(tester);
@@ -330,37 +355,43 @@ void main() {
       expect(daysBetween(now, dates.first!), greaterThan(400));
     });
 
-    testWidgets('goes from month to month with a screen reader', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      await open(tester);
-      final tape = find.bySemanticsLabel('Tape measure for the opening date');
-      Future<void> act(SemanticsAction action) async {
-        final node = tester.getSemantics(tape);
-        node.owner!.performAction(node.id, action);
-        await tester.pumpAndSettle();
-      }
+    for (final (locale, february, march) in [
+      (const Locale('en'), 'Friday, February 1, 2030', 'Friday, March 1, 2030'),
+      (const Locale('it'), 'venerdì 1 febbraio 2030', 'venerdì 1 marzo 2030'),
+    ]) {
+      testWidgets('goes from month to month with a screen reader in $locale', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        final l10n = lookupAppLocalizations(locale);
+        await open(tester, locale: locale);
+        final tape = find.bySemanticsLabel(l10n.openingDateTape);
+        Future<void> act(SemanticsAction action) async {
+          final node = tester.getSemantics(tape);
+          node.owner!.performAction(node.id, action);
+          await tester.pumpAndSettle();
+        }
 
-      expect(
-        tester.getSemantics(tape),
-        isSemantics(
-          isSlider: true,
-          value: 'Pick a date and time',
-          hasIncreaseAction: true,
-          hasDecreaseAction: false,
-        ),
-      );
-      await act(SemanticsAction.increase);
-      await act(SemanticsAction.increase);
-      expect(tester.getSemantics(tape).value, 'Friday, March 1, 2030');
-      await act(SemanticsAction.decrease);
-      expect(tester.getSemantics(tape).value, 'Friday, February 1, 2030');
-      await tap(tester, 'Done');
+        expect(
+          tester.getSemantics(tape),
+          isSemantics(
+            isSlider: true,
+            value: l10n.composePickDateTime,
+            hasIncreaseAction: true,
+            hasDecreaseAction: false,
+          ),
+        );
+        await act(SemanticsAction.increase);
+        await act(SemanticsAction.increase);
+        expect(tester.getSemantics(tape).value, march);
+        await act(SemanticsAction.decrease);
+        expect(tester.getSemantics(tape).value, february);
+        await tap(tester, l10n.openingDateDone);
 
-      expect(result, DateTime(2030, 2, 1, 9));
-      semantics.dispose();
-    });
+        expect(result, DateTime(2030, 2, 1, 9));
+        semantics.dispose();
+      });
+    }
   });
 
   for (final locale in AppLocalizations.supportedLocales) {
