@@ -28,13 +28,16 @@ class OpenedFilesRepository implements OpenedFilesFlutterApi {
 
   /// The content of the file last opened with the app, which is then
   /// forgotten, or null when there is none. A file over [maxGiftBytes] is
-  /// refused unread.
+  /// refused unread, and so is one that points into the app's own storage.
   Future<Uint8List?> take() async {
     try {
       return await _host.takeOpenedFile(maxGiftBytes);
     } on PlatformException catch (e) {
-      if (e.code == 'too_large') throw const InvalidLetterFileError();
-      throw const UnexpectedError();
+      throw switch (e.code) {
+        'too_large' || 'refused_address' => const InvalidLetterFileError(),
+        'own_file' => const OwnLetterFileError(),
+        _ => const UnexpectedError(),
+      };
     }
   }
 

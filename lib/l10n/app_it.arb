@@ -282,6 +282,7 @@
   "notificationReadyBody": "Tocca per aprire.",
   "notificationChannelName": "Messaggi pronti",
   "errorInvalidLetterFile": "Questa non è una lettera di Laternote, oppure è danneggiata. Non è stato aggiunto nulla.",
+  "errorOwnLetterFile": "Questo file arriva da Laternote stessa, quindi non è stato aggiunto. Per dare la lettera a qualcuno, condividila con un'altra app.",
   "validationSenderEmpty": "Scrivi da chi arriva la lettera.",
   "validationSenderTooLong": "Resta sotto i {max} caratteri per il nome.",
   "inboxFrom": "Da {sender}, scritto il {date}",

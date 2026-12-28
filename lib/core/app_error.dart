@@ -43,6 +43,11 @@ final class InvalidLetterFileError extends AppError {
   const InvalidLetterFileError();
 }
 
+/// A file to receive that Laternote itself shared; it was refused unread.
+final class OwnLetterFileError extends AppError {
+  const OwnLetterFileError();
+}
+
 /// A picked image that can't be attached: unreadable, or too large even
 /// after scaling down.
 final class ImageError extends AppError {

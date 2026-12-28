@@ -1697,6 +1697,12 @@ abstract class AppLocalizations {
   /// **'This isn\'t a Laternote letter, or it\'s damaged. Nothing was added.'**
   String get errorInvalidLetterFile;
 
+  /// No description provided for @errorOwnLetterFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This file comes from Laternote itself, so it wasn\'t added. To give the letter, share it with another app.'**
+  String get errorOwnLetterFile;
+
   /// No description provided for @validationSenderEmpty.
   ///
   /// In en, this message translates to:

@@ -1006,6 +1006,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Questa non è una lettera di Laternote, oppure è danneggiata. Non è stato aggiunto nulla.';
 
   @override
+  String get errorOwnLetterFile =>
+      'Questo file arriva da Laternote stessa, quindi non è stato aggiunto. Per dare la lettera a qualcuno, condividila con un\'altra app.';
+
+  @override
   String get validationSenderEmpty => 'Scrivi da chi arriva la lettera.';
 
   @override

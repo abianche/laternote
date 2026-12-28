@@ -1,6 +1,6 @@
 # Messages
 
-Writing, sealing, listing, opening and deleting letters, printing opened ones, moving them to and from a file, giving them to someone else, and collecting a group's letters on one phone in a guest-book capsule. Letters open at a date or, sealed with an "open when…" note, whenever the user chooses. Owns the one unsealed draft, the one capsule still collecting letters, the writing prompts and their on/off setting, the sealed letters (`MessagesRepository` is the only code that touches them), the attached image, voice message and place, the export and letter file formats, and the native code that receives letter files opened with the app. Home's Inbox (with its quilt of read letters) and Sealed tabs, the compose, review, letter and capsule screens, the Writing prompts, Export, Import, Open a letter file and Scan a letter rows in Settings, and the screens that show and scan QR codes are built here.
+Writing, sealing, listing, opening and deleting letters, printing opened ones, moving them to and from a file, giving them to someone else, and collecting a group's letters on one phone in a guest-book capsule. Letters open at a date or, sealed with an "open when…" note, whenever the user chooses. Owns the one unsealed draft, the one capsule still collecting letters, the writing prompts and their on/off setting, the sealed letters (`MessagesRepository` is the only code that touches them), the attached image, voice message and place, the export and letter file formats, and the native code that receives letter files opened with the app or, on Android, shared to it. Home's Inbox (with its quilt of read letters) and Sealed tabs, the compose, review, letter and capsule screens, the Writing prompts, Export, Import, Open a letter file and Scan a letter rows in Settings, and the screens that show and scan QR codes are built here.
 
 ## Flows
 
@@ -26,7 +26,7 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 - **Import:** pick a file → read the whole file → add the letters whose ID isn't stored yet, in one transaction → refresh lists and sync notifications → say how many were added.
 - **Give:** the sheet of an own letter in Sealed → Give → a dialog says the letter won't be encrypted, asks who it's from (the last name used is suggested) and offers Share file or Show QR code → check the name → read the letter, refusing it if it is ready or was received → write the letter file → share sheet with a file named after the sender and a message with the opening date, store links and how to open the file from a chat, or the file as QR codes on screen until "They have it" → "Keep your copy?": Keep leaves it sealed, Remove deletes it as a sealed letter.
 - **Scan:** Scan a letter in Settings → the camera opens, with the system prompt the first time; if denied, say how to turn it on and offer the device settings → read the QR codes, showing how many of the letter's are read → once it has them all, close and receive the letter file they hold, as below.
-- **Receive:** a letter file opened with the app ([app](../../app/CLAUDE.md)), picked with Open a letter file or scanned → read it → add it if its ID isn't stored yet → refresh lists and sync notifications → say who it's from and when it opens, or that it is already here → if added, go to Sealed, or the Inbox if it is already ready.
+- **Receive:** a letter file opened with the app or, on Android, shared to it ([app](../../app/CLAUDE.md)), picked with Open a letter file or scanned → read it → add it if its ID isn't stored yet → refresh lists and sync notifications → say who it's from and when it opens, or that it is already here → if added, go to Sealed, or the Inbox if it is already ready.
 
 ## Rules and edge cases
 
@@ -86,12 +86,14 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 - A letter with an image or voice message can't be given as QR codes. Show QR code then looks unavailable but stays tappable: a tap says why in a snack bar and keeps the dialog open, and screen readers read the reason with the button. The dialog has its own scaffold so the snack bar shows above its barrier and the keyboard; a tap outside still cancels. Only whether it has one is looked up, when Give is tapped.
 - Leaving the QR codes without "They have it" counts as not given, so "Keep your copy?" isn't asked.
 - The camera is used only while scanning, and its frames are read on the device and never kept. `LetterCameraRepository` sets up the camera, and only the scan and QR code screens use `flutter_zxing`'s widgets.
+- On Android an opened or shared file is read only from a `content` address of another app. Any other address is refused as not a letter, and one of Laternote's own providers (the share and print plugins add them) with a message saying the file comes from Laternote itself; neither is read. So sharing an own letter back to Laternote on the same phone is refused, not "already here".
 - Opened files are received one at a time, in order, also when one is picked meanwhile.
 - The file, image, voice, share and print plugins are each used by one repository, which turns their failures into app errors. `OpenedFilesRepository` is the only code that talks to the native side receiving opened files: the file is read off the main thread, refused over the cap before it is read, and on iOS the copy the system made is deleted.
 - Every change to the stored letters (a seal, import, received letter, delete, first open, or a reply saved or deleted) tells [Backup](../backup/CLAUDE.md), which writes it later and never fails the change. New code that changes letters must do the same.
 
 ## Why
 
+- Android reads an opened file with Laternote's own access, so without the address check another app could choose one of its private files to be read. The check asks Android who owns the provider rather than listing names, so it covers both flavors and any plugin added later.
 - A capsule's ID and name are on each of its letters rather than in a table of their own, so exports, backups and deleting work letter by letter as for any other (decisions log, 2026-12-26). The lists bundle them by that ID, so a capsule with many guests doesn't flood the Inbox.
 - Seal and what can be added are in a bar rather than below the letter, where a photo pushed them off the screen (decisions log, 2026-12-28).
 - When a letter opens and the needle are both in sight on review, because below a long letter or a photo they had to be scrolled to (decisions log, 2026-12-28).
@@ -122,4 +124,4 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 - [App lock](../app_lock/CLAUDE.md): confirms the owner when guest mode ends.
 - [Settings](../settings/CLAUDE.md): hosts the Writing prompts, Export, Import, Open a letter file and Scan a letter rows.
 - [Backup](../backup/CLAUDE.md): backs up every letter in the export format after each change, and adds the letters of a backup found in a picked folder.
-- [App](../../app/CLAUDE.md): receives letter files opened with the app, shows the outcome and goes to the letter's tab.
+- [App](../../app/CLAUDE.md): receives letter files opened with the app or shared to it, shows the outcome and goes to the letter's tab.
