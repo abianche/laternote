@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:laternote/app/theme.dart';
 import 'package:laternote/core/app_error.dart';
 import 'package:laternote/core/ui/button_seal.dart';
@@ -47,12 +48,25 @@ void main() {
           const AsyncData('Europe/Rome'),
         ),
       ],
-      child: MaterialApp(
+      child: MaterialApp.router(
         theme: theme,
         locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: shell,
+        routerConfig: GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, _) => shell,
+              routes: [
+                GoRoute(
+                  path: 'compose',
+                  builder: (_, _) => const Text('Compose'),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -219,12 +233,13 @@ void main() {
           expect(sealedPocket, isSemantics(isSelected: true));
           expect(find.text(l10n.sealedNext), findsOneWidget);
 
-          expect(
-            find.semantics.byPredicate(
-              (node) => node.tooltip == l10n.homeNewMessage,
-            ),
-            isSemantics(isButton: true, hasTapAction: true),
+          final button = find.semantics.byPredicate(
+            (node) => node.tooltip == l10n.homeNewMessage,
           );
+          expect(button, isSemantics(isButton: true, hasTapAction: true));
+          tester.semantics.tap(button);
+          await tester.pumpAndSettle();
+          expect(find.text('Compose'), findsOneWidget);
           semantics.dispose();
         });
       }
