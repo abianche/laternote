@@ -4,16 +4,16 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 
 ## Flows
 
-- **Compose:** the draft is restored, with a card for each of its voice message, image and place, and a tile for each one it lacks → edits are autosaved on the device, and a pending edit is saved when the app goes to the background → "Seal…" checks the text and place and opens the review screen.
+- **Compose:** the draft is restored, with a card for each of its voice message, image and place; the bar at the bottom adds the others → edits are autosaved on the device, and a pending edit is saved when the app goes to the background → "Seal…", in the same bar, checks the text and place, scrolls to the first that isn't valid, or opens the review screen.
 - **Writing prompt:** compose opens on an empty letter with prompts on → a card above the paper shows a question picked at random → "Another" picks a different one, the close button hides it → the first keystroke hides it until compose opens again.
 - **Seal:** review → choose "On a date" and pick the time, or "When I choose" and write an "open when…" note (saved with the draft, so Edit and a restart keep them) → drag the needle across the strip, which sews the envelope's button on → at the end, check the time or note, showing the error on review → check text, place and time or note again → insert the letter with the device's time zone → refresh the Sealed list, sync notifications and back up → delete the draft → offer notifications while the user hasn't decided (only for a letter with a date), offer a backup folder when it is time to ([Backup](../backup/CLAUDE.md)), and go to the Sealed tab.
 - **Choose the date:** the date card on review or the capsule's page → a screen with a tape measure to pull, shortcuts (1 month, 6 months, 1 year, 5 years from today), a day less or more, morning, afternoon and evening, and "Pick the date" for an exact date and time, each a field that opens a calendar or a clock → Done checks that it is in the future and takes it back; leaving any other way keeps the date as it was.
 - **Guest-book capsule:** home's app bar → name it and choose when it opens, as on review → guest mode: "Write a letter" → a guest writes text and a name → Done saves it on the device and shows the page to pass the phone on → the owner takes the phone back → hand it to guests again, change when it opens, discard it, or sew it shut as on review → check the time or note → insert every letter in one transaction → refresh the Sealed list, sync notifications and back up → delete the capsule in progress → the same offers as after a seal, and the Sealed tab.
 - **Open a capsule:** a new capsule's row in the Inbox, or its "open when…" row in Sealed, outside the label, after confirming, which makes all its letters ready → record the first open of them all together → list them by who wrote them → tap one to read it, and back returns to the list.
 - **Discard:** confirm → delete the draft, its image and its voice message from the device → home.
-- **Add a place:** the Place tile → the place field, focused → leaving it blank turns it back into the tile.
-- **Attach an image:** pick a photo → it comes back scaled down → reject it if too large or unreadable, with Retry → save it with the draft. Until it is attached a card with a spinner takes its tile's place, and "Seal…" and Discard are off.
-- **Record a voice message:** the Voice tile → if the microphone isn't allowed yet, explain why, then show the system prompt; if denied, say how to turn it on and offer the device settings → a ball of yarn unwinds while recording → Cut → save it with the draft → play it back, record again or remove it.
+- **Add a place:** Place in compose's bar → the place field, focused → leaving it blank removes it.
+- **Attach an image:** pick a photo → it comes back scaled down → reject it if too large or unreadable, with Retry → save it with the draft. Until it is attached a card with a spinner shows where it will be, and "Seal…" and Discard are off.
+- **Record a voice message:** Voice in compose's bar → if the microphone isn't allowed yet, explain why, then show the system prompt; if denied, say how to turn it on and offer the device settings → a ball of yarn unwinds while recording → Cut → save it with the draft → play it back, record again or remove it.
 - **See a sealed letter's details:** the tab at the edge of a Sealed row → its label is pulled out, with the wait as a growing scarf (only with a date), the opening time, when it was sealed, who wrote a received one, Give and Delete → the tab again, or another row's, tucks it back in.
 - **Delete a sealed letter:** its label in Sealed → Delete → confirm → delete only if the letter isn't ready → refresh the list, also on failure → cancel its notification.
 - **Delete an opened letter:** letter screen → confirm, saying it can't be undone and that exports and device backups keep their copies → delete only if the letter is ready and opened → refresh the Inbox, also on failure → clear its notification → go home.
@@ -30,7 +30,8 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 
 ## Rules and edge cases
 
-- Compose offers the voice message, image and place as three named tiles under the letter, and shows a card only once one is added, being recorded or being attached. Removing it brings its tile back; with all three added the tiles and their heading are gone. Tiles are a third of the width each, or below each other with large text.
+- Compose's bar holds Voice, Photo, Place and "Seal…", and stays at the bottom of the screen, above the keyboard. An item already in the letter is marked and, instead of adding another, scrolls to its card; removing it clears the mark. A card shows only once its item is added, being recorded or being attached, and is then scrolled into view; a recording's shows its Cut button first. The bar also says when the draft isn't saved, so that is seen without scrolling.
+- "Seal…" goes below the three items when it doesn't fit beside them, as with large text. When the keyboard leaves less than 340 dp, the items are only icons, still named to screen readers, and the bar's text stops growing at 1.3x, so there is room to see what is being written.
 - A letter's text can't be blank and holds at most 20,000 characters; a place holds at most 80 and is trimmed, with blank meaning none. Lengths count code points, as the database checks do.
 - The delivery time must still be in the future when sealing, not only when reviewing. It is stored in UTC with the zone at writing time, and shown in the device's current zone, whose name never appears next to a date or time.
 - No date is chosen until the user picks one. A new date opens at 9:00; a time already chosen is kept while the date changes. If that time has passed on today's date, the next of 9:00, 15:00 and 21:00 is used, and from 21:00 on today needs an exact time. The tape reaches 10 years, a picked date up to 100; past the tape's end it rests there, and pulling it starts from 10 years.
@@ -52,7 +53,7 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 - Once the insert succeeds the letter counts as sealed even if deleting the draft fails, so it is never sealed twice. A failed notification never fails a seal.
 - Sewing is the confirmation, for a letter and a capsule: only dragging the needle to the end seals. Letting go earlier pulls the thread out and seals nothing, and a tap only nudges the needle. The screen reader action, or Enter on a hardware keyboard, seals straight away, also a capsule. A capsule with no letters can't be sewn.
 - Back and every control are off while sealing. If a check or the save fails, the thread comes out, the reason is scrolled into sight and everything is as it was, ready to try again.
-- A failed draft save leaves the draft editable and sealable; compose says it isn't saved until its text, image and voice message all are (review says so too when picking the time or writing the note fails to save), and the next edit retries whichever failed.
+- A failed draft save leaves the draft editable and sealable; compose says so in its bar until its text, image and voice message all are (review says so too when picking the time or writing the note fails to save), and the next edit retries whichever failed.
 - A draft that can't be read, including one the device can no longer decrypt, is deleted. If the OS empties the cache the draft loses only its image and voice message.
 - Failing to record the first open never blocks reading; the letter stays new until the next open. A tap skips the opening animation.
 - A letter has at most one reply: plain text, trimmed, never blank, at most 2,000 characters, saved with its time. Once saved it can't be edited, only deleted and written again, which gives it a new time; the form says so. Received letters and a capsule's can't be replied to.
@@ -88,6 +89,7 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 ## Why
 
 - A capsule's ID and name are on each of its letters rather than in a table of their own, so exports, backups and deleting work letter by letter as for any other (decisions log, 2026-12-26). The lists bundle them by that ID, so a capsule with many guests doesn't flood the Inbox.
+- Seal and what can be added are in a bar rather than below the letter, where a photo pushed them off the screen (decisions log, 2026-12-28).
 - Drafts stay on the device and sealing is a separate step, so people can take their time while sealed letters stay final (decisions log, 2026-11-18).
 - The image and voice message live in the letter's row, so they are sealed, backed up, exported and deleted with the letter; the draft's stay in the cache to keep them out of backups (decisions log, 2026-12-04 and 2026-12-08).
 - Sound levels aren't saved with a voice message, so the thread is even on playback (decisions log, 2026-12-28).
@@ -111,7 +113,7 @@ Writing, sealing, listing, opening and deleting letters, printing opened ones, m
 
 - [Notifications](../notifications/CLAUDE.md): synced after sealing, deleting and importing; offered after a seal.
 - [App](../../app/CLAUDE.md): routes, and opening a letter from a notification.
-- [Drawn UI](../../core/ui/CLAUDE.md): envelopes, letter paper, date patches, the tape measure, the needle that seals, the sewn label, the growing scarf, the thread of time, the ball of yarn, the tiles and the sewn button.
+- [Drawn UI](../../core/ui/CLAUDE.md): envelopes, letter paper, date patches, the tape measure, the needle that seals, the sewn label, the growing scarf, the thread of time, the ball of yarn and the sewn button.
 - [App lock](../app_lock/CLAUDE.md): confirms the owner when guest mode ends.
 - [Settings](../settings/CLAUDE.md): hosts the Writing prompts, Export, Import, Open a letter file and Scan a letter rows.
 - [Backup](../backup/CLAUDE.md): backs up every letter in the export format after each change, and adds the letters of a backup found in a picked folder.

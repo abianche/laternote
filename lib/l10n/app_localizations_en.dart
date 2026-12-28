@@ -475,9 +475,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composePlaceHint => 'Where are you writing from?';
 
   @override
-  String get composeAddToLetter => 'Add to the letter';
-
-  @override
   String get composeVoice => 'Voice';
 
   @override
@@ -494,6 +491,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get composeAddPlace => 'Add a place';
+
+  @override
+  String get composeShowVoice => 'Show the voice message';
+
+  @override
+  String get composeShowImage => 'Show the image';
+
+  @override
+  String get composeShowPlace => 'Show the place';
+
+  @override
+  String get composeInLetter => 'in the letter';
 
   @override
   String get composeRemoveImage => 'Remove image';

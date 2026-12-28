@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,24 +8,50 @@ import 'package:go_router/go_router.dart';
 import '../../../app/routes.dart';
 import '../../../core/error_message.dart';
 import '../../../core/limits.dart';
-import '../../../core/ui/knit_tile.dart';
+import '../../../core/ui/form_widgets.dart';
 import '../../../core/ui/letter_paper.dart';
 import '../../../core/ui/stitches.dart';
 import '../../../core/ui/knit.dart';
-import '../../../core/ui/button_seal.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/compose_controllers.dart';
 import '../application/message_draft.dart';
 import '../application/voice_controllers.dart';
 import '../application/writing_prompts.dart';
+import 'compose_bar.dart';
 import 'letter_image.dart';
 import 'voice_recorder_card.dart';
 import 'writing_prompt_card.dart';
 
 /// Edits the device-local draft. "Seal…" leads to the review screen, where
-/// the user seals it.
+/// the user seals it. It stays in a bar at the bottom, with what can be added
+/// to the letter.
 class ComposeScreen extends ConsumerWidget {
   const ComposeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final draft = ref.watch(composeDraftProvider);
+    return switch (draft) {
+      AsyncData() => const _ComposeForm(),
+      _ => Scaffold(
+        appBar: const _ComposeAppBar(),
+        body: Woven(
+          child: Center(
+            child: draft.hasError
+                ? Text(errorMessage(context, draft)!)
+                : const CircularProgressIndicator(),
+          ),
+        ),
+      ),
+    };
+  }
+}
+
+class _ComposeAppBar extends ConsumerWidget implements PreferredSizeWidget {
+  const _ComposeAppBar();
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   Future<void> _discard(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
@@ -57,26 +86,17 @@ class ComposeScreen extends ConsumerWidget {
     // gone.
     final attaching = ref.watch(attachImageControllerProvider).isLoading;
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.composeTitle),
-        actions: [
-          IconButton(
-            tooltip: l10n.composeDiscardTooltip,
-            icon: const Icon(Icons.delete_outline),
-            onPressed: draft.hasValue && !attaching
-                ? () => _discard(context, ref)
-                : null,
-          ),
-        ],
-      ),
-      body: Woven(
-        child: switch (draft) {
-          AsyncData() => const _ComposeForm(),
-          AsyncError() => Center(child: Text(errorMessage(context, draft)!)),
-          _ => const Center(child: CircularProgressIndicator()),
-        },
-      ),
+    return AppBar(
+      title: Text(l10n.composeTitle),
+      actions: [
+        IconButton(
+          tooltip: l10n.composeDiscardTooltip,
+          icon: const Icon(Icons.delete_outline),
+          onPressed: draft.hasValue && !attaching
+              ? () => _discard(context, ref)
+              : null,
+        ),
+      ],
     );
   }
 }
@@ -90,6 +110,10 @@ class _ComposeForm extends ConsumerStatefulWidget {
 
 class _ComposeFormState extends ConsumerState<_ComposeForm> {
   final _formKey = GlobalKey<FormState>();
+  final _letterKey = GlobalKey();
+  final _voiceKey = GlobalKey();
+  final _imageKey = GlobalKey();
+  final _placeKey = GlobalKey();
   late final _bodyController = TextEditingController(
     text: ref.read(composeDraftProvider).requireValue.body,
   );
@@ -98,7 +122,7 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
   late final TextEditingController _placeController;
   late final AppLifecycleListener _lifecycle;
 
-  /// Whether the place card is shown: opened from its tile or restored
+  /// Whether the place card is shown: opened from the bar or restored
   /// with the draft. Only leaving it blank closes it, so clearing it while
   /// typing doesn't.
   late bool _placeOpen;
@@ -130,7 +154,7 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
     super.dispose();
   }
 
-  /// Turns a place card left blank back into its tile.
+  /// Closes a place card left blank.
   void _closePlace() {
     if (_placeController.text.isNotEmpty) {
       _placeController.clear();
@@ -139,9 +163,36 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
     setState(() => _placeOpen = false);
   }
 
-  /// Checks the text and place; when the letter opens is chosen on review.
+  void _openPlace() {
+    setState(() => _placeOpen = true);
+    unawaited(revealAfterBuild(_placeKey));
+  }
+
+  /// While recording, the button that ends it is at the card's end.
+  void _showVoice() {
+    final recording =
+        ref.read(voiceRecorderProvider).phase == RecorderPhase.recording;
+    unawaited(revealAfterBuild(_voiceKey, end: recording));
+  }
+
+  /// Shows the card of an [image] just added, once its height is known.
+  Future<void> _showImage(Uint8List image) async {
+    // One that can't be decoded gets the card's placeholder.
+    await precacheImage(MemoryImage(image), context, onError: (_, _) {});
+    await revealAfterBuild(_imageKey);
+  }
+
+  /// Checks the text and place, showing the first that isn't valid; when the
+  /// letter opens is chosen on review.
   void _review() {
-    if (_formKey.currentState!.validate()) context.go(Routes.composeReview);
+    if (_formKey.currentState!.validate()) {
+      context.go(Routes.composeReview);
+      return;
+    }
+    FocusManager.instance.primaryFocus?.unfocus();
+    final bodyValid = validateBody(_bodyController.text) == null;
+    // The error is below the field.
+    unawaited(revealAfterBuild(bodyValid ? _placeKey : _letterKey, end: true));
   }
 
   @override
@@ -151,10 +202,7 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
     final knit = Knit.of(context);
     final draft = ref.watch(composeDraftProvider).requireValue;
     final saveFailed = ref.watch(draftSaveFailedProvider);
-    final recording = ref.watch(
-      voiceRecorderProvider.select((r) => r.phase != RecorderPhase.idle),
-    );
-    final attaching = ref.watch(attachImageControllerProvider);
+    final attaching = ref.watch(attachImageControllerProvider).isLoading;
     final hasVoice =
         ref.watch(
           voiceRecorderProvider.select(
@@ -162,12 +210,21 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
           ),
         ) ||
         draft.audio != null;
-    final placeShown = _placeOpen;
     final showPrompt =
         _untouched &&
         ref.watch(writingPromptsEnabledProvider).value == true &&
         ref.watch(writingPromptProvider) != null;
+    ref.listen(voiceRecorderProvider.select((r) => r.phase), (_, next) {
+      if (next == RecorderPhase.recording) _showVoice();
+    });
+    ref.listen(composeDraftProvider.select((d) => d.value?.image), (
+      previous,
+      next,
+    ) {
+      if (previous == null && next != null) unawaited(_showImage(next));
+    });
     ref.listen(attachImageControllerProvider, (_, next) {
+      if (next.isLoading) unawaited(revealAfterBuild(_imageKey));
       if (errorMessage(context, next) case final message?) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -181,11 +238,11 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
       }
     });
 
-    return Form(
+    final form = Form(
       key: _formKey,
       // Not a lazy list: the status line below the letter is always built.
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -209,6 +266,7 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
                   : const SizedBox(width: double.infinity),
             ),
             LetterPaper(
+              key: _letterKey,
               child: TextFormField(
                 controller: _bodyController,
                 style: knit.letter,
@@ -237,140 +295,55 @@ class _ComposeFormState extends ConsumerState<_ComposeForm> {
                 },
               ),
             ),
+            if (!saveFailed) ...[
+              const SizedBox(height: 12),
+              Text(
+                l10n.composeSavedLocally,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
             const SizedBox(height: 16),
-            // Each card shows once its item is added; until then its tile
-            // is below.
-            const VoiceRecorderCard(),
+            // Each card shows once its item is added, from the bar.
+            VoiceRecorderCard(key: _voiceKey),
             if (hasVoice) const SizedBox(height: 16),
             if (draft.image case final image?) ...[
               LetterImage(
+                key: _imageKey,
                 image,
                 onRemove: () =>
                     ref.read(composeDraftProvider.notifier).setImage(null),
               ),
               const SizedBox(height: 16),
-            ] else if (attaching.isLoading) ...[
-              const _AddingImageCard(),
+            ] else if (attaching) ...[
+              _AddingImageCard(key: _imageKey),
               const SizedBox(height: 16),
             ],
-            if (placeShown) ...[
+            if (_placeOpen)
               _PlaceCard(
+                key: _placeKey,
                 controller: _placeController,
-                // Shown blank only when opened from its tile.
+                // Shown blank only when opened from the bar.
                 autofocus: draft.sealedPlace == null,
                 onLeftBlank: _closePlace,
               ),
-              const SizedBox(height: 16),
-            ],
-            if (!hasVoice ||
-                draft.image == null && !attaching.isLoading ||
-                !placeShown) ...[
-              _AttachmentTiles(
-                voice: !hasVoice,
-                onAddImage: draft.image == null && !attaching.isLoading
-                    ? ref.read(attachImageControllerProvider.notifier).pick
-                    : null,
-                onAddPlace: placeShown
-                    ? null
-                    : () => setState(() => _placeOpen = true),
-              ),
-              const SizedBox(height: 16),
-            ],
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              // What is being recorded or attached isn't in the draft yet.
-              onPressed: recording || attaching.isLoading ? null : _review,
-              // A cream disc so the red sewn button shows on the red one.
-              icon: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.onPrimary,
-                  shape: BoxShape.circle,
-                ),
-                child: const Padding(
-                  padding: EdgeInsets.all(1),
-                  child: ButtonSeal(size: 22),
-                ),
-              ),
-              label: Text(l10n.composeSeal),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              saveFailed ? l10n.composeSaveFailed : l10n.composeSavedLocally,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: saveFailed
-                    ? theme.colorScheme.error
-                    : theme.colorScheme.onSurfaceVariant,
-              ),
-              textAlign: TextAlign.center,
-            ),
           ],
         ),
       ),
     );
-  }
-}
-
-/// A tile for each thing the letter doesn't have yet: the voice message if
-/// [voice], the image and the place unless their callback is null. Side by
-/// side, each a third wide, or below each other with large text.
-class _AttachmentTiles extends StatelessWidget {
-  const _AttachmentTiles({
-    required this.voice,
-    required this.onAddImage,
-    required this.onAddPlace,
-  });
-
-  final bool voice;
-  final VoidCallback? onAddImage;
-  final VoidCallback? onAddPlace;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final wide = MediaQuery.textScalerOf(context).scale(14) > 14 * 1.3;
-    final tiles = [
-      if (voice) VoiceRecordTile(wide: wide),
-      if (onAddImage case final onAddImage?)
-        KnitTile(
-          drawing: TileDrawing.photo,
-          label: l10n.composePhoto,
-          tooltip: l10n.composeAddImage,
-          onPressed: onAddImage,
-          wide: wide,
-        ),
-      if (onAddPlace case final onAddPlace?)
-        KnitTile(
-          drawing: TileDrawing.place,
-          label: l10n.composePlace,
-          tooltip: l10n.composeAddPlace,
-          onPressed: onAddPlace,
-          wide: wide,
-        ),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          header: true,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-            child: Text(
-              l10n.composeAddToLetter,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-          ),
-        ),
-        if (wide)
-          Column(spacing: 8, children: tiles)
-        else
-          Row(
-            spacing: 8,
-            children: [
-              for (final tile in tiles) Expanded(child: tile),
-              for (var i = tiles.length; i < 3; i++) const Spacer(),
-            ],
-          ),
-      ],
+    return Scaffold(
+      appBar: const _ComposeAppBar(),
+      body: Woven(child: form),
+      bottomNavigationBar: ComposeBar(
+        placeOpen: _placeOpen,
+        onAddPlace: _openPlace,
+        onShowVoice: _showVoice,
+        onShowImage: () => revealAfterBuild(_imageKey),
+        onShowPlace: () => revealAfterBuild(_placeKey),
+        onSeal: _review,
+      ),
     );
   }
 }
@@ -379,6 +352,7 @@ class _AttachmentTiles extends StatelessWidget {
 /// on the card edits it. Optional; leaving it blank calls [onLeftBlank].
 class _PlaceCard extends ConsumerStatefulWidget {
   const _PlaceCard({
+    super.key,
     required this.controller,
     required this.autofocus,
     required this.onLeftBlank,
@@ -483,7 +457,7 @@ class _PlaceCardState extends ConsumerState<_PlaceCard> {
 
 /// A stitched card with a spinner while the picked image is being added.
 class _AddingImageCard extends StatelessWidget {
-  const _AddingImageCard();
+  const _AddingImageCard({super.key});
 
   @override
   Widget build(BuildContext context) {

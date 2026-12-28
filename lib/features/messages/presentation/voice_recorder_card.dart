@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/app_error.dart';
 import '../../../core/error_message.dart';
 import '../../../core/limits.dart';
-import '../../../core/ui/knit_tile.dart';
 import '../../../core/ui/yarn_ball.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/compose_controllers.dart';
@@ -13,7 +12,7 @@ import 'voice_message.dart';
 
 /// The draft's voice message while it is recorded, then played back with
 /// buttons to record it again or remove it. Shows nothing while there is
-/// none; [VoiceRecordTile] starts one. Reports recording failures, so it
+/// none; [recordVoice] starts one. Reports recording failures, so it
 /// stays in the tree while compose is shown.
 class VoiceRecorderCard extends ConsumerWidget {
   const VoiceRecorderCard({super.key});
@@ -44,7 +43,7 @@ class VoiceRecorderCard extends ConsumerWidget {
         audio,
         actions: [
           TextButton.icon(
-            onPressed: () => _record(context, ref),
+            onPressed: () => recordVoice(context, ref),
             icon: const Icon(Icons.mic_none),
             label: Text(l10n.voiceRecordAgain),
           ),
@@ -127,30 +126,9 @@ class _RecordingCard extends ConsumerWidget {
   }
 }
 
-/// Starts recording the draft's voice message. Off while the recorder is
-/// busy.
-class VoiceRecordTile extends ConsumerWidget {
-  const VoiceRecordTile({super.key, required this.wide});
-
-  final bool wide;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final idle = ref.watch(
-      voiceRecorderProvider.select((r) => r.phase == RecorderPhase.idle),
-    );
-    return KnitTile(
-      drawing: TileDrawing.yarn,
-      label: l10n.composeVoice,
-      tooltip: l10n.voiceRecord,
-      onPressed: idle ? () => _record(context, ref) : null,
-      wide: wide,
-    );
-  }
-}
-
-void _record(BuildContext context, WidgetRef ref) {
+/// Starts recording the draft's voice message, explaining first why the
+/// microphone is needed if it isn't allowed yet.
+void recordVoice(BuildContext context, WidgetRef ref) {
   // The keyboard would cover the card.
   FocusManager.instance.primaryFocus?.unfocus();
   ref

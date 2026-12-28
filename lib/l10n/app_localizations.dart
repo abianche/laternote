@@ -797,12 +797,6 @@ abstract class AppLocalizations {
   /// **'Where are you writing from?'**
   String get composePlaceHint;
 
-  /// No description provided for @composeAddToLetter.
-  ///
-  /// In en, this message translates to:
-  /// **'Add to the letter'**
-  String get composeAddToLetter;
-
   /// No description provided for @composeVoice.
   ///
   /// In en, this message translates to:
@@ -838,6 +832,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a place'**
   String get composeAddPlace;
+
+  /// No description provided for @composeShowVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the voice message'**
+  String get composeShowVoice;
+
+  /// No description provided for @composeShowImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the image'**
+  String get composeShowImage;
+
+  /// No description provided for @composeShowPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the place'**
+  String get composeShowPlace;
+
+  /// Said by screen readers after Voice, Photo or Place once the letter has one.
+  ///
+  /// In en, this message translates to:
+  /// **'in the letter'**
+  String get composeInLetter;
 
   /// No description provided for @composeRemoveImage.
   ///
