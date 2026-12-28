@@ -134,7 +134,7 @@ void main() {
 
     expect(seen, hasLength(201));
     expect(seen[1], [0, 0.5]);
-    expect(seen.last, hasLength(120));
+    expect(seen.last, hasLength(160));
   });
 
   test('cancelling while it is being saved drops it', () async {

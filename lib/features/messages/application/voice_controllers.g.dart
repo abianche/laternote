@@ -123,7 +123,7 @@ final class VoiceLevelsProvider
   }
 }
 
-String _$voiceLevelsHash() => r'8ba6b10fe813d1bd397137b31843c724610cd100';
+String _$voiceLevelsHash() => r'acd5d5d9b32be7e6e753260876cf61862581f53a';
 
 /// Plays one voice message. It is loaded on the first [play] and closed with
 /// the screen that shows it.

@@ -165,7 +165,7 @@ Stream<List<double>> voiceLevels(Ref ref) {
   return ref
       .watch(letterVoiceRepositoryProvider)
       .levels
-      .map((level) => recent = [level, ...recent.take(119)]);
+      .map((level) => recent = [level, ...recent.take(159)]);
 }
 
 /// [duration] is null until the voice message is first played.

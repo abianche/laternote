@@ -11,8 +11,8 @@ import '../../../l10n/app_localizations.dart';
 import '../application/voice_controllers.dart';
 
 /// A letter's voice message in a stitched card: a play button and a
-/// thread that a sewn button moves along. Pauses when the app goes to the background. [actions]
-/// go below, e.g. to take it off the draft.
+/// thread that a sewn button moves along. Pauses when the app goes to the
+/// background. [actions] go below, e.g. to take it off the draft.
 class VoiceMessage extends ConsumerStatefulWidget {
   const VoiceMessage(this.audio, {super.key, this.actions = const []});
 
