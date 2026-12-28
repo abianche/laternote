@@ -488,6 +488,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composeSavedLocally => 'Your draft is saved on this device only.';
 
   @override
+  String get openingDateTitle => 'When does it open?';
+
+  @override
+  String get openingDateTape => 'Tape measure for the opening date';
+
+  @override
+  String get openingDateTapeHint => 'Pull the tape: each big mark is a month';
+
+  @override
+  String get openingDateToday => 'Today';
+
+  @override
+  String get openingDateDayBefore => '−1 day';
+
+  @override
+  String get openingDateDayAfter => '+1 day';
+
+  @override
+  String get openingDateExact => 'Pick the date';
+
+  @override
+  String get openingDateDay => 'Date';
+
+  @override
+  String get openingDateMorning => 'Morning';
+
+  @override
+  String get openingDateAfternoon => 'Afternoon';
+
+  @override
+  String get openingDateEvening => 'Evening';
+
+  @override
+  String get openingDateTime => 'Time';
+
+  @override
+  String get openingDateDone => 'Done';
+
+  @override
   String get reviewTitle => 'Review';
 
   @override

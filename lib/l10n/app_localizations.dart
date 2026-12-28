@@ -827,6 +827,84 @@ abstract class AppLocalizations {
   /// **'Your draft is saved on this device only.'**
   String get composeSavedLocally;
 
+  /// No description provided for @openingDateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When does it open?'**
+  String get openingDateTitle;
+
+  /// No description provided for @openingDateTape.
+  ///
+  /// In en, this message translates to:
+  /// **'Tape measure for the opening date'**
+  String get openingDateTape;
+
+  /// No description provided for @openingDateTapeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull the tape: each big mark is a month'**
+  String get openingDateTapeHint;
+
+  /// No description provided for @openingDateToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get openingDateToday;
+
+  /// No description provided for @openingDateDayBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'−1 day'**
+  String get openingDateDayBefore;
+
+  /// No description provided for @openingDateDayAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'+1 day'**
+  String get openingDateDayAfter;
+
+  /// No description provided for @openingDateExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the date'**
+  String get openingDateExact;
+
+  /// No description provided for @openingDateDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get openingDateDay;
+
+  /// No description provided for @openingDateMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get openingDateMorning;
+
+  /// No description provided for @openingDateAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon'**
+  String get openingDateAfternoon;
+
+  /// No description provided for @openingDateEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get openingDateEvening;
+
+  /// No description provided for @openingDateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get openingDateTime;
+
+  /// No description provided for @openingDateDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get openingDateDone;
+
   /// No description provided for @reviewTitle.
   ///
   /// In en, this message translates to:

@@ -493,6 +493,46 @@ class AppLocalizationsIt extends AppLocalizations {
       'La bozza è salvata solo su questo dispositivo.';
 
   @override
+  String get openingDateTitle => 'Quando si apre?';
+
+  @override
+  String get openingDateTape => 'Metro da sarta per la data di apertura';
+
+  @override
+  String get openingDateTapeHint =>
+      'Tira il metro: ogni segno grande è un mese';
+
+  @override
+  String get openingDateToday => 'Oggi';
+
+  @override
+  String get openingDateDayBefore => '−1 giorno';
+
+  @override
+  String get openingDateDayAfter => '+1 giorno';
+
+  @override
+  String get openingDateExact => 'Scegli la data';
+
+  @override
+  String get openingDateDay => 'Data';
+
+  @override
+  String get openingDateMorning => 'Mattina';
+
+  @override
+  String get openingDateAfternoon => 'Pomeriggio';
+
+  @override
+  String get openingDateEvening => 'Sera';
+
+  @override
+  String get openingDateTime => 'Ora';
+
+  @override
+  String get openingDateDone => 'Fatto';
+
+  @override
   String get reviewTitle => 'Rivedi';
 
   @override

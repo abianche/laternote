@@ -720,12 +720,14 @@ void main() {
       await toReview(tester);
 
       await tapButton(tester, 'Pick a date and time');
-      await tapButton(tester, 'OK');
-      await tapButton(tester, 'OK');
+      await tapButton(tester, 'Pick the date');
+      await tapButton(tester, 'Cancel');
+      await tapButton(tester, '1 year');
+      await tapButton(tester, 'Done');
 
       expect(
         container.read(composeDraftProvider).requireValue.deliverAt,
-        isNotNull,
+        DateTime(2031, 1, 1, 9),
       );
       expect(
         tester.widgetList<EditableText>(
