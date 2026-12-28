@@ -1564,6 +1564,28 @@ void main() {
       expect(files.shareOrigin, const Rect.fromLTWH(0, 0, 1400, 400));
     });
 
+    testWidgets('stays when its letter becomes the last, or stops being it', (
+      tester,
+    ) async {
+      final later = message('b', 2);
+      repository.upcoming.addAll([message('a', 1), later]);
+      await pump(tester);
+      await tester.pumpAndSettle();
+      await openSheet(tester);
+
+      repository.upcoming.remove(later);
+      container(tester).invalidate(upcomingMessagesProvider);
+      await tester.pumpAndSettle();
+      expect(find.byType(HungOnThread), findsOneWidget);
+      expect(inSheet('Jun 1, 2030'), findsOneWidget);
+
+      repository.upcoming.add(later);
+      container(tester).invalidate(upcomingMessagesProvider);
+      await tester.pumpAndSettle();
+      expect(find.byType(HungOnThread), findsNWidgets(2));
+      expect(inSheet('Jun 1, 2030'), findsOneWidget);
+    });
+
     testWidgets('stays, and still works, when another letter is gone', (
       tester,
     ) async {

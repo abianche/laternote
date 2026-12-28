@@ -98,11 +98,16 @@ class HungOnThread extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final next = this.next;
-    if (next == null) return child;
+    // The same widgets also for the last, so that [child] keeps its state when
+    // it becomes the last or stops being it.
     return CustomPaint(
-      painter: _ThreadPainter(Knit.of(context), spot: spot, next: next),
+      painter: next == null
+          ? null
+          : _ThreadPainter(Knit.of(context), spot: spot, next: next),
       child: Padding(
-        padding: EdgeInsets.only(bottom: ThreadLength.of(next.days)),
+        padding: EdgeInsets.only(
+          bottom: next == null ? 0 : ThreadLength.of(next.days),
+        ),
         child: child,
       ),
     );
