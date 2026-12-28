@@ -16,9 +16,10 @@ import 'package:laternote/features/messages/data/draft_repository.dart';
 import 'package:laternote/features/messages/data/letter_image_repository.dart';
 import 'package:laternote/features/messages/data/letter_voice_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
+import 'package:laternote/features/messages/presentation/compose_bar.dart';
 import 'package:laternote/features/messages/presentation/compose_screen.dart';
 import 'package:laternote/core/limits.dart';
-import 'package:laternote/core/ui/knit_tile.dart';
+import 'package:laternote/core/ui/stitches.dart';
 import 'package:laternote/core/ui/yarn_ball.dart';
 import 'package:laternote/features/messages/presentation/letter_image.dart';
 import 'package:laternote/features/messages/presentation/letter_place.dart';
@@ -157,73 +158,231 @@ void main() {
     expect(find.text('Pick a date and time'), findsOneWidget);
   });
 
-  group('attachment tiles', () {
-    const buttons = ['Record a voice message', 'Add an image', 'Add a place'];
+  group('bar', () {
+    const adds = ['Record a voice message', 'Add an image', 'Add a place'];
+    const shows = [
+      'Show the voice message',
+      'Show the image',
+      'Show the place',
+    ];
+    final png = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+    );
 
-    testWidgets('an empty draft shows only the tiles', (tester) async {
+    void fillDraft({String body = 'Hi', String place = 'Turin'}) => drafts
+      ..stored = (
+        body: body,
+        deliverAt: null,
+        opensWhenChosen: false,
+        openWhen: '',
+        place: place,
+      )
+      ..image = png
+      ..audio = Uint8List.fromList([1]);
+
+    void useScreen(WidgetTester tester, Size size, {double keyboard = 0}) {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = size
+        ..viewInsets = FakeViewPadding(bottom: keyboard);
+      addTearDown(tester.view.reset);
+    }
+
+    testWidgets('an empty draft shows no cards, only what can be added', (
+      tester,
+    ) async {
       await pumpApp(tester);
 
-      for (final tooltip in buttons) {
+      for (final tooltip in adds) {
         expect(find.byTooltip(tooltip), findsOneWidget);
       }
-      for (final text in ['Add to the letter', 'Voice', 'Photo', 'Place']) {
+      for (final text in ['Voice', 'Photo', 'Place']) {
         expect(find.text(text), findsOneWidget);
       }
+      expect(find.byIcon(Icons.check), findsNothing);
       expect(find.byType(LetterImage), findsNothing);
       expect(find.byTooltip('Play voice message'), findsNothing);
       expect(find.text('Where are you writing from?'), findsNothing);
     });
 
-    testWidgets('a restored draft shows its cards and no tiles', (
+    testWidgets('a restored draft shows its cards and marks its items', (
       tester,
     ) async {
-      drafts
-        ..stored = (
-          body: 'Hi',
-          deliverAt: null,
-          opensWhenChosen: false,
-          openWhen: '',
-          place: 'Turin',
-        )
-        ..image = base64Decode(
-          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
-        )
-        ..audio = Uint8List.fromList([1]);
+      final semantics = tester.ensureSemantics();
+      fillDraft();
       await pumpApp(tester);
 
       expect(find.byType(LetterImage), findsOneWidget);
       expect(find.byTooltip('Play voice message'), findsOneWidget);
       expect(find.widgetWithText(TextFormField, 'Turin'), findsOneWidget);
-      for (final tooltip in buttons) {
-        expect(find.byTooltip(tooltip), findsNothing);
+      expect(find.byIcon(Icons.check), findsNWidgets(3));
+      for (final (i, name) in ['Voice', 'Photo', 'Place'].indexed) {
+        expect(find.byTooltip(adds[i]), findsNothing);
+        expect(
+          tester.getSemantics(find.text(name)),
+          isSemantics(
+            label: name,
+            value: 'in the letter',
+            tooltip: shows[i],
+            isButton: true,
+            hasTapAction: true,
+          ),
+        );
       }
-      expect(find.text('Add to the letter'), findsNothing);
+      semantics.dispose();
     });
 
-    for (final (scale, side) in [(1.0, 'side by side'), (2.0, 'stacked')]) {
-      testWidgets('are $side on a narrow screen at ${scale}x text', (
-        tester,
-      ) async {
-        tester.view
-          ..physicalSize = const Size(320, 640)
-          ..devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        await pumpApp(tester, locale: const Locale('it'), textScale: scale);
+    testWidgets('an added item shows its card instead of adding another', (
+      tester,
+    ) async {
+      useScreen(tester, const Size(320, 480));
+      fillDraft(body: 'Line\n' * 60);
+      await pumpApp(tester);
 
-        expect(tester.takeException(), isNull);
-        final rects = [
-          for (final tile in find.byType(KnitTile).evaluate())
-            tester.getRect(find.byWidget(tile.widget)),
-        ];
-        expect(rects, hasLength(3));
-        final (rows, columns) = scale == 1 ? (1, 3) : (3, 1);
-        expect(rects.map((r) => r.top).toSet(), hasLength(rows));
-        expect(rects.map((r) => r.left).toSet(), hasLength(columns));
-        for (final rect in rects) {
-          expect(rect.right, lessThanOrEqualTo(320));
-          expect(rect.shortestSide, greaterThanOrEqualTo(48));
-        }
+      for (final (i, card) in [
+        find.byTooltip('Play voice message'),
+        find.byType(LetterImage),
+        find.text('Turin'),
+      ].indexed) {
+        final position = tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position;
+        position.jumpTo(0);
+        await tester.pumpAndSettle();
+        expect(card.hitTestable(), findsNothing);
+
+        await tester.tap(find.byTooltip(shows[i]));
+        await tester.pumpAndSettle();
+
+        expect(card.hitTestable(), findsOneWidget);
+      }
+      expect(images.picks, 0);
+      expect(voice.recording, isFalse);
+    });
+
+    testWidgets('a new recording and place are scrolled into sight', (
+      tester,
+    ) async {
+      useScreen(tester, const Size(320, 480));
+      drafts.stored = (
+        body: 'Line\n' * 60,
+        deliverAt: null,
+        opensWhenChosen: false,
+        openWhen: '',
+        place: null,
+      );
+      await pumpApp(tester);
+
+      await tester.tap(find.byTooltip(adds[0]));
+      await tester.pumpAndSettle();
+      expect(find.text('Cut').hitTestable(), findsOneWidget);
+      await tester.tap(find.text('Cut'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip(adds[2]));
+      await tester.pumpAndSettle();
+      final page = tester.getRect(find.byType(Woven));
+      final place = tester.getRect(find.byType(TextFormField).last);
+      expect(place.top, greaterThan(page.top));
+      expect(place.bottom, lessThan(page.bottom));
+    });
+
+    testWidgets('a new photo is scrolled into sight', (tester) async {
+      useScreen(tester, const Size(320, 480));
+      drafts.stored = (
+        body: 'Line\n' * 60,
+        deliverAt: null,
+        opensWhenChosen: false,
+        openWhen: '',
+        place: null,
+      );
+      images.picked = png;
+      await pumpApp(tester);
+
+      // Decoding the photo takes real time.
+      await tester.runAsync(
+        () => precacheImage(
+          MemoryImage(png),
+          tester.element(find.byType(ComposeScreen)),
+        ),
+      );
+      await tapTooltip(tester, adds[1]);
+
+      final photo = tester.getRect(find.byType(LetterImage));
+      // A square photo as wide as the page, so its height was known.
+      expect(photo.height, greaterThan(280));
+      expect(photo.top, greaterThanOrEqualTo(kToolbarHeight));
+      expect(photo.top, lessThan(kToolbarHeight + 40));
+    });
+
+    for (final keyboard in [0.0, 260.0]) {
+      testWidgets('"Seal…" is in reach with a full letter and a keyboard of '
+          '$keyboard', (tester) async {
+        useScreen(tester, const Size(360, 640), keyboard: keyboard);
+        fillDraft(body: 'Line\n' * 60);
+        await pumpApp(tester);
+
+        final seal = find.text('Seal…');
+        expect(seal.hitTestable(), findsOneWidget);
+        expect(tester.getRect(seal).bottom, lessThan(640 - keyboard));
+        await tester.tap(seal);
+        await tester.pumpAndSettle();
+        expect(find.byType(ReviewScreen), findsOneWidget);
       });
+    }
+
+    testWidgets('a keyboard on a short screen leaves room to write', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      useScreen(tester, const Size(320, 568), keyboard: 253);
+      await pumpApp(tester, textScale: 2);
+
+      final bar = tester.getRect(
+        find.descendant(
+          of: find.byType(ComposeBar),
+          matching: find.byType(SafeArea),
+        ),
+      );
+      expect(bar.bottom, 568 - 253);
+      expect(bar.top - kToolbarHeight, greaterThan(120));
+      // Named by screen readers only.
+      expect(find.text('Photo'), findsNothing);
+      expect(
+        tester.getSemantics(find.byTooltip('Add an image')),
+        isSemantics(label: 'Photo', isButton: true),
+      );
+      semantics.dispose();
+    });
+
+    for (final locale in AppLocalizations.supportedLocales) {
+      for (final scale in [1.0, 2.0, 3.0]) {
+        testWidgets('fits a narrow screen at ${scale}x text in $locale', (
+          tester,
+        ) async {
+          useScreen(tester, const Size(320, 640));
+          fillDraft();
+          await pumpApp(tester, locale: locale, textScale: scale);
+
+          expect(tester.takeException(), isNull);
+          final l10n = lookupAppLocalizations(locale);
+          for (final target in [
+            find.byTooltip(l10n.composeShowVoice),
+            find.byTooltip(l10n.composeShowImage),
+            find.byTooltip(l10n.composeShowPlace),
+            find.ancestor(
+              of: find.text(l10n.composeSeal),
+              matching: find.bySubtype<FilledButton>(),
+            ),
+          ]) {
+            final rect = tester.getRect(target);
+            expect(rect.left, greaterThanOrEqualTo(0));
+            expect(rect.right, lessThanOrEqualTo(320));
+            expect(rect.bottom, lessThanOrEqualTo(640));
+            expect(rect.shortestSide, greaterThanOrEqualTo(48));
+          }
+        });
+      }
     }
   });
 
@@ -292,8 +451,8 @@ void main() {
       expect(discard().onPressed, isNull);
       expect(seal().onPressed, isNull);
 
-      await tester.tap(find.text('Adding the image…'));
-      await tester.pump();
+      await tester.tap(find.byTooltip('Add an image'));
+      await tester.pump(const Duration(milliseconds: 400));
       expect(images.picks, 1);
 
       images.gate!.complete();
@@ -671,8 +830,8 @@ void main() {
         .focusNode
         .hasFocus;
 
-    testWidgets('add place opens the field focused; left blank it goes back '
-        'to a button', (tester) async {
+    testWidgets('add place opens the field focused; left blank it goes '
+        'away', (tester) async {
       await pumpApp(tester);
       expect(find.text('Where are you writing from?'), findsNothing);
 
@@ -691,6 +850,19 @@ void main() {
       expect(drafts.stored?.place, isNull);
     });
 
+    testWidgets('add place takes the focus from the letter', (tester) async {
+      await pumpApp(tester);
+      await tester.showKeyboard(find.byType(TextFormField).first);
+
+      await tapTooltip(tester, 'Add a place');
+      expect(placeFocused(tester), isTrue);
+      tester.testTextInput.enterText('Turin');
+      await tester.pump(draftSaveDelay);
+
+      expect(drafts.stored?.place, 'Turin');
+      expect(drafts.stored?.body, isEmpty);
+    });
+
     testWidgets('a tap on the card edits the place', (tester) async {
       await pumpApp(tester);
       await tapTooltip(tester, 'Add a place');
@@ -699,7 +871,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(placeFocused(tester), isFalse);
 
-      await tester.tap(find.byIcon(Icons.place_outlined));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(Card),
+          matching: find.byIcon(Icons.place_outlined),
+        ),
+      );
       await tester.pump(draftSaveDelay);
 
       expect(placeFocused(tester), isTrue);
@@ -801,6 +978,40 @@ void main() {
       );
       expect(find.byType(ReviewScreen), findsNothing);
     });
+  });
+
+  testWidgets('a field with an error is scrolled into sight', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(320, 480);
+    addTearDown(tester.view.reset);
+    drafts.stored = (
+      body: 'Line\n' * 60,
+      deliverAt: null,
+      opensWhenChosen: false,
+      openWhen: '',
+      place: '🇮🇹' * maxPlaceLength,
+    );
+    await pumpApp(tester);
+    final placeError = find.text(
+      'Keep the place under $maxPlaceLength characters.',
+    );
+
+    await tester.tap(find.text('Seal…'));
+    await tester.pumpAndSettle();
+    expect(placeError.hitTestable(), findsOneWidget);
+
+    // The letter comes first when both are wrong.
+    await tester.enterText(find.byType(TextFormField).first, '');
+    await tester.ensureVisible(find.byType(TextFormField).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Seal…'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Write something to your future self.').hitTestable(),
+      findsOneWidget,
+    );
+    expect(find.byType(ReviewScreen), findsNothing);
   });
 
   Future<void> toReview(WidgetTester tester) async {
@@ -1315,7 +1526,16 @@ void main() {
 
     await tester.enterText(find.byType(TextFormField).first, 'Dear me');
     await tester.pump(draftSaveDelay);
-    expect(find.textContaining('Not saved on this device'), findsOneWidget);
+    await tester.pump();
+    // In the bar, so no scrolling is needed to see it.
+    expect(
+      find.descendant(
+        of: find.byType(ComposeBar),
+        matching: find.textContaining('Not saved on this device'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('saved on this device only'), findsNothing);
 
     drafts.saveError = null;
     await tester.enterText(find.byType(TextFormField).first, 'Dear me!');

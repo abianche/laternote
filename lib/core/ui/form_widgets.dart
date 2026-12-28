@@ -51,13 +51,15 @@ class FormErrorText extends StatelessWidget {
 }
 
 /// Once the next frame is built, scrolls just enough to show the widget with
-/// [key], if there is one. Jumps when the OS turns animations off.
-Future<void> revealAfterBuild(GlobalKey key) async {
+/// [key], if there is one. If it doesn't fit, shows its start, or its [end].
+/// Jumps when the OS turns animations off.
+Future<void> revealAfterBuild(GlobalKey key, {bool end = false}) async {
   await WidgetsBinding.instance.endOfFrame;
-  for (final policy in [
+  const policies = [
     ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
     ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-  ]) {
+  ];
+  for (final policy in end ? policies.reversed : policies) {
     final context = key.currentContext;
     if (context == null || !context.mounted) return;
     await Scrollable.ensureVisible(

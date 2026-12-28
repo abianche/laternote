@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/app/theme.dart';
-import 'package:laternote/core/ui/knit_tile.dart';
 import 'package:laternote/core/ui/yarn_ball.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,13 +30,6 @@ void main() {
                       RecordingYarn(left: share, levels: levels),
                       PlaybackYarn(share),
                     ],
-                    for (final drawing in TileDrawing.values)
-                      KnitTile(
-                        drawing: drawing,
-                        label: drawing.name,
-                        tooltip: 'Add',
-                        onPressed: null,
-                      ),
                   ],
                 ),
               ),
@@ -49,34 +41,4 @@ void main() {
       }
     });
   }
-
-  testWidgets('a tile is a named button, off without an action', (
-    tester,
-  ) async {
-    final semantics = tester.ensureSemantics();
-    for (final on in [true, false]) {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: KnitTile(
-            drawing: TileDrawing.yarn,
-            label: 'Voice',
-            tooltip: 'Record',
-            onPressed: on ? () {} : null,
-          ),
-        ),
-      );
-      expect(
-        tester.getSemantics(find.byType(KnitTile)),
-        isSemantics(
-          label: 'Voice',
-          tooltip: 'Record',
-          isButton: true,
-          hasEnabledState: true,
-          isEnabled: on,
-          hasTapAction: on,
-        ),
-      );
-    }
-    semantics.dispose();
-  });
 }
