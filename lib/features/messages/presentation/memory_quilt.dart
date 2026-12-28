@@ -18,9 +18,6 @@ import '../application/inbox_groups.dart';
 import '../data/inbox_grouping_repository.dart';
 import 'inbox_text.dart';
 
-/// Kept free at the end of the Inbox for home's New message button.
-const newMessageButtonRoom = 88.0;
-
 /// How the quilt is grouped: one stitched button for each way.
 class GroupingChoice extends ConsumerWidget {
   const GroupingChoice({super.key});
@@ -50,7 +47,7 @@ class GroupingChoice extends ConsumerWidget {
                       horizontal: 18,
                       vertical: 12,
                     ),
-                    // A mustard patch with ink text, like the selected tab.
+                    // A mustard patch with ink text, like the selected pocket.
                     backgroundColor: grouping == current
                         ? knit.patch
                         : knit.fabric,
@@ -174,7 +171,7 @@ class _MemoryQuiltState extends State<MemoryQuilt> {
   }
 
   /// Scrolls just enough to show the chosen patch's details, and the patch
-  /// above them, clear of the New message button.
+  /// above them.
   void _reveal() {
     if (!mounted) return;
     final details = _detailsKey.currentContext?.findRenderObject();
@@ -184,7 +181,7 @@ class _MemoryQuiltState extends State<MemoryQuilt> {
         0,
         -2 * _patchSize,
         details.size.width,
-        details.size.height + newMessageButtonRoom,
+        details.size.height,
       ),
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero

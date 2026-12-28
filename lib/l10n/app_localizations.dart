@@ -281,6 +281,18 @@ abstract class AppLocalizations {
   /// **'Start here'**
   String get homeStartHere;
 
+  /// On the Inbox pocket: how many letters are new.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new'**
+  String homeNewCount(int count);
+
+  /// On the Sealed pocket: how many letters are sealed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting'**
+  String homeSealedCount(int count);
+
   /// No description provided for @inboxLoading.
   ///
   /// In en, this message translates to:
@@ -298,6 +310,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New'**
   String get inboxNewHeader;
+
+  /// No description provided for @inboxForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'A letter for you'**
+  String get inboxForYou;
+
+  /// No description provided for @inboxTapToOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the envelope to open it'**
+  String get inboxTapToOpen;
 
   /// No description provided for @inboxReadHeader.
   ///
@@ -386,7 +410,7 @@ abstract class AppLocalizations {
   /// No description provided for @sealedEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Nothing sealed yet. Tap New message to write to your future self.'**
+  /// **'Nothing sealed yet. Tap the button below to write to your future self.'**
   String get sealedEmpty;
 
   /// No description provided for @sealedOpeningSoon.
@@ -394,6 +418,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opening soon'**
   String get sealedOpeningSoon;
+
+  /// No description provided for @sealedNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next to open'**
+  String get sealedNext;
 
   /// Names the button that pulls out a sealed letter's label; letter is its date, note or capsule name.
   ///

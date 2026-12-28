@@ -2,8 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/app/theme.dart';
+import 'package:laternote/core/app_error.dart';
+import 'package:laternote/core/ui/button_seal.dart';
 import 'package:laternote/core/ui/hint_arrow.dart';
+import 'package:laternote/core/ui/knit_pocket.dart';
 import 'package:laternote/features/home/presentation/home_shell.dart';
+import 'package:laternote/features/messages/data/capsule.dart';
 import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/data/inbox_grouping_repository.dart';
 import 'package:laternote/features/messages/data/messages_repository.dart';
@@ -28,6 +32,7 @@ void main() {
     Locale? locale,
   }) => tester.pumpWidget(
     ProviderScope(
+      retry: (_, _) => null,
       overrides: [
         messagesRepositoryProvider.overrideWithValue(
           messages ?? FakeMessagesRepository(),
@@ -84,6 +89,148 @@ void main() {
     );
     expect(find.textContaining('Nothing has opened yet'), findsOneWidget);
   });
+
+  ScheduledMessage sealed(String id, {Capsule? capsule}) => ScheduledMessage(
+    id: id,
+    scheduledFor: DateTime(2030),
+    timezone: 'Europe/Rome',
+    createdAt: DateTime(2029),
+    capsule: capsule,
+  );
+
+  group('the pockets', () {
+    KnitPocket pocket(WidgetTester tester, String name) => tester
+        .widgetList<KnitPocket>(find.byType(KnitPocket))
+        .singleWhere((pocket) => pocket.name == name);
+
+    for (final count in [0, 1, 5, 6]) {
+      testWidgets('count $count new and sealed letters', (tester) async {
+        final messages = FakeMessagesRepository();
+        for (var i = 0; i < count; i++) {
+          messages.available.add(released('new$i'));
+          messages.upcoming.add(sealed('sealed$i'));
+        }
+        messages.available.add(released('read', openedAt: DateTime(2030)));
+        await pump(tester, const HomeShell(), messages: messages);
+        await tester.pumpAndSettle();
+
+        expect(find.text('$count new'), findsOneWidget);
+        expect(find.text('$count waiting'), findsOneWidget);
+        expect(pocket(tester, 'Inbox').count, count);
+        expect(pocket(tester, 'Sealed').count, count);
+      });
+    }
+
+    testWidgets('count a capsule as one', (tester) async {
+      const party = (id: 'party', name: 'Party');
+      final messages = FakeMessagesRepository();
+      for (var i = 0; i < 3; i++) {
+        messages.available.add(released('new$i', capsule: party));
+        messages.upcoming.add(sealed('sealed$i', capsule: party));
+      }
+      messages.upcoming.add(sealed('own'));
+      await pump(tester, const HomeShell(), messages: messages);
+      await tester.pumpAndSettle();
+
+      expect(find.text('1 new'), findsOneWidget);
+      expect(find.text('2 waiting'), findsOneWidget);
+    });
+
+    testWidgets('say no count when the lists fail', (tester) async {
+      await pump(
+        tester,
+        const HomeShell(),
+        messages: FakeMessagesRepository()..error = const UnexpectedError(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(KnitPocket), findsNWidgets(2));
+      expect(pocket(tester, 'Inbox').countText, isNull);
+      expect(pocket(tester, 'Sealed').countText, isNull);
+    });
+
+    testWidgets('follow a swipe between the lists', (tester) async {
+      await pump(tester, const HomeShell());
+      await tester.pumpAndSettle();
+      expect(pocket(tester, 'Inbox').selected, isTrue);
+
+      await tester.fling(find.byType(TabBarView), const Offset(-400, 0), 1000);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Nothing sealed yet'), findsOneWidget);
+      expect(pocket(tester, 'Inbox').selected, isFalse);
+      expect(pocket(tester, 'Sealed').selected, isTrue);
+    });
+
+    testWidgets('switch at once with OS animations off', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await pump(tester, const HomeShell());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Sealed'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.textContaining('Nothing sealed yet'), findsOneWidget);
+      expect(find.textContaining('Nothing has opened yet'), findsNothing);
+    });
+
+    for (final locale in AppLocalizations.supportedLocales) {
+      for (final size in const [Size(320, 568), Size(568, 320)]) {
+        testWidgets('work with a screen reader and fit large text, $locale, '
+            '$size', (tester) async {
+          final semantics = tester.ensureSemantics();
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1;
+          tester.platformDispatcher.textScaleFactorTestValue = 2;
+          addTearDown(tester.view.reset);
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          final l10n = lookupAppLocalizations(locale);
+          await pump(
+            tester,
+            const HomeShell(),
+            theme: appTheme,
+            locale: locale,
+            messages: FakeMessagesRepository()
+              ..available.addAll([released('a'), released('b')])
+              ..upcoming.add(sealed('c')),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+
+          final inbox = find.semantics.byLabel(
+            '${l10n.homeInboxTab}\n${l10n.homeNewCount(2)}',
+          );
+          final sealedPocket = find.semantics.byLabel(
+            '${l10n.homeSealedTab}\n${l10n.homeSealedCount(1)}',
+          );
+          expect(inbox, isSemantics(isButton: true, isSelected: true));
+          expect(sealedPocket, isSemantics(isButton: true, isSelected: false));
+
+          tester.semantics.tap(sealedPocket);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          expect(inbox, isSemantics(isSelected: false));
+          expect(sealedPocket, isSemantics(isSelected: true));
+          expect(find.text(l10n.sealedNext), findsOneWidget);
+
+          expect(
+            find.semantics.byPredicate(
+              (node) => node.tooltip == l10n.homeNewMessage,
+            ),
+            isSemantics(isButton: true, hasTapAction: true),
+          );
+          semantics.dispose();
+        });
+      }
+    }
+  });
+
   group('the New message arrow', () {
     final arrow = find.byType(HintArrow);
 
@@ -200,15 +347,16 @@ void main() {
           expect(lists.bottom, lessThan(words.top + 0.01));
           expect(words.left, greaterThanOrEqualTo(0));
           expect(words.right, lessThan(tester.getRect(arrow).left + 0.01));
+          final button = find.byType(SewnAddButton);
+          expect(
+            tester.getRect(arrow).bottom,
+            lessThan(tester.getRect(button).top),
+          );
+          expect(button.hitTestable(), findsOneWidget);
+          // The words stay above the pockets' cuffs.
           expect(
             words.bottom,
-            lessThanOrEqualTo(
-              tester.getRect(find.byType(FloatingActionButton)).top,
-            ),
-          );
-          expect(
-            find.byType(FloatingActionButton).hitTestable(),
-            findsOneWidget,
+            lessThan(tester.getRect(find.text(tab)).top),
           );
         }
       });

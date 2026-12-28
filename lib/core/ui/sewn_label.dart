@@ -20,7 +20,6 @@ class SewnLabel extends StatefulWidget {
     required this.details,
     required this.actions,
     required this.child,
-    this.clearance = 0,
   });
 
   final bool open;
@@ -37,9 +36,6 @@ class SewnLabel extends StatefulWidget {
 
   /// The card, with no margin and [tabRoom] left free at its end.
   final Widget child;
-
-  /// Room kept free below the label when it scrolls into view.
-  final double clearance;
 
   static const tabSize = 48.0;
 
@@ -91,9 +87,7 @@ class _SewnLabelState extends State<SewnLabel>
     // Once laid out at its full size, it may reach below the screen.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !widget.open) return;
-      final box = context.findRenderObject()! as RenderBox;
-      box.showOnScreen(
-        rect: Offset.zero & (box.size + Offset(0, widget.clearance)),
+      context.findRenderObject()!.showOnScreen(
         duration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
             : const Duration(milliseconds: 200),

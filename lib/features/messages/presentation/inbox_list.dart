@@ -14,11 +14,12 @@ import '../data/available_message.dart';
 import '../data/capsule.dart';
 import 'envelope_tile.dart';
 import 'inbox_text.dart';
+import 'large_letter.dart';
 import 'list_notice.dart';
 import 'memory_quilt.dart';
 
-/// Ready letters: new ones first, then the read ones as a [MemoryQuilt]. A
-/// new capsule is one row that leads to its letters. Rows show dates only and
+/// Ready letters: new ones first, the newest of them large, then the read ones
+/// as a [MemoryQuilt]. A new capsule is one row that leads to its letters. Rows show dates only and
 /// build lazily; tapping one opens it. Pull down to refresh.
 class InboxList extends ConsumerWidget {
   const InboxList({super.key});
@@ -29,7 +30,9 @@ class InboxList extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     Future<void> refresh() => ref.refresh(availableMessagesProvider.future);
 
-    final loading = ListNotice(progress: true, text: l10n.inboxLoading);
+    final loading = FillScroll(
+      child: ListNotice(progress: true, text: l10n.inboxLoading),
+    );
 
     return sections.when(
       data: (sections) {
@@ -54,13 +57,15 @@ class InboxList extends ConsumerWidget {
           child: CustomScrollView(
             slivers: [
               const SliverPadding(padding: EdgeInsets.only(top: 4)),
-              if (fresh.isNotEmpty) ...[
+              if (entries.isNotEmpty)
+                SliverToBoxAdapter(child: _NewestLetter(entries.first)),
+              if (entries.length > 1) ...[
                 SliverToBoxAdapter(
                   child: EnvelopeGroupHeader(l10n.inboxNewHeader),
                 ),
                 SliverList.builder(
-                  itemCount: entries.length,
-                  itemBuilder: (_, i) => _row(entries[i]),
+                  itemCount: entries.length - 1,
+                  itemBuilder: (_, i) => _row(entries[i + 1]),
                 ),
               ],
               if (groups.isNotEmpty) ...[
@@ -71,7 +76,7 @@ class InboxList extends ConsumerWidget {
                 MemoryQuilt(groups),
               ],
               const SliverPadding(
-                padding: EdgeInsets.only(bottom: newMessageButtonRoom),
+                padding: EdgeInsets.only(bottom: 16),
               ),
             ],
           ),
@@ -104,6 +109,40 @@ class InboxList extends ConsumerWidget {
       letters,
     ),
   };
+}
+
+/// The newest new letter or capsule, large. Tapping it opens it, like a row.
+class _NewestLetter extends StatelessWidget {
+  const _NewestLetter(this.row);
+
+  final InboxRow row;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final (title, note, subtitle, route) = switch (row) {
+      LetterEntry(:final letter) => (
+        l10n.inboxForYou,
+        inboxWrittenText(context, letter),
+        inboxArrivalText(context, letter),
+        Routes.message(letter.id),
+      ),
+      CapsuleEntry(:final capsule, :final letters) => (
+        capsule.name,
+        l10n.inboxGroupCount(letters.length),
+        inboxArrivalText(context, letters.first),
+        Routes.openedCapsule(capsule.id),
+      ),
+    };
+    return LargeLetter(
+      envelope: const Envelope(width: LargeLetter.width, glow: 1),
+      title: title,
+      note: note,
+      subtitle: subtitle,
+      hint: l10n.inboxTapToOpen,
+      onTap: () => context.go(route),
+    );
+  }
 }
 
 /// A new letter.
