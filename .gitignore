@@ -49,5 +49,6 @@ app.*.map.json
 
 # Temporary
 MVP_ISSUES.md
-# Claude Code personal settings
+# Claude Code personal settings and worktrees
 .claude/settings.local.json
+.claude/worktrees/

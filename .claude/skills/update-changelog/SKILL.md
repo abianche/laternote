@@ -13,7 +13,7 @@ Argument, default none:
 - none: add the new changes under `## Unreleased` at the top, creating that heading if missing.
 - `release`: also turn `## Unreleased` into the release heading for the version in `pubspec.yaml`.
 
-This is a local change only: no GitHub issue, no branch, no commit, no PR.
+The change goes to `main` through a PR (step 7), never as a direct commit.
 
 ## Steps
 
@@ -24,5 +24,5 @@ This is a local change only: no GitHub issue, no branch, no commit, no PR.
 5. With `release`:
    - Heading: `## [<x.y.z>] - <date>`, version from `pubspec.yaml`.
    - The date and link are those of the newer of the version's two tags. If a tag exists, use its date and add `[<x.y.z>]: https://github.com/abianche/laternote/releases/tag/<x.y.z>%2B<build>-<platform>` at the bottom, above the older links. If no tag exists yet, ask the user for the date and which platform is tagged.
-6. Change nothing else in the file. Show the user the new section. Leave committing to the user.
-7. End with a one-line commit message in a code block, ready to copy, e.g. `docs(changelog): add unreleased changes` or, with `release`, `docs(changelog): release 1.2.1`.
+6. Change nothing else in the file. Show the user the new section.
+7. Commit it as `docs(changelog): add unreleased changes` or, with `release`, `docs(changelog): release <x.y.z>`. On a release branch (`chore/<issue#>-release-<x.y.z>`) with an open PR, push it there. Otherwise create an issue (label `chore`), switch to `chore/<issue#>-changelog` from the latest `main`, push and open the PR with `Closes #<issue>`. Never merge it.

@@ -13,7 +13,18 @@ Areas of the code (e.g. `lib/features/<feature>/`) can have their own `CLAUDE.md
 - Every piece of work starts from a GitHub issue. No issue, no code.
 - One issue = one branch = one PR. Branch name: `<type>/<issue#>-<short-slug>` (e.g. `feat/12-login-screen`).
 - PR description must contain `Closes #<issue>`.
+- `main` changes only through a PR, releases included, merged with a merge commit.
 - Only the human merges. Bots never merge, force-push to `main`, or close issues by hand.
+
+## Setup
+
+In a fresh checkout or worktree: `flutter pub get --enforce-lockfile`. After changing annotated code or drift tables: `dart run build_runner build -d`.
+
+## Parallel work
+
+- One worktree per issue (`claude --worktree <name>`); never two agents in one checkout.
+- Never two `db` issues at once: both would take the same `schemaVersion`. Merge one before starting the other.
+- Adding the `ai-ready` label to an issue starts the engineer on GitHub (`.github/workflows/agent.yml`). `ai-in-progress` means it is being worked on or has a PR to review: leave that issue alone.
 
 ## Definition of done
 
