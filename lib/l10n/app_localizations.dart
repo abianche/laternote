@@ -917,16 +917,22 @@ abstract class AppLocalizations {
   /// **'Sealing your message'**
   String get reviewSealing;
 
+  /// No description provided for @sewToSeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide the needle to sew it shut'**
+  String get sewToSeal;
+
   /// No description provided for @reviewSealedHint.
   ///
   /// In en, this message translates to:
-  /// **'Once sealed, you can\'t read it until then.'**
+  /// **'Let go before the end and the thread comes out. Once sealed, you can\'t read it until it opens.'**
   String get reviewSealedHint;
 
   /// No description provided for @reviewSealedWhenChosenHint.
   ///
   /// In en, this message translates to:
-  /// **'Once sealed, you can\'t read it until you choose to open it.'**
+  /// **'Let go before the end and the thread comes out. Once sealed, you can\'t read it until you choose to open it.'**
   String get reviewSealedWhenChosenHint;
 
   /// No description provided for @reviewSealButton.
@@ -2246,17 +2252,11 @@ abstract class AppLocalizations {
   /// **'Seal the capsule'**
   String get capsuleSeal;
 
-  /// No description provided for @capsuleSealTitle.
+  /// No description provided for @capsuleSealHint.
   ///
   /// In en, this message translates to:
-  /// **'Seal the capsule?'**
-  String get capsuleSealTitle;
-
-  /// No description provided for @capsuleSealContent.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 letter will be sealed.} other{{count} letters will be sealed together.}} Nobody can add letters or read them until it opens.'**
-  String capsuleSealContent(int count);
+  /// **'Let go before the end and the thread comes out. {count, plural, =1{1 letter will be sealed.} other{{count} letters will be sealed together.}} Nobody can add letters or read them until it opens.'**
+  String capsuleSealHint(int count);
 
   /// No description provided for @capsuleSealing.
   ///

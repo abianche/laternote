@@ -24,7 +24,7 @@ void main() {
       '1-message': ['On the balcony', 'Be proud of how far', 'Voice message'],
       '2-reply': ['Did it survive', 'Replied 1 year later', 'for nothing'],
       '3-compose': ['fresh pasta', 'Grandma’s kitchen'],
-      '4-review': ['fresh pasta', 'November 28, 2027', 'Seal message'],
+      '4-review': ['fresh pasta', 'November 28, 2027', 'Slide the needle'],
       '5-sealed': ['Nov 8, 2026', 'From Grandma', 'Open when you miss home'],
       '6-capsule': ['Anna and Luca’s wedding', 'From Grandma', 'From Tom'],
       '7-inbox': ['Arrived Nov 27, 2026', 'Arrived Nov 25, 2026'],
@@ -34,7 +34,7 @@ void main() {
       '1-message': ['Sul balcone', 'Guarda quanta strada', 'Messaggio vocale'],
       '2-reply': ['sopravvissuto', 'scritta 1 anno dopo', 'per niente'],
       '3-compose': ['pasta fresca', 'La cucina della nonna'],
-      '4-review': ['pasta fresca', '28 novembre 2027', 'Sigilla messaggio'],
+      '4-review': ['pasta fresca', '28 novembre 2027', 'Fai scorrere'],
       '5-sealed': ['8 nov 2026', 'Da Nonna', 'Apri quando ti manca casa'],
       '6-capsule': ['Matrimonio di Anna e Luca', 'Da Nonna', 'Da Tommaso'],
       '7-inbox': [

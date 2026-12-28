@@ -539,12 +539,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get reviewSealing => 'Sigillatura del messaggio';
 
   @override
+  String get sewToSeal => 'Fai scorrere l\'ago per chiudere';
+
+  @override
   String get reviewSealedHint =>
-      'Una volta sigillato, non potrai leggerlo fino ad allora.';
+      'Se lasci prima della fine, il filo si sfila. Una volta sigillato, non potrai leggerlo finché non si apre.';
 
   @override
   String get reviewSealedWhenChosenHint =>
-      'Una volta sigillato, non potrai leggerlo finché non sceglierai di aprirlo.';
+      'Se lasci prima della fine, il filo si sfila. Una volta sigillato, non potrai leggerlo finché non sceglierai di aprirlo.';
 
   @override
   String get reviewSealButton => 'Sigilla messaggio';
@@ -1371,17 +1374,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get capsuleSeal => 'Sigilla la capsula';
 
   @override
-  String get capsuleSealTitle => 'Sigillare la capsula?';
-
-  @override
-  String capsuleSealContent(int count) {
+  String capsuleSealHint(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count lettere verranno sigillate insieme.',
       one: '1 lettera verrà sigillata.',
     );
-    return '$_temp0 Nessuno potrà aggiungere lettere o leggerle finché non si apre.';
+    return 'Se lasci prima della fine, il filo si sfila. $_temp0 Nessuno potrà aggiungere lettere o leggerle finché non si apre.';
   }
 
   @override
