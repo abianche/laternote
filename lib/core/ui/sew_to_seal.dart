@@ -11,7 +11,8 @@ import 'knit.dart';
 /// needle moves, the envelope's button is sewn on. Reaching the end calls
 /// [onSewn]; letting go earlier pulls the thread out.
 ///
-/// To screen readers it is a button that sews all the way.
+/// To screen readers and a hardware keyboard it is a button that sews all
+/// the way.
 class SewToSeal extends StatefulWidget {
   const SewToSeal({
     super.key,
@@ -56,6 +57,9 @@ class _SewToSealState extends State<SewToSeal>
 
   /// From the needle reaching the end until sealing fails, if it does.
   bool _sealing = false;
+
+  /// Whether a hardware keyboard's focus is on the strip.
+  bool _focused = false;
 
   bool get _enabled => widget.onSewn != null && !_sealing;
 
@@ -158,27 +162,39 @@ class _SewToSealState extends State<SewToSeal>
           enabled: _enabled,
           label: widget.label,
           onTap: _enabled ? _seal : null,
-          child: LayoutBuilder(
-            builder: (context, constraints) => GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              excludeFromSemantics: true,
-              // Keeps the needle under the finger from the first touch.
-              dragStartBehavior: DragStartBehavior.down,
-              onTap: _enabled ? _nudge : null,
-              onHorizontalDragStart: _enabled
-                  ? (_) {
-                      _sewn.stop();
-                      _held = true;
-                    }
-                  : null,
-              onHorizontalDragUpdate: (details) =>
-                  _drag(details, constraints.maxWidth),
-              onHorizontalDragEnd: (_) => _letGo(),
-              child: Opacity(
-                opacity: widget.onSewn == null ? 0.5 : 1,
-                child: CustomPaint(
-                  size: const Size(double.infinity, _StripPainter.height),
-                  painter: _StripPainter(_sewn, knit),
+          child: FocusableActionDetector(
+            enabled: _enabled,
+            onShowFocusHighlight: (focused) =>
+                setState(() => _focused = focused),
+            actions: {
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (_) => unawaited(_seal()),
+              ),
+            },
+            child: LayoutBuilder(
+              builder: (context, constraints) => GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                // Keeps the needle under the finger from the first touch.
+                dragStartBehavior: DragStartBehavior.down,
+                onTap: _enabled ? _nudge : null,
+                onHorizontalDragStart: _enabled
+                    ? (_) {
+                        // Also while the thread is still coming out, so every
+                        // seal takes the whole drag.
+                        _sewn.value = 0;
+                        _held = true;
+                      }
+                    : null,
+                onHorizontalDragUpdate: (details) =>
+                    _drag(details, constraints.maxWidth),
+                onHorizontalDragEnd: (_) => _letGo(),
+                child: Opacity(
+                  opacity: widget.onSewn == null ? 0.5 : 1,
+                  child: CustomPaint(
+                    size: const Size(double.infinity, _StripPainter.height),
+                    painter: _StripPainter(_sewn, knit, focused: _focused),
+                  ),
                 ),
               ),
             ),
@@ -190,10 +206,12 @@ class _SewToSealState extends State<SewToSeal>
 }
 
 class _StripPainter extends CustomPainter {
-  _StripPainter(this.sewn, this.knit) : super(repaint: sewn);
+  _StripPainter(this.sewn, this.knit, {required this.focused})
+    : super(repaint: sewn);
 
   final Animation<double> sewn;
   final Knit knit;
+  final bool focused;
 
   static const height = 68.0;
 
@@ -231,7 +249,10 @@ class _StripPainter extends CustomPainter {
     canvas
       ..drawPath(wool, _line(knit.buttonDeep.withValues(alpha: 0.45), 2.5))
       ..restore()
-      ..drawRRect(strip, _line(knit.outline, 2));
+      ..drawRRect(
+        strip,
+        focused ? _line(knit.glow, 4) : _line(knit.outline, 2),
+      );
 
     // The slit to sew shut, with a hole for each stitch.
     final end = size.width - margin;
@@ -317,5 +338,6 @@ class _StripPainter extends CustomPainter {
     ..strokeCap = StrokeCap.round;
 
   @override
-  bool shouldRepaint(_StripPainter old) => old.knit != knit;
+  bool shouldRepaint(_StripPainter old) =>
+      old.knit != knit || old.focused != focused;
 }

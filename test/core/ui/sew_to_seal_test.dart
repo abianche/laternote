@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/app/theme.dart';
 import 'package:laternote/core/ui/envelope.dart';
@@ -94,6 +95,43 @@ void main() {
     await tester.pumpAndSettle();
     expect((attempts, sealed, sewn(tester)), (0, 0, 0));
   });
+
+  testWidgets('grabbed again while the thread comes out, it starts over', (
+    tester,
+  ) async {
+    await pump(tester);
+    final first = await holdNeedle(tester, 0.9);
+    await first.up();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(sewn(tester), greaterThan(0.5));
+
+    final strip = tester.getRect(sewingStrip);
+    final again = await tester.startGesture(strip.center);
+    await again.moveBy(Offset(SewToSeal.travel(strip.width) * 0.6, 0));
+    await tester.pump();
+    expect(sewn(tester), closeTo(0.6, 0.01));
+    await again.up();
+    await tester.pumpAndSettle();
+    expect((attempts, sewn(tester)), (0, 0));
+  });
+
+  for (final key in [LogicalKeyboardKey.enter, LogicalKeyboardKey.space]) {
+    testWidgets('a keyboard focuses it and seals with ${key.keyLabel}', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+      expect(attempts, 0);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+      expect((attempts, sealed, sewn(tester)), (1, 1, 1));
+    });
+  }
 
   testWidgets('a tap only nudges the needle', (tester) async {
     await pump(tester);
