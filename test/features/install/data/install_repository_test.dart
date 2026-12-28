@@ -39,6 +39,17 @@ void main() {
     expect(await storage.read(key: 'tutorial_seen'), 'true');
   });
 
+  test('a later launch forgets which Inbox groups were open, places '
+      'included', () async {
+    await repository().prepare();
+    await storage.write(key: 'inbox_expanded', value: '{"place:rome":true}');
+    await storage.write(key: 'inbox_grouping', value: 'place');
+
+    await repository().prepare();
+
+    expect(await storage.readAll(), {'inbox_grouping': 'place'});
+  });
+
   test('storage failures become app errors', () async {
     final broken = InstallRepository(_BrokenStorage(), () async => support);
 

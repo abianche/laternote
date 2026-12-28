@@ -4,7 +4,7 @@ Tells a fresh install from a later launch, so a reinstall starts like a first la
 
 ## Flows
 
-- **Start:** before the app runs, look for a marker file in the app support directory → if it is there, do nothing → if not, clear all of the app's secure storage (draft, appearance, app lock, backup folder, tutorial and notification flags) and write the marker.
+- **Start:** before the app runs, look for a marker file in the app support directory → if it is there, delete only the list of open Inbox groups that versions up to 1.5.0 saved → if not, clear all of the app's secure storage (draft, appearance, app lock, backup folder, tutorial and notification flags) and write the marker.
 
 ## Rules and edge cases
 
@@ -13,6 +13,7 @@ Tells a fresh install from a later launch, so a reinstall starts like a first la
 
 ## Why
 
+- The old list of open Inbox groups can name places of letters deleted since, and deleting a letter must leave none of its place behind, so it is deleted although nothing reads it any more (decisions log, 2026-12-28).
 - On iOS secure storage is the Keychain, which survives uninstalling the app while the app's files don't. Without this a reinstall saw notifications as denied with no way to turn them on, skipped the tutorial and restored an old draft. A file the OS deletes with the app needs no new package (decisions log, 2026-12-05).
 
 ## Related
