@@ -278,6 +278,83 @@ void main() {
         },
       );
     });
+
+    test('gives the first line and what is attached, for opened letters '
+        'only', () async {
+      final bytes = Uint8List.fromList([1, 2, 3]);
+      for (final (image, audio) in [
+        (bytes, null),
+        (null, bytes),
+        (null, null),
+        (bytes, bytes),
+      ]) {
+        await repository.createScheduledMessage(
+          body: '\n  \r\n The sea is warm. \r\nMore',
+          scheduledFor: now.add(const Duration(hours: 1)),
+          timezone: 'Europe/Rome',
+          image: image,
+          audio: audio,
+        );
+      }
+      now = now.add(const Duration(hours: 1));
+      for (final n in [1, 2, 3]) {
+        await repository.markOpened(idOf(n));
+      }
+
+      expect(
+        {
+          for (final m in await repository.listAvailable())
+            m.id: (m.firstLine, m.hasImage, m.hasAudio),
+        },
+        {
+          idOf(1): ('The sea is warm.', true, false),
+          idOf(2): ('The sea is warm.', false, true),
+          idOf(3): ('The sea is warm.', false, false),
+          idOf(4): (null, false, false),
+        },
+      );
+    });
+
+    test('cuts a long first line', () async {
+      final id = await seal(const Duration(hours: 1), body: 'x' * 5000);
+      now = now.add(const Duration(hours: 1));
+      await repository.markOpened(id);
+
+      expect(
+        (await repository.listAvailable()).single.firstLine,
+        'x' * 200,
+      );
+    });
+
+    test('never selects the text, place or attachments of new letters, nor '
+        'the files of opened ones', () async {
+      final log = _SelectLog();
+      final logged = AppDatabase(NativeDatabase.memory().interceptWith(log));
+      addTearDown(logged.close);
+      final repository = MessagesRepository(logged, () => now, () => idOf(1));
+      await repository.createScheduledMessage(
+        body: 'Secret',
+        scheduledFor: now.add(const Duration(hours: 1)),
+        timezone: 'Europe/Rome',
+        image: Uint8List(1),
+        place: 'Rome',
+        audio: Uint8List(1),
+      );
+      now = now.add(const Duration(hours: 1));
+      log.rows.clear();
+
+      await repository.listAvailable();
+      final fresh = log.rows.single.values;
+      expect(fresh, isNot(anyElement(anyOf('Secret', 'Rome', 1))));
+      expect(fresh, isNot(anyElement(isA<Uint8List>())));
+
+      await repository.markOpened(idOf(1));
+      log.rows.clear();
+      await repository.listAvailable();
+      final opened = log.rows.single.values;
+      expect(opened, containsAll(['Secret', 'Rome', 1]));
+      expect(opened, isNot(anyElement(isA<Uint8List>())));
+    });
   });
 
   group('getAvailable', () {
@@ -486,15 +563,15 @@ void main() {
         timezone: 'Europe/Rome',
         audio: audio,
       );
-      log.selects.clear();
+      log.rows.clear();
 
       expect(await repository.listUpcoming(), hasLength(1));
       now = now.add(const Duration(hours: 1));
       expect(await repository.listAvailable(), hasLength(1));
 
-      expect(log.selects, hasLength(2));
-      for (final sql in log.selects) {
-        expect(sql, isNot(anyOf(contains('audio'), contains('*'))));
+      expect(log.rows, hasLength(2));
+      for (final row in log.rows) {
+        expect(row.values, isNot(anyElement(isA<Uint8List>())));
       }
     });
   });
@@ -976,13 +1053,18 @@ void main() {
 class _SelectLog extends QueryInterceptor {
   final selects = <String>[];
 
+  /// The rows they returned.
+  final rows = <Map<String, Object?>>[];
+
   @override
   Future<List<Map<String, Object?>>> runSelect(
     QueryExecutor executor,
     String statement,
     List<Object?> args,
-  ) {
+  ) async {
     selects.add(statement);
-    return super.runSelect(executor, statement, args);
+    final result = await super.runSelect(executor, statement, args);
+    rows.addAll(result);
+    return result;
   }
 }

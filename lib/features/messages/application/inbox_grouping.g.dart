@@ -8,31 +8,18 @@ part of 'inbox_grouping.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// How the Inbox groups opened letters, and which groups the user expanded
-/// or collapsed. Choices that can't be read count as none made.
-///
-/// A place group's key holds the place, so it is forgotten once no opened
-/// letter has that place, as when its letters are deleted: deleting a letter
-/// leaves none of its place behind.
+/// How the Inbox groups opened letters. A choice that can't be read counts
+/// as none made.
 
 @ProviderFor(InboxGroupingController)
 final inboxGroupingControllerProvider = InboxGroupingControllerProvider._();
 
-/// How the Inbox groups opened letters, and which groups the user expanded
-/// or collapsed. Choices that can't be read count as none made.
-///
-/// A place group's key holds the place, so it is forgotten once no opened
-/// letter has that place, as when its letters are deleted: deleting a letter
-/// leaves none of its place behind.
+/// How the Inbox groups opened letters. A choice that can't be read counts
+/// as none made.
 final class InboxGroupingControllerProvider
-    extends
-        $AsyncNotifierProvider<InboxGroupingController, InboxGroupingPrefs> {
-  /// How the Inbox groups opened letters, and which groups the user expanded
-  /// or collapsed. Choices that can't be read count as none made.
-  ///
-  /// A place group's key holds the place, so it is forgotten once no opened
-  /// letter has that place, as when its letters are deleted: deleting a letter
-  /// leaves none of its place behind.
+    extends $AsyncNotifierProvider<InboxGroupingController, InboxGrouping> {
+  /// How the Inbox groups opened letters. A choice that can't be read counts
+  /// as none made.
   InboxGroupingControllerProvider._()
     : super(
         from: null,
@@ -53,28 +40,22 @@ final class InboxGroupingControllerProvider
 }
 
 String _$inboxGroupingControllerHash() =>
-    r'0eacd90534991cd0a6ce247276d1053372aa3a08';
+    r'9d5d0b407a24599f29e1be7629d5e547ed4c2936';
 
-/// How the Inbox groups opened letters, and which groups the user expanded
-/// or collapsed. Choices that can't be read count as none made.
-///
-/// A place group's key holds the place, so it is forgotten once no opened
-/// letter has that place, as when its letters are deleted: deleting a letter
-/// leaves none of its place behind.
+/// How the Inbox groups opened letters. A choice that can't be read counts
+/// as none made.
 
-abstract class _$InboxGroupingController
-    extends $AsyncNotifier<InboxGroupingPrefs> {
-  FutureOr<InboxGroupingPrefs> build();
+abstract class _$InboxGroupingController extends $AsyncNotifier<InboxGrouping> {
+  FutureOr<InboxGrouping> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref =
-        this.ref as $Ref<AsyncValue<InboxGroupingPrefs>, InboxGroupingPrefs>;
+    final ref = this.ref as $Ref<AsyncValue<InboxGrouping>, InboxGrouping>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<AsyncValue<InboxGroupingPrefs>, InboxGroupingPrefs>,
-              AsyncValue<InboxGroupingPrefs>,
+              AnyNotifier<AsyncValue<InboxGrouping>, InboxGrouping>,
+              AsyncValue<InboxGrouping>,
               Object?,
               Object?
             >;
@@ -119,4 +100,4 @@ final class InboxSectionsProvider
   }
 }
 
-String _$inboxSectionsHash() => r'bceea1f1197c9f348438e9401ae3bd48ac8ae4c5';
+String _$inboxSectionsHash() => r'6fb25b7f48337665d9dcc6d7fca127eff1c87ecb';

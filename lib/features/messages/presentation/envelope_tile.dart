@@ -13,7 +13,6 @@ class EnvelopeTile extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.emphasized = false,
-    this.faded = false,
     this.margin,
   });
 
@@ -28,9 +27,6 @@ class EnvelopeTile extends StatelessWidget {
 
   /// Bold title, for what hasn't been read.
   final bool emphasized;
-
-  /// Dimmed envelope, for what has been read.
-  final bool faded;
 
   /// The theme's card margin if null.
   final EdgeInsetsGeometry? margin;
@@ -49,7 +45,7 @@ class EnvelopeTile extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
           child: Row(
             children: [
-              Opacity(opacity: faded ? 0.6 : 1, child: envelope),
+              envelope,
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -95,36 +91,20 @@ class EnvelopeTile extends StatelessWidget {
   }
 }
 
-/// Header above a group of envelopes, with an optional [trailing] control.
+/// Header above a group of envelopes.
 class EnvelopeGroupHeader extends StatelessWidget {
-  const EnvelopeGroupHeader(this.text, {super.key, this.trailing});
+  const EnvelopeGroupHeader(this.text, {super.key});
 
   final String text;
-  final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) {
-    final label = Text(
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 20, 20, 6),
+    child: Text(
       text,
       style: Knit.of(
         context,
       ).label.copyWith(color: Theme.of(context).colorScheme.secondary),
-    );
-    final trailing = this.trailing;
-    if (trailing == null) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 6),
-        child: label,
-      );
-    }
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 8, 0),
-      child: Row(
-        children: [
-          Expanded(child: label),
-          trailing,
-        ],
-      ),
-    );
-  }
+    ),
+  );
 }

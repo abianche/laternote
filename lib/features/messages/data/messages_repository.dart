@@ -24,6 +24,9 @@ class MessagesRepository {
 
   $LettersTable get _letters => _db.letters;
 
+  /// How much of a letter's first line [listAvailable] reads, in characters.
+  static const _firstLineLength = 200;
+
   /// Seals a letter, with its [image], [place] and voice message ([audio]) if
   /// any, to open at [scheduledFor], or, when that is null, when the user
   /// chooses, as [openWhen] says. Exactly one of the two is given. Its
@@ -233,17 +236,42 @@ class MessagesRepository {
     ];
   });
 
-  /// Ready letters, newest first. Metadata only, plus the place of opened
-  /// ones.
+  /// Ready letters, newest first. Metadata only, plus what [InboxItem] tells
+  /// of opened ones; an image or a voice message is never read.
   Future<List<InboxItem>> listAvailable() => _guard(() async {
     final l = _letters;
+    // Null for a new letter, whose content stays unknown until it is read.
+    Expression<T> ifOpened<T extends Object>(Expression<T> content) =>
+        CaseWhenExpression(
+          cases: [CaseWhen(l.openedAt.isNotNull(), then: content)],
+        );
+    // SQLite reads a whole blob to compare it with null, but not to tell its
+    // length.
+    Expression<int> size(Expression<Uint8List> blob) =>
+        ifOpened(FunctionCallExpression('length', [blob]));
+    final place = ifOpened(l.place);
+    final start = ifOpened(
+      FunctionCallExpression<String>('substr', [
+        FunctionCallExpression<String>('ltrim', [
+          l.body,
+          const Constant(' \t\r\n'),
+        ]),
+        const Constant(1),
+        const Constant(_firstLineLength),
+      ]),
+    );
+    final imageSize = size(l.image);
+    final audioSize = size(l.audio);
     final query = _db.selectOnly(l)
       ..addColumns([
         l.id,
         l.createdAt,
         l.scheduledFor,
         l.openedAt,
-        l.place,
+        place,
+        start,
+        imageSize,
+        audioSize,
         l.sender,
         l.openWhen,
         l.capsuleId,
@@ -259,14 +287,22 @@ class MessagesRepository {
           createdAt: row.read(l.createdAt)!.toLocal(),
           scheduledFor: row.read(l.scheduledFor)!.toLocal(),
           openedAt: row.read(l.openedAt)?.toLocal(),
-          // A new letter's place stays unknown until it is read.
-          place: row.read(l.openedAt) == null ? null : row.read(l.place),
+          place: row.read(place),
+          firstLine: _firstLine(row.read(start)),
+          hasImage: row.read(imageSize) != null,
+          hasAudio: row.read(audioSize) != null,
           sender: row.read(l.sender),
           openWhen: row.read(l.openWhen),
           capsule: _capsule(row.read(l.capsuleId), row.read(l.capsuleName)),
         ),
     ];
   });
+
+  /// The first line of [text], or null if it has none.
+  static String? _firstLine(String? text) {
+    final line = text?.trimLeft().split(RegExp(r'[\r\n]')).first.trimRight();
+    return line == null || line.isEmpty ? null : line;
+  }
 
   /// Ready letter [id] with its content, or null if it doesn't exist or
   /// isn't ready yet.

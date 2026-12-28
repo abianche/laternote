@@ -2,8 +2,9 @@ import 'package:flutter/foundation.dart';
 
 import 'capsule.dart';
 
-/// A ready letter as the inbox lists it. Like `ScheduledMessage` it has no
-/// body: content is read only when the letter is opened.
+/// A ready letter as the inbox lists it. Until it has been opened nothing of
+/// its content is known; from then on, its place, its first line and whether
+/// it has an image or a voice message.
 class InboxItem {
   const InboxItem({
     required this.id,
@@ -11,6 +12,9 @@ class InboxItem {
     required this.scheduledFor,
     required this.openedAt,
     this.place,
+    this.firstLine,
+    this.hasImage = false,
+    this.hasAudio = false,
     this.sender,
     this.openWhen,
     this.capsule,
@@ -30,6 +34,15 @@ class InboxItem {
   /// Where it was written; always null while it's new, so a letter's place
   /// is never known before it is read.
   final String? place;
+
+  /// The start of its first line with text; always null while it's new.
+  final String? firstLine;
+
+  /// Whether it has an image; always false while it's new.
+  final bool hasImage;
+
+  /// Whether it has a voice message; always false while it's new.
+  final bool hasAudio;
 
   /// Who gave it, for a letter received from someone else; null for the
   /// user's own.
@@ -52,6 +65,9 @@ class InboxItem {
       other.scheduledFor == scheduledFor &&
       other.openedAt == openedAt &&
       other.place == place &&
+      other.firstLine == firstLine &&
+      other.hasImage == hasImage &&
+      other.hasAudio == hasAudio &&
       other.sender == sender &&
       other.openWhen == openWhen &&
       other.capsule == capsule;
@@ -63,6 +79,9 @@ class InboxItem {
     scheduledFor,
     openedAt,
     place,
+    firstLine,
+    hasImage,
+    hasAudio,
     sender,
     openWhen,
     capsule,

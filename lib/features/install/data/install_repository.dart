@@ -16,16 +16,23 @@ class InstallRepository {
 
   static const _markerFile = 'installed';
 
+  /// Where versions up to 1.5.0 kept which Inbox groups were open. It can
+  /// name places of letters deleted since.
+  static const _openGroupsKey = 'inbox_expanded';
+
   final FlutterSecureStorage _storage;
   final Future<Directory> Function() _supportDirectory;
 
   /// On a fresh install, clears the app's secure storage and writes the
-  /// marker; otherwise does nothing.
+  /// marker; otherwise deletes only the Inbox's old list of open groups.
   Future<void> prepare() async {
     try {
       final directory = await _supportDirectory();
       final marker = File('${directory.path}/$_markerFile');
-      if (await marker.exists()) return;
+      if (await marker.exists()) {
+        await _storage.delete(key: _openGroupsKey);
+        return;
+      }
       await _storage.deleteAll();
       await directory.create(recursive: true);
       await marker.writeAsString('');

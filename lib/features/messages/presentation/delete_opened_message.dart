@@ -37,7 +37,7 @@ Future<void> confirmDeleteOpenedMessage(
   if (!(confirmed ?? false)) return;
   final result = await controller.delete(id);
   if (result.isLoading) return;
-  // No context from here on: an inbox row is gone once its letter is.
+  // No context from here on: the letter's screen may be gone.
   final error = asyncErrorText(l10n, result);
   if (error == null) onDeleted?.call();
   messenger

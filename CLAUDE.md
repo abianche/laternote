@@ -6,7 +6,7 @@ Areas of the code (e.g. `lib/features/<feature>/`) can have their own `CLAUDE.md
 
 ## Rules
 
-- **No fallbacks or backward compatibility, ever.** Laternote is a new app with no legacy users, data, or APIs to support. Use only the current recommended approach for every library and service. Do not add fallback code paths, legacy aliases, deprecated options, compatibility shims, or migration code for old formats. When something changes, replace it outright. The one exception is the drift schema (below).
+- **No fallbacks or backward compatibility, ever.** Laternote is a new app with no legacy users, data, or APIs to support. Use only the current recommended approach for every library and service. Do not add fallback code paths, legacy aliases, deprecated options, compatibility shims, or migration code for old formats. When something changes, replace it outright. The exceptions are the drift schema (below), reading older export files and deleting the old list of open Inbox groups (see `docs/ARCHITECTURE.md` › Storage).
 
 ## Workflow
 

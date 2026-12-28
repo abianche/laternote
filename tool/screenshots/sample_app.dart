@@ -241,9 +241,8 @@ sampleApp(String language) async {
       clockProvider.overrideWithValue(() => sampleNow),
       deviceTimezoneProvider.overrideWithValue(const AsyncData('Europe/Rome')),
       draftRepositoryProvider.overrideWithValue(drafts),
-      // Last year starts collapsed.
       inboxGroupingRepositoryProvider.overrideWithValue(
-        FakeInboxGroupingRepository(expanded: {'written:2025': true}),
+        FakeInboxGroupingRepository(),
       ),
       tutorialRepositoryProvider.overrideWithValue(
         FakeTutorialRepository(seen: true),

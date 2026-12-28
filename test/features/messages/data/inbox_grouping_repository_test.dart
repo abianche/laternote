@@ -9,34 +9,21 @@ void main() {
 
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));
 
-  test('groups by year written, all at their default, at first', () async {
-    final prefs = await repository().load();
-
-    expect(prefs.grouping, InboxGrouping.yearWritten);
-    expect(prefs.expanded, isEmpty);
+  test('groups by year written at first', () async {
+    expect(await repository().load(), InboxGrouping.yearWritten);
   });
 
-  test('remembers the grouping and expanded groups', () async {
+  test('remembers the grouping', () async {
     await repository().saveGrouping(InboxGrouping.place);
-    await repository().saveExpanded({'written:2024': true, 'place:': false});
 
-    final prefs = await repository().load();
-
-    expect(prefs.grouping, InboxGrouping.place);
-    expect(prefs.expanded, {'written:2024': true, 'place:': false});
+    expect(await repository().load(), InboxGrouping.place);
   });
 
-  for (final (name, stored) in [
-    ('an unknown grouping', {'inbox_grouping': 'byMood'}),
-    ('groups that are not JSON', {'inbox_expanded': '{'}),
-    ('groups that are not flags', {'inbox_expanded': '{"written:2024":1}'}),
-  ]) {
-    test('$name is an app error', () async {
-      FlutterSecureStorage.setMockInitialValues(stored);
+  test('an unknown grouping is an app error', () async {
+    FlutterSecureStorage.setMockInitialValues({'inbox_grouping': 'byMood'});
 
-      await expectLater(repository().load(), throwsA(isA<UnexpectedError>()));
-    });
-  }
+    await expectLater(repository().load(), throwsA(isA<UnexpectedError>()));
+  });
 
   test('storage failures become app errors', () async {
     final broken = InboxGroupingRepository(_BrokenStorage());
@@ -44,10 +31,6 @@ void main() {
     await expectLater(broken.load(), throwsA(isA<UnexpectedError>()));
     await expectLater(
       broken.saveGrouping(InboxGrouping.place),
-      throwsA(isA<UnexpectedError>()),
-    );
-    await expectLater(
-      broken.saveExpanded({}),
       throwsA(isA<UnexpectedError>()),
     );
   });
