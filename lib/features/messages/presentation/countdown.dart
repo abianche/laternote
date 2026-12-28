@@ -1,3 +1,4 @@
+import '../../../core/calendar.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// Time left until a message opens, in calendar units.
@@ -17,25 +18,14 @@ Countdown countdownBetween(DateTime from, DateTime to) {
     return (years: 0, months: 0, days: 0, hours: 0, minutes: 0);
   }
   var months = (to.year - from.year) * 12 + to.month - from.month;
-  if (_addMonths(from, months).isAfter(to)) months--;
-  final rest = to.difference(_addMonths(from, months));
+  if (addMonths(from, months).isAfter(to)) months--;
+  final rest = to.difference(addMonths(from, months));
   return (
     years: months ~/ 12,
     months: months % 12,
     days: rest.inDays,
     hours: rest.inHours % 24,
     minutes: rest.inMinutes % 60,
-  );
-}
-
-DateTime _addMonths(DateTime date, int months) {
-  final month = date.month - 1 + months;
-  final year = date.year + month ~/ 12;
-  final lastDay = DateTime(year, month % 12 + 2, 0).day;
-  return date.copyWith(
-    year: year,
-    month: month % 12 + 1,
-    day: date.day > lastDay ? lastDay : date.day,
   );
 }
 
