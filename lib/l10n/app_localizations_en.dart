@@ -187,6 +187,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inboxNoPlace => 'No place';
 
   @override
+  String get inboxGroupingLabel => 'Group read letters';
+
+  @override
   String get inboxGroupingYearWritten => 'By year written';
 
   @override

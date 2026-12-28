@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +16,7 @@ import 'package:laternote/features/messages/data/inbox_grouping_repository.dart'
 import 'package:laternote/features/messages/data/messages_repository.dart';
 import 'package:laternote/features/messages/presentation/inbox_list.dart';
 import 'package:laternote/features/messages/presentation/large_letter.dart';
+import 'package:laternote/features/messages/presentation/memory_quilt.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
 import 'package:laternote/features/notifications/presentation/ready_notification_text.dart';
 import 'package:laternote/l10n/app_localizations.dart';
@@ -74,6 +75,13 @@ void main() {
         ),
       ),
     ),
+  );
+
+  // The test font is much wider than the app's.
+  setUpAll(
+    () => (FontLoader(
+      'Fredoka',
+    )..addFont(rootBundle.load('assets/fonts/Fredoka.ttf'))).load(),
   );
 
   setUp(() {
@@ -285,6 +293,15 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    /// Picks [name] from the menu on the "Read" line.
+    Future<void> choose(WidgetTester tester, String name) async {
+      await tap(tester, find.byType(GroupingChoice));
+      await tap(
+        tester,
+        find.widgetWithText(CheckedPopupMenuItem<InboxGrouping>, name),
+      );
+    }
+
     setUp(
       () => repository.available.addAll([
         read('this', written: DateTime(2030, 1, 2), place: 'Rome'),
@@ -477,7 +494,7 @@ void main() {
         for (final id in ['this', 'last', 'last2']) id: fabricOf(tester, id),
       };
 
-      await tap(tester, find.text('By place'));
+      await choose(tester, 'By place');
 
       expect(grouping.grouping, InboxGrouping.place);
       expect(find.text('2030'), findsNothing);
@@ -502,7 +519,7 @@ void main() {
       await pump(tester);
       await tester.pumpAndSettle();
 
-      await tap(tester, find.text('By year opened'));
+      await choose(tester, 'By year opened');
 
       expect(find.text('2030'), findsOneWidget);
       expect(find.text('3 letters'), findsOneWidget);
@@ -517,10 +534,147 @@ void main() {
       await pump(tester);
       await tester.pumpAndSettle();
 
-      await tap(tester, find.text('By place'));
+      await choose(tester, 'By place');
 
       expect(find.text('No place'), findsOneWidget);
       expect(find.text(AppLocalizationsEn().errorUnexpected), findsOneWidget);
+    });
+
+    for (final locale in AppLocalizations.supportedLocales) {
+      final l10n = lookupAppLocalizations(locale);
+      final names = {
+        InboxGrouping.yearWritten: l10n.inboxGroupingYearWritten,
+        InboxGrouping.yearOpened: l10n.inboxGroupingYearOpened,
+        InboxGrouping.place: l10n.inboxGroupingPlace,
+      };
+
+      testWidgets('every grouping takes one line on a phone, in $locale', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(360, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        for (final MapEntry(key: way, value: name) in names.entries) {
+          grouping.grouping = way;
+          await tester.pumpWidget(const SizedBox());
+          await pump(tester, locale: locale, theme: appTheme);
+          await tester.pumpAndSettle();
+
+          final header = tester.getRect(find.text(l10n.inboxReadHeader));
+          final control = tester.getRect(find.byType(GroupingChoice));
+          expect(find.text(name), findsOneWidget);
+          expect(control.height, 48);
+          expect(control.left, greaterThan(header.right));
+          expect(control.top, lessThan(header.center.dy));
+          expect(control.bottom, greaterThan(header.center.dy));
+        }
+      });
+
+      for (final (mode, theme) in [
+        ('light', appTheme),
+        ('dark', appDarkTheme),
+      ]) {
+        testWidgets('large text puts the control below Read and the menu '
+            'fits, in $locale, $mode', (tester) async {
+          tester.view.physicalSize = const Size(320, 568);
+          tester.view.devicePixelRatio = 1;
+          tester.platformDispatcher.textScaleFactorTestValue = 2;
+          addTearDown(tester.view.reset);
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          await pump(tester, locale: locale, theme: theme);
+          await tester.pumpAndSettle();
+
+          final control = tester.getRect(find.byType(GroupingChoice));
+          expect(
+            control.top,
+            greaterThanOrEqualTo(
+              tester.getRect(find.text(l10n.inboxReadHeader)).bottom,
+            ),
+          );
+          expect(control.right, lessThanOrEqualTo(320));
+
+          await tap(tester, find.byType(GroupingChoice));
+          for (final item
+              in find.byType(CheckedPopupMenuItem<InboxGrouping>).evaluate()) {
+            expect(item.size!.height, greaterThanOrEqualTo(48));
+          }
+          final place = find.widgetWithText(
+            CheckedPopupMenuItem<InboxGrouping>,
+            l10n.inboxGroupingPlace,
+          );
+          await tester.ensureVisible(place);
+          await tester.pumpAndSettle();
+          await tap(tester, place);
+          expect(tester.takeException(), isNull);
+          expect(grouping.grouping, InboxGrouping.place);
+        });
+      }
+
+      testWidgets('screen readers hear what the control is for and the '
+          'current choice, in $locale', (tester) async {
+        final semantics = tester.ensureSemantics();
+        await pump(tester, locale: locale);
+        await tester.pumpAndSettle();
+
+        final control = find.semantics.byLabel(l10n.inboxGroupingLabel);
+        Matcher announced(InboxGrouping current) => isSemantics(
+          label: l10n.inboxGroupingLabel,
+          value: names[current],
+          isButton: true,
+          hasTapAction: true,
+        );
+        expect(
+          control.evaluate().single,
+          announced(InboxGrouping.yearWritten),
+        );
+
+        tester.semantics.tap(control);
+        await tester.pumpAndSettle();
+        for (final MapEntry(key: way, value: name) in names.entries) {
+          expect(
+            tester.getSemantics(
+              find.widgetWithText(CheckedPopupMenuItem<InboxGrouping>, name),
+            ),
+            isSemantics(
+              hasCheckedState: true,
+              isChecked: way == InboxGrouping.yearWritten,
+              hasTapAction: true,
+            ),
+          );
+        }
+
+        tester.semantics.tap(find.semantics.byLabel(l10n.inboxGroupingPlace));
+        await tester.pumpAndSettle();
+        expect(control.evaluate().single, announced(InboxGrouping.place));
+        semantics.dispose();
+      });
+    }
+
+    testWidgets('with animations off the menu opens and closes at once', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await pump(tester);
+      await tester.pumpAndSettle();
+      final items = find.byType(CheckedPopupMenuItem<InboxGrouping>);
+
+      await tester.tap(find.byType(GroupingChoice));
+      await tester.pump();
+      await tester.pump();
+      expect(items, findsNWidgets(3));
+      final opened = tester.getRect(items.last);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(items.last), opened);
+
+      await tester.tap(items.last);
+      await tester.pump();
+      await tester.pump();
+      expect(items, findsNothing);
     });
 
     testWidgets('500 letters build only the patches near the screen', (
@@ -546,7 +700,7 @@ void main() {
       expect(find.text('500 letters'), findsOneWidget);
       // 13 to a strip on the 800 wide test screen.
       expect(built(), inExclusiveRange(1, 250));
-      await tap(tester, find.text('By place'));
+      await choose(tester, 'By place');
       expect(built(), inExclusiveRange(1, 50));
       expect(repository.getCalls, 0);
       expect(find.byType(Image), findsNothing);

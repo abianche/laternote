@@ -49,6 +49,7 @@
   "inboxWrittenOn": "Scritto il {date}",
   "inboxGroupCount": "{count, plural, =1{1 lettera} other{{count} lettere}}",
   "inboxNoPlace": "Nessun luogo",
+  "inboxGroupingLabel": "Raggruppa le lettere lette",
   "inboxGroupingYearWritten": "Per anno di scrittura",
   "inboxGroupingYearOpened": "Per anno di apertura",
   "inboxGroupingPlace": "Per luogo",
