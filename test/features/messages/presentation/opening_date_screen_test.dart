@@ -85,10 +85,35 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> write(WidgetTester tester, String date, String time) async {
-    await tap(tester, 'Write the date');
-    await tester.enterText(find.byType(TextFormField).first, date);
-    await tester.enterText(find.byType(TextFormField).last, time);
+  /// Picks a date and time in the exact date dialog, through the pickers'
+  /// own input mode. [hour] is as the device writes it.
+  Future<void> pickExact(
+    WidgetTester tester,
+    String date,
+    String hour,
+    String minute, {
+    Locale locale = const Locale('en'),
+    String? period,
+  }) async {
+    final l10n = lookupAppLocalizations(locale);
+    await tap(tester, l10n.openingDateExact);
+    final material = MaterialLocalizations.of(
+      tester.element(find.byType(AlertDialog)),
+    );
+    await tap(tester, l10n.openingDateDay);
+    await tester.tap(find.byTooltip(material.inputDateModeButtonLabel));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), date);
+    await tester.tap(find.text('OK').last);
+    await tester.pumpAndSettle();
+    await tap(tester, l10n.openingDateTime);
+    await tester.tap(find.byTooltip(material.inputTimeModeButtonLabel));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, hour);
+    await tester.enterText(find.byType(TextField).last, minute);
+    if (period != null) await tap(tester, period);
+    await tester.tap(find.text('OK').last);
+    await tester.pumpAndSettle();
     await tap(tester, 'OK');
   }
 
@@ -127,8 +152,8 @@ void main() {
     expect(result, isNull);
   });
 
-  group('dragging, a shortcut and a typed date agree', () {
-    for (final (from, months, shortcut, typed) in [
+  group('dragging, a shortcut and a picked date agree', () {
+    for (final (from, months, shortcut, picked) in [
       (DateTime(2030, 1, 31, 12), 1, '1 month', '2/28/2030'),
       (DateTime(2027, 8, 31, 12), 6, '6 months', '2/29/2028'),
       (DateTime(2028, 2, 29, 12), 12, '1 year', '2/28/2029'),
@@ -154,7 +179,7 @@ void main() {
 
         result = null;
         await open(tester);
-        await write(tester, typed, '9:00');
+        await pickExact(tester, picked, '9', '00');
         await tap(tester, 'Done');
         expect(result, expected);
       });
@@ -181,17 +206,20 @@ void main() {
     expect(enabled(tester, 'Morning'), isTrue);
   });
 
-  testWidgets('from the evening on, today can only be written', (tester) async {
+  testWidgets('from the evening on, today needs an exact time', (tester) async {
     now = DateTime(2030, 1, 1, 21, 30);
     await open(tester);
 
     await tap(tester, '+1 day');
     expect(enabled(tester, '−1 day'), isFalse);
 
-    await write(tester, '1/1/2030', '11:00');
-    // Morning is selected: 11:00 AM has passed.
+    await pickExact(tester, '1/1/2030', '11', '00', period: 'AM');
     expect(find.text('Pick a time in the future.'), findsOneWidget);
+    await tap(tester, 'Time');
     await tap(tester, 'PM');
+    await tester.tap(find.text('OK').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Pick a time in the future.'), findsNothing);
     await tap(tester, 'OK');
     await tap(tester, 'Done');
 
@@ -221,30 +249,49 @@ void main() {
     expect(result, isNull);
   });
 
-  group('writing the date', () {
+  group('picking the exact date', () {
     testWidgets('reaches 100 years, past the tape', (tester) async {
       await open(tester);
-      await write(tester, '12/31/2129', '10:45');
+      await pickExact(tester, '12/31/2129', '10', '45');
       await tap(tester, 'Done');
       expect(result, DateTime(2129, 12, 31, 10, 45));
     });
 
-    testWidgets('refuses dates and times that are not valid', (tester) async {
+    testWidgets('is a tap on a calendar and a clock, without a keyboard', (
+      tester,
+    ) async {
       await open(tester);
-      await write(tester, '12/31/2131', '25:00');
+      await tap(tester, 'Pick the date');
+      expect(find.byType(EditableText), findsNothing);
+      await tap(tester, 'Date');
+      expect(find.byType(CalendarDatePicker), findsOneWidget);
+      await tap(tester, '15');
+      await tester.tap(find.text('OK').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Tuesday, January 15, 2030'), findsOneWidget);
+      await tap(tester, 'Time');
+      expect(find.byType(TimePickerDialog), findsOneWidget);
+      await tester.tap(find.text('OK').last);
+      await tester.pumpAndSettle();
+      await tap(tester, 'OK');
+      await tap(tester, 'Done');
+
+      expect(result, DateTime(2030, 1, 15, 9));
+    });
+
+    testWidgets('needs a date', (tester) async {
+      await open(tester);
+      await tap(tester, 'Pick the date');
+      await tap(tester, 'OK');
 
       expect(find.byType(AlertDialog), findsOneWidget);
-      expect(find.text('Out of range.'), findsOneWidget);
-      expect(find.text('Write a time like 9:00.'), findsOneWidget);
+      expect(find.text('Pick a delivery date and time.'), findsOneWidget);
     });
 
     testWidgets('uses day first and 24 hours in Italian', (tester) async {
-      await open(tester, locale: const Locale('it'));
-      await tap(tester, 'Scrivi la data');
-      expect(find.text('AM'), findsNothing);
-      await tester.enterText(find.byType(TextFormField).first, '29/2/2032');
-      await tester.enterText(find.byType(TextFormField).last, '18:20');
-      await tap(tester, 'OK');
+      const italian = Locale('it');
+      await open(tester, locale: italian);
+      await pickExact(tester, '29/2/2032', '18', '20', locale: italian);
       await tap(tester, 'Fatto');
 
       expect(result, DateTime(2032, 2, 29, 18, 20));
@@ -413,7 +460,12 @@ void main() {
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         tester.view.physicalSize = const Size(320, 568);
         await tester.pumpAndSettle();
-        await tap(tester, l10n.openingDateWrite);
+        await tap(tester, l10n.openingDateExact);
+        for (final field in [l10n.openingDateDay, l10n.openingDateTime]) {
+          await tap(tester, field);
+          await tester.tap(find.text('OK').last);
+          await tester.pumpAndSettle();
+        }
         await tap(tester, 'OK');
         expect(find.byType(AlertDialog), findsNothing);
         await tap(tester, l10n.openingDateDone);

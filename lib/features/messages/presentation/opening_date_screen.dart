@@ -13,11 +13,11 @@ import '../../../l10n/app_localizations.dart';
 import '../application/message_draft.dart';
 import 'countdown.dart';
 import 'delivery_format.dart';
+import 'exact_date_dialog.dart';
 import 'opening_date.dart';
-import 'write_date_dialog.dart';
 
 /// Chooses when a letter or capsule opens, starting from [initial]: a tape
-/// measure to pull, shortcuts, single days, times of day, or a typed date.
+/// measure to pull, shortcuts, single days, times of day, or an exact date and time.
 /// Pops with the device-local time once Done, or with nothing.
 class OpeningDateScreen extends ConsumerStatefulWidget {
   const OpeningDateScreen(this.initial, {super.key});
@@ -35,7 +35,7 @@ class _OpeningDateScreenState extends ConsumerState<OpeningDateScreen> {
   late final DateTime _today = addDays(_now, 0);
   late final DateTime _firstDay = firstOpeningDay(_now);
 
-  /// The furthest date that can be written.
+  /// The furthest date that can be picked.
   late final DateTime _lastDay = DateTime(_now.year + 100);
 
   late DateTime? _at = widget.initial;
@@ -66,10 +66,10 @@ class _OpeningDateScreenState extends ConsumerState<OpeningDateScreen> {
     return () => _setDate(date);
   }
 
-  Future<void> _write() async {
+  Future<void> _pickExact() async {
     final at = await showDialog<DateTime>(
       context: context,
-      builder: (_) => WriteDateDialog(
+      builder: (_) => ExactDateDialog(
         date: _at,
         time: _shownTime ?? morning,
         firstDate: _today,
@@ -214,8 +214,8 @@ class _OpeningDateScreenState extends ConsumerState<OpeningDateScreen> {
                           child: Text(l10n.openingDateDayAfter),
                         ),
                         TextButton(
-                          onPressed: _write,
-                          child: Text(l10n.openingDateWrite),
+                          onPressed: _pickExact,
+                          child: Text(l10n.openingDateExact),
                         ),
                       ]),
                       const SizedBox(height: 8),

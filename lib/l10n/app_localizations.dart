@@ -863,11 +863,17 @@ abstract class AppLocalizations {
   /// **'+1 day'**
   String get openingDateDayAfter;
 
-  /// No description provided for @openingDateWrite.
+  /// No description provided for @openingDateExact.
   ///
   /// In en, this message translates to:
-  /// **'Write the date'**
-  String get openingDateWrite;
+  /// **'Pick the date'**
+  String get openingDateExact;
+
+  /// No description provided for @openingDateDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get openingDateDay;
 
   /// No description provided for @openingDateMorning.
   ///
@@ -892,12 +898,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time'**
   String get openingDateTime;
-
-  /// No description provided for @openingDateTimeInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Write a time like {example}.'**
-  String openingDateTimeInvalid(String example);
 
   /// No description provided for @openingDateDone.
   ///

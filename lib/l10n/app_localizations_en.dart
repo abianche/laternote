@@ -506,7 +506,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openingDateDayAfter => '+1 day';
 
   @override
-  String get openingDateWrite => 'Write the date';
+  String get openingDateExact => 'Pick the date';
+
+  @override
+  String get openingDateDay => 'Date';
 
   @override
   String get openingDateMorning => 'Morning';
@@ -519,11 +522,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openingDateTime => 'Time';
-
-  @override
-  String openingDateTimeInvalid(String example) {
-    return 'Write a time like $example.';
-  }
 
   @override
   String get openingDateDone => 'Done';

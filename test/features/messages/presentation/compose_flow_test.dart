@@ -720,7 +720,7 @@ void main() {
       await toReview(tester);
 
       await tapButton(tester, 'Pick a date and time');
-      await tapButton(tester, 'Write the date');
+      await tapButton(tester, 'Pick the date');
       await tapButton(tester, 'Cancel');
       await tapButton(tester, '1 year');
       await tapButton(tester, 'Done');

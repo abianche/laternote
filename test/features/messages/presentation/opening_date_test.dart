@@ -39,26 +39,4 @@ void main() {
     );
     expect(firstOpeningDay(DateTime(2030, 1, 31, 21)), DateTime(2030, 2, 1));
   });
-
-  test('times are read on both clocks', () {
-    expect(parseTime('21:05'), const TimeOfDay(hour: 21, minute: 5));
-    expect(parseTime(' 9.30 '), const TimeOfDay(hour: 9, minute: 30));
-    expect(
-      parseTime('12:00', period: DayPeriod.am),
-      const TimeOfDay(hour: 0, minute: 0),
-    );
-    expect(
-      parseTime('12:15', period: DayPeriod.pm),
-      const TimeOfDay(hour: 12, minute: 15),
-    );
-    expect(
-      parseTime('9:00', period: DayPeriod.pm),
-      const TimeOfDay(hour: 21, minute: 0),
-    );
-    for (final text in ['', '9', '24:00', '10:60', '9:5', 'nine']) {
-      expect(parseTime(text), isNull, reason: text);
-    }
-    expect(parseTime('0:30', period: DayPeriod.am), isNull);
-    expect(parseTime('13:00', period: DayPeriod.pm), isNull);
-  });
 }

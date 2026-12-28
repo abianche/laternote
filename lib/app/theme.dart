@@ -229,6 +229,13 @@ ThemeData _knitted(ColorScheme scheme, Knit knit) => ThemeData(
   ),
   dividerTheme: DividerThemeData(color: scheme.outlineVariant, thickness: 1.5),
   listTileTheme: ListTileThemeData(iconColor: scheme.onSurfaceVariant),
+  datePickerTheme: DatePickerThemeData(
+    backgroundColor: scheme.surfaceContainerLowest,
+    surfaceTintColor: Colors.transparent,
+  ),
+  timePickerTheme: TimePickerThemeData(
+    backgroundColor: scheme.surfaceContainerLowest,
+  ),
 );
 
 OutlineInputBorder _fieldBorder(Color color, double width) =>

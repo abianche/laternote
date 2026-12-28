@@ -24,21 +24,3 @@ DateTime openingAt(DateTime date, TimeOfDay? time, DateTime now) {
       .map((time) => atTime(date, time))
       .firstWhere((at) => at.isAfter(now), orElse: () => at);
 }
-
-/// The time typed as [text], such as "9:30" or "21.05": on a 24-hour clock,
-/// or in [period] on a 12-hour one. Null if it isn't one.
-TimeOfDay? parseTime(String text, {DayPeriod? period}) {
-  final match = RegExp(r'^(\d{1,2})[:.](\d{2})$').firstMatch(text.trim());
-  if (match == null) return null;
-  final hour = int.parse(match[1]!);
-  final minute = int.parse(match[2]!);
-  if (minute > 59) return null;
-  if (period == null) {
-    return hour > 23 ? null : TimeOfDay(hour: hour, minute: minute);
-  }
-  if (hour < 1 || hour > 12) return null;
-  return TimeOfDay(
-    hour: hour % 12 + (period == DayPeriod.pm ? 12 : 0),
-    minute: minute,
-  );
-}
