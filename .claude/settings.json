@@ -12,6 +12,7 @@
     ]
   },
   "sandbox": {
+    "enabled": false,
     "excludedCommands": [
       "gh *"
     ],
