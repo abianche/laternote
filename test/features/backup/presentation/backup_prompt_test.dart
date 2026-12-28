@@ -24,7 +24,10 @@ void main() {
   final prompt = find.text('Keep a copy of your letters?');
   var done = 0;
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    Locale locale = const Locale('en'),
+  }) async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     await tester.pumpWidget(
@@ -36,7 +39,7 @@ void main() {
           backupFolderRepositoryProvider.overrideWithValue(repository),
         ],
         child: MaterialApp(
-          locale: const Locale('en'),
+          locale: locale,
           supportedLocales: appSupportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: Scaffold(
@@ -113,6 +116,60 @@ void main() {
       TargetPlatform.iOS,
     }),
   );
+
+  for (final locale in appSupportedLocales) {
+    testWidgets(
+      'can be read and answered on a small screen with large text ($locale)',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 640);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        await pump(tester, locale: locale);
+        final l10n = lookupAppLocalizations(locale);
+        final body = find.text(
+          defaultTargetPlatform == TargetPlatform.android
+              ? l10n.backupPromptBodyAndroid
+              : l10n.backupPromptBody,
+        );
+
+        await tap(tester, 'Seal');
+
+        expect(tester.takeException(), isNull);
+        final later = find.text(l10n.backupPromptLater);
+        final choose = find.text(l10n.backupChooseFolder);
+        expect(later.hitTestable(), findsOneWidget);
+        expect(choose.hitTestable(), findsOneWidget);
+
+        final scroll = find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(SingleChildScrollView),
+        );
+        final visible = tester.getRect(scroll);
+        expect(
+          tester.getTopLeft(find.text(l10n.backupPromptTitle)).dy,
+          greaterThanOrEqualTo(visible.top),
+        );
+        await tester.drag(scroll, const Offset(0, -5000));
+        await tester.pumpAndSettle();
+        expect(
+          tester.getBottomLeft(body).dy,
+          lessThanOrEqualTo(visible.bottom),
+        );
+        // A useful part of the text shows at once, not a sliver.
+        expect(visible.height, greaterThan(150));
+
+        await tester.tap(later);
+        await tester.pumpAndSettle();
+        expect(done, 1);
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+      }),
+    );
+  }
 
   testWidgets('choosing a folder backs up to it, with no other warning', (
     tester,
