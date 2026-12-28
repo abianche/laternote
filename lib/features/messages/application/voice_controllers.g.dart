@@ -78,6 +78,53 @@ abstract class _$VoiceRecorder extends $Notifier<VoiceRecorderState> {
   }
 }
 
+/// The microphone's latest levels while recording, from 0 to 1 and newest
+/// first: enough for the thread to cross the widest screen.
+
+@ProviderFor(voiceLevels)
+final voiceLevelsProvider = VoiceLevelsProvider._();
+
+/// The microphone's latest levels while recording, from 0 to 1 and newest
+/// first: enough for the thread to cross the widest screen.
+
+final class VoiceLevelsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<double>>,
+          List<double>,
+          Stream<List<double>>
+        >
+    with $FutureModifier<List<double>>, $StreamProvider<List<double>> {
+  /// The microphone's latest levels while recording, from 0 to 1 and newest
+  /// first: enough for the thread to cross the widest screen.
+  VoiceLevelsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'voiceLevelsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$voiceLevelsHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<double>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<double>> create(Ref ref) {
+    return voiceLevels(ref);
+  }
+}
+
+String _$voiceLevelsHash() => r'8ba6b10fe813d1bd397137b31843c724610cd100';
+
 /// Plays one voice message. It is loaded on the first [play] and closed with
 /// the screen that shows it.
 
