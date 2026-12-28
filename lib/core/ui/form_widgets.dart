@@ -49,3 +49,23 @@ class FormErrorText extends StatelessWidget {
     );
   }
 }
+
+/// Once the next frame is built, scrolls just enough to show the widget with
+/// [key], if there is one. Jumps when the OS turns animations off.
+Future<void> revealAfterBuild(GlobalKey key) async {
+  await WidgetsBinding.instance.endOfFrame;
+  for (final policy in [
+    ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+  ]) {
+    final context = key.currentContext;
+    if (context == null || !context.mounted) return;
+    await Scrollable.ensureVisible(
+      context,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 300),
+      alignmentPolicy: policy,
+    );
+  }
+}

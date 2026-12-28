@@ -13,6 +13,9 @@ import 'package:laternote/features/messages/data/scheduled_message.dart';
 /// when set. Sealed messages show up in [listUpcoming] alongside [upcoming].
 class FakeMessagesRepository implements MessagesRepository {
   Object? error;
+
+  /// Completes a pending [createScheduledMessage] when set.
+  Completer<void>? sealGate;
   final calls = <({String body, DateTime? scheduledFor, String timezone})>[];
 
   /// The "open when…" note of each sealed message, in the order of [calls].
@@ -59,6 +62,7 @@ class FakeMessagesRepository implements MessagesRepository {
     images.add(image);
     places.add(place);
     audios.add(audio);
+    await sealGate?.future;
     if (error case final error?) throw error;
     upcoming.add(
       ScheduledMessage(

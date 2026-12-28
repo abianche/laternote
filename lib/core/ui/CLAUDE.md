@@ -1,14 +1,14 @@
 # Drawn UI
 
-The drawn pieces of the "knitted" look and the theme extension they share: felt envelopes, the sewn-on button, date patches, a tape measure that chooses a date, ruled letter paper, the wordmark, the app icon, stitched shapes, the stitched progress line, a stitched hint arrow and the wool texture behind the main screens. The drawings are painted in code; there are no image assets. Two plain form widgets live here too: a submit button that shows progress, and a form error line.
+The drawn pieces of the "knitted" look and the theme extension they share: felt envelopes, the sewn-on button, date patches, a tape measure that chooses a date, a strip to sew that seals an envelope, ruled letter paper, the wordmark, the app icon, stitched shapes, the stitched progress line, a stitched hint arrow and the wool texture behind the main screens. The drawings are painted in code; there are no image assets. Plain form pieces live here too: a submit button that shows progress, a form error line, and scrolling to an error.
 
 ## Rules and edge cases
 
 - `Knit`, the theme extension, holds what Material has no role for: felt, button, thread and stitch colors, the handwritten letter style, the wordmark and labels, in a light and a dark set. Without the app theme, as in widget tests, the light set is used.
 - Drawings are decorative to screen readers unless given a label. A date patch is always decorative, since the date is written out nearby; its text doesn't grow with the user's text size, so it stays on the patch.
 - The tape measure is pulled sideways under a fixed needle, one day at a time, up to 10 years from today. Its big marks are whole months from today (on the month's last day when it is shorter), and pulling past one vibrates lightly. A quick pull runs on and stops on a whole day; with animations off it jumps to the same day. To screen readers it is a slider that moves from mark to mark. Large text names fewer months.
-- One envelope drawing covers every state the app shows: open or closed, buttoned or coming undone, glowing when about to open, stamped once delivered, calm while on its way, with a letter tucked in or rising out.
-- The envelope tells where its button sits, so the sealing animation can sew a button exactly onto it.
+- The sewing strip has a needle to drag under an envelope whose button is sewn on as far as the needle got. Reaching the end seals, without waiting for the finger to lift; letting go earlier pulls the thread out, and so does a failed seal. Every drag starts from no thread, also one that catches the needle on its way back, so a short flick never seals. A tap only nudges the needle, to show it can be dragged. The needle starts clear of the screen edge, where a drag would go back. To screen readers it is one button, and a hardware keyboard can focus it and seal with Enter or Space. With animations off the thread jumps and a tap does nothing.
+- One envelope drawing covers every state the app shows: open or closed, its button being sewn on, sewn or coming undone, glowing when about to open, stamped once delivered, calm while on its way, with a letter tucked in or rising out.
 - The app icon is the production launcher icon in the light colors, also in dark mode. The branding tool paints the launcher icons, including the dark ones, with the same code, so changing it means regenerating them.
 - Letter paper's lines are spaced to the letter style, so handwritten text sits on them. A letter's PDF is ruled with the same drawing.
 
