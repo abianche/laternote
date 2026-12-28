@@ -75,7 +75,7 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 - Fredoka and Caveat (SIL OFL, variable fonts) are bundled in `assets/fonts/` with their licences, which Settings shows with the packages'; fonts are never fetched at runtime.
 - Home's Inbox and Sealed are two knitted pockets at the bottom, with an envelope peeking out for each new or sealed letter and a blank page tucked behind them, starting with compose's own first words, for a new one. The lists fade out above it. The newest new letter, or the next to open, is shown large.
 - An opening date is chosen by pulling a drawn tape measure; Material's date and time pickers, in the theme's colors, are only for an exact date and time.
-- Read letters are the patches of a quilt, each in a fabric that comes from its ID and never changes.
+- Read letters are the patches of a quilt, each in a fabric that comes from its ID and never changes. How they are grouped is written at the end of the "Read" line, which opens a menu.
 - A letter or capsule is sealed by dragging a needle that sews its envelope shut; the gesture is the confirmation, so no dialog asks.
 - Sealed letters hang on a thread that starts at a needle marked "today": the longer the wait between two, the longer the thread, with a coil past a year. Letters that open when the user chooses are pinned below it.
 - A Sealed row stays plain; its details and actions are on a fabric label pulled out from its edge, one at a time. With a date, the label also shows the wait as a scarf that grows until it opens.
