@@ -196,6 +196,10 @@ class _MemoryQuiltState extends State<MemoryQuilt> {
   @override
   Widget build(BuildContext context) {
     final knit = Knit.of(context);
+    // The builder below runs on every scrolled frame; the same list again
+    // leaves the strips as they are.
+    double? width;
+    late Widget list;
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: _margin),
       sliver: DecoratedSliver(
@@ -208,32 +212,11 @@ class _MemoryQuiltState extends State<MemoryQuilt> {
           padding: const EdgeInsets.fromLTRB(_padding, 4, _padding, 12),
           sliver: SliverLayoutBuilder(
             builder: (context, constraints) {
-              final columns = max(
-                1,
-                constraints.crossAxisExtent ~/ _patchSize,
-              );
-              final strips = <_Strip>[
-                for (final group in widget.groups) ...[
-                  _GroupName(group),
-                  for (var i = 0; i < group.rows.length; i += columns)
-                    _Patches(
-                      group.rows.sublist(
-                        i,
-                        min(i + columns, group.rows.length),
-                      ),
-                    ),
-                ],
-              ];
-              return SliverList.builder(
-                itemCount: strips.length,
-                itemBuilder: (_, i) => switch (strips[i]) {
-                  _GroupName(:final group) => _GroupHeader(group),
-                  _Patches(:final rows) => _strip(
-                    rows,
-                    constraints.crossAxisExtent / columns,
-                  ),
-                },
-              );
+              if (width != constraints.crossAxisExtent) {
+                width = constraints.crossAxisExtent;
+                list = _strips(constraints.crossAxisExtent);
+              }
+              return list;
             },
           ),
         ),
@@ -241,6 +224,28 @@ class _MemoryQuiltState extends State<MemoryQuilt> {
     );
   }
 
+  Widget _strips(double width) {
+    final columns = max(1, width ~/ _patchSize);
+    final strips = <_Strip>[
+      for (final group in widget.groups) ...[
+        _GroupName(group),
+        for (var i = 0; i < group.rows.length; i += columns)
+          _Patches(
+            group.rows.sublist(i, min(i + columns, group.rows.length)),
+          ),
+      ],
+    ];
+    return SliverList.builder(
+      itemCount: strips.length,
+      itemBuilder: (_, i) => switch (strips[i]) {
+        _GroupName(:final group) => _GroupHeader(group),
+        _Patches(:final rows) => _strip(rows, width / columns),
+      },
+    );
+  }
+
+  /// A strip of patches. Screen readers go through them in order, and to the
+  /// details right after the chosen one.
   Widget _strip(List<InboxRow> rows, double size) {
     final chosen = rows.where((row) => row.id == _chosen).firstOrNull;
     return Column(
@@ -265,6 +270,7 @@ class _MemoryQuiltState extends State<MemoryQuilt> {
                   child: Builder(
                     builder: (context) => _Patch(
                       row,
+                      order: i.toDouble(),
                       chosen: row == chosen,
                       onTap: () => _toggle(context, row.id),
                     ),
@@ -273,7 +279,14 @@ class _MemoryQuiltState extends State<MemoryQuilt> {
             ],
           ),
         ),
-        if (chosen != null) _Details(chosen, key: _detailsKey),
+        if (chosen != null)
+          Semantics(
+            key: _detailsKey,
+            container: true,
+            explicitChildNodes: true,
+            sortKey: OrdinalSortKey(rows.indexOf(chosen) + 0.5),
+            child: _Details(chosen),
+          ),
       ],
     );
   }
@@ -339,9 +352,17 @@ void _readAgain(BuildContext context, InboxRow row) => context.go(switch (row) {
 /// One letter or capsule. Screen readers hear its date and marks, and can
 /// read it again without going through the details.
 class _Patch extends StatelessWidget {
-  const _Patch(this.row, {required this.chosen, required this.onTap});
+  const _Patch(
+    this.row, {
+    required this.order,
+    required this.chosen,
+    required this.onTap,
+  });
 
   final InboxRow row;
+
+  /// Its place in the strip, to screen readers.
+  final double order;
   final bool chosen;
   final VoidCallback onTap;
 
@@ -350,6 +371,7 @@ class _Patch extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Semantics(
       container: true,
+      sortKey: OrdinalSortKey(order),
       button: true,
       expanded: chosen,
       label: switch (row) {
@@ -396,7 +418,7 @@ class _Patch extends StatelessWidget {
 /// About the chosen patch, on a card. A capsule tells only how many letters
 /// it holds: what they say, and where, is each guest's own.
 class _Details extends StatelessWidget {
-  const _Details(this.row, {super.key});
+  const _Details(this.row);
 
   final InboxRow row;
 

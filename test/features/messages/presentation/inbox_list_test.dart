@@ -488,6 +488,54 @@ void main() {
       expect(find.byType(Image), findsNothing);
     });
 
+    testWidgets('scrolling leaves the patches already built alone', (
+      tester,
+    ) async {
+      repository.available.addAll([
+        for (var i = 0; i < 500; i++)
+          released('r$i', openedAt: DateTime(2030, 1, 5)),
+      ]);
+      await pump(tester);
+      await tester.pumpAndSettle();
+      Set<Widget> built() => tester.widgetList(find.byType(QuiltPatch)).toSet();
+      final before = built();
+
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      position.jumpTo(3);
+      await tester.pump();
+
+      expect(position.pixels, 3);
+      expect(built().intersection(before), hasLength(before.length));
+    });
+
+    testWidgets('screen readers go from the chosen patch to its details', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester);
+      await tester.pumpAndSettle();
+      // The first of its strip.
+      await tap(tester, patch('last2'));
+
+      final labels = [
+        for (final node in tester.semantics.simulatedAccessibilityTraversal())
+          node.label,
+      ];
+      final patchAt = labels.indexOf('Written on May 3, 2029');
+      final textAt = labels.indexWhere((l) => l.contains('Body of last2'));
+      final againAt = labels.indexOf('Read again');
+      final nextAt = labels.indexWhere(
+        (l) => l.startsWith('Written on Apr 3, 2029'),
+      );
+      expect(patchAt, isNonNegative);
+      expect(textAt, greaterThan(patchAt));
+      expect(againAt, greaterThan(textAt));
+      expect(nextAt, greaterThan(againAt));
+      semantics.dispose();
+    });
+
     testWidgets('details that close above keep the tapped patch in place, and '
         'new ones are scrolled into view', (tester) async {
       tester.view.physicalSize = const Size(360, 640);
