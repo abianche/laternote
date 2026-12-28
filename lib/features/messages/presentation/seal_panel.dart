@@ -11,7 +11,8 @@ import '../../../l10n/app_localizations.dart';
 /// what sealing means or, when something failed, the reason.
 ///
 /// It sits above the keyboard and, while that is open, is only the strip and
-/// the [error], so there is room for the field being typed in.
+/// the [error], so there is room for the field being typed in. On a screen too
+/// short for both, such as a phone in landscape, the keyboard covers it.
 class SealPanel extends StatelessWidget {
   const SealPanel({
     super.key,
@@ -37,6 +38,10 @@ class SealPanel extends StatelessWidget {
   final Future<bool> Function()? onSewn;
   final VoidCallback onSealed;
 
+  /// With less height than this above the keyboard, the app bar and the strip
+  /// would hide the field being typed in.
+  static const _shortHeight = 280.0;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -44,10 +49,11 @@ class SealPanel extends StatelessWidget {
     final media = MediaQuery.of(context);
     final keyboard = media.viewInsets.bottom;
     final typing = keyboard > 0;
+    final covered = typing && media.size.height - keyboard < _shortHeight;
     final error = this.error;
     final text = error ?? (typing ? null : hint);
     return Padding(
-      padding: EdgeInsets.only(bottom: keyboard),
+      padding: EdgeInsets.only(bottom: covered ? 0 : keyboard),
       child: CustomPaint(
         // Goes on behind the round corners.
         painter: WeavePainter(Knit.of(context).weave),

@@ -1357,6 +1357,44 @@ void main() {
       });
     }
 
+    for (final (size, statusBar, scale) in [
+      (const Size(800, 360), 24.0, 1.0),
+      (const Size(667, 375), 0.0, 2.0),
+    ]) {
+      testWidgets('gives its room to the note in landscape, $size', (
+        tester,
+      ) async {
+        tester.view.padding = FakeViewPadding(top: statusBar);
+        await reviewLong(
+          tester,
+          openWhen: 'You miss me',
+          size: size,
+          textScale: scale,
+        );
+        final note = find.widgetWithText(TextFormField, 'You miss me');
+        await tester.ensureVisible(note);
+        await tester.pumpAndSettle();
+        await tester.tap(note);
+        tester.view.viewInsets = const FakeViewPadding(bottom: 200);
+        await tester.pumpAndSettle();
+
+        final line = tester.getRect(
+          find.descendant(of: note, matching: find.byType(EditableText)),
+        );
+        expect(line.top, greaterThanOrEqualTo(statusBar + kToolbarHeight));
+        expect(line.bottom, lessThanOrEqualTo(size.height - 200));
+        expect(
+          line.bottom,
+          lessThanOrEqualTo(tester.getRect(find.byType(SealPanel)).top),
+        );
+        expect(tester.takeException(), isNull);
+
+        tester.view.viewInsets = FakeViewPadding.zero;
+        await tester.pumpAndSettle();
+        expect(sewingStrip.hitTestable(), findsOneWidget);
+      });
+    }
+
     testWidgets('is clear of the gesture area at the bottom', (tester) async {
       tester.view
         ..systemGestureInsets = const FakeViewPadding(bottom: 48)
