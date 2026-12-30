@@ -5,7 +5,7 @@ Command-line tools that make the app's icons, launch screen and store images fro
 ## Flows
 
 - **Branding:** paint the launcher icons, the launch screen, the Play icon and feature graphic, and the App Store header and search art → write them over the committed files → the launcher icon and splash generators turn the source art into platform assets ([how to run](../assets/branding/README.md)).
-- **Screenshots:** create a throwaway emulator or simulator → run the integration test in `integration_test/` on it → the test shows each screen with sample letters, in English and Italian, and asks for a screenshot → set a clean status bar and capture the whole device → check the count and sizes → write the files to the store folders → remove the device ([how to run](../docs/store/listing.md#screenshots)).
+- **Screenshots:** create a throwaway emulator or simulator → run the integration test in `integration_test/` on it → the test shows each screen with sample letters, in English and Italian, does what a user would do there (scroll, tap or start sewing), and asks for a screenshot → set a clean status bar and capture the whole device → check the count and sizes → write the files to the store folders → remove the device ([how to run](../docs/store/listing.md#screenshots)).
 
 ## Rules and edge cases
 
@@ -15,7 +15,8 @@ Command-line tools that make the app's icons, launch screen and store images fro
 - The store icons stay light: each store takes one icon.
 - Banners have no tagline, so one image serves every language, and their content stays centred because the stores crop them.
 - Banners and screenshots are written without an alpha channel, which the stores reject.
-- Screenshots never touch an existing device or its letters: the tool creates its own devices and removes them afterwards, also on failure or Ctrl+C. The sample letters, draft and flags live in memory. The reply's letter and the capsule's are only on their own screens, so they don't crowd the Inbox.
+- Screenshots never touch an existing device or its letters: the tool creates its own devices and removes them afterwards, also on failure or Ctrl+C. The sample letters, draft and flags live in memory, and every screen shows the same letters: enough read ones for a quilt, and sealed ones with waits from days to years.
+- The voice message being recorded stands still, so every run is the same and the microphone is never used. The half-sewn seam is made without a touch, because a test on a device draws a cross under a finger it holds down.
 - The dark screenshot puts the device in dark mode, not the app's setting; the others are in light.
 - The sample app's clock is fixed to the time the status bar shows, so every run has the same dates.
 - One emulator is resized for all the Android sizes; each iOS size has its own simulator.
