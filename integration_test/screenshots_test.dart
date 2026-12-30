@@ -20,12 +20,8 @@ void main() {
       final sample = await sampleApp(language);
 
       await tester.pumpWidget(sample.app);
-      for (final MapEntry(key: name, value: screen) in sampleScreens.entries) {
-        tester.platformDispatcher.platformBrightnessTestValue = screen.dark
-            ? Brightness.dark
-            : Brightness.light;
-        await sample.show(name);
-        await tester.pumpAndSettle();
+      for (final name in sampleScreens.keys) {
+        await sample.show(tester, name);
         debugPrint('SCREENSHOT $language $name');
         await Future<void>.delayed(const Duration(seconds: 8));
       }

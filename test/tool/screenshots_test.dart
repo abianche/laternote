@@ -2,8 +2,10 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:laternote/core/ui/envelope.dart';
+import 'package:laternote/core/ui/growing_scarf.dart';
 import 'package:laternote/core/ui/letter_paper.dart';
-import 'package:laternote/features/messages/presentation/voice_message.dart';
+import 'package:laternote/features/messages/presentation/memory_quilt.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../tool/screenshots/devices.dart';
@@ -19,30 +21,38 @@ void main() {
     }
   });
 
-  // The sealed letter without a date is below the fold on the shortest size.
+  // On taller sizes and tablets more fits, such as what is above the thread and
+  // the quilt.
   const shown = {
     'en': {
-      '1-message': ['On the balcony', 'Be proud of how far', 'Voice message'],
-      '2-reply': ['Did it survive', 'Replied 1 year later', 'for nothing'],
-      '3-compose': ['fresh pasta', 'Grandma’s kitchen'],
-      '4-review': ['fresh pasta', 'November 28, 2027', 'Slide the needle'],
-      '5-sealed': ['Open whenever you like', 'Dec 10, 2026'],
-      '6-capsule': ['Anna and Luca’s wedding', 'From Grandma', 'From Tom'],
-      '7-inbox': ['Arrived Nov 27, 2026', 'By year written'],
-      '8-dark': ['Open whenever you like', 'Dec 10, 2026'],
+      '1-reply': [
+        'On the balcony',
+        'Did it survive',
+        'Replied 1 year later',
+        'for nothing',
+      ],
+      '2-sealed': ['today', 'Dec 10, 2026', 'May 5, 2027', '8 waiting'],
+      '3-inbox': ['By year written', '2026', '2025', '15 letters'],
+      '4-compose': ['fresh pasta', '1:13 of yarn left', '0:47', 'Cut'],
+      '5-date': ['Sunday, November 28, 2027', 'in 1 year', 'Morning', 'Done'],
+      '6-seal': ['fresh pasta', 'November 28, 2027', 'Slide the needle'],
+      '7-capsule': ['Anna and Luca’s wedding', 'From Grandma', 'From Tom'],
+      '8-dark': ['at 9:00 AM', 'Aug 24, 2026', 'Give', 'Delete'],
     },
     'it': {
-      '1-message': ['Sul balcone', 'Guarda quanta strada', 'Messaggio vocale'],
-      '2-reply': ['sopravvissuto', 'scritta 1 anno dopo', 'per niente'],
-      '3-compose': ['pasta fresca', 'La cucina della nonna'],
-      '4-review': ['pasta fresca', '28 novembre 2027', 'Fai scorrere'],
-      '5-sealed': ['Da aprire quando vuoi', '10 dic 2026'],
-      '6-capsule': ['Matrimonio di Anna e Luca', 'Da Nonna', 'Da Tommaso'],
-      '7-inbox': [
-        'Arrivato il 27 nov 2026',
-        'Per anno di scrittura',
+      '1-reply': [
+        'Sul balcone',
+        'sopravvissuto',
+        'scritta 1 anno dopo',
+        'per niente',
       ],
-      '8-dark': ['Da aprire quando vuoi', '10 dic 2026'],
+      '2-sealed': ['oggi', '10 dic 2026', '5 mag 2027', '8 in attesa'],
+      '3-inbox': ['Per anno di scrittura', '2026', '2025', '15 lettere'],
+      '4-compose': ['pasta fresca', '1:13 di filo rimasto', '0:47', 'Taglia'],
+      '5-date': ['domenica 28 novembre 2027', 'tra 1 anno', 'Mattina', 'Fatto'],
+      '6-seal': ['pasta fresca', '28 novembre 2027', 'Fai scorrere'],
+      '7-capsule': ['Matrimonio di Anna e Luca', 'Da Nonna', 'Da Tommaso'],
+      '8-dark': ['alle 09:00', '24 ago 2026', 'Manda', 'Elimina'],
     },
   };
 
@@ -66,11 +76,8 @@ void main() {
 
       expect(sampleScreens.keys, screens.keys);
       for (final MapEntry(key: name, value: screen) in sampleScreens.entries) {
-        tester.platformDispatcher.platformBrightnessTestValue = screen.dark
-            ? Brightness.dark
-            : Brightness.light;
-        await tester.runAsync(() => sample.show(name));
-        await tester.pumpAndSettle();
+        await sample.show(tester, name);
+        expect(find.byType(SnackBar), findsNothing, reason: name);
         for (final text in screens[name]!) {
           final found = find.textContaining(text);
           expect(found, findsOneWidget, reason: '$name: $text');
@@ -81,22 +88,32 @@ void main() {
             reason: name,
           );
         }
-        if (name == '1-message') {
-          // The voice message ends the letter, clear of the gesture handle,
-          // whose top is about 15 from the bottom.
-          expect(
-            tester.getBottomLeft(find.byType(VoiceMessage)).dy,
-            lessThan(1920 / ratio - 16),
-            reason: name,
-          );
-        }
-        if (name == '2-reply') {
-          // So does the reply here.
-          expect(
-            tester.getBottomLeft(find.byType(LetterPaper).last).dy,
-            lessThan(1920 / ratio - 16),
-            reason: name,
-          );
+        switch (name) {
+          case '1-reply':
+            // The reply ends clear of the gesture handle, whose top is about 15
+            // from the bottom.
+            expect(
+              tester.getBottomLeft(find.byType(LetterPaper).last).dy,
+              lessThan(1920 / ratio - 16),
+            );
+          case '3-inbox':
+            // Whole strips of two years, a capsule among them.
+            expect(
+              find
+                  .descendant(
+                    of: find.byType(MemoryQuilt),
+                    matching: find.byType(InkWell),
+                  )
+                  .hitTestable()
+                  .evaluate()
+                  .length,
+              greaterThan(12),
+            );
+          case '6-seal':
+            // The needle stays where it was left.
+            expect(tester.widget<Envelope>(find.byType(Envelope)).sewn, 0.6);
+          case '8-dark':
+            expect(find.byType(GrowingScarf), findsOneWidget);
         }
       }
 

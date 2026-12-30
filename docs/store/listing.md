@@ -14,16 +14,18 @@ App Store screenshots are `ios/fastlane/screenshots/<language>/<size>-<screen>.p
 
 In store order:
 
-| Screen      | Shows                                                                             |
-| ----------- | --------------------------------------------------------------------------------- |
-| `1-message` | An opened letter with its place and voice message                                 |
-| `2-reply`   | A short opened letter with the reply to it                                        |
-| `3-compose` | A draft with a place, and the buttons for a voice message and an image            |
-| `4-review`  | The draft read back, and when it opens                                            |
-| `5-sealed`  | A letter with a date, one received from someone and one with an "open when…" note |
-| `6-capsule` | An opened guest-book capsule, with its letters by who wrote them                  |
-| `7-inbox`   | A new letter, and read ones grouped by year                                       |
-| `8-dark`    | `5-sealed` in dark mode                                                           |
+| Screen      | Shows                                                                                               |
+| ----------- | --------------------------------------------------------------------------------------------------- |
+| `1-reply`   | An opened letter with its place, and the reply to it                                                |
+| `2-sealed`  | Letters on the thread of time, with different waits; on tablets also the "open when…" ones above it |
+| `3-inbox`   | The quilt of read letters, by year written; on tablets also a new letter above it                   |
+| `4-compose` | A draft with a place, and a voice message being recorded                                            |
+| `5-date`    | The tape measure that chooses when the draft opens                                                  |
+| `6-seal`    | The draft read back, with the needle partway through sewing it shut                                 |
+| `7-capsule` | An opened guest-book capsule, with its letters by who wrote them                                    |
+| `8-dark`    | A sealed letter's details with its scarf, over the Sealed tab, in dark mode                         |
+
+The first three are what the App Store shows in search, so they show what the app is for; the next three show how a letter is made.
 
 Eight is the most Google Play takes per device type.
 
