@@ -4,6 +4,30 @@ All notable changes to Laternote are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 Each version is tagged per platform (`<version>+<build>-android`, `<version>+<build>-ios`); its link and date are those of the newer of the two tags.
 
+## [1.6.0] - 2026-12-30
+
+### Added
+
+- Sew a letter or a guest-book capsule shut to seal it, by sliding a needle along a strip.
+- Choose when a letter opens by pulling a tape measure, with shortcuts from 1 month to 5 years. You can still pick an exact date and time.
+- Tap a sealed letter to see its details in a sheet, with a scarf that grows as its date gets closer.
+- Start a new letter from the blank page at the bottom of home, with a tap or a swipe up.
+
+### Changed
+
+- Letters you've read are patches of a quilt. Tap one to see its dates, place and first line, and choose how they're grouped from the "Read" line.
+- Sealed letters hang on a thread that starts today: the longer the wait, the longer the thread. "Open when…" letters are in a row above it.
+- Inbox and Sealed are two knitted pockets that show how many letters are new and how many are waiting.
+- While you write, voice message, photo, place and "Seal…" stay in a bar at the bottom.
+- Voice messages are recorded with a ball of yarn that unwinds, and played along a thread.
+- An opened guest-book capsule stays together in the Inbox instead of being split into its letters.
+- In Italian, the home tabs are called "Arrivate" and "Sigillate".
+
+### Fixed
+
+- The offer to choose a backup folder scrolls when large text doesn't fit on the screen.
+- On Android, Laternote refuses a shared file that comes from its own storage.
+
 ## [1.5.0] - 2026-12-26
 
 ### Added
@@ -117,6 +141,7 @@ First release.
 - Export letters to a file, save or share it, and import it back.
 - English and Italian.
 
+[1.6.0]: https://github.com/abianche/laternote/releases/tag/1.6.0%2B11-ios
 [1.5.0]: https://github.com/abianche/laternote/releases/tag/1.5.0%2B10-ios
 [1.4.0]: https://github.com/abianche/laternote/releases/tag/1.4.0%2B9-ios
 [1.3.0]: https://github.com/abianche/laternote/releases/tag/1.3.0%2B8-ios
