@@ -13,6 +13,9 @@ import '../../messages/fake_messages_repository.dart';
 import '../fake_tutorial_repository.dart';
 
 void main() {
+  // The Sealed list follows the app's lifecycle.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late FakeMessagesRepository messages;
 
   setUp(() => messages = FakeMessagesRepository());
