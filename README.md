@@ -38,21 +38,7 @@ The initial version of Laternote aims to provide:
 - **Personal archive** — Revisit messages you've already received.
 - **Privacy first** — Your messages are private by default.
 
-## Roadmap
-
-- [x] Create initial Flutter application ([#1](https://github.com/abianche/laternote/issues/1))
-- [x] Define the visual direction and the knitted look, light and dark ([#48](https://github.com/abianche/laternote/issues/48), [#50](https://github.com/abianche/laternote/issues/50))
-- [x] Write, schedule and seal messages, with local drafts ([#3](https://github.com/abianche/laternote/issues/3), [#18](https://github.com/abianche/laternote/issues/18))
-- [x] List sealed messages, delete them, and open them on their date ([#4](https://github.com/abianche/laternote/issues/4), [#5](https://github.com/abianche/laternote/issues/5), [#6](https://github.com/abianche/laternote/issues/6))
-- [x] Inbox and archive ([#8](https://github.com/abianche/laternote/issues/8))
-- [x] Go local-only: messages stored on the device, no accounts ([#52](https://github.com/abianche/laternote/issues/52), [#53](https://github.com/abianche/laternote/issues/53), [#55](https://github.com/abianche/laternote/issues/55), [#56](https://github.com/abianche/laternote/issues/56))
-- [x] Local notifications when a message is ready ([#54](https://github.com/abianche/laternote/issues/54))
-- [x] Export and import messages ([#57](https://github.com/abianche/laternote/issues/57))
-- [x] English and Italian ([#40](https://github.com/abianche/laternote/issues/40), [#74](https://github.com/abianche/laternote/issues/74))
-- [x] App icons, launch screen, privacy policy and store listing ([#72](https://github.com/abianche/laternote/issues/72), [#75](https://github.com/abianche/laternote/issues/75))
-- [x] Android release signing ([#73](https://github.com/abianche/laternote/issues/73))
-- [ ] iOS release signing ([#79](https://github.com/abianche/laternote/issues/79))
-- [ ] Release checklists and first release: Android ([#86](https://github.com/abianche/laternote/issues/86)), iOS ([#87](https://github.com/abianche/laternote/issues/87))
+See what has shipped in the [changelog](CHANGELOG.md), and [ideas for later](https://github.com/abianche/laternote/issues?q=is%3Aissue+is%3Aopen+label%3Afeature) in the open issues.
 
 ## Platforms
 
