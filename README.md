@@ -29,14 +29,14 @@ A thought written today can become a meaningful reminder next month, a surprisin
 
 ## Features
 
-The initial version of Laternote aims to provide:
-
-- **Personal messages** — Write anything you want to remember or revisit.
-- **Scheduled delivery** — Choose when a message becomes accessible.
-- **Sealed messages** — Keep future messages hidden until their delivery date.
-- **Notifications** — Get notified when a message is ready.
-- **Personal archive** — Revisit messages you've already received.
-- **Privacy first** — Your messages are private by default.
+- **Letters to your future self** — Write a thought, a memory or a piece of advice, with a writing prompt if you'd like a start. Add a photo, a voice message and the place you're writing from.
+- **Sealed until their time** — Choose the date and time a letter opens, or seal it with an "open when…" note and open it when you choose. Once sealed, it can't be edited, or read before it opens.
+- **Notifications** — Get notified when a letter with a date is ready.
+- **Letters to keep** — Read opened letters again, reply to your past self, and print them or save them as PDF.
+- **Guest-book capsules** — At a wedding or a birthday, pass one phone around. Guests' letters are sealed together and open together.
+- **Letters to give** — Give a sealed letter to someone as a file, or as QR codes if it's only text. It stays sealed until its time.
+- **Private by design** — No account, no server, no analytics. Letters are stored on your device, with an optional app lock.
+- **Backups** — Back up to a folder you choose, or export your letters to a file and import them on another device. These files aren't encrypted.
 
 See what has shipped in the [changelog](CHANGELOG.md), and [ideas for later](https://github.com/abianche/laternote/issues?q=is%3Aissue+is%3Aopen+label%3Afeature) in the open issues.
 
