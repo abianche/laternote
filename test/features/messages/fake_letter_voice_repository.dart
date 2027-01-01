@@ -84,6 +84,13 @@ class FakeVoicePlayback implements VoicePlayback {
   bool playing = false;
   bool closed = false;
 
+  /// Every position asked for, also when it fails with [seekError].
+  final seeks = <Duration>[];
+  Object? seekError;
+
+  /// Holds back [seek] when set.
+  Completer<void>? seekGate;
+
   @override
   Duration get duration => const Duration(minutes: 1, seconds: 5);
 
@@ -98,6 +105,13 @@ class FakeVoicePlayback implements VoicePlayback {
 
   @override
   Future<void> pause() async => playing = false;
+
+  @override
+  Future<void> seek(Duration position) async {
+    seeks.add(position);
+    await seekGate?.future;
+    if (seekError case final error?) throw error;
+  }
 
   @override
   Future<void> close() async {

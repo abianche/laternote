@@ -119,6 +119,30 @@ void main() {
     expect(log, ['open', 'close']);
   });
 
+  test('a seek that fails is a playback error', () async {
+    final playback = await repository.open(audio);
+    await playback.seek(const Duration(seconds: 3));
+    expect(player.seeks, [const Duration(seconds: 3)]);
+
+    // What the plugin throws when it is closed meanwhile.
+    player.seeking = () async => throw StateError('No element');
+    await expectLater(
+      playback.seek(Duration.zero),
+      throwsA(isA<PlaybackError>()),
+    );
+  });
+
+  testWidgets('a seek that never ends is a playback error', (tester) async {
+    final playback = await tester.runAsync(() => repository.open(audio));
+    player.seeking = () => Completer<void>().future;
+    final seeking = expectLater(
+      playback!.seek(Duration.zero),
+      throwsA(isA<PlaybackError>()),
+    );
+    await tester.pump(const Duration(seconds: 5));
+    await seeking;
+  });
+
   test('closes the player before recording', () async {
     await repository.open(audio);
     await repository.startRecording(onInterrupted: () {});
@@ -183,6 +207,14 @@ class _FakePlayer implements AudioPlayer {
 
   final List<String> log;
   Object? error;
+  final seeks = <Duration>[];
+  Future<void> Function() seeking = () async {};
+
+  @override
+  Future<void> seek(Duration position) {
+    seeks.add(position);
+    return seeking();
+  }
 
   @override
   set positionUpdater(PositionUpdater? positionUpdater) {}

@@ -159,6 +159,17 @@ class VoicePlayback {
 
   Future<void> pause() => _guard(const PlaybackError(), _player.pause);
 
+  /// Moves to [position], playing or paused as before.
+  Future<void> seek(Duration position) async {
+    try {
+      // The plugin waits much longer for a player that broke.
+      await _player.seek(position).timeout(const Duration(seconds: 5));
+    } on Object {
+      // Also the plugin's StateError when it is closed meanwhile.
+      throw const PlaybackError();
+    }
+  }
+
   /// Stops playing and deletes the file it played from. Never fails: there is
   /// nothing the user could do about it.
   Future<void> close() => _closing ??= () async {

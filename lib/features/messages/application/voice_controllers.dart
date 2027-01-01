@@ -180,9 +180,20 @@ typedef VoicePlayerState = ({
 /// the screen that shows it.
 @riverpod
 class VoicePlayer extends _$VoicePlayer {
+  /// What is left at the end is too short to hear.
+  static const _tail = Duration(milliseconds: 200);
+
   VoicePlayback? _playback;
   final _subscriptions = <StreamSubscription<void>>[];
-  bool _busy = false;
+
+  /// Ends with the last action asked for.
+  Future<void> _last = Future.value();
+
+  /// How many seeks haven't ended. Until then the player's positions are old.
+  int _seeks = 0;
+
+  /// Whether the message ended since the current seek started.
+  bool _ended = false;
 
   @override
   VoicePlayerState build(Uint8List audio) {
@@ -214,6 +225,37 @@ class VoicePlayer extends _$VoicePlayer {
     _set(playing: false);
   });
 
+  /// Moves to [position], and goes on playing or stays paused. The end counts
+  /// as having played it all: back at the start, paused. Does nothing until
+  /// the length is known.
+  Future<void> seek(Duration position) async {
+    final duration = state.duration;
+    if (duration == null || duration == Duration.zero) return;
+    final before = state.position;
+    final toEnd = position >= duration - _tail;
+    final target = toEnd || position.isNegative ? Duration.zero : position;
+    _seeks++;
+    _set(playing: state.playing, position: target);
+    await _run(() async {
+      final playback = _playback!;
+      _ended = false;
+      try {
+        if (toEnd && state.playing) {
+          await playback.pause();
+          _set(playing: false);
+        }
+        await playback.seek(target);
+        // At its end the player goes back to the start by itself.
+        if (_ended) await playback.seek(target);
+      } on AppError catch (error) {
+        // Closing the screen also ends a seek.
+        if (!ref.mounted) return;
+        _set(playing: state.playing, position: before, error: error);
+      }
+    });
+    _seeks--;
+  }
+
   /// Null when the screen went away meanwhile.
   Future<VoicePlayback?> _open() async {
     final playback = await ref.read(letterVoiceRepositoryProvider).open(audio);
@@ -225,30 +267,39 @@ class VoicePlayer extends _$VoicePlayer {
     _subscriptions
       ..add(
         playback.positions.listen((position) {
-          if (state.playing) _set(playing: true, position: position);
+          if (state.playing && _seeks == 0) {
+            _set(playing: true, position: position);
+          }
         }),
       )
       ..add(
         playback.completions.listen(
-          (_) => _set(playing: false, position: Duration.zero),
-          // Failures come from play and pause.
+          (_) {
+            _ended = true;
+            _set(playing: false, position: _seeks == 0 ? Duration.zero : null);
+          },
+          // Failures come from play, pause and seek.
           onError: (Object _) {},
         ),
       );
     return playback;
   }
 
+  /// Runs [action] once those before it have ended.
   Future<void> _run(Future<void> Function() action) async {
-    if (_busy) return;
-    _busy = true;
-    // So that failing the same way again is reported again.
-    if (state.error != null) _set(playing: state.playing);
+    final before = _last;
+    final done = Completer<void>();
+    _last = done.future;
+    await before;
     try {
+      if (!ref.mounted) return;
+      // So that failing the same way again is reported again.
+      if (state.error != null) _set(playing: state.playing);
       await action();
     } on AppError catch (error) {
       if (ref.mounted) _set(playing: false, error: error);
     } finally {
-      _busy = false;
+      done.complete();
     }
   }
 

@@ -148,6 +148,130 @@ void main() {
     expect(phase(), RecorderPhase.idle);
     expect(drafts.audio, isNull);
   });
+
+  group('seeking', () {
+    const target = Duration(seconds: 30);
+    late FakeVoicePlayback playback;
+    late VoicePlayer player;
+    late ProviderSubscription<VoicePlayerState> letter;
+    late VoicePlayerState Function() state;
+
+    setUp(() async {
+      final provider = voicePlayerProvider(voice.recorded);
+      letter = container.listen(provider, (_, _) {});
+      player = container.read(provider.notifier);
+      state = () => container.read(provider);
+      await player.seek(target);
+      expect(
+        voice.opens,
+        0,
+        reason: 'nothing to seek in before the first play',
+      );
+      await player.play();
+      playback = voice.playback!;
+      playback.positionEvents.add(const Duration(seconds: 12));
+      await pumpEventQueue();
+    });
+
+    void expectAt(Duration position, {required bool playing}) {
+      expect(state().position, position);
+      expect(state().playing, playing);
+      expect(playback.playing, playing);
+    }
+
+    test('while playing goes on from there', () async {
+      await player.seek(target);
+
+      expect(playback.seeks, [target]);
+      expectAt(target, playing: true);
+    });
+
+    test('while paused stays paused, and Play starts from there', () async {
+      await player.pause();
+      await player.seek(target);
+      expectAt(target, playing: false);
+
+      await player.play();
+      expectAt(target, playing: true);
+      expect(playback.seeks, [target]);
+    });
+
+    test('before the start goes to the start', () async {
+      await player.seek(const Duration(seconds: -3));
+
+      expect(playback.seeks, [Duration.zero]);
+      expectAt(Duration.zero, playing: true);
+    });
+
+    for (final playing in [true, false]) {
+      test('to the end is ready to play again, playing: $playing', () async {
+        if (!playing) await player.pause();
+        await player.seek(playback.duration);
+        expect(playback.seeks, [Duration.zero]);
+        expectAt(Duration.zero, playing: false);
+
+        await player.play();
+        expectAt(Duration.zero, playing: true);
+      });
+    }
+
+    test('ignores old positions, and a pause meanwhile still pauses', () async {
+      final gate = playback.seekGate = Completer();
+      final seeking = player.seek(target);
+      playback.positionEvents.add(const Duration(seconds: 13));
+      final pausing = player.pause();
+      await pumpEventQueue();
+      expectAt(target, playing: true);
+
+      gate.complete();
+      await seeking;
+      await pausing;
+      expectAt(target, playing: false);
+    });
+
+    test('as the message ends waits there, ready to play', () async {
+      final gate = playback.seekGate = Completer();
+      final seeking = player.seek(target);
+      await pumpEventQueue();
+      // The player stops and goes back to the start by itself.
+      playback
+        ..playing = false
+        ..completionEvents.add(null);
+      await pumpEventQueue();
+      gate.complete();
+      await seeking;
+
+      expect(playback.seeks, [target, target]);
+      expectAt(target, playing: false);
+      await player.play();
+      expectAt(target, playing: true);
+    });
+
+    test('is dropped quietly when the letter is closed', () async {
+      final gate = playback.seekGate = Completer();
+      playback.seekError = const PlaybackError();
+      final seeking = player.seek(target);
+      await pumpEventQueue();
+      letter.close();
+      await pumpEventQueue();
+      expect(playback.closed, isTrue);
+
+      gate.complete();
+      await seeking;
+    });
+
+    test('that fails says so, goes back and can be tried again', () async {
+      playback.seekError = const PlaybackError();
+      await player.seek(target);
+      expect(state().error, isA<PlaybackError>());
+      expectAt(const Duration(seconds: 12), playing: true);
+
+      playback.seekError = null;
+      await player.seek(target);
+      expect(state().error, isNull);
+      expectAt(target, playing: true);
+    });
+  });
 }
 
 /// Keeps every provider that was disposed.
