@@ -68,6 +68,10 @@ flutter:
     - assets/fonts/Fredoka-OFL.txt
     # Althenos logo above "Made by Althenos" in Settings.
     - assets/althenos/
+    # Attachments of the sample letters, never in a production build.
+    - path: assets/samples/
+      flavors:
+        - development
 
   fonts:
     # SIL Open Font License 1.1 (assets/fonts/*-OFL.txt). Both are variable

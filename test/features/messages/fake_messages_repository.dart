@@ -103,6 +103,13 @@ class FakeMessagesRepository implements MessagesRepository {
   }
 
   @override
+  Future<Set<String>> deleteAll() async {
+    final ids = await letterIds();
+    letters.clear();
+    return ids;
+  }
+
+  @override
   Future<LetterRow?> getToGive(String id) async {
     if (error case final error?) throw error;
     return letters

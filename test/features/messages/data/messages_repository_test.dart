@@ -449,6 +449,19 @@ void main() {
     });
   });
 
+  test('deleteAll deletes every letter and returns their IDs', () async {
+    final opened = await seal(const Duration(hours: 1));
+    final fresh = await seal(const Duration(hours: 2));
+    final sealed = await seal(const Duration(days: 9));
+    now = now.add(const Duration(hours: 3));
+    await repository.markOpened(opened);
+
+    expect(await repository.deleteAll(), {opened, fresh, sealed});
+
+    expect(await db.select(db.letters).get(), isEmpty);
+    expect(await repository.deleteAll(), isEmpty);
+  });
+
   group('exportAll and importLetters', () {
     LetterRow letter(String id, {DateTime? openedAt}) => LetterRow(
       id: id,

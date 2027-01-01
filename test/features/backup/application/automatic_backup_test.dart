@@ -12,6 +12,7 @@ import 'package:laternote/features/backup/data/backup_folder_repository.dart';
 import 'package:laternote/features/messages/application/compose_controllers.dart';
 import 'package:laternote/features/messages/application/delete_message_controller.dart';
 import 'package:laternote/features/messages/application/delete_opened_message_controller.dart';
+import 'package:laternote/features/messages/application/development_letters.dart';
 import 'package:laternote/features/messages/application/inbox.dart';
 import 'package:laternote/features/messages/application/letter_transfer.dart';
 import 'package:laternote/features/messages/application/message_draft.dart';
@@ -155,6 +156,14 @@ void main() {
     expect(stored.map((l) => l.body), contains('Brand new'));
     expect(status().problem, BackupProblem.noSpace);
     expect(status().pending, isTrue);
+  });
+
+  backupTest('deleting all letters backs up none', (tester) async {
+    await container.read(developmentLettersProvider.notifier).deleteAll();
+    await settle(tester);
+
+    expect(host.writes, 1);
+    expect(backedUp(), isEmpty);
   });
 
   backupTest('several changes in a row lead to one write', (tester) async {

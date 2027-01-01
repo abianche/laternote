@@ -1,10 +1,13 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
+import '../../../core/flavor.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../app_lock/presentation/app_lock_tile.dart';
 import '../../backup/presentation/backup_tiles.dart';
+import '../../messages/presentation/development_letters_tiles.dart';
 import '../../messages/presentation/letter_transfer_tiles.dart';
 import '../../messages/presentation/writing_prompts_tile.dart';
 import '../../notifications/presentation/notifications_tile.dart';
@@ -12,11 +15,11 @@ import 'appearance_tile.dart';
 import 'made_by_tile.dart';
 import 'version_tile.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
@@ -44,6 +47,10 @@ class SettingsScreen extends StatelessWidget {
           ),
           const VersionTile(),
           const MadeByTile(),
+          if (ref.watch(isDevelopmentProvider)) ...[
+            _SectionHeader(l10n.settingsSectionDevelopment),
+            const DevelopmentLettersTiles(),
+          ],
         ],
       ),
     );

@@ -1,6 +1,8 @@
 # Development and production setup
 
-Laternote has no backend and no runtime configuration. The two flavors only give development and production builds distinct app IDs, so a development build never touches real letters.
+Laternote has no backend and no runtime configuration. The two flavors give development and production builds distinct app IDs, so a development build never touches real letters.
+
+A development build also has a Development section at the end of Settings: "Add sample letters" adds one letter of every kind, including one that opens after two minutes, and "Delete all letters" empties the app again. It shows only when the app is built with `--flavor development`, and the sample files in `assets/samples/` are bundled only then.
 
 Run development:
 

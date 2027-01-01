@@ -1,6 +1,6 @@
 # Settings
 
-The Settings screen, the app's appearance, the privacy notice and the open-source licenses. Settings groups its rows under four headers, in this order: Writing (notifications and writing prompts), Appearance, Your letters (App lock, Export, Import, Open a letter file, Scan a letter, Backup folder and Back up now) and About (the tutorial replay, privacy, the installed version, which opens the licenses, and the Althenos logo above a "Made by Althenos" line). The notifications, Writing prompts, App lock, Export, Import, Open a letter file, Scan a letter and backup rows come from their features; the rest live here.
+The Settings screen, the app's appearance, the privacy notice and the open-source licenses. Settings groups its rows under four headers, in this order: Writing (notifications and writing prompts), Appearance, Your letters (App lock, Export, Import, Open a letter file, Scan a letter, Backup folder and Back up now) and About (the tutorial replay, privacy, the installed version, which opens the licenses, and the Althenos logo above a "Made by Althenos" line). A development build has a fifth, Development, at the end (Add sample letters and Delete all letters). The notifications, Writing prompts, App lock, Export, Import, Open a letter file, Scan a letter, backup and Development rows come from their features; the rest live here.
 
 ## Flows
 
@@ -11,6 +11,7 @@ The Settings screen, the app's appearance, the privacy notice and the open-sourc
 ## Rules and edge cases
 
 - The headers are plain text, no dividers, styled from the theme and announced by screen readers as headings. A new row goes under the header it belongs to.
+- The Development header and its rows are in the `development` flavor only. In production, or with no flavor, as in tests, they aren't there.
 - Appearance is System until the user chooses, and when the saved choice can't be read or isn't recognised. If a choice can't be saved, an error is shown and it lasts until the app closes.
 - Flutter lists every package's license by itself. The fonts aren't packages, so their license files are bundled and registered at startup; a new font needs the same.
 - The license page shows the production icon in both flavors. The license texts stay in English.
@@ -27,7 +28,7 @@ The Settings screen, the app's appearance, the privacy notice and the open-sourc
 - [App](../../app/CLAUDE.md): registers the font licenses, then reads the appearance before the first frame and applies it.
 - [Drawn UI](../../core/ui/CLAUDE.md): the app icon on the license page.
 - [Install](../install/CLAUDE.md): a fresh install goes back to System and turns writing prompts back on.
-- [Notifications](../notifications/CLAUDE.md) and [messages](../messages/CLAUDE.md) (Writing prompts, Export, Import, Open a letter file and Scan a letter): their rows.
+- [Notifications](../notifications/CLAUDE.md) and [messages](../messages/CLAUDE.md) (Writing prompts, Export, Import, Open a letter file, Scan a letter and the Development rows): their rows.
 - [Backup](../backup/CLAUDE.md): the Backup folder row, which shows the last backup or why it failed, and Back up now.
 - [App lock](../app_lock/CLAUDE.md): its row.
 - [Tutorial](../tutorial/CLAUDE.md): replayed from here.
