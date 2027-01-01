@@ -1361,7 +1361,7 @@ void main() {
       (const Size(800, 360), 24.0, 1.0),
       (const Size(667, 375), 0.0, 2.0),
     ]) {
-      testWidgets('gives its room to the note in landscape, $size', (
+      testWidgets('gives its room to the note on a short screen, $size', (
         tester,
       ) async {
         tester.view.padding = FakeViewPadding(top: statusBar);

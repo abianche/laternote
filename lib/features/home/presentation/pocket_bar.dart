@@ -43,7 +43,7 @@ class PocketBar extends ConsumerWidget {
     final hint = ref.watch(showNewMessageHintProvider);
     final tabs = DefaultTabController.of(context);
 
-    // Landscape phones leave little room for the lists.
+    // Split screen on a phone leaves little room for the lists.
     final flat = MediaQuery.sizeOf(context).height < 480;
     final pockets = KnitPocket.heightOf(context, flat: flat);
     final head = NewLetterPage.headHeightOf(context, flat: flat);

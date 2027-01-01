@@ -3,6 +3,9 @@ package com.althenos.laternote
 import android.app.Activity
 import android.content.ContentResolver
 import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.net.Uri
 import android.os.Bundle
 import androidx.core.content.IntentCompat
@@ -22,6 +25,27 @@ class MainActivity : FlutterFragmentActivity() {
         // A recreated activity has already handed its intent's file over.
         if (savedInstanceState == null) openedFiles.remember(intent)
         super.onCreate(savedInstanceState)
+        rotateOnLargeScreens()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // A foldable was opened or closed.
+        rotateOnLargeScreens()
+    }
+
+    /**
+     * Lifts the manifest's portrait lock on tablets and open foldables.
+     * Android 16 ignores the lock there; older versions don't.
+     */
+    private fun rotateOnLargeScreens() {
+        // The whole screen's size: the lock can make the app's window narrower.
+        val width = Resources.getSystem().configuration.smallestScreenWidthDp
+        requestedOrientation = if (width >= 600) {
+            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

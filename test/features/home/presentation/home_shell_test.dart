@@ -266,7 +266,7 @@ void main() {
       for (final (size, theme) in [
         (const Size(320, 568), appTheme),
         (const Size(320, 568), appDarkTheme),
-        (const Size(568, 320), appTheme),
+        (const Size(360, 400), appTheme),
       ]) {
         testWidgets('work with a screen reader and fit large text, $locale, '
             '$size, ${theme.brightness}', (tester) async {
@@ -513,7 +513,7 @@ void main() {
     });
 
     for (final locale in AppLocalizations.supportedLocales) {
-      for (final size in const [Size(320, 568), Size(568, 320)]) {
+      for (final size in const [Size(320, 568), Size(360, 400)]) {
         for (final count in [0, 1, 5]) {
           testWidgets(
             'shows its words above $count envelopes, $locale, $size',
@@ -698,7 +698,7 @@ void main() {
       semantics.dispose();
     });
 
-    for (final size in const [Size(320, 568), Size(568, 320)]) {
+    for (final size in const [Size(320, 568), Size(360, 400)]) {
       testWidgets('leaves the lists and the page free on $size at large '
           'text', (tester) async {
         tester.view.physicalSize = size;

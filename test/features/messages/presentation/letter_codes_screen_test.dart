@@ -73,7 +73,7 @@ void main() {
     });
   }
 
-  testWidgets('the whole code fits in landscape', (tester) async {
+  testWidgets('the whole code fits on a short, wide screen', (tester) async {
     tester.view.physicalSize = const Size(740, 360);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

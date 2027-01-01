@@ -82,6 +82,7 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 - A voice message is a ball of yarn that unwinds while recording, its thread following the voice; on playback a sewn button moves along an even thread.
 - What a screen is for stays in reach: compose's Voice, Photo, Place and Seal are in a bar at the bottom, above the keyboard, and the needle that seals is in a panel at the bottom of review and the capsule's page. Review starts with when the letter opens.
 - Drawn pieces and the `Knit` extension live in `core/ui/` ([Drawn UI](../lib/core/ui/CLAUDE.md)).
+- Phones stay in portrait; iPads, Android tablets and open foldables rotate. A phone in split screen is still short, so layouts fit short screens.
 - Animations are skipped when the OS turns them off and never change what is saved or where the app goes.
 
 ## Storage
