@@ -12,7 +12,7 @@ import '../../../l10n/app_localizations.dart';
 ///
 /// It sits above the keyboard and, while that is open, is only the strip and
 /// the [error], so there is room for the field being typed in. On a screen too
-/// short for both, such as a phone in landscape, the keyboard covers it.
+/// short for both, such as a phone in split screen, the keyboard covers it.
 class SealPanel extends StatelessWidget {
   const SealPanel({
     super.key,
