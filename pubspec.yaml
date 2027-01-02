@@ -1,7 +1,7 @@
 name: laternote
 description: "A message to the person you'll become."
 publish_to: 'none'
-version: 1.6.0+11
+version: 1.7.0+12
 
 environment:
   sdk: ^3.14.3
