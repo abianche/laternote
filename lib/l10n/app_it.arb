@@ -140,6 +140,8 @@
   "voicePlay": "Riproduci messaggio vocale",
   "voicePause": "Metti in pausa il messaggio vocale",
   "voiceProgress": "{position} / {duration}",
+  "voiceSeek": "Posizione di riproduzione",
+  "voicePosition": "{position} di {duration}",
   "voiceRecord": "Registra un messaggio vocale",
   "voiceListening": "Sto ascoltando",
   "voiceTimeLeft": "{time} di filo rimasto",

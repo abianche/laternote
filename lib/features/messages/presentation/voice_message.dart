@@ -11,7 +11,8 @@ import '../../../l10n/app_localizations.dart';
 import '../application/voice_controllers.dart';
 
 /// A letter's voice message in a stitched card: a play button and a
-/// thread that a sewn button moves along. Pauses when the app goes to the
+/// thread that a sewn button moves along, and can be dragged along once the
+/// length is known. Pauses when the app goes to the
 /// background. [actions] go below, e.g. to take it off the draft.
 class VoiceMessage extends ConsumerStatefulWidget {
   const VoiceMessage(this.audio, {super.key, this.actions = const []});
@@ -25,7 +26,13 @@ class VoiceMessage extends ConsumerStatefulWidget {
 
 class _VoiceMessageState extends ConsumerState<VoiceMessage>
     with AutomaticKeepAliveClientMixin {
+  /// How far a screen reader moves at once.
+  static const _step = Duration(seconds: 5);
+
   late final AppLifecycleListener _lifecycle;
+
+  /// Where the button is while it is dragged, from 0 to 1.
+  double? _dragged;
 
   /// Scrolling away in a lazy list doesn't stop it.
   @override
@@ -61,7 +68,12 @@ class _VoiceMessageState extends ConsumerState<VoiceMessage>
     });
     final notifier = ref.read(provider.notifier);
     final theme = Theme.of(context);
-    final duration = player.duration;
+    // Zero is as good as unknown: there is nowhere to move to.
+    final duration = player.duration == Duration.zero ? null : player.duration;
+    final position = switch (_dragged) {
+      final dragged? when duration != null => duration * dragged,
+      _ => player.position,
+    };
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -93,7 +105,7 @@ class _VoiceMessageState extends ConsumerState<VoiceMessage>
                           if (duration != null)
                             Text(
                               l10n.voiceProgress(
-                                voiceTime(player.position),
+                                voiceTime(position),
                                 voiceTime(duration),
                               ),
                               style: theme.textTheme.bodySmall?.copyWith(
@@ -102,13 +114,10 @@ class _VoiceMessageState extends ConsumerState<VoiceMessage>
                             ),
                         ],
                       ),
-                      const SizedBox(height: 4),
-                      PlaybackYarn(
-                        duration == null || duration == Duration.zero
-                            ? 0
-                            : player.position.inMilliseconds /
-                                  duration.inMilliseconds,
-                      ),
+                      if (duration == null)
+                        const PlaybackYarn(0)
+                      else
+                        _slider(l10n, notifier, player.position, duration),
                     ],
                   ),
                 ),
@@ -118,6 +127,37 @@ class _VoiceMessageState extends ConsumerState<VoiceMessage>
               Wrap(alignment: WrapAlignment.end, children: widget.actions),
           ],
         ),
+      ),
+    );
+  }
+
+  /// The thread, which screen readers move along in steps.
+  Widget _slider(
+    AppLocalizations l10n,
+    VoicePlayer notifier,
+    Duration position,
+    Duration duration,
+  ) {
+    String describe(Duration position) =>
+        l10n.voicePosition(voiceTime(position), voiceTime(duration));
+    // None to the end, which would go back to the start.
+    final next = position + _step;
+    final later = next < duration - VoicePlayer.tail ? next : null;
+    final earlier = position > _step ? position - _step : Duration.zero;
+    final canGoBack = position > Duration.zero;
+    return Semantics(
+      container: true,
+      slider: true,
+      label: l10n.voiceSeek,
+      value: describe(position),
+      increasedValue: later == null ? null : describe(later),
+      decreasedValue: canGoBack ? describe(earlier) : null,
+      onIncrease: later == null ? null : () => notifier.seek(later),
+      onDecrease: canGoBack ? () => notifier.seek(earlier) : null,
+      child: PlaybackYarn(
+        position.inMilliseconds / duration.inMilliseconds,
+        onDrag: (value) => setState(() => _dragged = value),
+        onSeek: (value) => notifier.seek(duration * value),
       ),
     );
   }

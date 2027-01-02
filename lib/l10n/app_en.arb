@@ -205,6 +205,18 @@
       "duration": { "type": "String" }
     }
   },
+  "voiceSeek": "Playback position",
+  "@voiceSeek": {
+    "description": "Said by screen readers for the thread that moves back and forward in a voice message."
+  },
+  "voicePosition": "{position} of {duration}",
+  "@voicePosition": {
+    "description": "Said by screen readers: how far a voice message is and how long it is, e.g. '0:12 of 1:30'.",
+    "placeholders": {
+      "position": { "type": "String" },
+      "duration": { "type": "String" }
+    }
+  },
   "voiceRecord": "Record a voice message",
   "voiceListening": "Listening",
   "voiceTimeLeft": "{time} of yarn left",

@@ -507,9 +507,8 @@ void main() {
     await tap(tester, find.byTooltip('Delete'));
     await tap(tester, find.text('Delete'));
 
-    // Back home, the capsule keeps its other letter.
+    // Back home, the capsule keeps its other letter and is still chosen.
     expect(messages.available.single.id, 'b');
-    await tap(tester, find.byType(QuiltPatch));
     expect(find.text('Wedding'), findsOneWidget);
     expect(find.text('1 letter'), findsNWidgets(2));
   });

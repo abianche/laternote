@@ -14,6 +14,9 @@ import '../../notifications/fake_local_notifications_repository.dart';
 import '../fake_messages_repository.dart';
 
 void main() {
+  // The Sealed list follows the app's lifecycle.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late FakeMessagesRepository repository;
   late FakeLocalNotificationsRepository notifications;
   late ProviderContainer container;

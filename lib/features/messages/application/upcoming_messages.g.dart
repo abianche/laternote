@@ -10,12 +10,18 @@ part of 'upcoming_messages.dart';
 // ignore_for_file: type=lint, type=warning
 /// Sealed letters not ready yet, soonest first. Invalidate after
 /// creating or deleting a message.
+///
+/// When the next letter's time comes, and whenever the app resumes, this and
+/// the inbox are read again, so ready letters move there by themselves.
 
 @ProviderFor(upcomingMessages)
 final upcomingMessagesProvider = UpcomingMessagesProvider._();
 
 /// Sealed letters not ready yet, soonest first. Invalidate after
 /// creating or deleting a message.
+///
+/// When the next letter's time comes, and whenever the app resumes, this and
+/// the inbox are read again, so ready letters move there by themselves.
 
 final class UpcomingMessagesProvider
     extends
@@ -29,6 +35,9 @@ final class UpcomingMessagesProvider
         $FutureProvider<List<ScheduledMessage>> {
   /// Sealed letters not ready yet, soonest first. Invalidate after
   /// creating or deleting a message.
+  ///
+  /// When the next letter's time comes, and whenever the app resumes, this and
+  /// the inbox are read again, so ready letters move there by themselves.
   UpcomingMessagesProvider._()
     : super(
         from: null,
@@ -55,4 +64,4 @@ final class UpcomingMessagesProvider
   }
 }
 
-String _$upcomingMessagesHash() => r'de0669275c639d3de17bcee761e1b27e432f440f';
+String _$upcomingMessagesHash() => r'03fbc3c6024017142f630dec8872bef87b65fccd';
