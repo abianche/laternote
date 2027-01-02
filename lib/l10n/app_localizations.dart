@@ -2527,6 +2527,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The capsule “{name}” is ready'**
   String notificationReadyCapsuleTitle(String name);
+
+  /// Header of the rows that only development builds have
+  ///
+  /// In en, this message translates to:
+  /// **'Development'**
+  String get settingsSectionDevelopment;
+
+  /// No description provided for @settingsAddSamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sample letters'**
+  String get settingsAddSamples;
+
+  /// No description provided for @settingsAddSamplesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One of every kind, to test with'**
+  String get settingsAddSamplesSubtitle;
+
+  /// No description provided for @settingsDeleteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all letters'**
+  String get settingsDeleteAll;
+
+  /// No description provided for @settingsDeleteAllSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sealed and opened ones, and capsules'**
+  String get settingsDeleteAllSubtitle;
+
+  /// No description provided for @deleteAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all letters?'**
+  String get deleteAllTitle;
+
+  /// No description provided for @deleteAllContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Every letter on this device will be deleted for good, sealed or opened. This can\'t be undone. If you chose a backup folder, the next automatic backup will hold no letters either.'**
+  String get deleteAllContent;
+
+  /// No description provided for @deleteAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No letters to delete} =1{1 letter deleted} other{{count} letters deleted}}'**
+  String deleteAllDone(int count);
 }
 
 class _AppLocalizationsDelegate

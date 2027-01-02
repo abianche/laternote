@@ -177,6 +177,23 @@ void main() {
       expect(notifications.pending, contains('l65'));
     });
 
+    test('several deleted letters are all cancelled', () async {
+      messages.upcoming.add(letter(3));
+
+      await notifier().lettersDeleted({'l1', 'l2'});
+
+      expect(notifications.calls, containsAll(['cancel:l1', 'cancel:l2']));
+      expect(notifications.pending.keys, ['l3']);
+    });
+
+    test('one that cannot be cancelled does not keep the others', () async {
+      notifications.failingCancels.add('l1');
+
+      await expectLater(notifier().lettersDeleted({'l1', 'l2'}), completes);
+
+      expect(notifications.calls, containsAll(['cancel:l1', 'cancel:l2']));
+    });
+
     test('swallows failures', () async {
       messages.upcoming.add(letter(1));
       notifications.error = const UnexpectedError();

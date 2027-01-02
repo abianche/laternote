@@ -419,5 +419,13 @@
   "validationCapsuleNameEmpty": "Dai un nome alla capsula.",
   "validationCapsuleNameTooLong": "Resta sotto i {max} caratteri per il nome della capsula.",
   "validationCapsuleEmpty": "La capsula non ha ancora lettere.",
-  "notificationReadyCapsuleTitle": "La capsula “{name}” è pronta"
+  "notificationReadyCapsuleTitle": "La capsula “{name}” è pronta",
+  "settingsSectionDevelopment": "Sviluppo",
+  "settingsAddSamples": "Aggiungi lettere di esempio",
+  "settingsAddSamplesSubtitle": "Una di ogni tipo, per fare prove",
+  "settingsDeleteAll": "Elimina tutte le lettere",
+  "settingsDeleteAllSubtitle": "Sigillate, aperte e capsule",
+  "deleteAllTitle": "Eliminare tutte le lettere?",
+  "deleteAllContent": "Ogni lettera su questo dispositivo sarà eliminata per sempre, sigillata o aperta. Non si può annullare. Se hai scelto una cartella di backup, anche il prossimo backup automatico non avrà lettere.",
+  "deleteAllDone": "{count, plural, =0{Nessuna lettera da eliminare} =1{1 lettera eliminata} other{{count} lettere eliminate}}"
 }

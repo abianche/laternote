@@ -1533,4 +1533,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String notificationReadyCapsuleTitle(String name) {
     return 'The capsule “$name” is ready';
   }
+
+  @override
+  String get settingsSectionDevelopment => 'Development';
+
+  @override
+  String get settingsAddSamples => 'Add sample letters';
+
+  @override
+  String get settingsAddSamplesSubtitle => 'One of every kind, to test with';
+
+  @override
+  String get settingsDeleteAll => 'Delete all letters';
+
+  @override
+  String get settingsDeleteAllSubtitle =>
+      'Sealed and opened ones, and capsules';
+
+  @override
+  String get deleteAllTitle => 'Delete all letters?';
+
+  @override
+  String get deleteAllContent =>
+      'Every letter on this device will be deleted for good, sealed or opened. This can\'t be undone. If you chose a backup folder, the next automatic backup will hold no letters either.';
+
+  @override
+  String deleteAllDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count letters deleted',
+      one: '1 letter deleted',
+      zero: 'No letters to delete',
+    );
+    return '$_temp0';
+  }
 }

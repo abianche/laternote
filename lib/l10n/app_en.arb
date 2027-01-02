@@ -556,5 +556,15 @@
   "@validationCapsuleNameTooLong": {"placeholders": {"max": {"type": "int"}}},
   "validationCapsuleEmpty": "The capsule has no letters yet.",
   "notificationReadyCapsuleTitle": "The capsule “{name}” is ready",
-  "@notificationReadyCapsuleTitle": {"placeholders": {"name": {"type": "String"}}}
+  "@notificationReadyCapsuleTitle": {"placeholders": {"name": {"type": "String"}}},
+  "settingsSectionDevelopment": "Development",
+  "@settingsSectionDevelopment": {"description": "Header of the rows that only development builds have"},
+  "settingsAddSamples": "Add sample letters",
+  "settingsAddSamplesSubtitle": "One of every kind, to test with",
+  "settingsDeleteAll": "Delete all letters",
+  "settingsDeleteAllSubtitle": "Sealed and opened ones, and capsules",
+  "deleteAllTitle": "Delete all letters?",
+  "deleteAllContent": "Every letter on this device will be deleted for good, sealed or opened. This can't be undone. If you chose a backup folder, the next automatic backup will hold no letters either.",
+  "deleteAllDone": "{count, plural, =0{No letters to delete} =1{1 letter deleted} other{{count} letters deleted}}",
+  "@deleteAllDone": { "placeholders": { "count": { "type": "int" } } }
 }

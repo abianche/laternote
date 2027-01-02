@@ -389,6 +389,16 @@ class MessagesRepository {
     }),
   );
 
+  /// Deletes every letter, ready or not, and returns their IDs. All or
+  /// nothing: a failure deletes none.
+  Future<Set<String>> deleteAll() => _guard(
+    () => _db.transaction(() async {
+      final ids = await letterIds();
+      await _db.delete(_letters).go();
+      return ids;
+    }),
+  );
+
   Future<int> _count() =>
       (_db.selectOnly(_letters)..addColumns([_letters.id.count()]))
           .map((row) => row.read(_letters.id.count())!)
