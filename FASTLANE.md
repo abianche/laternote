@@ -19,8 +19,37 @@ The lanes are defined in [android/fastlane/Fastfile](android/fastlane/Fastfile) 
 
 ## Order of a full release
 
-- **Android:** `alpha` → `beta` → `production`. Each promotion requires the build to be the current release in the previous track.
-- **iOS:** `beta` → `external` (optional) → `submit` → `release`. `submit` doesn't check that `external` ran.
+**Before you start, for both platforms:**
+
+1. Raise the build number in `pubspec.yaml`.
+2. Write the release notes, in English and Italian, named after the build number:
+   - Android: `android/fastlane/metadata/android/<language>/changelogs/<build>.txt`
+   - iOS: `ios/fastlane/release_notes/<language>/<build>.txt`
+3. Merge to `main` and run the lanes from a clean, up-to-date `main`.
+
+**Then run the lanes in order:**
+
+| Step | Android (from `android/`) | iOS (from `ios/`) | When |
+|---|---|---|---|
+| 1. Build and send to testers | `alpha` | `beta` | Always |
+| 2. Give it to wider testers | `beta` | `external` | Android: always. iOS: optional |
+| 3. Update the store page | `listing` | `listing`, `art` | Only if it changed (see below) |
+| 4. Send to production | `production` | `submit` | Always |
+| 5. Release once Apple approves | none | `release` | iOS only |
+
+**Did the store page change?** The stores keep it between releases, so usually skip step 3.
+
+| What changed | Android | iOS |
+|---|---|---|
+| Nothing, or only the release notes | skip | skip |
+| Name, description or other text | `listing` | skip: `submit` sends it |
+| How the app looks in the screenshots | `screenshots`, then `listing` | `screenshots`, then `listing` |
+| Icon or feature graphic on the Play page | `listing` | n/a |
+| Age rating | n/a | `listing` |
+| Header or search art | n/a | `art` |
+| First release ever | `listing` | `listing` and `art` |
+
+On iOS, step 3 must come before `submit`: `listing` and `art` refuse to run once a version is submitted. On Android, `listing` can run at any time after the first `alpha`.
 
 ## Private helper lanes
 
