@@ -5,10 +5,10 @@ import android.content.ContentResolver
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
-import android.content.res.Resources
 import android.net.Uri
 import android.os.Bundle
 import androidx.core.content.IntentCompat
+import androidx.window.layout.WindowMetricsCalculator
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import java.io.ByteArrayOutputStream
@@ -39,8 +39,10 @@ class MainActivity : FlutterFragmentActivity() {
      * Android 16 ignores the lock there; older versions don't.
      */
     private fun rotateOnLargeScreens() {
-        // The whole screen's size: the lock can make the app's window narrower.
-        val width = Resources.getSystem().configuration.smallestScreenWidthDp
+        // The whole screen: while the lock letterboxes the app, its
+        // configuration only has the size of its narrower window.
+        val screen = WindowMetricsCalculator.getOrCreate().computeMaximumWindowMetrics(this).bounds
+        val width = minOf(screen.width(), screen.height()) / resources.displayMetrics.density
         requestedOrientation = if (width >= 600) {
             ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         } else {
