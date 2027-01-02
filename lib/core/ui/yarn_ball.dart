@@ -225,31 +225,84 @@ class _RecordingPainter extends CustomPainter {
 }
 
 /// A sewn button that moves along a wavy thread as something plays: red up to
-/// [value] (0 to 1), plain after.
+/// [value] (0 to 1), plain after. With [onSeek], dragging along the thread
+/// moves the button, whatever [value] is meanwhile, and so does a tap.
 ///
-/// Decorative: say the progress in text.
-class PlaybackYarn extends StatelessWidget {
-  const PlaybackYarn(this.value, {super.key});
+/// Decorative: say the progress in text, and give screen readers another way
+/// to move.
+class PlaybackYarn extends StatefulWidget {
+  const PlaybackYarn(this.value, {super.key, this.onDrag, this.onSeek});
 
   final double value;
+
+  /// Called with where the button is as it is dragged, then with null.
+  final ValueChanged<double?>? onDrag;
+
+  /// Called once with where the thread was tapped or the button let go.
+  final ValueChanged<double>? onSeek;
+
+  @override
+  State<PlaybackYarn> createState() => _PlaybackYarnState();
+}
+
+class _PlaybackYarnState extends State<PlaybackYarn> {
+  /// Where the button is while it is dragged.
+  double? _dragged;
+
+  /// The value that puts the button under [position].
+  double _at(Offset position) {
+    const button = _PlaybackPainter._button;
+    final length = context.size!.width - 2 * button;
+    return ((position.dx - button) / length).clamp(0, 1);
+  }
+
+  void _drag(Offset position) {
+    final value = _at(position);
+    setState(() => _dragged = value);
+    widget.onDrag?.call(value);
+  }
+
+  void _letGo() {
+    final value = _dragged;
+    if (value == null) return;
+    setState(() => _dragged = null);
+    widget.onSeek?.call(value);
+    widget.onDrag?.call(null);
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return ExcludeSemantics(
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(end: value.clamp(0, 1)),
-        // About the time between two positions of the player.
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 200),
-        builder: (context, value, _) => CustomPaint(
-          size: const Size(double.infinity, 32),
-          painter: _PlaybackPainter(
-            value,
-            Knit.of(context),
-            wool: colors.outlineVariant,
-            edge: colors.outline,
+    final seeks = widget.onSeek != null;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTapUp: seeks
+          ? (details) => widget.onSeek?.call(_at(details.localPosition))
+          : null,
+      onHorizontalDragStart: seeks
+          ? (details) => _drag(details.localPosition)
+          : null,
+      onHorizontalDragUpdate: seeks
+          ? (details) => _drag(details.localPosition)
+          : null,
+      onHorizontalDragEnd: seeks ? (_) => _letGo() : null,
+      child: ExcludeSemantics(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(end: _dragged ?? widget.value.clamp(0, 1)),
+          // About the time between two positions of the player.
+          duration: _dragged != null || MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 200),
+          builder: (context, value, _) => CustomPaint(
+            // High enough to touch.
+            size: const Size(double.infinity, kMinInteractiveDimension),
+            painter: _PlaybackPainter(
+              value,
+              Knit.of(context),
+              wool: colors.outlineVariant,
+              edge: colors.outline,
+            ),
           ),
         ),
       ),
@@ -274,6 +327,9 @@ class _PlaybackPainter extends CustomPainter {
 
   static const _button = 13.0;
 
+  /// How far the thread swings to each side.
+  static const _height = _even * 22.4;
+
   @override
   void paint(Canvas canvas, Size size) {
     final middle = size.height / 2;
@@ -286,7 +342,7 @@ class _PlaybackPainter extends CustomPainter {
     for (var i = 1; i <= swings; i++) {
       final next = Offset(
         3 + i * step,
-        middle + (i.isEven ? 1 : -1) * _even * middle * 1.4,
+        middle + (i.isEven ? 1 : -1) * _height,
       );
       _swing(thread, last, next);
       last = next;

@@ -527,6 +527,14 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get voiceSeek => 'Posizione di riproduzione';
+
+  @override
+  String voicePosition(String position, String duration) {
+    return '$position di $duration';
+  }
+
+  @override
   String get voiceRecord => 'Registra un messaggio vocale';
 
   @override

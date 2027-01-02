@@ -881,6 +881,18 @@ abstract class AppLocalizations {
   /// **'{position} / {duration}'**
   String voiceProgress(String position, String duration);
 
+  /// Said by screen readers for the thread that moves back and forward in a voice message.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback position'**
+  String get voiceSeek;
+
+  /// Said by screen readers: how far a voice message is and how long it is, e.g. '0:12 of 1:30'.
+  ///
+  /// In en, this message translates to:
+  /// **'{position} of {duration}'**
+  String voicePosition(String position, String duration);
+
   /// No description provided for @voiceRecord.
   ///
   /// In en, this message translates to:

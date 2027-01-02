@@ -201,6 +201,172 @@ void main() {
       semantics.dispose();
     });
 
+    final thread = find.byType(PlaybackYarn);
+
+    /// Opens the letter and plays 12 of its 65 seconds.
+    Future<FakeVoicePlayback> playSome(WidgetTester tester) async {
+      await open(tester);
+      await tester.ensureVisible(find.byType(VoiceMessage));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Play voice message'));
+      await tester.pumpAndSettle();
+      voice.playback!.positionEvents.add(const Duration(seconds: 12));
+      await tester.pumpAndSettle();
+      return voice.playback!;
+    }
+
+    testWidgets('the thread does nothing before the first play', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.tap(thread);
+      await tester.drag(thread, const Offset(80, 0));
+      await tester.pumpAndSettle();
+
+      expect(voice.opens, 0);
+      expect(find.textContaining('/ 1:05'), findsNothing);
+      expect(find.bySemanticsLabel('Playback position'), findsNothing);
+    });
+
+    testWidgets('a tap on the thread moves there', (tester) async {
+      final playback = await playSome(tester);
+      expect(tester.getSize(thread).height, greaterThanOrEqualTo(48));
+      await tester.tap(thread);
+      await tester.pumpAndSettle();
+
+      expect(playback.seeks, [playback.duration * 0.5]);
+      expect(playback.playing, isTrue);
+      expect(find.text('0:32 / 1:05'), findsOneWidget);
+    });
+
+    testWidgets('the button follows the finger, then seeks once', (
+      tester,
+    ) async {
+      final playback = await playSome(tester);
+      final box = tester.getRect(thread);
+      final finger = await tester.startGesture(box.centerLeft);
+      await finger.moveTo(box.center - const Offset(30, 0));
+      await finger.moveTo(box.center);
+      await tester.pump();
+      expect(find.text('0:32 / 1:05'), findsOneWidget);
+
+      playback.positionEvents.add(const Duration(seconds: 13));
+      await tester.pumpAndSettle();
+      expect(find.text('0:32 / 1:05'), findsOneWidget);
+      expect(playback.seeks, isEmpty);
+
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(playback.seeks, [playback.duration * 0.5]);
+
+      // Past the left end.
+      await tester.dragFrom(box.center, Offset(-box.width, 0));
+      await tester.pumpAndSettle();
+      expect(playback.seeks.skip(1), [Duration.zero]);
+      expect(find.text('0:00 / 1:05'), findsOneWidget);
+    });
+
+    testWidgets('dragging down from the thread scrolls the page', (
+      tester,
+    ) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(320, 300);
+      addTearDown(tester.view.reset);
+      final playback = await playSome(tester);
+      await tester.ensureVisible(thread);
+      await tester.pumpAndSettle();
+      final top = tester.getTopLeft(thread).dy;
+      await tester.drag(thread, const Offset(0, 60));
+      await tester.pumpAndSettle();
+
+      expect(tester.getTopLeft(thread).dy, greaterThan(top));
+      expect(playback.seeks, isEmpty);
+    });
+
+    testWidgets('a failed seek says so', (tester) async {
+      final playback = await playSome(tester);
+      playback.seekError = const PlaybackError();
+      await tester.tap(thread);
+      await tester.pumpAndSettle();
+
+      expect(find.text("Couldn't play the voice message."), findsOneWidget);
+      expect(find.text('0:12 / 1:05'), findsOneWidget);
+    });
+
+    testWidgets('screen readers move in steps', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final playback = await playSome(tester);
+      final slider = find.semantics.byLabel('Playback position');
+      expect(
+        slider,
+        isSemantics(
+          isSlider: true,
+          value: '0:12 of 1:05',
+          increasedValue: '0:17 of 1:05',
+          decreasedValue: '0:07 of 1:05',
+          hasIncreaseAction: true,
+          hasDecreaseAction: true,
+        ),
+      );
+
+      tester.semantics.increase(slider);
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 4; i++) {
+        tester.semantics.decrease(slider);
+        await tester.pumpAndSettle();
+      }
+      expect(playback.seeks.map((s) => s.inSeconds), [17, 12, 7, 2, 0]);
+      expect(
+        slider,
+        isSemantics(value: '0:00 of 1:05', hasDecreaseAction: false),
+      );
+
+      playback.positionEvents.add(const Duration(seconds: 62));
+      await tester.pumpAndSettle();
+      expect(
+        slider,
+        isSemantics(value: '1:02 of 1:05', hasIncreaseAction: false),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('screen readers never step to the end', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await open(tester);
+      voice.duration = const Duration(seconds: 65, milliseconds: 100);
+      await tester.tap(find.byTooltip('Play voice message'));
+      await tester.pumpAndSettle();
+      final slider = find.semantics.byLabel('Playback position');
+
+      voice.playback!.positionEvents.add(const Duration(seconds: 60));
+      await tester.pumpAndSettle();
+      expect(slider, isSemantics(hasIncreaseAction: false));
+
+      voice.playback!.positionEvents.add(const Duration(seconds: 59));
+      await tester.pumpAndSettle();
+      tester.semantics.increase(slider);
+      await tester.pumpAndSettle();
+      expect(voice.playback!.seeks, [const Duration(seconds: 64)]);
+      semantics.dispose();
+    });
+
+    testWidgets('fits a small screen with large text', (tester) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(320, 568);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final playback = await playSome(tester);
+      await tester.ensureVisible(thread);
+      await tester.tap(thread);
+      await tester.pumpAndSettle();
+
+      expect(playback.seeks, hasLength(1));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('stops when the letter is closed', (tester) async {
       await open(tester);
       await tester.tap(find.byTooltip('Play voice message'));
