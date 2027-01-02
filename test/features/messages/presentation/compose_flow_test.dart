@@ -82,8 +82,18 @@ void main() {
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
+      ProviderScope(
+        overrides: [
+          localNotificationsRepositoryProvider.overrideWithValue(notifications),
+          messagesRepositoryProvider.overrideWithValue(repository),
+          draftRepositoryProvider.overrideWithValue(drafts),
+          letterImageRepositoryProvider.overrideWithValue(images),
+          letterVoiceRepositoryProvider.overrideWithValue(voice),
+          clockProvider.overrideWithValue(() => now),
+          deviceTimezoneProvider.overrideWithValue(
+            const AsyncData('Europe/Rome'),
+          ),
+        ],
         child: MaterialApp.router(
           theme: theme ?? appTheme,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -100,6 +110,9 @@ void main() {
         ),
       ),
     );
+    container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -111,19 +124,6 @@ void main() {
     images = FakeLetterImageRepository();
     voice = FakeLetterVoiceRepository();
     notifications = FakeLocalNotificationsRepository();
-    container = ProviderContainer.test(
-      overrides: [
-        localNotificationsRepositoryProvider.overrideWithValue(notifications),
-        messagesRepositoryProvider.overrideWithValue(repository),
-        draftRepositoryProvider.overrideWithValue(drafts),
-        letterImageRepositoryProvider.overrideWithValue(images),
-        letterVoiceRepositoryProvider.overrideWithValue(voice),
-        clockProvider.overrideWithValue(() => now),
-        deviceTimezoneProvider.overrideWithValue(
-          const AsyncData('Europe/Rome'),
-        ),
-      ],
-    );
   });
 
   Future<void> tapButton(WidgetTester tester, String label) async {

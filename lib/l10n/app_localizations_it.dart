@@ -527,6 +527,14 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get voiceSeek => 'Posizione di riproduzione';
+
+  @override
+  String voicePosition(String position, String duration) {
+    return '$position di $duration';
+  }
+
+  @override
   String get voiceRecord => 'Registra un messaggio vocale';
 
   @override
@@ -1546,5 +1554,39 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String notificationReadyCapsuleTitle(String name) {
     return 'La capsula “$name” è pronta';
+  }
+
+  @override
+  String get settingsSectionDevelopment => 'Sviluppo';
+
+  @override
+  String get settingsAddSamples => 'Aggiungi lettere di esempio';
+
+  @override
+  String get settingsAddSamplesSubtitle => 'Una di ogni tipo, per fare prove';
+
+  @override
+  String get settingsDeleteAll => 'Elimina tutte le lettere';
+
+  @override
+  String get settingsDeleteAllSubtitle => 'Sigillate, aperte e capsule';
+
+  @override
+  String get deleteAllTitle => 'Eliminare tutte le lettere?';
+
+  @override
+  String get deleteAllContent =>
+      'Ogni lettera su questo dispositivo sarà eliminata per sempre, sigillata o aperta. Non si può annullare. Se hai scelto una cartella di backup, anche il prossimo backup automatico non avrà lettere.';
+
+  @override
+  String deleteAllDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lettere eliminate',
+      one: '1 lettera eliminata',
+      zero: 'Nessuna lettera da eliminare',
+    );
+    return '$_temp0';
   }
 }

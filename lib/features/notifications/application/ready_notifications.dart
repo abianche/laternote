@@ -63,14 +63,23 @@ class ReadyNotifications extends _$ReadyNotifications {
 
   /// Cancels letter [id]'s notification after it was deleted, then lets the
   /// next letter take its slot.
-  Future<void> letterDeleted(String id) => _queue = _queue.then((_) async {
-    try {
-      await ref.read(localNotificationsRepositoryProvider).cancel(id);
-    } on Object {
-      // Best effort (see class doc); the sync below retries it.
-    }
-    await _sync();
-  });
+  Future<void> letterDeleted(String id) => lettersDeleted({id});
+
+  /// Like [letterDeleted], for every letter in [ids] at once.
+  Future<void> lettersDeleted(Set<String> ids) =>
+      _queue = _queue.then((_) async {
+        if (!ref.mounted) return;
+        final notifications = ref.read(localNotificationsRepositoryProvider);
+        for (final id in ids) {
+          try {
+            await notifications.cancel(id);
+          } on Object {
+            // Best effort (see class doc); the sync below retries it if it
+            // is still pending.
+          }
+        }
+        await _sync();
+      });
 
   Future<void> _sync() async {
     if (!ref.mounted) return;

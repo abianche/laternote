@@ -18,6 +18,7 @@ import 'inbox_text.dart';
 import 'large_letter.dart';
 import 'list_notice.dart';
 import 'memory_quilt.dart';
+import 'refresh_letters.dart';
 
 /// Ready letters: new ones first, the newest of them large, then the read ones
 /// as a [MemoryQuilt]. A new capsule counts as one letter, large or a row, and
@@ -30,13 +31,15 @@ class InboxList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final sections = ref.watch(inboxSectionsProvider);
     final l10n = AppLocalizations.of(context);
-    Future<void> refresh() => ref.refresh(availableMessagesProvider.future);
+    Future<void> refresh() => refreshLetters(ref);
 
     final loading = FillScroll(
       child: ListNotice(progress: true, text: l10n.inboxLoading),
     );
 
     return sections.when(
+      // The sections reload when the list they come from is refreshed.
+      skipLoadingOnReload: true,
       data: (sections) {
         final (:fresh, :groups) = sections;
         if (fresh.isEmpty && groups.isEmpty) {

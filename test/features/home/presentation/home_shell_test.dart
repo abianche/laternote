@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:laternote/app/theme.dart';
 import 'package:laternote/core/app_error.dart';
+import 'package:laternote/core/clock.dart';
 import 'package:laternote/core/ui/fade_out_bottom.dart';
 import 'package:laternote/core/ui/hint_arrow.dart';
 import 'package:laternote/core/ui/knit_pocket.dart';
@@ -35,6 +38,7 @@ void main() {
     FakeMessagesRepository? messages,
     FakeTutorialRepository? tutorial,
     Locale? locale,
+    DateTime Function()? clock,
   }) => tester.pumpWidget(
     ProviderScope(
       retry: (_, _) => null,
@@ -42,6 +46,7 @@ void main() {
         messagesRepositoryProvider.overrideWithValue(
           messages ?? FakeMessagesRepository(),
         ),
+        if (clock != null) clockProvider.overrideWithValue(clock),
         tutorialRepositoryProvider.overrideWithValue(
           tutorial ?? FakeTutorialRepository(hintDismissed: true),
         ),
@@ -127,6 +132,171 @@ void main() {
     createdAt: DateTime(2029),
     capsule: capsule,
   );
+
+  group('a letter whose time comes', () {
+    const party = (id: 'party', name: 'Party');
+    final opens = DateTime(2030);
+    late DateTime now;
+    late FakeMessagesRepository messages;
+
+    setUp(() {
+      now = opens.subtract(const Duration(hours: 1));
+      messages = FakeMessagesRepository()..now = () => now;
+    });
+
+    Future<void> open(WidgetTester tester, HomeTab tab) async {
+      await pump(
+        tester,
+        HomeShell(initialTab: tab),
+        messages: messages,
+        clock: () => now,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('0 new'), findsOneWidget);
+      expect(find.text('1 waiting'), findsOneWidget);
+    }
+
+    /// The letter is in the Inbox and no longer in Sealed, still on [tab].
+    Future<void> expectArrived(WidgetTester tester, HomeTab tab) async {
+      final inbox = find.text('A letter for you');
+      final noneSealed = find.textContaining('Nothing sealed yet');
+      expect(find.text('1 new'), findsOneWidget);
+      expect(find.text('0 waiting'), findsOneWidget);
+      final onInbox = tab == HomeTab.inbox;
+      expect(inbox, onInbox ? findsOneWidget : findsNothing);
+      expect(noneSealed, onInbox ? findsNothing : findsOneWidget);
+
+      await tester.tap(find.text(onInbox ? 'Sealed' : 'Inbox'));
+      await tester.pumpAndSettle();
+      expect(inbox, onInbox ? findsNothing : findsOneWidget);
+      expect(noneSealed, onInbox ? findsOneWidget : findsNothing);
+    }
+
+    void leave(WidgetTester tester) => [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+
+    void comeBack(WidgetTester tester) => [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+
+    for (final tab in HomeTab.values) {
+      testWidgets('is in the Inbox on return, on ${tab.name}', (tester) async {
+        messages.upcoming.add(sealed('a'));
+        await open(tester, tab);
+
+        leave(tester);
+        now = opens.add(const Duration(hours: 3));
+        comeBack(tester);
+        await tester.pumpAndSettle();
+
+        await expectArrived(tester, tab);
+      });
+
+      testWidgets('moves while the app is open, on ${tab.name}', (
+        tester,
+      ) async {
+        messages.upcoming.add(sealed('a'));
+        await open(tester, tab);
+
+        now = opens;
+        await tester.pump(const Duration(hours: 1));
+        await tester.pumpAndSettle();
+
+        await expectArrived(tester, tab);
+      });
+
+      testWidgets('moves with a pull on ${tab.name}', (tester) async {
+        // Not known to the app, so only the pull can find it.
+        await pump(
+          tester,
+          HomeShell(initialTab: tab),
+          messages: messages,
+          clock: () => now,
+        );
+        await tester.pumpAndSettle();
+        messages.available.add(released('new'));
+        messages.upcoming.add(sealed('a'));
+
+        await tester.fling(
+          find.byType(TabBarView),
+          const Offset(0, 400),
+          1000,
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('1 new'), findsOneWidget);
+        expect(find.text('1 waiting'), findsOneWidget);
+      });
+
+      testWidgets('does not flash the loading state on ${tab.name}', (
+        tester,
+      ) async {
+        messages.upcoming.add(sealed('a'));
+        await open(tester, tab);
+
+        final gate = messages.listGate = Completer<void>();
+        leave(tester);
+        now = opens;
+        comeBack(tester);
+        await tester.pump();
+        await tester.pump();
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(find.text('1 waiting'), findsOneWidget);
+
+        gate.complete();
+        await tester.pumpAndSettle();
+        await expectArrived(tester, tab);
+      });
+    }
+
+    testWidgets('is followed by the next one', (tester) async {
+      messages.upcoming.addAll([
+        sealed('a'),
+        ScheduledMessage(
+          id: 'b',
+          scheduledFor: opens.add(const Duration(hours: 1)),
+          timezone: 'Europe/Rome',
+          createdAt: DateTime(2029),
+        ),
+      ]);
+      await pump(
+        tester,
+        const HomeShell(),
+        messages: messages,
+        clock: () => now,
+      );
+      await tester.pumpAndSettle();
+
+      for (final (fresh, waiting) in [(1, 1), (2, 0)]) {
+        now = now.add(const Duration(hours: 1));
+        await tester.pump(const Duration(hours: 1));
+        await tester.pumpAndSettle();
+        expect(find.text('$fresh new'), findsOneWidget);
+        expect(find.text('$waiting waiting'), findsOneWidget);
+      }
+    });
+
+    testWidgets('moves with all of its capsule', (tester) async {
+      for (var i = 0; i < 3; i++) {
+        messages.upcoming.add(sealed('a$i', capsule: party));
+      }
+      await open(tester, HomeTab.inbox);
+
+      now = opens;
+      await tester.pump(const Duration(hours: 1));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Party'), findsOneWidget);
+      expect(find.text('1 new'), findsOneWidget);
+      expect(find.text('0 waiting'), findsOneWidget);
+      expect(messages.upcoming, isEmpty);
+    });
+  });
 
   group('the pockets', () {
     KnitPocket pocket(WidgetTester tester, String name) => tester

@@ -79,7 +79,7 @@ Each area has a `CLAUDE.md` with its flows, rules and reasons.
 - A letter or capsule is sealed by dragging a needle that sews its envelope shut; the gesture is the confirmation, so no dialog asks.
 - Sealed letters hang on a thread that starts at a needle marked "today": the longer the wait between two, the longer the thread, with a coil past a year. Letters that open when the user chooses are cards in a row above it.
 - A Sealed row stays plain; tapping it opens a stitched sheet from the bottom with its details and actions. With a date, the sheet also shows the wait as a scarf that grows until it opens. For one that opens when the user chooses, the sheet's button is the confirmation, so no dialog asks.
-- A voice message is a ball of yarn that unwinds while recording, its thread following the voice; on playback a sewn button moves along an even thread.
+- A voice message is a ball of yarn that unwinds while recording, its thread following the voice; on playback a sewn button moves along an even thread, and can be dragged, or the thread tapped, to skip back and forward.
 - What a screen is for stays in reach: compose's Voice, Photo, Place and Seal are in a bar at the bottom, above the keyboard, and the needle that seals is in a panel at the bottom of review and the capsule's page. Review starts with when the letter opens.
 - Drawn pieces and the `Knit` extension live in `core/ui/` ([Drawn UI](../lib/core/ui/CLAUDE.md)).
 - Phones stay in portrait; iPads, Android tablets and open foldables rotate. A phone in split screen is still short, so layouts fit short screens.
@@ -105,7 +105,7 @@ The only way out to the web is a low-key "Made by Althenos" line at the bottom o
 
 ## Environments
 
-Android has `development` and `production` product flavors with distinct application IDs; iOS has matching schemes with distinct bundle IDs, so a development build never touches real letters. There is no runtime configuration or keys. Do not commit signing material. Android production releases are signed locally with an upload keystore kept outside the repo and read through the gitignored `android/key.properties`; without it a production release build fails. Signing, the fastlane uploads and the version scheme are in `docs/environments.md`.
+Android has `development` and `production` product flavors with distinct application IDs; iOS has matching schemes with distinct bundle IDs, so a development build never touches real letters. The app behaves the same in both, except that Settings in a development build can add sample letters and delete every letter ([Messages](../lib/features/messages/CLAUDE.md)); it reads the flavor from Flutter's `appFlavor`, and the samples' attachments are bundled only in that flavor. There is no runtime configuration or keys. Do not commit signing material. Android production releases are signed locally with an upload keystore kept outside the repo and read through the gitignored `android/key.properties`; without it a production release build fails. Signing, the fastlane uploads and the version scheme are in `docs/environments.md`.
 
 Each flavor has its own launcher icon (development: sage with a "DEV" patch), with an iOS dark and tinted variant and an Android monochrome layer for themed icons, which the OS applies from its own settings; the launch screen is shared. Their source art in `assets/branding/`, and the store art, are painted by `tool/branding/` ([Tools](../tool/CLAUDE.md)).
 

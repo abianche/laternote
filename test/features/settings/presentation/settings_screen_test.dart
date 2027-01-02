@@ -3,6 +3,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:laternote/app/localization.dart';
 import 'package:laternote/app/theme.dart';
+import 'package:laternote/core/flavor.dart';
 import 'package:laternote/features/app_lock/data/app_lock_repository.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
 import 'package:laternote/features/settings/data/app_version.dart';
@@ -20,6 +21,7 @@ void main() {
     WidgetTester tester, {
     Locale locale = const Locale('en'),
     ThemeMode mode = ThemeMode.light,
+    bool development = false,
   }) async {
     // Tall enough that the list builds every row.
     tester.view.physicalSize = const Size(800, 3000);
@@ -29,6 +31,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          if (development) isDevelopmentProvider.overrideWithValue(true),
           appLockRepositoryProvider.overrideWithValue(
             FakeAppLockRepository(),
           ),
@@ -148,6 +151,34 @@ void main() {
         ],
       ),
     ]);
+  });
+
+  testWidgets('a development build ends with its own rows', (tester) async {
+    await pump(tester, development: true);
+
+    expect(headers, findsNWidgets(5));
+    final order = [
+      tileFinder('Made by Althenos'),
+      header('Development'),
+      tileFinder('Add sample letters'),
+      tileFinder('Delete all letters'),
+    ];
+    for (final (i, finder) in order.indexed.skip(1)) {
+      expect(
+        tester.getTopLeft(finder).dy,
+        greaterThan(tester.getTopLeft(order[i - 1]).dy),
+      );
+    }
+  });
+
+  testWidgets('a build that is not development has none of them', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    expect(find.text('Development'), findsNothing);
+    expect(find.text('Add sample letters'), findsNothing);
+    expect(find.text('Delete all letters'), findsNothing);
   });
 
   testWidgets('headers are announced as headings and use the theme', (

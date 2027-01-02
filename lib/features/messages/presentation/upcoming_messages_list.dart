@@ -21,6 +21,7 @@ import '../application/upcoming_messages.dart';
 import '../data/scheduled_message.dart';
 import 'give_letter_dialog.dart';
 import 'list_notice.dart';
+import 'refresh_letters.dart';
 import 'sealed_entry.dart';
 import 'sealed_sheet.dart';
 import 'whenever_cards.dart';
@@ -151,7 +152,7 @@ class UpcomingMessagesList extends ConsumerWidget {
           ..showSnackBar(SnackBar(content: Text(message)));
       }
     });
-    Future<void> refresh() => ref.refresh(upcomingMessagesProvider.future);
+    Future<void> refresh() => refreshLetters(ref);
 
     final loading = FillScroll(
       child: ListNotice(progress: true, text: l10n.sealedLoading),

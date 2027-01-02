@@ -12,6 +12,7 @@ import 'package:laternote/features/backup/data/backup_folder_repository.dart';
 import 'package:laternote/features/messages/application/compose_controllers.dart';
 import 'package:laternote/features/messages/application/delete_message_controller.dart';
 import 'package:laternote/features/messages/application/delete_opened_message_controller.dart';
+import 'package:laternote/features/messages/application/development_letters.dart';
 import 'package:laternote/features/messages/application/inbox.dart';
 import 'package:laternote/features/messages/application/letter_transfer.dart';
 import 'package:laternote/features/messages/application/message_draft.dart';
@@ -22,10 +23,12 @@ import 'package:laternote/features/messages/data/device_timezone.dart';
 import 'package:laternote/features/messages/data/draft_repository.dart';
 import 'package:laternote/features/messages/data/letter_file_repository.dart';
 import 'package:laternote/features/messages/data/letters_file.dart';
+import 'package:laternote/features/messages/data/sample_attachments_repository.dart';
 import 'package:laternote/features/notifications/data/local_notifications_repository.dart';
 
 import '../../messages/fake_draft_repository.dart';
 import '../../messages/fake_letter_file_repository.dart';
+import '../../messages/sample_attachments.dart';
 import '../../notifications/fake_local_notifications_repository.dart';
 import '../fake_backup_encoder.dart';
 import '../fake_backup_folder_host.dart';
@@ -74,6 +77,9 @@ void main() {
         ),
         draftRepositoryProvider.overrideWithValue(FakeDraftRepository()),
         letterFileRepositoryProvider.overrideWithValue(files),
+        sampleAttachmentsRepositoryProvider.overrideWithValue(
+          FakeSampleAttachmentsRepository(),
+        ),
         localNotificationsRepositoryProvider.overrideWithValue(
           FakeLocalNotificationsRepository(),
         ),
@@ -155,6 +161,24 @@ void main() {
     expect(stored.map((l) => l.body), contains('Brand new'));
     expect(status().problem, BackupProblem.noSpace);
     expect(status().pending, isTrue);
+  });
+
+  backupTest('adding sample letters backs them up', (tester) async {
+    await container.read(developmentLettersProvider.notifier).addSamples();
+    await settle(tester);
+
+    expect(host.writes, 1);
+    final stored = await db.select(db.letters).get();
+    expect(stored.length, greaterThan(4));
+    expect(backedUp().keys, unorderedEquals(stored.map((l) => l.id)));
+  });
+
+  backupTest('deleting all letters backs up none', (tester) async {
+    await container.read(developmentLettersProvider.notifier).deleteAll();
+    await settle(tester);
+
+    expect(host.writes, 1);
+    expect(backedUp(), isEmpty);
   });
 
   backupTest('several changes in a row lead to one write', (tester) async {
