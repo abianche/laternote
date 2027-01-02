@@ -68,13 +68,15 @@ class ReadyNotifications extends _$ReadyNotifications {
   /// Like [letterDeleted], for every letter in [ids] at once.
   Future<void> lettersDeleted(Set<String> ids) =>
       _queue = _queue.then((_) async {
-        try {
-          final notifications = ref.read(localNotificationsRepositoryProvider);
-          for (final id in ids) {
+        if (!ref.mounted) return;
+        final notifications = ref.read(localNotificationsRepositoryProvider);
+        for (final id in ids) {
+          try {
             await notifications.cancel(id);
+          } on Object {
+            // Best effort (see class doc); the sync below retries it if it
+            // is still pending.
           }
-        } on Object {
-          // Best effort (see class doc); the sync below retries it.
         }
         await _sync();
       });

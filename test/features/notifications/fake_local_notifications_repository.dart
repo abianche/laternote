@@ -19,6 +19,9 @@ class FakeLocalNotificationsRepository implements LocalNotificationsRepository {
   final texts = <String, ReadyNotificationText>{};
   final calls = <String>[];
   Object? error;
+
+  /// Letters whose [cancel] throws.
+  final failingCancels = <String>{};
   String? launchId;
   final taps = StreamController<String>.broadcast();
 
@@ -55,6 +58,7 @@ class FakeLocalNotificationsRepository implements LocalNotificationsRepository {
   @override
   Future<void> cancel(String letterId) async {
     calls.add('cancel:$letterId');
+    if (failingCancels.contains(letterId)) throw Exception('cancel');
     pending.remove(letterId);
   }
 

@@ -16,6 +16,19 @@ import 'package:laternote/features/messages/data/scheduled_message.dart';
 /// The ID of the [n]th letter sealed in a test.
 String idOf(int n) => '00000000-0000-4000-8000-${'$n'.padLeft(12, '0')}';
 
+/// Deletes, then fails, so only a rollback brings the rows back.
+class _FailAfterDelete extends QueryInterceptor {
+  @override
+  Future<int> runDelete(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) async {
+    await super.runDelete(executor, statement, args);
+    throw Exception('disk error');
+  }
+}
+
 void main() {
   late AppDatabase db;
   late DateTime now;
@@ -460,6 +473,26 @@ void main() {
 
     expect(await db.select(db.letters).get(), isEmpty);
     expect(await repository.deleteAll(), isEmpty);
+  });
+
+  test('a deleteAll that fails keeps every letter', () async {
+    final failing = AppDatabase(
+      NativeDatabase.memory().interceptWith(_FailAfterDelete()),
+    );
+    addTearDown(failing.close);
+    final repository = MessagesRepository(failing, () => now, () => idOf(1));
+    await repository.createScheduledMessage(
+      body: 'Dear me',
+      scheduledFor: now.add(const Duration(days: 1)),
+      timezone: 'Europe/Rome',
+    );
+
+    await expectLater(
+      repository.deleteAll(),
+      throwsA(isA<UnexpectedError>()),
+    );
+
+    expect(await repository.letterIds(), {idOf(1)});
   });
 
   group('exportAll and importLetters', () {
