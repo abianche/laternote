@@ -180,8 +180,9 @@ typedef VoicePlayerState = ({
 /// the screen that shows it.
 @riverpod
 class VoicePlayer extends _$VoicePlayer {
-  /// What is left at the end is too short to hear.
-  static const _tail = Duration(milliseconds: 200);
+  /// What is left at the end is too short to hear: seeking there counts as
+  /// seeking to the end.
+  static const tail = Duration(milliseconds: 200);
 
   VoicePlayback? _playback;
   final _subscriptions = <StreamSubscription<void>>[];
@@ -191,6 +192,10 @@ class VoicePlayer extends _$VoicePlayer {
 
   /// How many seeks haven't ended. Until then the player's positions are old.
   int _seeks = 0;
+
+  /// Where the player is while [_seeks] are under way, to go back to if they
+  /// fail.
+  Duration _reached = Duration.zero;
 
   /// Whether the message ended since the current seek started.
   bool _ended = false;
@@ -231,9 +236,9 @@ class VoicePlayer extends _$VoicePlayer {
   Future<void> seek(Duration position) async {
     final duration = state.duration;
     if (duration == null || duration == Duration.zero) return;
-    final before = state.position;
-    final toEnd = position >= duration - _tail;
+    final toEnd = position >= duration - tail;
     final target = toEnd || position.isNegative ? Duration.zero : position;
+    if (_seeks == 0) _reached = state.position;
     _seeks++;
     _set(playing: state.playing, position: target);
     await _run(() async {
@@ -247,10 +252,16 @@ class VoicePlayer extends _$VoicePlayer {
         await playback.seek(target);
         // At its end the player goes back to the start by itself.
         if (_ended) await playback.seek(target);
+        _reached = target;
       } on AppError catch (error) {
         // Closing the screen also ends a seek.
         if (!ref.mounted) return;
-        _set(playing: state.playing, position: before, error: error);
+        // A later seek has already moved the position to its own target.
+        _set(
+          playing: state.playing,
+          position: _seeks == 1 ? _reached : null,
+          error: error,
+        );
       }
     });
     _seeks--;
@@ -276,6 +287,7 @@ class VoicePlayer extends _$VoicePlayer {
         playback.completions.listen(
           (_) {
             _ended = true;
+            _reached = Duration.zero;
             _set(playing: false, position: _seeks == 0 ? Duration.zero : null);
           },
           // Failures come from play, pause and seek.

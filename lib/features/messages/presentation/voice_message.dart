@@ -141,7 +141,8 @@ class _VoiceMessageState extends ConsumerState<VoiceMessage>
     String describe(Duration position) =>
         l10n.voicePosition(voiceTime(position), voiceTime(duration));
     // None to the end, which would go back to the start.
-    final later = position + _step < duration ? position + _step : null;
+    final next = position + _step;
+    final later = next < duration - VoicePlayer.tail ? next : null;
     final earlier = position > _step ? position - _step : Duration.zero;
     final canGoBack = position > Duration.zero;
     return Semantics(

@@ -31,6 +31,9 @@ class FakeLetterVoiceRepository implements LetterVoiceRepository {
   int opens = 0;
   FakeVoicePlayback? playback;
 
+  /// How long what is opened is.
+  Duration duration = const Duration(minutes: 1, seconds: 5);
+
   @override
   Future<bool> hasPermission() async => allowed;
 
@@ -71,12 +74,12 @@ class FakeLetterVoiceRepository implements LetterVoiceRepository {
   Future<VoicePlayback> open(Uint8List audio) async {
     opens++;
     if (playError case final error?) throw error;
-    return playback = FakeVoicePlayback(audio);
+    return playback = FakeVoicePlayback(audio, duration);
   }
 }
 
 class FakeVoicePlayback implements VoicePlayback {
-  FakeVoicePlayback(this.audio);
+  FakeVoicePlayback(this.audio, this.duration);
 
   final Uint8List audio;
   final positionEvents = StreamController<Duration>.broadcast();
@@ -92,7 +95,7 @@ class FakeVoicePlayback implements VoicePlayback {
   Completer<void>? seekGate;
 
   @override
-  Duration get duration => const Duration(minutes: 1, seconds: 5);
+  final Duration duration;
 
   @override
   Stream<Duration> get positions => positionEvents.stream;

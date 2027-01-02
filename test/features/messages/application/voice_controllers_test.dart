@@ -260,6 +260,31 @@ void main() {
       await seeking;
     });
 
+    test('that fails leaves the position to a later one', () async {
+      await player.pause();
+      final gate = playback.seekGate = Completer();
+      playback.seekError = const PlaybackError();
+      final first = player.seek(target);
+      final second = player.seek(const Duration(seconds: 40));
+      gate.complete();
+      await first;
+      playback.seekError = null;
+      await second;
+
+      expect(playback.seeks, [target, const Duration(seconds: 40)]);
+      expectAt(const Duration(seconds: 40), playing: false);
+    });
+
+    test('that fails twice goes back to where the player is', () async {
+      playback.seekError = const PlaybackError();
+      await Future.wait([
+        player.seek(target),
+        player.seek(const Duration(seconds: 40)),
+      ]);
+
+      expectAt(const Duration(seconds: 12), playing: true);
+    });
+
     test('that fails says so, goes back and can be tried again', () async {
       playback.seekError = const PlaybackError();
       await player.seek(target);

@@ -181,7 +181,7 @@ final class VoicePlayerProvider
   }
 }
 
-String _$voicePlayerHash() => r'e37fc4c2db3a7e43834d015b1d2a55c737d3a7d5';
+String _$voicePlayerHash() => r'9987d3852cd9fa243311acd3058181e4b6a88eae';
 
 /// Plays one voice message. It is loaded on the first [play] and closed with
 /// the screen that shows it.

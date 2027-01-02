@@ -331,6 +331,26 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('screen readers never step to the end', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await open(tester);
+      voice.duration = const Duration(seconds: 65, milliseconds: 100);
+      await tester.tap(find.byTooltip('Play voice message'));
+      await tester.pumpAndSettle();
+      final slider = find.semantics.byLabel('Playback position');
+
+      voice.playback!.positionEvents.add(const Duration(seconds: 60));
+      await tester.pumpAndSettle();
+      expect(slider, isSemantics(hasIncreaseAction: false));
+
+      voice.playback!.positionEvents.add(const Duration(seconds: 59));
+      await tester.pumpAndSettle();
+      tester.semantics.increase(slider);
+      await tester.pumpAndSettle();
+      expect(voice.playback!.seeks, [const Duration(seconds: 64)]);
+      semantics.dispose();
+    });
+
     testWidgets('fits a small screen with large text', (tester) async {
       tester.view
         ..devicePixelRatio = 1
