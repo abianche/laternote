@@ -2,9 +2,22 @@
 
 All notable changes to Laternote are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
-Each version is tagged per platform (`<version>+<build>-android`, `<version>+<build>-ios`); its link and date are those of the newer of the two tags.
 
-## [1.6.0] - 2026-12-30
+## 1.7.0
+
+### Added
+
+- Move back and forward in a voice message once you've started playing it, by dragging along the thread or tapping it.
+
+### Changed
+
+- Laternote stays in portrait on phones. Tablets and open foldables still rotate.
+
+### Fixed
+
+- A letter moves to the Inbox as soon as its time comes, without having to restart Laternote.
+
+## 1.6.0 - 2026-12-30
 
 ### Added
 
@@ -28,7 +41,7 @@ Each version is tagged per platform (`<version>+<build>-android`, `<version>+<bu
 - The offer to choose a backup folder scrolls when large text doesn't fit on the screen.
 - On Android, Laternote refuses a shared file that comes from its own storage.
 
-## [1.5.0] - 2026-12-26
+## 1.5.0 - 2026-12-26
 
 ### Added
 
@@ -48,7 +61,7 @@ Each version is tagged per platform (`<version>+<build>-android`, `<version>+<bu
 
 - On Android, letter files from some apps can now be opened in Laternote when you tap them.
 
-## [1.4.0] - 2026-12-12
+## 1.4.0 - 2026-12-12
 
 ### Added
 
@@ -72,7 +85,7 @@ Each version is tagged per platform (`<version>+<build>-android`, `<version>+<bu
 
 - Adding an image to a letter shows a loading indicator, and a failure can be retried instead of failing silently.
 
-## [1.3.0] - 2026-12-10
+## 1.3.0 - 2026-12-10
 
 ### Added
 
@@ -86,7 +99,7 @@ Each version is tagged per platform (`<version>+<build>-android`, `<version>+<bu
 
 - Tapping Version in Settings opens the open-source licenses. The separate row is gone.
 
-## [1.2.2] - 2026-12-08
+## 1.2.2 - 2026-12-08
 
 ### Added
 
@@ -100,13 +113,13 @@ Each version is tagged per platform (`<version>+<build>-android`, `<version>+<bu
 - Turning on notifications in the device settings now also covers letters you've already sealed, without restarting the app.
 - If a draft's image can't be saved, the app tries again at your next edit and keeps the warning until it's saved.
 
-## [1.2.1] - 2026-12-06
+## 1.2.1 - 2026-12-06
 
 ### Fixed
 
 - The first letter you seal now notifies you when it's ready, as soon as you allow notifications.
 
-## [1.2.0] - 2026-12-05
+## 1.2.0 - 2026-12-05
 
 ### Added
 
@@ -119,7 +132,7 @@ Each version is tagged per platform (`<version>+<build>-android`, `<version>+<bu
 - On iPhone, reinstalling the app now starts fresh: the tutorial shows again, no old draft comes back, and notifications can be turned on.
 - On iPhone, when notifications are off, tapping the setting opens the app's page in iOS Settings.
 
-## [1.1.0] - 2026-12-03
+## 1.1.0 - 2026-12-03
 
 ### Added
 
@@ -140,12 +153,3 @@ First release.
 - Everything stays on the device: no account, no server.
 - Export letters to a file, save or share it, and import it back.
 - English and Italian.
-
-[1.6.0]: https://github.com/abianche/laternote/releases/tag/1.6.0%2B11-ios
-[1.5.0]: https://github.com/abianche/laternote/releases/tag/1.5.0%2B10-ios
-[1.4.0]: https://github.com/abianche/laternote/releases/tag/1.4.0%2B9-ios
-[1.3.0]: https://github.com/abianche/laternote/releases/tag/1.3.0%2B8-ios
-[1.2.2]: https://github.com/abianche/laternote/releases/tag/1.2.2%2B7-ios
-[1.2.1]: https://github.com/abianche/laternote/releases/tag/1.2.1%2B6-ios
-[1.2.0]: https://github.com/abianche/laternote/releases/tag/1.2.0%2B5-ios
-[1.1.0]: https://github.com/abianche/laternote/releases/tag/1.1.0%2B3-ios

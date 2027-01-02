@@ -1,0 +1,8 @@
+New
+• Skip back and forward in a voice message: drag along the thread or tap it.
+
+Changed
+• Laternote stays upright on phones. Tablets and open foldables still rotate.
+
+Fixed
+• A letter reaches your Inbox as soon as its time comes.
