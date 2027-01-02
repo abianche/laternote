@@ -14,6 +14,13 @@ import 'package:laternote/features/messages/data/scheduled_message.dart';
 class FakeMessagesRepository implements MessagesRepository {
   Object? error;
 
+  /// When set, dated letters in [upcoming] move to [available], new, once
+  /// their time comes, as in the database.
+  DateTime Function()? now;
+
+  /// Holds back [listUpcoming] and [listAvailable] when set.
+  Completer<void>? listGate;
+
   /// Completes a pending [createScheduledMessage] when set.
   Completer<void>? sealGate;
   final calls = <({String body, DateTime? scheduledFor, String timezone})>[];
@@ -150,12 +157,24 @@ class FakeMessagesRepository implements MessagesRepository {
     if (error case final error?) throw error;
     final i = upcoming.indexWhere((m) => m.id == id && m.opensWhenChosen);
     if (i < 0) return;
-    final m = upcoming.removeAt(i);
+    _release(upcoming.removeAt(i), DateTime(2030, 1, 2));
+  }
+
+  void _releaseReady() {
+    final now = this.now?.call();
+    if (now == null) return;
+    for (final m in [...upcoming.where((m) => m.isOpeningSoon(now))]) {
+      upcoming.remove(m);
+      _release(m, m.scheduledFor!);
+    }
+  }
+
+  void _release(ScheduledMessage m, DateTime at) {
     available.add(
       AvailableMessage(
         id: m.id,
         body: 'Body of ${m.id}',
-        scheduledFor: DateTime(2030, 1, 2),
+        scheduledFor: at,
         openWhen: m.openWhen,
         timezone: m.timezone,
         createdAt: m.createdAt,
@@ -170,6 +189,8 @@ class FakeMessagesRepository implements MessagesRepository {
   @override
   Future<List<ScheduledMessage>> listUpcoming() async {
     listCalls++;
+    await listGate?.future;
+    _releaseReady();
     if (error case final error?) throw error;
     final dated = upcoming.where((m) => m.scheduledFor != null).toList()
       ..sort((a, b) => a.scheduledFor!.compareTo(b.scheduledFor!));
@@ -179,6 +200,8 @@ class FakeMessagesRepository implements MessagesRepository {
   @override
   Future<List<InboxItem>> listAvailable() async {
     listCalls++;
+    await listGate?.future;
+    _releaseReady();
     if (error case final error?) throw error;
     return [
       for (final m in available)
